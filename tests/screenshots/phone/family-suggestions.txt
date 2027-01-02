@@ -1,0 +1,20 @@
+accessibility problems:
+
+
+- dialog "Sugestões":
+  - heading "Sugestões" [level=2]
+  - button "Fechar"
+  - list:
+    - listitem:
+      - button "Alguém novo ou a família toda Achei um álbum antigo na casa da tia. Em análise anteontem":
+        - text: Alguém novo ou a família toda Achei um álbum antigo na casa da tia. Em análise
+        - time: anteontem
+    - listitem:
+      - button "Fausto Lago O clarinete ficou com o tio Clóvis. Ele ainda toca nas festas. Falta a sua resposta há 4 dias":
+        - text: Fausto Lago O clarinete ficou com o tio Clóvis. Ele ainda toca nas festas. Falta a sua resposta
+        - time: há 4 dias
+    - listitem:
+      - button "Iracema Pomar A data do casamento está trocada. Aprovada, falta entrar na árvore há 4 dias":
+        - text: Iracema Pomar A data do casamento está trocada. Aprovada, falta entrar na árvore
+        - time: há 4 dias
+  - button "Sugerir informação"

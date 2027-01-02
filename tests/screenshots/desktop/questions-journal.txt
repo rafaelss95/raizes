@@ -1,0 +1,27 @@
+accessibility problems:
+
+
+- dialog "Dúvidas":
+  - heading "Dúvidas" [level=2]
+  - button "Fechar"
+  - group "Situação das dúvidas":
+    - button "Em aberto 24"
+    - button "Pedidos 2"
+    - button "Diário" [pressed]
+  - heading "10 de maio de 2026" [level=3]
+  - list:
+    - listitem:
+      - text: Livro de batismos
+      - paragraph: Achado no livro 1, folha 12.
+      - link "Ver onde está":
+        - /url: https://registros.example.test/search
+  - heading "8 de maio de 2026" [level=3]
+  - group: 1 lugar sem resultado Nada
+  - heading "20 de abril de 2026" [level=3]
+  - list:
+    - listitem:
+      - text: "Arquivo da comarca de Monte Sereno: confirmaram"
+      - paragraph: O arquivo vai procurar.
+  - heading "2 de abril de 2026" [level=3]
+  - group: 1 pedido enviado
+  - button "Montar pedido de pesquisa Só você vê"

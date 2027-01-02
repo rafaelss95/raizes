@@ -1,0 +1,58 @@
+.canopy.far .filiation-mark,
+.canopy.far .repeated-badge {
+  display: none;
+}
+
+.card .repeated-badge {
+  position: absolute;
+}
+
+.filiation-mark {
+  border: 0.125rem solid var(--ink-line);
+  height: 0.6875rem;
+  rotate: 45deg;
+  width: 0.6875rem;
+}
+
+.filiation-mark-on-line {
+  left: calc(50% - 0.34375rem);
+  position: absolute;
+  top: -0.4375rem;
+}
+
+.filiation-mark[data-filiation='disputed'] {
+  background-color: var(--paper);
+}
+
+.filiation-mark[data-filiation='natural'] {
+  background-color: var(--ink-line);
+}
+
+.more-toggle {
+  color: var(--accent);
+  cursor: pointer;
+  min-height: 2.75rem;
+  padding: var(--space-12) 0;
+}
+
+.more-toggle:active {
+  opacity: 0.8;
+}
+
+.plaque .repeated-badge {
+  left: 0.125rem;
+  top: 0.125rem;
+}
+
+.point .repeated-badge {
+  left: -0.375rem;
+  top: 1.5rem;
+}
+
+.repeated-badge {
+  background-color: var(--paper);
+  border: 0.0625rem solid var(--text-soft);
+  border-radius: var(--radius-pill);
+  color: var(--text);
+  font-family: var(--font-system);
+}

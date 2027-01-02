@@ -1,0 +1,14 @@
+accessibility problems:
+
+
+- dialog "Manutenção":
+  - heading "Manutenção" [level=2]
+  - text: Só você vê
+  - button "Fechar"
+  - group "Manutenção":
+    - button "Cópias" [pressed]
+    - button "Erros"
+  - paragraph: "Uma cópia por dia, guardada por cerca de 6 meses: as mudanças na árvore, as fotos, as sugestões e os acessos."
+  - button "Fazer uma cópia agora"
+  - text: Nenhuma cópia ainda
+  - paragraph: A primeira sai sozinha na próxima madrugada, ou agora, no botão acima.

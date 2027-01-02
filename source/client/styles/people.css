@@ -1,0 +1,40 @@
+.people-count {
+  align-items: center;
+  display: flex;
+  font-size: var(--font-size-14);
+  gap: var(--space-8);
+  min-height: 2rem;
+}
+
+.people-count .people-clear {
+  color: var(--accent);
+  cursor: pointer;
+  min-height: 2rem;
+  padding: 0 var(--space-4);
+}
+
+.people-count .people-clear:active {
+  opacity: 0.7;
+}
+
+.people-row {
+  --monogram-font-size: var(--font-size-15);
+  --monogram-size: 2.75rem;
+  align-items: center;
+  color: var(--text);
+}
+
+.people-tools {
+  background-color: inherit;
+  border-bottom: 0.0625rem solid var(--border-soft);
+  display: grid;
+  flex: none;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16) var(--space-4);
+  z-index: var(--layer-window-head);
+}
+
+.people-total {
+  color: var(--text-soft);
+  flex: 1;
+}

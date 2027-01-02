@@ -1,0 +1,10 @@
+.filled-body {
+  display: contents;
+}
+
+.window-body:has(> .filled-body) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-14);
+}

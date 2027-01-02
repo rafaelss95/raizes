@@ -1,0 +1,14 @@
+accessibility problems:
+
+
+- dialog "Adicionar visitante":
+  - heading "Adicionar visitante" [level=2]
+  - text: Só administradores veem
+  - button "Fechar"
+  - text: E-mail
+  - textbox "E-mail":
+    - /placeholder: pessoa@exemplo.com
+  - text: Prazo do convite
+  - combobox "Prazo do convite": 1 dia
+  - paragraph: Use o e-mail da conta do Google. O visitante vê a árvore e as histórias de quem já faleceu. De quem está vivo, vê só o nome. Cada visita dura até 2 horas.
+  - button "Adicionar visitante"

@@ -1,0 +1,76 @@
+.button {
+  background-color: var(--button-background, var(--surface));
+  border: 0.0625rem solid var(--border);
+  cursor: pointer;
+  font-size: var(--font-size-13);
+  padding: var(--space-7) var(--space-11);
+}
+
+.button,
+.button-icon {
+  align-items: center;
+  border-radius: var(--radius-8);
+  gap: var(--space-6);
+  height: 2.25rem;
+  justify-content: center;
+  min-height: 2.25rem;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: border-color var(--duration-160) ease, background-color var(--duration-160) ease, color var(--duration-160) ease, box-shadow var(--duration-160) ease, transform var(--duration-160) var(--ease-smooth);
+  }
+}
+
+.button-icon {
+  flex: none;
+  padding: 0;
+  width: 2.25rem;
+}
+
+.button.danger {
+  --button-background: var(--danger);
+  border-color: var(--danger);
+  color: var(--danger-foreground);
+  font-weight: 600;
+}
+
+.button.primary {
+  --button-background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-foreground);
+  font-weight: 600;
+}
+
+.button:active {
+  transform: scale(0.97);
+}
+
+.button:hover:not(.danger, .primary) {
+  @media (hover: hover) {
+    border-color: var(--accent);
+  }
+}
+
+.button:where(:not([hidden])),
+.button-icon:where(:not([hidden])) {
+  display: inline-flex;
+}
+
+.dot {
+  border-radius: 50%;
+  display: inline-block;
+  height: 0.5625rem;
+  vertical-align: baseline;
+  width: 0.5625rem;
+}
+
+.icon-button {
+  align-items: center;
+  display: inline-flex;
+  flex: none;
+  height: 2.25rem;
+  justify-content: center;
+  min-height: 2.25rem;
+  min-width: 2.25rem;
+  padding: 0;
+  width: 2.25rem;
+}

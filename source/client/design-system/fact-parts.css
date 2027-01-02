@@ -1,0 +1,49 @@
+.fact-evidence-name {
+  display: block;
+  font-size: var(--font-size-13);
+  font-weight: 600;
+}
+
+.fact-origin {
+  color: var(--text-soft);
+}
+
+.fact-place {
+  --place-display: inline;
+}
+
+.fact-place .place {
+  padding-left: var(--space-22);
+}
+
+.fact-place .place-pin {
+  left: 0;
+  position: absolute;
+  top: 0;
+}
+
+.origin {
+  --fact-dot-size: 0.5rem;
+  align-items: var(--origin-place, center);
+  color: var(--text-soft);
+  display: flex;
+  font-size: var(--font-size-12);
+  gap: var(--space-6);
+  line-height: var(--line-height-17-pixels);
+  padding: var(--space-1) 0 var(--space-2);
+}
+
+.origin .chip {
+  color: var(--text);
+}
+
+.origin:has(.chip) {
+  --origin-place: baseline;
+}
+
+.twin-reason {
+  color: var(--text-soft);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-17-pixels);
+  padding-bottom: var(--space-8);
+}

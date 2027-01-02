@@ -1,0 +1,9 @@
+accessibility problems:
+
+
+- dialog "A família em pontos":
+  - region "A família em pontos":
+    - heading "60 pessoas" [level=3]
+    - paragraph: Cada ponto é uma pessoa da família. Role a tela e eles se juntam.
+  - button "Continuar"
+  - button "Fechar"

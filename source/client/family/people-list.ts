@@ -1,0 +1,43 @@
+import type { Person } from '#source/client/family/family-types';
+import { hasChosenStart } from '#source/client/app/start-person';
+import { viewState } from '#source/client/app/view-state';
+import { isViewer } from '#source/client/app/viewer';
+import { family, personOf } from '#source/client/family/family-store';
+import { kinshipWithName } from '#source/client/family/kinship';
+import { normalizedText } from '#source/client/family/names';
+import { capitalized } from '#source/client/texts/joined-text';
+import { kinshipCopy } from '#source/client/texts/kinship-texts';
+
+const collator = new Intl.Collator('pt-BR', { sensitivity: 'base' });
+
+export function comparePeople(one: Person, other: Person): number {
+  return (
+    Number(isViewer(other.id)) - Number(isViewer(one.id)) || collator.compare(one.name, other.name)
+  );
+}
+
+export function isPersonMatch(id: string, searchText: string): boolean {
+  const query = normalizedText(searchText.trim());
+  if (query.length === 0) {
+    return true;
+  }
+  const { name, searchNames = [] } = personOf(id);
+  const role = roleInList(id);
+  return [name, searchNames]
+    .flat()
+    .some((text) => normalizedText(`${text} ${role}`).includes(query));
+}
+
+export function peopleWithAccess(): ReadonlyArray<Person> {
+  const people = family().people.filter(
+    ({ isDeceased, isPlaceholder }) => isDeceased !== true && isPlaceholder !== true,
+  );
+  return people.toSorted(comparePeople);
+}
+
+export function roleInList(id: string): string {
+  if (isViewer(id)) {
+    return capitalized(kinshipCopy.viewer);
+  }
+  return hasChosenStart() ? kinshipWithName(viewState.rootId, id) : '';
+}

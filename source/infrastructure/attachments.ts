@@ -3,6 +3,12 @@ import type { JsonRecord } from '#source/infrastructure/json-values';
 import { copy, fileTooLargeText } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
 import { requireRate } from '#source/infrastructure/access';
+import {
+  BYTES_IN_A_MEGABYTE,
+  isAttachmentKind,
+  MAXIMUM_ATTACHMENT_COUNT,
+  MAXIMUM_ATTACHMENT_MEGABYTE_COUNT,
+} from '#source/infrastructure/attachment-limits';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { cleanText, decodedText, numberOf, valueAt } from '#source/infrastructure/json-values';
 import { successResponse } from '#source/infrastructure/responses';
@@ -13,23 +19,18 @@ import {
   wireFields,
 } from '#source/infrastructure/wire-format';
 
-export const ATTACHMENT_ID_LENGTH = 36;
-const ATTACHMENT_ID_PATTERN = /^[0-9a-f-]{36}$/u;
-const BYTES_IN_A_MEGABYTE = 1_048_576;
+const ATTACHMENT_ID_LENGTH = 36;
+const ATTACHMENT_ID_PATTERN = /^[\da-f-]{36}$/u;
 const FILE_KIND_LENGTH = 40;
 const FILE_NAME_LENGTH = 120;
-const MAXIMUM_ATTACHMENT_COUNT = 5;
-const MAXIMUM_ATTACHMENT_MEGABYTE_COUNT = 10;
 const MAXIMUM_ATTACHMENT_UPLOAD_COUNT = 30;
-const attachmentKinds = [
-  'application/pdf',
-  'image/gif',
-  'image/heic',
-  'image/heif',
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-] as const;
+
+export function attachmentIdsOf(record: JsonRecord): ReadonlyArray<string> {
+  const files = valueAt(record, wireFields.files);
+  return (Array.isArray(files) ? (files as ReadonlyArray<unknown>) : []).map((file) =>
+    cleanText(valueAt(file, wireFields.id), ATTACHMENT_ID_LENGTH),
+  );
+}
 
 export function attachmentsFrom(files: unknown): ReadonlyArray<JsonRecord> {
   if (!Array.isArray(files)) {
@@ -58,7 +59,7 @@ export async function receiveAttachment(
   const size = numberOf(request.headers.get('content-length'));
   const [kind = ''] = (request.headers.get('content-type') ?? '').split(';');
   const fileKind = kind.toLowerCase();
-  if (!attachmentKinds.some((allowedKind) => allowedKind === fileKind)) {
+  if (!isAttachmentKind(fileKind)) {
     throw new RefusalError(HttpStatus.WRONG_KIND, copy.text.wrongFileKind);
   }
   if (size === 0 || request.body == null) {

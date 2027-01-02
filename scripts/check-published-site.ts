@@ -14,7 +14,7 @@ const ADDRESS = (process.argv.slice(SCRIPT_ARGUMENT_COUNT).at(0) ?? DEFAULT_ADDR
 try {
   const problems = await publishedSiteProblems(ADDRESS, siteFiles(BUILT_FOLDER), fetch);
   if (problems.length === 0) {
-    process.stdout.write(`${ADDRESS} serves this build\n`);
+    process.stdout.write(`${ADDRESS} is closed to a visitor without a sign-in\n`);
   }
   process.exitCode = reportProblems(problems);
 } catch (error) {

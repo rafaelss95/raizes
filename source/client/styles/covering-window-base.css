@@ -1,0 +1,112 @@
+.legend-popup,
+.panel,
+.select-list,
+.suggestion-box {
+  overscroll-behavior: contain;
+}
+
+.list-window,
+.suggestion-modal {
+  z-index: calc(var(--layer-suggestion-modal) + var(--window-order, 0));
+}
+
+.suggestion-box {
+  background-color: var(--surface);
+  border: 0.0625rem solid var(--border);
+  box-shadow: var(--shadow);
+  color: var(--text);
+
+  @media (--desktop) {
+    border-radius: var(--radius-14);
+  }
+
+  @media (--phone) {
+    border-radius: var(--radius-16) var(--radius-16) 0 0;
+  }
+}
+
+.suggestion-modal {
+  background-color: var(--window-shade);
+  inset: 0;
+  justify-content: center;
+  position: fixed;
+
+  @media (--desktop) {
+    align-items: center;
+    padding: var(--space-12);
+  }
+
+  @media (--phone) {
+    align-items: end;
+    padding: 0;
+  }
+
+  @supports (backdrop-filter: blur(1rem)) {
+    backdrop-filter: blur(var(--window-blur));
+  }
+}
+
+.suggestion-modal:not([data-screen]) {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: display var(--duration-280) allow-discrete, opacity var(--duration-240) ease;
+  }
+}
+
+.suggestion-modal:not([data-screen]) .suggestion-box {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform var(--duration-320) var(--ease-smooth);
+  }
+}
+
+.suggestion-modal:not([hidden]) {
+  display: flex;
+}
+
+.suggestion-modal:not([hidden], [data-screen]) {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: fade-window var(--duration-240) ease;
+  }
+}
+
+.suggestion-modal:not([hidden], [data-screen]) .suggestion-box {
+  @media (--desktop) and (prefers-reduced-motion: no-preference) {
+    animation: window-rise var(--duration-320) var(--ease-smooth);
+  }
+
+  @media (--phone) and (prefers-reduced-motion: no-preference) {
+    animation: sheet-rise var(--duration-320) var(--ease-smooth);
+  }
+}
+
+.suggestion-modal[hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.suggestion-modal[hidden] .suggestion-box {
+  @media (--desktop) {
+    transform: translateY(1.125rem) scale(0.96);
+  }
+
+  @media (--phone) {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes fade-window {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes window-rise {
+  from {
+    transform: translateY(1.125rem) scale(0.96);
+  }
+}

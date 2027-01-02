@@ -1,0 +1,28 @@
+accessibility problems:
+
+
+- dialog "Fausto Lago":
+  - heading "Fausto Lago" [level=2]
+  - text: Só administradores veem
+  - button "Fechar"
+  - group "Partes da edição":
+    - button "Dados" [pressed]
+    - button "Parente novo"
+    - button "Histórico"
+  - text: Nome completo
+  - textbox "Nome completo": Fausto Lago
+  - text: Sexo
+  - combobox "Sexo": Homem
+  - group: Nascimento 05/05/1928, Lagoa Mansa/SP
+  - group: Batismo vazio
+  - group: Casamento 03/03/1956, Porto das Conchas/BA
+  - group: Óbito 20/05/1999, Monte Sereno/SP
+  - group: Padrinhos vazio
+  - paragraph: Uma cidade que ainda não está no Mapa aparece só na ficha, até a posição dela entrar nos dados.
+  - text: Como sabemos quem são os pais
+  - combobox "Como sabemos quem são os pais": Outro documento
+  - paragraph: Vale para o pai e para a mãe. Escolha "Confirmado pela família" quando alguém conhece ou conheceu a pessoa.
+  - text: Notas
+  - textbox "Notas": Tocava clarinete na banda da cidade e guardava as partituras em uma caixa de charutos. Mudou de casa três vezes na mesma rua.
+  - paragraph: Deixe uma linha em branco entre uma nota e outra.
+  - button "Colocar na árvore"

@@ -2,6 +2,65 @@
   "extends": ["./node_modules/@rafaelss95/toolkit/.oxlintrc.json"],
   "ignorePatterns": ["**/.wrangler/**", "**/coverage/**", "**/dist/**", "**/node_modules/**"],
   "overrides": [
+    {
+      "files": [
+        "source/client/main.ts",
+        "source/client/scenes/documents/picture-worker.ts",
+        "source/client/scenes/print-tree/print-worker.ts",
+        "tests/screens/screen-server.ts",
+        "tests/screens/worker-modules.ts"
+      ],
+      "rules": { "jest/require-hook": "off", "vitest/require-hook": "off" }
+    },
+    {
+      "files": [
+        "source/client/design-system/easing.ts",
+        "source/client/motion/**/*.{ts,tsx}",
+        "source/client/scenes/{book,book-film,book-preview,documents,journey,map,opening,print-tree,share,timeline,tree-3d}/**/*.{ts,tsx}",
+        "source/client/tree/**/*.{ts,tsx}",
+        "tests/client/scenes/{book,book-film,book-preview,camera,documents,journey,map,opening,print-tree,timeline,tree-3d}/**/*.{ts,tsx}",
+        "tests/client/tree/**/*.{ts,tsx}",
+        "tests/screens/{screen-family,screen-people}.ts",
+        "tests/support/{map-family,sample-proposal,scene-family}.ts"
+      ],
+      "rules": { "no-magic-numbers": "off" }
+    },
+    {
+      "files": ["source/client/**/*.{ts,tsx}", "tests/client/scenes/**/*.{ts,tsx}"],
+      "rules": { "id-length": ["error", { "exceptions": ["T", "x", "y", "z"] }] }
+    },
+    {
+      "files": [
+        "source/client/design-system/compare-side.tsx",
+        "source/client/design-system/reader-table.tsx"
+      ],
+      "plugins": ["jsx-a11y"],
+      "rules": { "jsx-a11y/prefer-tag-over-role": "off" }
+    },
+    {
+      "files": ["source/client/design-system/page-layout.tsx"],
+      "plugins": ["jsx-a11y"],
+      "rules": {
+        "jsx-a11y/no-noninteractive-tabindex": "off",
+        "jsx-a11y/prefer-tag-over-role": "off"
+      }
+    },
+    {
+      "files": ["source/client/design-system/tree/**/*.tsx"],
+      "plugins": ["jsx-a11y"],
+      "rules": {
+        "jsx-a11y/prefer-tag-over-role": "off",
+        "jsx-a11y/role-supports-aria-props": "off"
+      }
+    },
+    {
+      "files": ["tests/screens/close-pictures.ts", "tests/screens/open-pictures.ts"],
+      "rules": { "import/no-default-export": "off" }
+    },
+    {
+      "files": ["tests/browser/**/*.ts", "tests/screens/**/*.ts"],
+      "rules": { "id-length": ["error", { "exceptions": ["T", "x", "y"] }] }
+    },
     { "files": ["source/infrastructure/failure-log.ts"], "rules": { "no-console": "off" } }
   ]
 }

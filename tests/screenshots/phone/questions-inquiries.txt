@@ -1,0 +1,19 @@
+accessibility problems:
+
+
+- dialog "Dúvidas":
+  - heading "Dúvidas" [level=2]
+  - button "Fechar"
+  - group "Situação das dúvidas":
+    - button "Em aberto 24"
+    - button "Pedidos 2" [pressed]
+    - button "Diário"
+  - heading "A conferir 1 Só administradores veem" [level=3]
+  - list:
+    - listitem:
+      - button "Que documento prova que Ivo da Serra é filho de Saul da Serra e Gilda da Fonte? 1 hipótese"
+  - heading "Esperando resposta 1" [level=3]
+  - list:
+    - listitem:
+      - 'button "Arquivo da comarca de Monte Sereno há 30 dias Assento de batismo Agora: Esperar a resposta até junho."'
+  - button "Montar pedido de pesquisa Só você vê"

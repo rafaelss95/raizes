@@ -1,0 +1,82 @@
+.bloom {
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.bud .flower.inline {
+  left: 0.0625rem;
+}
+
+.flower {
+  --moment: 0ms;
+  --size: 1rem;
+  --sway-start: calc(var(--moment) + var(--duration-900));
+  height: var(--size);
+  pointer-events: none;
+  transform-origin: calc(var(--size) / 2) 50%;
+  width: var(--size);
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: flower-bloom var(--duration-820) var(--ease-spring) var(--moment) backwards, sway var(--duration-4400) ease-in-out var(--sway-start) infinite alternate;
+  }
+}
+
+.flower-center {
+  fill: var(--stamen);
+}
+
+.flower-drawing {
+  display: block;
+  height: 100%;
+  overflow: visible;
+  width: 100%;
+}
+
+.flower-petal {
+  fill: var(--pollen);
+  stroke: var(--paper);
+  stroke-width: 0.7;
+}
+
+.flower.inline {
+  @media (prefers-reduced-motion: no-preference) {
+    position: relative;
+  }
+}
+
+.flower:not(.inline) {
+  --position-x: 0;
+  --position-y: 0;
+  left: var(--position-x);
+  position: absolute;
+  top: var(--position-y);
+  translate: -50% -50%;
+}
+
+.monogram:has( > .flower) {
+  overflow: visible;
+  position: relative;
+}
+
+@keyframes flower-bloom {
+  from {
+    opacity: 0;
+    transform: scale(0) rotate(-120deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: rotate(-9deg);
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-9deg);
+  }
+
+  to {
+    transform: rotate(10deg);
+  }
+}

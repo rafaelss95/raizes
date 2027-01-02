@@ -1,0 +1,46 @@
+accessibility problems:
+
+
+- document:
+  - banner:
+    - 'heading "Raízes: Lago, da Serra, Bosque e do Vale" [level=1]':
+      - 'img "Raízes: Lago, da Serra, Bosque e do Vale"'
+    - button "Buscar pessoa ou documento": Buscar pessoa ou documento Ctrl K
+    - button "Filtros, 1 filtro ativo": Filtros 1
+    - button "Notificações, 5 não lidas"
+    - button "Menu"
+  - main:
+    - group "Visualização":
+      - button "Copa"
+      - button "Família"
+      - button "Gerações"
+      - button "Leque"
+      - button "Linhas"
+      - button "Mapa" [pressed]
+      - button "3D"
+    - region "Mapa":
+      - text: Época
+      - combobox "Época": Todos
+      - text: Ramo
+      - combobox "Ramo": Todos
+      - button "Campo Claro, 24 pessoas": 24 Campo Claro
+      - button "Porto das Conchas, 23 pessoas": "23"
+      - button "Lagoa Mansa, 28 pessoas": 28 Lagoa Mansa
+      - button "Vila Serena, 6 pessoas": "6"
+      - button "Monte Sereno, 27 pessoas": 27 Monte Sereno
+      - group "Ir para":
+        - button "Tudo"
+        - button "São Paulo"
+        - button "Bahia"
+        - button "Portugal"
+      - button "5 lugares"
+      - button "1 fora do mapa"
+      - button "Viagem pelos lugares"
+      - button "Aumentar zoom": +
+      - button "Diminuir zoom": −
+  - contentinfo: Dados atualizados em 18/05/2026, por Alma Lago.
+  - complementary "Você lembra?":
+    - text: Você lembra?
+    - paragraph: Em que ano você e Breno Salina se casaram?
+    - button "Agora não"
+    - button "Responder"

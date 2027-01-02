@@ -1,0 +1,197 @@
+.journal-chip {
+  background-color: var(--chip-background);
+  border-radius: var(--radius-pill);
+  color: var(--chip-color);
+  flex: none;
+  font-size: var(--font-size-12);
+  font-weight: 600;
+  padding: var(--space-3) var(--space-10);
+  white-space: nowrap;
+}
+
+.journal-chip[data-tone='found'] {
+  --chip-background: color-mix(in srgb, var(--accent) 14%, transparent);
+  --chip-color: var(--accent);
+}
+
+.journal-chip[data-tone='quiet'] {
+  --chip-background: var(--subtle);
+  --chip-color: var(--text-soft);
+}
+
+.journal-chip[data-tone='waiting'] {
+  --chip-background: color-mix(in srgb, var(--warning) 18%, transparent);
+  --chip-color: color-mix(in srgb, var(--warning) 55%, var(--text));
+}
+
+.journal-event {
+  display: grid;
+  font-size: var(--font-size-15);
+  gap: var(--space-3);
+  line-height: var(--line-height-1-35);
+  padding: 0 0 var(--space-18) var(--space-26);
+  position: relative;
+}
+
+.journal-event-text {
+  color: var(--text-soft);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-1-45);
+}
+
+.journal-event::after {
+  background-color: var(--line-dot, var(--paper));
+  border: 0.125rem solid var(--line-ring, var(--border));
+  border-radius: 50%;
+  content: '';
+  height: 0.75rem;
+  left: 0;
+  position: absolute;
+  top: 0.25rem;
+  width: 0.75rem;
+}
+
+.journal-event::before {
+  background-color: var(--border-soft);
+  content: '';
+  inset: 0.5rem auto -0.25rem 0.3125rem;
+  position: absolute;
+  width: 0.125rem;
+}
+
+.journal-event:last-child::before {
+  display: none;
+}
+
+.journal-event[data-dot='filled'],
+.journal-event[data-found] {
+  --line-dot: var(--accent);
+  --line-ring: var(--accent);
+}
+
+.journal-fold {
+  background-color: var(--subtle);
+  border-radius: var(--radius-12);
+  padding: 0 var(--space-14);
+}
+
+.journal-fold-title {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  font-size: var(--font-size-14);
+  gap: var(--space-12);
+  justify-content: space-between;
+  list-style: none;
+  min-height: 2.75rem;
+  padding: var(--space-10) 0;
+}
+
+.journal-fold-title::-webkit-details-marker {
+  display: none;
+}
+
+.journal-fold-title::after {
+  border-bottom: 0.125rem solid var(--text-soft);
+  border-right: 0.125rem solid var(--text-soft);
+  content: '';
+  flex: none;
+  height: 0.5rem;
+  transform: rotate(var(--fold-turn, 45deg));
+  width: 0.5rem;
+}
+
+.journal-fold-title:active {
+  opacity: 0.7;
+}
+
+.journal-fold[open] {
+  --fold-turn: 225deg;
+}
+
+.journal-head {
+  align-items: start;
+  display: flex;
+  gap: var(--space-12);
+  justify-content: space-between;
+}
+
+.journal-item:not(:first-child) {
+  border-top: 0.0625rem solid var(--border-soft);
+}
+
+.journal-line {
+  list-style: none;
+  padding: var(--space-14) 0 0;
+}
+
+.journal-link {
+  color: var(--accent);
+  font-size: var(--font-size-14);
+  justify-self: start;
+  padding: var(--space-6) 0;
+}
+
+.journal-name {
+  color: var(--text);
+  font-size: var(--font-size-15);
+  line-height: var(--line-height-1-35);
+}
+
+.journal-person {
+  background-color: transparent;
+  border: 0;
+  color: var(--accent);
+  cursor: pointer;
+  display: block;
+  font-size: var(--font-size-15);
+  min-height: 2.75rem;
+  padding: 0;
+  text-align: start;
+}
+
+.journal-person:active {
+  opacity: 0.7;
+}
+
+.journal-row {
+  background-color: transparent;
+  border: 0;
+  color: var(--text-soft);
+  display: grid;
+  font-size: var(--font-size-14);
+  gap: var(--space-4);
+  line-height: var(--line-height-1-45);
+  overflow-wrap: anywhere;
+  padding: var(--space-14) 0;
+  text-align: start;
+  width: 100%;
+}
+
+.journal-row .journal-detail {
+  color: var(--text);
+  font-size: var(--font-size-14);
+}
+
+.journal-row[data-inquiry-id],
+.journal-row[data-pressable] {
+  cursor: pointer;
+}
+
+.journal-row[data-inquiry-id]:active,
+.journal-row[data-pressable]:active {
+  opacity: 0.7;
+}
+
+.journal-rows {
+  list-style: none;
+  padding: 0;
+}
+
+.journal-status {
+  align-items: center;
+  display: flex;
+  font-size: var(--font-size-14);
+  gap: var(--space-8);
+  padding-top: var(--space-10);
+}

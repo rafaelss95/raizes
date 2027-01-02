@@ -1,0 +1,4 @@
+import { SITE_FAILURES_PATH, START_SCREEN } from '#source/infrastructure/wire-format';
+
+const REPORT = `fetch('${SITE_FAILURES_PATH}', { body: JSON.stringify({ name: event.error?.name, places: [event.filename, event.lineno, event.colno].join(':'), screen: '${START_SCREEN}', version: document.querySelector('meta[name="version"]')?.content }), headers: { 'content-type': 'application/json' }, method: 'POST' }).catch(() => null);`;
+export const FAILURE_START = `addEventListener('error', (event) => { const isBroken = (event.filename ?? '').includes('/assets/'); if (document.documentElement.dataset.isWatched != null || !(isBroken || event.target?.tagName === 'SCRIPT')) { return; } const screen = document.querySelector('[data-element="start-failure"]'); if (screen != null) { screen.hidden = false; } if (isBroken) { ${REPORT} } }, true);`;

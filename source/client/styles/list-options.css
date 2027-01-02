@@ -1,0 +1,16 @@
+.pick-list .person-option,
+.multiselect-option,
+.select-option {
+  align-items: center;
+  border: 0;
+  border-radius: var(--radius-6);
+  display: flex;
+  font-size: var(--font-size-15);
+  gap: var(--space-10);
+  justify-content: space-between;
+  line-height: var(--line-height-1-35);
+  min-height: 3rem;
+  padding: var(--space-7) var(--space-10);
+  text-align: start;
+  white-space: normal;
+}

@@ -1,0 +1,25 @@
+.field {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.field-name {
+  color: var(--text-soft);
+  font-size: var(--font-size-13-5);
+  line-height: var(--line-height-1-4);
+}
+
+.field-select {
+  position: relative;
+}
+
+.window-choices {
+  background-color: inherit;
+  border-bottom: 0.0625rem solid var(--border-soft);
+  display: grid;
+  flex: none;
+  gap: var(--space-10);
+  padding: var(--space-10) var(--space-16) var(--space-12);
+  z-index: var(--layer-window-head);
+}

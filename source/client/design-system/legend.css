@@ -1,0 +1,261 @@
+.legend-card {
+  align-items: center;
+  background-color: var(--plaque);
+  border: 0.0625rem solid var(--plaque-border);
+  border-radius: var(--radius-4);
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-serif);
+  font-size: var(--font-size-11);
+  grid-area: card;
+  line-height: var(--line-height-14-pixels);
+  padding: var(--space-6) var(--space-4) var(--space-4);
+  position: relative;
+}
+
+.legend-card-flag {
+  right: 0.125rem;
+  top: 0.375rem;
+}
+
+.legend-card-flag-picture {
+  border-radius: var(--radius-3);
+  height: 0.625rem;
+  outline: 0.0625rem solid var(--black-20);
+  width: 0.875rem;
+}
+
+.legend-card-initials {
+  align-items: center;
+  border: 0.0625rem solid var(--father-side);
+  border-radius: 50%;
+  color: var(--father-side);
+  display: flex;
+  height: 2.125rem;
+  justify-content: center;
+  width: 2.125rem;
+}
+
+.legend-card-name {
+  color: var(--text);
+  font-size: var(--font-size-12);
+}
+
+.legend-card-years {
+  --fact-dot-size: 0.375rem;
+  align-items: center;
+  display: flex;
+  font-family: var(--font-system);
+  font-size: var(--font-size-9-4);
+  gap: var(--space-3);
+  padding-top: var(--space-8);
+  white-space: nowrap;
+}
+
+.legend-couple {
+  height: 0.6875rem;
+  overflow: visible;
+  stroke: var(--union-ink);
+}
+
+.legend-couple,
+.legend-kin,
+.legend-siblings {
+  fill: none;
+  stroke-width: 1.8;
+}
+
+.legend-example {
+  border-bottom: 0.0625rem solid var(--border-soft);
+  display: grid;
+  gap: var(--space-6) var(--space-12);
+  grid-template: 'branch card flag' 1fr 'source card dates' 1fr / 1fr 5.25rem 1fr;
+  padding-bottom: var(--space-8);
+}
+
+.legend-explanation {
+  color: var(--text-soft);
+  font-size: var(--font-size-12-5);
+  line-height: var(--line-height-1-4);
+  padding: var(--space-4);
+}
+
+.legend-filiations {
+  display: flex;
+  gap: var(--space-12);
+  padding: 0 var(--space-4);
+}
+
+.legend-group {
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--space-6);
+}
+
+.legend-group .legend-heading {
+  padding: 0 var(--space-4);
+}
+
+.legend-group[data-column='symbols'] {
+  --legend-sign-column: 2.75rem;
+}
+
+.legend-group[data-column='symbols'] .legend-sign {
+  justify-content: center;
+}
+
+.legend-heading,
+.legend-note-title {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.legend-kin {
+  height: 1rem;
+  stroke: var(--kin-ink);
+  width: 1.625rem;
+}
+
+.legend-level {
+  align-items: center;
+  display: flex;
+  gap: var(--space-6);
+}
+
+.legend-married {
+  --union-ink: var(--confirmed-edge);
+}
+
+.legend-note {
+  align-self: center;
+  font-size: var(--font-size-12);
+}
+
+.legend-note-title {
+  display: block;
+}
+
+.legend-note[data-corner='branch'] {
+  grid-area: branch;
+  text-align: end;
+}
+
+.legend-note[data-corner='dates'] {
+  grid-area: dates;
+}
+
+.legend-note[data-corner='flag'] {
+  grid-area: flag;
+}
+
+.legend-note[data-corner='source'] {
+  grid-area: source;
+  text-align: end;
+}
+
+.legend-popup {
+  background-color: var(--surface);
+  border: 0.0625rem solid var(--border);
+  border-radius: var(--radius-12);
+  bottom: 5.875rem;
+  box-shadow: 0 0.5rem 1.5rem var(--black-20);
+  color: var(--text-soft);
+  display: var(--legend-popup-display, block);
+  font-size: var(--font-size-13);
+  line-height: var(--line-height-1-3);
+  max-height: calc(100% - 6.5rem);
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-8) var(--space-10);
+  pointer-events: auto;
+  position: absolute;
+  right: 0.625rem;
+  transform-origin: bottom right;
+  width: min(21.25rem, calc(100% - 1.25rem));
+  z-index: var(--layer-legend-popup);
+}
+
+.legend-row {
+  align-items: center;
+  display: grid;
+  gap: var(--space-10);
+  grid-template-columns: var(--legend-sign-column, 6.75rem) 1fr;
+  min-height: 1.5rem;
+  padding: var(--space-3) var(--space-4);
+}
+
+.legend-row .legend-sign {
+  color: var(--text);
+}
+
+.legend-siblings {
+  height: 0.9375rem;
+  stroke: var(--ink-line);
+  width: 1.375rem;
+}
+
+.legend-side {
+  align-items: center;
+  display: flex;
+  gap: var(--space-8);
+  min-height: 1.5rem;
+}
+
+.legend-sides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-18);
+  padding: 0 var(--space-4);
+}
+
+.legend-sign {
+  --fact-dot-size: 0.625rem;
+  align-items: center;
+  display: flex;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.level-card {
+  border: var(--sample-edge, 0.125rem solid var(--confirmed-edge));
+  border-radius: var(--radius-3);
+  flex: none;
+  height: 1.0625rem;
+  width: 0.875rem;
+}
+
+.level-card[data-level='probable'] {
+  --sample-edge: 0.125rem dotted var(--text-faint);
+}
+
+.level-card[data-level='very-probable'] {
+  --sample-edge: 0.125rem dashed var(--confirmed-edge);
+}
+
+.proof-dot-document {
+  background-color: var(--success);
+}
+
+.proof-dot-family {
+  background-color: var(--text-faint);
+}
+
+.proof-dot-indexed {
+  background-color: var(--warning);
+}
+
+.side-dot-father {
+  border: 0.125rem solid var(--father-side);
+}
+
+.side-dot-mother {
+  border: 0.125rem solid var(--mother-side);
+}
+
+.solid-line {
+  border-top: 0.1875rem solid var(--text-soft);
+  display: inline-block;
+  vertical-align: middle;
+  width: 1.375rem;
+}

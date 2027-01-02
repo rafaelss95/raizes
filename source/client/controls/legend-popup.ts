@@ -1,0 +1,26 @@
+import { isInside } from '#source/client/controls/elements';
+import { legendState } from '#source/client/controls/legend-state';
+import { elementOf } from '#source/client/page/dom';
+
+export function startLegendPopup(): void {
+  setOpen(false);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      setOpen(false);
+    }
+  });
+  document.addEventListener('pointerdown', (event) => {
+    const parts = [elementOf('legend-button', HTMLElement), elementOf('legend-place', HTMLElement)];
+    if (!parts.some((part) => isInside(part, event))) {
+      setOpen(false);
+    }
+  });
+}
+
+export function toggleLegend(): void {
+  setOpen(!legendState.current().isOpen);
+}
+
+function setOpen(isOpen: boolean): void {
+  legendState.change({ isOpen });
+}

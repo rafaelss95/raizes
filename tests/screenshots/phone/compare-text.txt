@@ -1,0 +1,13 @@
+accessibility problems:
+
+
+- dialog "Comparar documentos":
+  - heading "Comparar documentos" [level=2]
+  - button "Fechar"
+  - group "O que mostrar":
+    - button "Imagem"
+    - button "Texto" [pressed]
+  - button "Batismo na igreja de Monte Sereno. Trocar documento": Batismo na igreja de Monte Sereno Seu trisavô, 1899
+  - text: Aos dez dias do mez de Janeiro de mil oitocentos e noventa e nove baptizei Nestor filho legitimo de Saul Lago e de Odete Penedo desta freguezia Foram padrinhos Ivo Capim e Quiteria Salgueiro. O Vigario Bento Alvorada Declaro mais que o baptizado nasceu em casa de seus avós
+  - button "Casamento no cartório de Lagoa Mansa. Trocar documento": Casamento no cartório de Lagoa Mansa Cita Heitor Lago e Iracema Pomar, seus bisavós, 1927
+  - text: Receberam-se em matrimonio Heitor Lago de vinte e quatro annos lavrador e Iracema Pomar de vinte annos perante as testemunhas que assignaram

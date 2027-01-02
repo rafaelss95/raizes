@@ -1,0 +1,5 @@
+:where(:has(> [viewBox], > [data-icon])):where([href], [type='button'], [type='submit']) {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--space-6);
+}

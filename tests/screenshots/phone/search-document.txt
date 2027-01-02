@@ -1,0 +1,9 @@
+accessibility problems:
+
+
+- dialog "Buscar pessoa ou documento":
+  - combobox "Buscar pessoa ou documento" [expanded]: clarinete
+  - button "Limpar"
+  - button "Fechar"
+  - listbox "Resultados da busca":
+    - option "Fausto Lago Avô"

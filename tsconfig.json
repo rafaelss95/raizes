@@ -2,6 +2,7 @@
   "compilerOptions": {
     "exactOptionalPropertyTypes": true,
     "forceConsistentCasingInFileNames": true,
+    "jsx": "react-jsx",
     "lib": ["dom", "dom.iterable", "es2024"],
     "module": "esnext",
     "moduleResolution": "bundler",
@@ -15,11 +16,21 @@
       "#source/*": ["./source/*"],
       "#tests/*": ["./tests/*"]
     },
+    "resolveJsonModule": true,
     "skipLibCheck": true,
     "strict": true,
     "target": "es2024",
-    "types": ["node"],
+    "types": ["@testing-library/jest-dom/vitest", "node", "vite/client"],
     "verbatimModuleSyntax": true
   },
-  "include": ["scripts/**/*.ts", "source/**/*.ts", "tests/**/*.ts", "vitest.config.ts"]
+  "include": [
+    "source/**/*.tsx",
+    "tests/**/*.tsx",
+    "playwright.config.ts",
+    "scripts/**/*.ts",
+    "source/**/*.ts",
+    "tests/**/*.ts",
+    "vite.config.ts",
+    "vitest.config.ts"
+  ]
 }

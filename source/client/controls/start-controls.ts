@@ -1,0 +1,61 @@
+import { watchSession } from '#source/client/app/api-client';
+import { startFileLinks } from '#source/client/app/file-links';
+import { registerPageActions } from '#source/client/app/page-actions';
+import { startDrawerSpace } from '#source/client/controls/drawer-space';
+import { updateFiltersBadge } from '#source/client/controls/filters-badge';
+import { startFiltersDrawer } from '#source/client/controls/filters-drawer';
+import { startFullScreen } from '#source/client/controls/full-screen';
+import { startIconTooltips } from '#source/client/controls/icon-tooltips';
+import { startLegendPopup } from '#source/client/controls/legend-popup';
+import { startMenu } from '#source/client/controls/menu';
+import {
+  showHint,
+  showNotice,
+  showSessionEnded,
+  showToast,
+  startMessages,
+} from '#source/client/controls/messages';
+import { startTheme } from '#source/client/controls/theme';
+import { startHeaderSize, startTopSearch } from '#source/client/controls/top-search';
+import { startTreeGestures, startViewResize } from '#source/client/controls/tree-gestures';
+import { measureTextScale } from '#source/client/page/text-scale';
+import { startFitWindows } from '#source/client/windows/fit-windows';
+import { startScrollBlocking } from '#source/client/windows/scroll-blocking';
+import { startScrollLock } from '#source/client/windows/scroll-lock';
+import { startVirtualKeyboard } from '#source/client/windows/virtual-keyboard';
+
+export function startControls(): void {
+  registerControlActions();
+  startFilters();
+  startSurfaces();
+}
+
+function registerControlActions(): void {
+  registerPageActions({ showHint, showNotice, showToast, updateFiltersBadge });
+}
+
+function startFilters(): void {
+  startTheme();
+  measureTextScale();
+  addEventListener('resize', measureTextScale);
+  startViewResize();
+}
+
+function startSurfaces(): void {
+  startFullScreen();
+  startDrawerSpace();
+  startFiltersDrawer();
+  startLegendPopup();
+  startScrollLock();
+  startScrollBlocking();
+  startFitWindows();
+  startTreeGestures();
+  startIconTooltips();
+  startVirtualKeyboard();
+  startTopSearch();
+  startHeaderSize();
+  watchSession(showSessionEnded);
+  startFileLinks();
+  startMessages();
+  startMenu();
+}

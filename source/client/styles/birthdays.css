@@ -1,0 +1,28 @@
+.date-fields {
+  display: grid;
+  gap: var(--space-10);
+  grid-template-columns: 1fr 1fr 1.6fr;
+}
+
+.list-window [data-menu-person],
+.person-panel [data-go-to],
+.reading-pane [data-focus],
+.reading-pane [data-person-row],
+.world [data-id],
+[data-menu-target] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.who {
+  flex: 1;
+  min-width: 0;
+}
+
+.who-detail {
+  color: var(--text-soft);
+  display: block;
+  font-size: var(--font-size-13);
+  line-height: var(--line-height-1-35);
+}

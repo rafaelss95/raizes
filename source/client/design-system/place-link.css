@@ -1,0 +1,74 @@
+.place {
+  align-items: center;
+  color: inherit;
+  display: var(--place-display, inline-flex);
+  gap: var(--space-6);
+  justify-self: start;
+  line-height: var(--line-height-1-45);
+  position: relative;
+  text-decoration: none;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform var(--duration-180) ease;
+}
+}
+
+.place .kind,
+.place-group .kind {
+  color: var(--text-soft);
+}
+
+.place-group {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.place-list {
+  display: grid;
+  gap: var(--space-14);
+  list-style: none;
+  padding: 0 0 0 var(--space-12);
+}
+
+.place-name {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: var(--place-line, 0.0625rem);
+  text-underline-offset: 0.1875rem;
+}
+
+.place-pin {
+  color: var(--accent);
+  flex: none;
+  height: 1.0625rem;
+  pointer-events: none;
+  width: 1.0625rem;
+}
+
+.place::before {
+  content: '';
+  inset: -0.5rem;
+  position: absolute;
+}
+
+.place:active {
+  transform: scale(0.985);
+}
+
+.place:focus-visible {
+  border-radius: var(--radius-4);
+  outline: 0.125rem solid var(--accent);
+  outline-offset: 0.1875rem;
+}
+
+.place:hover {
+  @media (hover: hover) {
+    --place-line: 0.125rem;
+  }
+}
+
+.places {
+  display: grid;
+  gap: var(--space-16);
+  padding-bottom: var(--space-8);
+}

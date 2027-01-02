@@ -1,0 +1,167 @@
+.agent-prompt {
+  background-color: var(--subtle);
+  border-radius: var(--radius-12);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-1-5);
+  overflow-wrap: anywhere;
+  padding: var(--space-14) var(--space-16);
+  white-space: pre-wrap;
+}
+
+.file-choice-input {
+  height: 100%;
+  inset: 0;
+  opacity: 0;
+  position: absolute;
+  width: 100%;
+}
+
+.file-choice:focus-within {
+  outline: 0.125rem solid var(--accent);
+}
+
+.find-step {
+  color: var(--find-step-color, var(--text-soft));
+  display: grid;
+  font-size: var(--font-size-15);
+  gap: var(--space-12);
+  grid-template-columns: 0.875rem 1fr;
+  line-height: var(--line-height-1-4);
+}
+
+.find-step-detail {
+  color: var(--text-soft);
+  display: block;
+  font-size: var(--font-size-13);
+}
+
+.find-step::before {
+  background-color: var(--find-step-fill, transparent);
+  border: 0.125rem solid var(--find-step-border, var(--border));
+  border-radius: 50%;
+  content: '';
+  height: 0.875rem;
+  width: 0.875rem;
+}
+
+.find-steps {
+  display: grid;
+  gap: var(--space-14);
+  list-style: none;
+  padding: 0;
+}
+
+.find-steps [data-done='true'] {
+  --find-step-border: var(--accent);
+  --find-step-color: var(--text);
+  --find-step-fill: var(--accent);
+}
+
+.foot-note > .file-choice {
+  align-items: center;
+  border: 0.0625rem dashed var(--border);
+  border-radius: var(--radius-10);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: row;
+  font-size: var(--font-size-15);
+  gap: var(--space-8);
+  min-height: 2.75rem;
+  overflow-wrap: anywhere;
+  padding: var(--space-8) var(--space-14);
+  position: relative;
+}
+
+.foot-note > .file-choice:active {
+  opacity: 0.7;
+}
+
+.question-count {
+  color: var(--text-soft);
+  font-family: var(--font-system);
+  font-size: var(--font-size-14);
+  font-weight: 400;
+}
+
+.question-fact {
+  border-bottom: 0.0625rem solid var(--border-soft);
+  display: grid;
+  font-size: var(--font-size-15);
+  gap: var(--space-12);
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  line-height: var(--line-height-1-45);
+  padding: var(--space-10) 0;
+}
+
+.question-fact-label {
+  color: var(--text-soft);
+  font-size: var(--font-size-14);
+}
+
+.question-head {
+  align-items: start;
+  display: flex;
+  gap: var(--space-12);
+}
+
+.question-head > .button-icon {
+  height: 2.75rem;
+  width: 2.75rem;
+}
+
+.question-letters {
+  align-items: center;
+  border: 0.0625rem solid var(--color);
+  border-radius: 50%;
+  color: var(--color);
+  display: flex;
+  font-family: var(--font-serif);
+  height: 2.75rem;
+  justify-content: center;
+  width: 2.75rem;
+}
+
+.question-routes,
+.question-texts {
+  display: grid;
+  font-size: var(--font-size-15);
+  gap: var(--space-12);
+  line-height: var(--line-height-1-5);
+  list-style: none;
+  padding: 0;
+}
+
+.question-section-title {
+  background-color: var(--pinned-title);
+  box-shadow: calc(-1 * var(--space-16)) 0 0 var(--pinned-title), var(--space-16) 0 0 var(--pinned-title);
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-size: var(--font-size-20);
+  font-weight: 600;
+  line-height: var(--line-height-1-3);
+  padding: var(--space-6) 0;
+  position: sticky;
+  top: calc(-1 * var(--window-body-top, var(--space-4)) - 0.0625rem);
+  z-index: var(--layer-figure);
+}
+
+.question-text {
+  background-color: var(--subtle);
+  border-radius: var(--radius-10);
+  font-size: var(--font-size-14);
+  padding: var(--space-10) var(--space-12);
+}
+
+.question-title {
+  flex: 1;
+  font-family: var(--font-serif);
+  font-size: var(--font-size-20);
+  line-height: var(--line-height-1-3);
+  padding: var(--space-6) 0;
+  text-wrap: balance;
+}
+
+[data-element='questions-modal'] .suggestion-picture {
+  max-height: 12rem;
+}

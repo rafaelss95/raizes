@@ -1,0 +1,92 @@
+.falling-leaves {
+  display: var(--falling-leaves-display, none);
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+}
+
+.fireflies {
+  display: var(--fireflies-display, none);
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+}
+
+.firefly {
+  --blink: 3s;
+  --drift-a: 0;
+  --drift-b: 0;
+  --drift-c: 0;
+  --drift-d: 0;
+  --flight: 20s;
+  --moment: 0s;
+  --position-x: 0;
+  --position-y: 0;
+  left: var(--position-x);
+  position: absolute;
+  top: var(--position-y);
+  will-change: transform;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: firefly-drift var(--flight) ease-in-out var(--moment) infinite alternate;
+  }
+}
+
+.firefly-light {
+  background-color: transparent;
+  background-image: var(--firefly-glow);
+  border-radius: 50%;
+  display: block;
+  height: 1.125rem;
+  width: 1.125rem;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: firefly-blink var(--blink) ease-in-out var(--moment) infinite alternate;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    opacity: 0.8;
+  }
+}
+
+.night [data-view='canopy'] {
+  --fireflies-display: block;
+}
+
+[data-view='canopy'] {
+  @media (prefers-reduced-motion: no-preference) {
+    --falling-leaves-display: block;
+  }
+}
+
+@keyframes firefly-blink {
+  0%, 30% {
+    opacity: 0.05;
+    transform: scale(0.7);
+  }
+
+  70%, 100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes firefly-drift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  33% {
+    transform: translate3d(var(--drift-a), var(--drift-b), 0);
+  }
+
+  66% {
+    transform: translate3d(var(--drift-c), var(--drift-d), 0);
+  }
+
+  100% {
+    transform: translate3d(var(--drift-b), var(--drift-a), 0);
+  }
+}

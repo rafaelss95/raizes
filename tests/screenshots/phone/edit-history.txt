@@ -1,0 +1,13 @@
+accessibility problems:
+
+
+- dialog "Fausto Lago":
+  - heading "Fausto Lago" [level=2]
+  - text: Só administradores veem
+  - button "Fechar"
+  - group "Partes da edição":
+    - button "Dados"
+    - button "Parente novo"
+    - button "Histórico" [pressed]
+  - text: Nenhuma mudança ainda
+  - paragraph: O que você mudar na árvore pelo site aparece aqui, com o botão para desfazer.

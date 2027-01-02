@@ -1,0 +1,12 @@
+accessibility problems:
+
+
+- dialog "Acervo":
+  - heading "Acervo" [level=2]
+  - button "Fechar"
+  - searchbox "Buscar no acervo": xyz
+  - button "Filtros"
+  - paragraph: 0 itens
+  - button "Limpar filtros"
+  - button "Comparar"
+  - paragraph: Nada encontrado no acervo. Tente outra palavra ou tire o filtro.

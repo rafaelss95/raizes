@@ -1,0 +1,77 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.page-footer {
+  color: var(--text-quiet);
+  margin-inline: auto;
+  max-width: 87.5rem;
+
+  @media (--desktop) {
+    display: block;
+    font-size: var(--font-size-11-5);
+    line-height: var(--line-height-1-35);
+    padding: var(--space-6) var(--space-16) calc(var(--space-6) + env(safe-area-inset-bottom));
+    text-align: start;
+  }
+
+  @media (--phone) {
+    display: none;
+    font-size: var(--font-size-12);
+    padding: 0 var(--space-16) var(--space-20);
+  }
+}
+
+.page-main {
+  margin-inline: auto;
+  max-width: 87.5rem;
+
+  @media (--desktop) {
+    padding: 0 var(--space-12) 0;
+  }
+
+  @media (--phone) {
+    padding: 0 var(--space-8) max(var(--space-16), env(safe-area-inset-bottom));
+  }
+}
+
+.scroll-locked {
+  overflow: hidden;
+
+  @supports (scrollbar-gutter: stable) {
+    scrollbar-gutter: initial;
+  }
+}
+
+.scroll-locked,
+.scroll-locked body {
+  overscroll-behavior: none;
+}
+
+body {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+
+body,
+html {
+  -webkit-text-size-adjust: 100%;
+  background-color: var(--background);
+  color: var(--text);
+  font-family: var(--font-system);
+
+  @media (--desktop) {
+    height: 100dvh;
+  }
+
+  @media (--desktop) and (--fits-tree) {
+    overflow: hidden;
+  }
+}
+
+html {
+  @supports (scrollbar-gutter: stable) {
+    scrollbar-gutter: stable;
+  }
+}

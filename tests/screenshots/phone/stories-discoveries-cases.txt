@@ -1,0 +1,75 @@
+accessibility problems:
+
+
+- dialog "Histórias":
+  - heading "Histórias" [level=2]
+  - button "Fechar"
+  - group "Partes das histórias":
+    - button "Melhores"
+    - button "Ramos"
+    - button "Descobertas" [pressed]
+  - group "Assuntos":
+    - button "Recordes"
+    - button "Casos" [pressed]
+    - button "Trabalho"
+    - button "Enganos"
+  - heading "Quem nasceu fora do Brasil" [level=3]
+  - article:
+    - paragraph: Vila Serena, Portugal
+    - heading "Saul Lago, Odete Penedo, Caio Capim, Gilda Alvorada, Nestor da Serra, Celina da Fonte, Davi do Vale, Elza Cordilheira, Otto Lago e Iracema do Recife" [level=4]
+    - paragraph: Saul Lago e Odete Penedo eram os pais de Nestor Lago Penedo. Caio Capim e Gilda Alvorada eram os pais de Zulmira Capim. Nestor da Serra e Celina da Fonte eram os pais de Saul da Serra. Davi do Vale e Elza Cordilheira eram os pais de Heitor do Vale. Otto Lago e Iracema do Recife eram os pais de Saul Lago.
+    - paragraph: Falta um documento que prove o parentesco de Nestor da Serra, Celina da Fonte, Davi do Vale e Elza Cordilheira com você
+    - text: "Fichas:"
+    - link "Saul Lago":
+      - /url: http://localhost:4620/?person=line32
+    - link "Odete Penedo":
+      - /url: http://localhost:4620/?person=line33
+    - link "Caio Capim":
+      - /url: http://localhost:4620/?person=line34
+    - link "Gilda Alvorada":
+      - /url: http://localhost:4620/?person=line35
+    - link "Nestor da Serra":
+      - /url: http://localhost:4620/?person=line40
+    - link "Celina da Fonte":
+      - /url: http://localhost:4620/?person=line41
+    - link "Davi do Vale":
+      - /url: http://localhost:4620/?person=line56
+    - link "Elza Cordilheira":
+      - /url: http://localhost:4620/?person=line57
+    - link "Otto Lago":
+      - /url: http://localhost:4620/?person=line64
+    - link "Iracema do Recife":
+      - /url: http://localhost:4620/?person=line65
+  - article:
+    - paragraph: Viagem
+    - heading "A caixa que atravessou o mar" [level=4]
+    - paragraph: Saul Lago e Odete Penedo chegaram no vapor Aurora com uma caixa de ferramentas.
+    - button "Lista do vapor Aurora": Ver o documento
+    - text: "Fichas:"
+    - link "Saul Lago":
+      - /url: http://localhost:4620/?person=line32
+    - link "Odete Penedo":
+      - /url: http://localhost:4620/?person=line33
+  - heading "Irmãos e casais" [level=3]
+  - article:
+    - paragraph: Maior diferença de idade em um casal
+    - heading "Fausto Lago e Celina da Serra, 4 anos" [level=4]
+    - paragraph: Quando casaram, em março de 1956, Fausto Lago tinha 27 anos e Celina da Serra, 23 anos.
+    - text: "Fichas:"
+    - link "Fausto Lago":
+      - /url: http://localhost:4620/?person=line4
+    - link "Celina da Serra":
+      - /url: http://localhost:4620/?person=line5
+  - heading "Apelidos" [level=3]
+  - article:
+    - paragraph: Apelido
+    - heading "O Clarinete da estação" [level=4]
+    - paragraph: Fausto Lago era conhecido como Clarinete.
+    - paragraph: A família conta que ele tocava de ouvido.
+    - paragraph: Só a família contou.
+    - link "Ver a ficha":
+      - /url: http://localhost:4620/?person=line4
+  - heading "Crimes e prisões" [level=3]
+  - article:
+    - heading "Até agora, nenhum" [level=4]
+    - paragraph: Nenhum antepassado aparece como autor de um crime nos documentos que lemos.

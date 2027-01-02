@@ -1,0 +1,62 @@
+accessibility problems:
+
+
+- dialog "Histórias":
+  - heading "Histórias" [level=2]
+  - button "Fechar"
+  - group "Partes das histórias":
+    - button "Melhores" [pressed]
+    - button "Ramos"
+    - button "Descobertas"
+  - article:
+    - paragraph: Partilha
+    - heading "Um relógio para cinco" [level=4]
+    - paragraph: O relógio de parede de Otto Campina foi dividido entre cinco herdeiros.
+    - button "Inventário na comarca de Monte Sereno": Ver o documento
+    - link "Ver a ficha":
+      - /url: http://localhost:4620/?person=line22
+  - article:
+    - paragraph: Nascimento mais antigo
+    - heading "Otto Lago, 1812" [level=4]
+    - paragraph: Seu pentavô
+    - paragraph: Vila Serena, Portugal.
+    - link "Ver a ficha":
+      - /url: http://localhost:4620/?person=line64
+  - article:
+    - paragraph: Viagem
+    - heading "A caixa que atravessou o mar" [level=4]
+    - paragraph: Saul Lago e Odete Penedo chegaram no vapor Aurora com uma caixa de ferramentas.
+    - button "Lista do vapor Aurora": Ver o documento
+    - text: "Fichas:"
+    - link "Saul Lago":
+      - /url: http://localhost:4620/?person=line32
+    - link "Odete Penedo":
+      - /url: http://localhost:4620/?person=line33
+  - article:
+    - paragraph: Maior diferença de idade em um casal
+    - heading "Fausto Lago e Celina da Serra, 4 anos" [level=4]
+    - paragraph: Quando casaram, em março de 1956, Fausto Lago tinha 27 anos e Celina da Serra, 23 anos.
+    - text: "Fichas:"
+    - link "Fausto Lago":
+      - /url: http://localhost:4620/?person=line4
+    - link "Celina da Serra":
+      - /url: http://localhost:4620/?person=line5
+  - article:
+    - paragraph: Apelido
+    - heading "O Clarinete da estação" [level=4]
+    - paragraph: Fausto Lago era conhecido como Clarinete.
+    - paragraph: A família conta que ele tocava de ouvido.
+    - paragraph: Só a família contou.
+    - link "Ver a ficha":
+      - /url: http://localhost:4620/?person=line4
+  - article:
+    - paragraph: Lavrador
+    - heading "Heitor Lago" [level=4]
+    - paragraph: Seu bisavô
+    - paragraph: "Fonte: casamento de 1927."
+    - link "Ver a ficha":
+      - /url: http://localhost:4620/?person=line8
+  - article:
+    - paragraph: Nome mais comum na família
+    - heading "Celina, Davi, Elza, Gilda, Iracema, Nestor, Odete, Otto e Saul, 3 pessoas" [level=4]
+    - paragraph: Depois vêm Alma, com 2, e Fausto, com 2.

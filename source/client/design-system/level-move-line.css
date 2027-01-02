@@ -1,0 +1,12 @@
+.level-moved {
+  align-items: center;
+  display: flex;
+  gap: var(--space-8);
+  padding: var(--space-2) 0;
+}
+
+.level-step {
+  color: var(--text-soft);
+  display: block;
+  font-size: var(--font-size-12-5);
+}

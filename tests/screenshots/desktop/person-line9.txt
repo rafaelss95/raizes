@@ -1,0 +1,103 @@
+accessibility problems:
+
+
+- document:
+  - banner:
+    - 'heading "Raízes: Lago, da Serra, Bosque e do Vale" [level=1]':
+      - 'img "Raízes: Lago, da Serra, Bosque e do Vale"'
+    - button "Buscar pessoa ou documento": Buscar pessoa ou documento Ctrl K
+    - button "Filtros, 1 filtro ativo": Filtros 1
+    - button "Notificações, 5 não lidas"
+    - button "Menu"
+  - main:
+    - group "Visualização":
+      - button "Copa" [pressed]
+      - button "Família"
+      - button "Gerações"
+      - button "Leque"
+      - button "Linhas"
+      - button "Mapa"
+      - button "3D"
+    - 'button "Heitor Lago, Bisavô, Origem: São Paulo, Brasil"': HL Bisavô Heitor Lago 1900 – 1980
+    - 'button "Iracema Pomar, Bisavó, Origem: São Paulo, Brasil"': IP Bisavó Iracema Pomar 1899 – 1955
+    - 'button "Fausto Lago, Avô, Origem: São Paulo, Brasil"': FL Avô Fausto Lago 1928 – 1999
+    - 'button "Celina da Serra, Avó, Origem: São Paulo, Brasil"': CS Avó Celina da Serra 1932 – 1991
+    - 'button "Davi Lago, Pai, Origem: Bahia, Brasil"': DL Pai Davi Lago 1959 –
+    - 'button "Elza do Vale, Avó, Origem: São Paulo, Brasil"': EV Avó Elza do Vale 1930 – 2003
+    - 'button "Otto Bosque, Avô, Origem: Bahia, Brasil"': OB Avô Otto Bosque 1931 – 1997
+    - 'button "Gilda Bosque, Mãe, Origem: São Paulo, Brasil"': GB Mãe Gilda Bosque 1958 –
+    - 'button "Alma Lago, Você, Origem: São Paulo, Brasil"': AL Você Alma Lago 1990 –
+    - 'button "Breno Salina, Marido, Origem: São Paulo, Brasil"': BS Marido Breno Salina 1988 –
+    - 'button "Lia Lago Salina, Filha, Origem: São Paulo, Brasil"': LS Filha Lia Salina 2016 –
+    - 'button "Téo Lago Salina, Filho, Origem: Bahia, Brasil"': TS Filho Téo Salina 2019 –
+    - 'button "Casados: Heitor Lago e Iracema Pomar"'
+    - 'button "Casados: Fausto Lago e Celina da Serra"'
+    - 'button "Casados: Davi Lago e Gilda Bosque"'
+    - 'button "Casados: Otto Bosque e Elza do Vale"'
+    - 'button "Casados: Alma Lago e Breno Salina"'
+    - button "Abrir pais de Heitor": Pais
+    - button "Abrir pais de Iracema": Pais
+    - button "Abrir 2 irmãos de Fausto": 2 irmãos
+    - button "Abrir pais de Celina da Serra": Pais
+    - button "Abrir 2 irmãos de Davi": 2 irmãos
+    - button "Abrir pais de Elza do Vale": Pais
+    - button "Abrir pais de Otto": Pais
+    - button "Abrir 1 irmão de Gilda": 1 irmão
+    - button "Abrir 2 irmãos de Alma": 2 irmãos
+    - button "Fechar 2 filhos de Alma" [expanded]: 2 filhos
+    - button "Abrir ramos"
+    - button "Centralizar a árvore"
+    - button "Diminuir zoom": −
+    - button "Aumentar zoom": +
+    - button "Enquadrar a árvore na tela"
+    - button "Tela cheia"
+    - button "Legenda"
+    - complementary "Ficha de Iracema Pomar":
+      - button "Pôr uma foto de Iracema Pomar"
+      - text: Iracema Pomar Bisavó
+      - button "Editar": Só administradores veem
+      - button "Fechar"
+      - 'button "Ver o papel: Casamento no cartório de Lagoa Mansa"':
+        - img "Pedaço do papel com o nome de Iracema Pomar"
+        - text: O nome, escrito à mão em 1927. Ver o papel
+      - text: Parentesco Sua bisavó Confirmado por documento Número
+      - 'button "Ajuda: Número"': "?"
+      - text: 9 Nascimento 10/10/1899,
+      - 'link "Naturalidade: Monte Sereno/SP. Abrir no mapa"':
+        - /url: https://www.google.com/maps/search/?api=1&query=Monte%20Sereno%2C%20SP%2C%20Brasil
+        - text: Monte Sereno/SP
+      - text: Padrinhos
+      - list:
+        - listitem:
+          - button "Nestor Lago Penedo"
+        - listitem:
+          - button "Quitéria Salgueiro"
+          - text: Vizinha da fazenda.
+      - text: Casamento 05/05/1927,
+      - 'link "Casamento: Lagoa Mansa/SP. Abrir no mapa"':
+        - /url: https://www.google.com/maps/search/?api=1&query=Lagoa%20Mansa%2C%20SP%2C%20Brasil
+        - text: Lagoa Mansa/SP
+      - text: Óbito 12/12/1955,
+      - 'link "Óbito: Porto das Conchas/BA. Abrir no mapa"':
+        - /url: https://www.google.com/maps/search/?api=1&query=Porto%20das%20Conchas%2C%20BA%2C%20Brasil
+        - text: Porto das Conchas/BA
+      - text: Pai
+      - button "Davi Pomar"
+      - text: Mãe
+      - button "Celina Alvorada"
+      - text: Marido
+      - button "Heitor Lago"
+      - text: Filhos
+      - 'button "Ajuda: Filhos"': "?"
+      - button "Silvio Lago"
+      - button "Fausto Lago"
+      - button "Odila Lago"
+      - group: Documentos e fontes 1
+      - button "Mais"
+      - button "Ver como Iracema"
+  - contentinfo: Dados atualizados em 18/05/2026, por Alma Lago.
+  - complementary "Você lembra?":
+    - text: Você lembra?
+    - paragraph: Em que ano você e Breno Salina se casaram?
+    - button "Agora não"
+    - button "Responder"

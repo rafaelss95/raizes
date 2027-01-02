@@ -1,0 +1,116 @@
+.note-card {
+  display: grid;
+  gap: var(--note-card-gap, var(--space-6));
+  padding-block: var(--note-card-padding, var(--space-16));
+}
+
+.note-card + .note-card {
+  border-top: 0.0625rem solid var(--border-soft);
+}
+
+.note-card-account,
+.note-card-introduction {
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: var(--font-size-17);
+  line-height: var(--line-height-1-5);
+}
+
+.note-card-introduction {
+  padding-block: var(--space-12) var(--space-4);
+}
+
+.note-card-label,
+.note-card-links-label {
+  color: var(--text-soft);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-1-4);
+}
+
+.note-card-links {
+  display: grid;
+  gap: var(--space-8) var(--space-10);
+  grid-template-columns: auto minmax(0, 1fr);
+  padding-top: var(--space-6);
+}
+
+.note-card-links-label {
+  padding-top: var(--space-6);
+}
+
+.note-card-links-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+
+.note-card-links-list:first-child {
+  grid-column: 1 / -1;
+}
+
+.note-card-section + .note-card-section {
+  padding-top: var(--space-16);
+}
+
+.note-card-section-title {
+  color: var(--text);
+  font: 600 var(--font-size-20)/var(--line-height-1-2) var(--font-serif);
+  padding-top: var(--space-8);
+}
+
+.note-card-text {
+  color: var(--note-card-text-color, var(--text-soft));
+  font-family: var(--note-card-text-font, inherit);
+  font-size: var(--note-card-text-size, var(--font-size-14));
+  line-height: var(--note-card-text-line, var(--line-height-1-4));
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.note-card-title {
+  font: 600 var(--note-card-title-size, var(--font-size-17))/var(--line-height-1-35) var(--font-serif);
+  text-wrap: balance;
+}
+
+.note-card-warning {
+  color: var(--warning-text);
+  font-size: var(--font-size-13);
+  font-weight: 600;
+  line-height: var(--line-height-1-4);
+}
+
+.note-cards {
+  display: grid;
+}
+
+.note-cards .note-card-links .note-card-link {
+  align-items: center;
+  background-color: var(--subtle);
+  border: 0;
+  border-radius: var(--radius-8);
+  color: var(--accent);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: var(--font-size-14);
+  font-weight: 600;
+  line-height: var(--line-height-1-3);
+  min-height: 2rem;
+  overflow-wrap: anywhere;
+  padding: var(--space-4) var(--space-10);
+  text-align: start;
+  text-decoration: none;
+}
+
+.note-cards .note-card-links .note-card-link:active {
+  transform: scale(0.96);
+}
+
+.note-cards[data-look='large'] {
+  --note-card-gap: var(--space-8);
+  --note-card-padding: var(--space-20);
+  --note-card-text-color: var(--text);
+  --note-card-text-font: var(--font-serif);
+  --note-card-text-line: var(--line-height-1-5);
+  --note-card-text-size: var(--font-size-17);
+  --note-card-title-size: var(--font-size-20);
+}

@@ -1,0 +1,9 @@
+accessibility problems:
+
+
+- dialog "Tour":
+  - paragraph: 1 de 3
+  - heading "Você está aqui" [level=2]
+  - paragraph: A árvore começa em você. Arraste para ver o resto da família.
+  - button "Pular"
+  - button "Próximo"

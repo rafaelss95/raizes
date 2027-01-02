@@ -1,0 +1,72 @@
+.avatar:has(> .person-photo),
+.monogram:has(> .person-photo) {
+  position: relative;
+}
+
+.person-photo {
+  background-position: center;
+  background-size: cover;
+  border-radius: 50%;
+  inset: 0;
+  position: absolute;
+}
+
+.photo-choice {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  position: relative;
+}
+
+.photo-choice:active {
+  transform: scale(0.98);
+}
+
+.photo-choice:focus-within {
+  outline: 0.125rem solid var(--accent);
+  outline-offset: 0.125rem;
+}
+
+.photo-file {
+  height: 100%;
+  inset: 0;
+  opacity: 0;
+  position: absolute;
+  width: 100%;
+}
+
+.photo-invitation-hint {
+  color: var(--text-soft);
+  font-size: var(--font-size-13);
+}
+
+.photo-invitation-hint,
+.photo-invitation-title {
+  display: block;
+}
+
+.window-body .photo-invitation {
+  --monogram-font-size: var(--font-size-15);
+  --monogram-size: 2.75rem;
+  background-color: var(--subtle);
+  border: 0;
+  border-radius: var(--radius-12);
+  color: var(--text);
+  flex: none;
+  gap: var(--space-12);
+  justify-content: start;
+  padding: var(--space-12);
+  text-align: start;
+  width: 100%;
+}
+
+.window-body .photo-invitation:active {
+  transform: scale(0.985);
+}
+
+.window-body:has(> .photo-invitation) {
+  align-content: start;
+  display: grid;
+  gap: var(--space-8);
+}

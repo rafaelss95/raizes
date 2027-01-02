@@ -1,0 +1,99 @@
+.loading {
+  align-content: center;
+  color: var(--loading-color, var(--text-soft));
+  display: grid;
+  font-size: var(--font-size-15);
+  gap: var(--space-10);
+  inset: 0;
+  justify-items: center;
+  overflow: hidden;
+  padding: var(--space-16);
+  position: absolute;
+  text-align: center;
+}
+
+.loading-again,
+.loading-failure,
+.loading-retry {
+  display: var(--loading-failure-display, none);
+}
+
+.loading-drawing {
+  max-height: 60%;
+  overflow: visible;
+  width: min(15rem, 62%);
+}
+
+.loading-drawing,
+.loading-leaf,
+.loading-text {
+  display: var(--loading-wait-display, block);
+}
+
+.loading-leaf {
+  fill: var(--loading-leaf);
+  transform: rotate(-24deg);
+  width: 22%;
+}
+
+.loading-retry {
+  fill: none;
+  height: 2.25rem;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  width: 2.25rem;
+}
+
+.loading[data-drawing='paper'] {
+  --loading-color: var(--loading-ink);
+  --thumbnail-shine: var(--loading-shine);
+  background-color: var(--book-paper);
+}
+
+.loading[data-drawing='paper'][data-loading='loading']::after {
+  background-image: linear-gradient(var(--loading-line) 0.125rem, transparent 0.125rem);
+  background-size: 100% 0.75rem;
+  content: '';
+  inset: 12% 14%;
+  mask-image: linear-gradient(#000 22%, transparent 34%, transparent 66%, #000 78%);
+  position: absolute;
+}
+
+.loading[data-loading='failed'] {
+  --loading-failure-display: block;
+  --loading-wait-display: none;
+}
+
+.loading[data-loading='loading'] {
+  --branch-play: running;
+}
+
+.loading[data-loading='loading'] .loading-leaf {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: thumbnail-leaf-sway var(--duration-1200) ease-in-out infinite alternate;
+  }
+}
+
+.loading[data-loading='ready'] {
+  --branch-play: paused;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity var(--duration-420) ease, visibility var(--duration-420);
+  }
+}
+
+.waiting {
+  height: 100%;
+  min-height: 17rem;
+  position: relative;
+  width: 100%;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: picture-wait-enter var(--duration-300) ease var(--duration-220) backwards;
+  }
+}

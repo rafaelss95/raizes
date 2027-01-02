@@ -1,0 +1,22 @@
+accessibility problems:
+
+
+- dialog "Descartar parentesco":
+  - heading "Descartar parentesco" [level=2]
+  - text: Só administradores veem
+  - button "Fechar"
+  - paragraph: Ivo da Serra
+  - text: Qual parentesco?
+  - combobox "Qual parentesco?": O pai e a mãe
+  - paragraph: Saem da árvore 4 pessoas
+  - list:
+    - listitem: Saul da Serra
+    - listitem: Gilda da Fonte
+    - listitem: Nestor da Serra
+    - listitem: Celina da Fonte
+  - text: Por que descartar?
+  - textbox "Por que descartar?":
+    - /placeholder: "Ex.: o batismo traz o nome de outros pais"
+  - paragraph: Nada é apagado. Fica tudo guardado, com o motivo, e dá para desfazer no Histórico.
+  - button "Cancelar"
+  - button "Descartar"

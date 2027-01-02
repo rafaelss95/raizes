@@ -1,0 +1,173 @@
+.canopy.lines .bud {
+  border: 0.09375rem solid var(--accent);
+  font-weight: 600;
+}
+
+.canopy.lines .bud.mini {
+  height: 1.5rem;
+}
+
+.canopy.lines .bud.open-state {
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.canopy.lines .bud:not(.mini) {
+  height: 1.75rem;
+}
+
+.canopy.lines .bud:not(.open-state) {
+  background-color: var(--paper);
+  color: var(--accent);
+}
+
+.point {
+  border: 0;
+  border-radius: var(--radius-12);
+}
+
+.point .avatar {
+  border: var(--point-edge-width) var(--point-line, solid) var(--point-ink, var(--color));
+  font-weight: 600;
+  transition: background-color var(--duration-180) ease, color var(--duration-180) ease;
+}
+
+.point .given-name {
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.point.mini {
+  --avatar-font-size: var(--font-size-12);
+  --avatar-size: 2.375rem;
+  --point-edge-width: 0.1rem;
+  height: 5.375rem;
+  padding: var(--space-1) 0 0;
+  width: 2.8125rem;
+}
+
+.point.mini .given-name {
+  font-size: var(--font-size-10-8);
+  letter-spacing: var(--letter-spacing-tight);
+  line-height: var(--line-height-14-pixels);
+  padding-top: var(--space-3);
+  text-shadow: 0 0 0.125rem var(--paper), 0 0 0.125rem var(--paper), 0 0 0.1875rem var(--paper), 0 0 0.1875rem var(--paper);
+}
+
+.point.mini .surname {
+  font-size: min(var(--font-size-10), calc(var(--font-size-44) / var(--text-width)));
+  line-height: var(--line-height-12-pixels);
+}
+
+.point.mini .years {
+  font-size: var(--font-size-9-4);
+  letter-spacing: var(--letter-spacing-tight);
+  line-height: var(--line-height-12-pixels);
+}
+
+.point.selected .avatar {
+  background-color: var(--color);
+  color: var(--paper);
+}
+
+.point.start-person {
+  --avatar-size: 3.875rem;
+  padding: var(--space-1) var(--space-2) var(--space-4);
+}
+
+.point.unproven[data-level='probable'] {
+  --point-ink: var(--text-faint);
+  --point-line: dotted;
+}
+
+.point.unproven[data-level='very-probable'] {
+  --point-line: dashed;
+}
+
+.point:hover .avatar {
+  @media (hover: hover) {
+    --avatar-tint: color-mix(in srgb, var(--color) 14%, var(--paper));
+  }
+}
+
+.point:not(.mini) {
+  --avatar-font-size: var(--font-size-17);
+  --point-edge-width: 0.125rem;
+}
+
+.point:not(.mini) .given-name {
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-17-pixels);
+  padding-top: var(--space-4);
+}
+
+.point:not(.mini) .surname {
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-15-pixels);
+}
+
+.point:not(.mini) .years {
+  font-size: var(--font-size-11-5);
+  line-height: var(--line-height-15-pixels);
+}
+
+.point:not(.mini, .start-person) {
+  --avatar-size: 3.5rem;
+  padding: var(--space-4) var(--space-2);
+}
+
+.point:not(.selected) .avatar {
+  background-color: var(--avatar-tint, var(--paper));
+  color: var(--color);
+}
+
+.vacancy {
+  align-items: start;
+  background-color: transparent;
+  border: 0;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  position: absolute;
+}
+
+.vacancy-mark {
+  align-items: center;
+  border: 0.09375rem dashed var(--vacancy-ink, var(--text-faint));
+  border-radius: 50%;
+  color: var(--vacancy-ink, var(--text-soft));
+  display: flex;
+  font-weight: 600;
+  justify-content: center;
+  transition: border-color var(--duration-180) ease, color var(--duration-180) ease;
+}
+
+.vacancy.mini {
+  padding: var(--space-1) 0 0;
+}
+
+.vacancy.mini .vacancy-mark {
+  font-size: var(--font-size-13);
+  height: 2.375rem;
+  width: 2.375rem;
+}
+
+.vacancy:active {
+  opacity: 0.8;
+}
+
+.vacancy:hover {
+  @media (hover: hover) {
+    --vacancy-ink: var(--accent);
+  }
+}
+
+.vacancy:not(.mini) {
+  padding: var(--space-4) 0 0;
+}
+
+.vacancy:not(.mini) .vacancy-mark {
+  font-size: var(--font-size-15);
+  height: 3.5rem;
+  width: 3.5rem;
+}

@@ -1,0 +1,13 @@
+accessibility problems:
+
+
+- dialog "Viagem":
+  - heading "Mais de 13 mil quilômetros até você" [level=2]
+  - text: 5 lugares e 7 gerações. Toque em um lugar para ver quem passou por ele.
+  - button "Vila Serena 10"
+  - button "Lagoa Mansa 8"
+  - button "Monte Sereno 7"
+  - button "Porto das Conchas 8"
+  - button "Campo Claro 8"
+  - button "Ver de novo"
+  - button "Fechar"

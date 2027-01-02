@@ -1,0 +1,21 @@
+accessibility problems:
+scrollable-region-focusable: 1
+
+- dialog "Para imprimir":
+  - button "Voltar para as opções"
+  - heading "Para imprimir" [level=2]
+  - button "Fechar"
+  - img "Copa"
+  - button "Ver inteira"
+  - group:
+    - button "Copa 31 pessoas" [pressed]
+    - button "Anéis 41 pessoas"
+    - button "Família toda 52 pessoas"
+  - paragraph: Os antepassados mais próximos, com nomes grandes. Fica bem em um quadro.
+  - group "Tamanho do papel":
+    - button "A3 30 × 42 cm"
+    - button "A2 42 × 59 cm" [pressed]
+    - button "A1 59 × 84 cm"
+  - paragraph: O PDF já vai com 3 mm de sobra para o corte da gráfica.
+  - link "Baixar PDF":
+    - /url: blob:http://localhost:4620/…

@@ -1,0 +1,57 @@
+.filters-badge {
+  align-items: center;
+  background-color: var(--accent);
+  border-radius: var(--radius-9);
+  color: var(--accent-foreground);
+  font-size: var(--font-size-11);
+  height: 1.125rem;
+  justify-content: center;
+  min-width: 1.125rem;
+  padding: 0 var(--space-5);
+}
+
+.filters-badge:not([hidden]) {
+  display: inline-flex;
+}
+
+.filters-button {
+  align-items: center;
+  font-weight: 600;
+  gap: var(--space-6);
+}
+
+.filters-button[aria-expanded='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.page-header .filters-button {
+  align-self: center;
+  flex: none;
+  order: 1;
+
+  @media (--phone) {
+    min-height: 2.125rem;
+  }
+}
+
+.with-filters .page-footer {
+  @media (--desktop) {
+    max-width: none;
+    padding-left: calc(var(--space-16) + var(--filters-width));
+  }
+}
+
+.with-filters .reading-pane {
+  padding-bottom: calc(var(--space-64) + var(--filters-height));
+}
+
+.with-filters .tab-tree {
+  padding-left: var(--filters-width);
+}
+
+.with-filters .tab-tree .views {
+  @media (--desktop) {
+    left: min(0rem, calc((38.75rem - 100%) / 2));
+  }
+}

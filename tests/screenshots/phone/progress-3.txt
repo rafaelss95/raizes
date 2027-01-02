@@ -1,0 +1,64 @@
+accessibility problems:
+
+
+- dialog "Progresso":
+  - heading "Progresso" [level=2]
+  - button "Fechar"
+  - heading "Tudo comprovado até os bisavós" [level=3]
+  - list "Cores das barras":
+    - listitem: Por documento
+    - listitem: Muito provável
+    - listitem: Provável
+    - listitem: Ainda sem nome
+  - list:
+    - listitem: Pais 2 de 2, 100% Pai 1 de 1 Mãe 1 de 1
+    - listitem: Avós 4 de 4, 100% Pai 2 de 2 Mãe 2 de 2
+    - listitem: Bisavós 8 de 8, 100% Pai 4 de 4 Mãe 4 de 4
+    - listitem: Trisavós (3ºs) 12 de 16, 75% Pai 6 de 8 · 2 sem prova Mãe 6 de 8 · 2 sem prova
+    - listitem: Tetravós (4ºs) 4 de 32, 13% Pai 4 de 16 · 2 sem prova Mãe 0 de 16 · 2 sem prova
+    - listitem: Pentavós (5ºs) 2 de 64, 3% Pai 2 de 32 Mãe 0 de 32
+  - paragraph: Comprovado é quem tem documento em cada parentesco do caminho até você. O total conta todos os lugares da geração, mesmo os que ainda não têm nome.
+  - heading "Onde cada linha para" [level=3]
+  - paragraph: Do mais perto para o mais longe. Toque para ver o que falta e onde procurar.
+  - heading "Nos bisavós 2" [level=3]
+  - list:
+    - listitem:
+      - button "Ivo da Serra Bisavô, lado do pai Falta provar que é filho de Saul da Serra e Gilda da Fonte 4 antepassados dependem desta prova"
+    - listitem:
+      - button "Nestor do Vale Bisavô, lado da mãe Falta provar que é filho de Heitor do Vale e Odete do Recife 4 antepassados dependem desta prova"
+  - heading "Nos trisavós 10" [level=3]
+  - list:
+    - listitem:
+      - button "Davi Pomar Trisavô (3º), lado do pai Falta descobrir quem eram os pais"
+    - listitem:
+      - button "Celina Alvorada Trisavó (3ª), lado do pai Falta descobrir quem eram os pais"
+    - listitem:
+      - button "Otto Campina Trisavô (3º), lado do pai Falta descobrir quem eram os pais"
+    - listitem:
+      - button "Elza Salgueiro Trisavó (3ª), lado do pai Falta descobrir quem eram os pais"
+    - listitem:
+      - button "Saul Bosque Trisavô (3º), lado da mãe Falta descobrir quem eram os pais"
+    - listitem:
+      - button "Iracema das Dunas Trisavó (3ª), lado da mãe Falta descobrir quem eram os pais"
+    - listitem:
+      - button "Fausto da Ladeira Trisavô (3º), lado da mãe Falta descobrir quem eram os pais"
+    - listitem:
+      - button "Noêmia Cordilheira Trisavó (3ª), lado da mãe Falta descobrir quem eram os pais"
+    - listitem:
+      - button "Ivo do Outeiro Trisavô (3º), lado da mãe Falta descobrir quem eram os pais"
+    - listitem:
+      - button "Zulmira Pinhal Trisavó (3ª), lado da mãe Falta descobrir quem eram os pais"
+  - heading "Nos tetravós 3" [level=3]
+  - list:
+    - listitem:
+      - button "Odete Penedo Tetravó (4ª), lado do pai Falta descobrir quem eram os pais"
+    - listitem:
+      - button "Caio Capim Tetravô (4º), lado do pai Falta descobrir quem eram os pais"
+    - listitem:
+      - button "Gilda Alvorada Tetravó (4ª), lado do pai Falta descobrir quem eram os pais"
+  - heading "Nos pentavós 2" [level=3]
+  - list:
+    - listitem:
+      - button "Otto Lago Pentavô (5º), lado do pai Falta descobrir quem eram os pais"
+    - listitem:
+      - button "Iracema do Recife Pentavó (5ª), lado do pai Falta descobrir quem eram os pais"

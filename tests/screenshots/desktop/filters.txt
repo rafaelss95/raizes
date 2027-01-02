@@ -1,0 +1,27 @@
+accessibility problems:
+
+
+- dialog "Filtros":
+  - text: Filtros
+  - button "Fechar"
+  - text: Alcance
+  - 'button "Ajuda: Alcance"': "?"
+  - combobox "Alcance": Tronco principal
+  - text: Confirmação
+  - 'button "Ajuda: Confirmação"': "?"
+  - combobox "Confirmação": Confirmados
+  - text: Documentos
+  - combobox "Documentos": Todos
+  - text: Época
+  - combobox "Época": Todos
+  - text: Lugar
+  - combobox "Lugar": Todos
+  - text: Novidade
+  - combobox "Novidade": Todos
+  - text: Ramo
+  - 'button "Ajuda: Ramo"': "?"
+  - combobox "Ramo": Todos
+  - text: Situação
+  - combobox "Situação": Todos
+  - text: Sobrenome
+  - combobox "Sobrenome": Todos

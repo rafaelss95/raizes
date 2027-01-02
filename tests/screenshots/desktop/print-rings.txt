@@ -1,0 +1,21 @@
+accessibility problems:
+
+
+- dialog "Para imprimir":
+  - button "Voltar para as opções"
+  - heading "Para imprimir" [level=2]
+  - button "Fechar"
+  - img "Anéis"
+  - button "Ver de perto"
+  - group:
+    - button "Copa 31 pessoas"
+    - button "Anéis 41 pessoas" [pressed]
+    - button "Família toda 52 pessoas"
+  - paragraph: Os antepassados, em anéis de tronco. Cada anel é uma geração.
+  - group "Tamanho do papel":
+    - button "A3 30 × 42 cm"
+    - button "A2 42 × 59 cm"
+    - button "A1 59 × 84 cm" [pressed]
+  - paragraph: O PDF já vai com 3 mm de sobra para o corte da gráfica.
+  - link "Baixar PDF":
+    - /url: blob:http://localhost:4620/…

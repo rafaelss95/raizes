@@ -1,0 +1,1 @@
+export const EARLY_PRESS_START = `addEventListener('click', ({ target }) => { const root = document.documentElement; const button = target instanceof Element ? target.closest('.page-island button') : null; if (root.dataset.isWatched == null && button != null) { root.dataset.earlyPress = button.dataset.element ?? button.dataset.view; } }, true);`;

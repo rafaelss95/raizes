@@ -1,0 +1,1 @@
+export const ONLINE_WINDOW_IN_MINUTES = 10;

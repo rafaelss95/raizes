@@ -1,0 +1,9 @@
+accessibility problems:
+
+
+- dialog "Tour":
+  - paragraph: 2 de 3
+  - heading "Conheça cada um" [level=2]
+  - paragraph: Toque em uma pessoa para ver as datas, o parentesco e os documentos dela.
+  - button "Pular"
+  - button "Abrir a ficha"

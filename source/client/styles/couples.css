@@ -1,0 +1,121 @@
+.canopy.far:not(.lines) .union-sign:not(.mini) {
+  --kin-reach: -0.375rem;
+  --sign-width: 1.5rem;
+}
+
+.kin-gap {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 5;
+}
+
+.kin-line {
+  fill: none;
+  stroke: var(--kin-ink);
+  stroke-width: 1.8;
+}
+
+.kin-line[data-kin='probable'] {
+  stroke-dasharray: 5 4;
+}
+
+.union-line {
+  fill: none;
+  stroke: var(--union-ink);
+  stroke-width: 2;
+}
+
+.union-line[data-level='probable'] {
+  stroke-dasharray: 2 4;
+}
+
+.union-line[data-level='very-probable'] {
+  stroke-dasharray: 6 4;
+}
+
+.union-line[data-level]:not([data-level='probable']),
+.union-sign[data-level]:not([data-level='probable']) {
+  --union-ink: var(--confirmed-edge);
+}
+
+.union-sign {
+  background-color: transparent;
+  background-image: linear-gradient(var(--paper), var(--paper));
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 72% 100%;
+  border: 0;
+  border-radius: var(--radius-pill);
+  color: var(--sign-ink, var(--union-ink));
+  cursor: pointer;
+  height: calc(var(--sign-width, 1.125rem) / 2);
+  padding: 0;
+  position: absolute;
+  translate: -50% -50%;
+  width: var(--sign-width, 1.125rem);
+}
+
+.union-sign-drawing {
+  display: block;
+  fill: none;
+  height: 100%;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  width: 100%;
+}
+
+.union-sign.between-cards:not([data-kin='none']) .union-sign-drawing {
+  background-color: var(--paper);
+  border-radius: var(--radius-pill);
+  position: relative;
+}
+
+.union-sign.between-cards:not([data-kin='none'])::before {
+  border-block: 0.11rem solid var(--kin-ink);
+  content: '';
+  height: 0.42rem;
+  inset: 50% var(--kin-reach, -0.75rem) auto;
+  position: absolute;
+  translate: 0 -50%;
+}
+
+.union-sign.between-cards[data-kin='probable']::before {
+  border-block-style: dashed;
+}
+
+.union-sign.mini {
+  --sign-width: 0.875rem;
+}
+
+.union-sign::after {
+  content: '';
+  inset: -0.875rem -0.75rem;
+  position: absolute;
+}
+
+.union-sign:active {
+  filter: brightness(0.9);
+}
+
+.union-sign:focus-visible {
+  outline: 0.125rem solid var(--accent);
+}
+
+.union-sign:not([data-kin='none']) {
+  --sign-ink: var(--kin-ink);
+}
+
+.union-word {
+  background-color: var(--paper);
+  border-radius: var(--radius-4);
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: var(--font-size-9-4);
+  left: 50%;
+  line-height: var(--line-height-1);
+  padding: var(--space-2) var(--space-3);
+  position: absolute;
+  top: calc(100% + 0.0625rem);
+  translate: -50% 0;
+  white-space: nowrap;
+}

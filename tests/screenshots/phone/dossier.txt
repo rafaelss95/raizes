@@ -1,0 +1,22 @@
+accessibility problems:
+
+
+- dialog "Baixar dossiê":
+  - heading "Baixar dossiê" [level=2]
+  - button "Fechar"
+  - text: De quem
+  - combobox "De quem": Alma Lago
+  - text: O que entra
+  - radiogroup "O que entra":
+    - radio "Só Alma 1 pessoa, 1 documento" [checked]
+    - text: Só Alma 1 pessoa, 1 documento
+    - radio "Alma e os antepassados 41 pessoas, 8 documentos"
+    - text: Alma e os antepassados 41 pessoas, 8 documentos
+  - heading "Dossiê em PDF" [level=3]
+  - paragraph: Ficha, parentescos com a prova de cada um e documentos com transcrição.
+  - status
+  - button "Criar PDF"
+  - heading "Imagens em ZIP" [level=3]
+  - paragraph: As imagens dos documentos, do jeito que estão no acervo, e uma lista com a origem de cada uma.
+  - status
+  - button "Criar ZIP"

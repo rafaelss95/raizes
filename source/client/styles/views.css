@@ -1,0 +1,89 @@
+.view-button {
+  align-items: center;
+  background-color: var(--view-fill, transparent);
+  border: 0;
+  border-radius: var(--radius-9);
+  color: var(--view-ink, var(--text-soft));
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  font-size: min(var(--font-size-12-5), 3.7vw);
+  gap: var(--space-3);
+  justify-content: center;
+  line-height: var(--line-height-15-pixels);
+  min-height: 3.125rem;
+  padding: var(--space-4) var(--space-2);
+  position: relative;
+  transition: background-color var(--duration-200) ease, box-shadow var(--duration-200) ease, color var(--duration-200) ease;
+}
+
+.view-button:active {
+  --view-icon-move: scale(0.88);
+}
+
+.view-button:focus-visible {
+  outline: 0.125rem solid var(--accent);
+  outline-offset: 0.0625rem;
+}
+
+.view-button:hover:not([aria-pressed='true']) {
+  @media (hover: hover) {
+    --view-fill: color-mix(in srgb, var(--surface) 55%, transparent);
+    --view-ink: var(--text);
+  }
+}
+
+.view-button:not([aria-pressed='true']) {
+  font-weight: 500;
+}
+
+.view-button[aria-pressed='true'] {
+  --view-ink: var(--accent);
+  font-weight: 700;
+}
+
+.view-button[aria-pressed='true']:not(:active) {
+  --view-icon-move: translateY(-0.0625rem) scale(1.12);
+}
+
+.view-icon {
+  transform: var(--view-icon-move, none);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform var(--duration-420) var(--ease-spring);
+  }
+}
+
+.views {
+  background-color: var(--subtle);
+  border: 0;
+  border-radius: var(--radius-12);
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(7, auto);
+  margin-inline: auto;
+  min-width: 0;
+  padding: var(--space-3);
+  position: relative;
+
+  @media (--desktop) {
+    max-width: 38.75rem;
+  }
+}
+
+.views::before {
+  background-color: var(--view-marker);
+  border-radius: var(--radius-9);
+  box-shadow: 0 0.0625rem 0.25rem var(--black-16);
+  content: '';
+  height: var(--marker-height, 0);
+  left: 0;
+  position: absolute;
+  top: 0;
+  transform: translate(var(--marker-left, 0), var(--marker-top, 0));
+  width: var(--marker-width, 0);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform var(--duration-460) var(--ease-soft-spring), width var(--duration-460) var(--ease-soft-spring);
+  }
+}

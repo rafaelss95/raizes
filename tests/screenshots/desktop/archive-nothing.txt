@@ -1,0 +1,25 @@
+accessibility problems:
+
+
+- dialog "Acervo":
+  - heading "Acervo" [level=2]
+  - button "Fechar"
+  - searchbox "Buscar no acervo": xyz
+  - text: Certeza
+  - combobox "Certeza": Todos
+  - text: Época
+  - combobox "Época": Todos
+  - text: Imagem
+  - combobox "Imagem": Todos
+  - text: Novidade
+  - combobox "Novidade": Todos
+  - text: Pessoa
+  - combobox "Pessoa": Todos
+  - text: Ramo
+  - combobox "Ramo": Todos
+  - text: Tipo
+  - combobox "Tipo": Todos
+  - paragraph: 0 itens
+  - button "Limpar filtros"
+  - button "Comparar"
+  - paragraph: Nada encontrado no acervo. Tente outra palavra ou tire o filtro.

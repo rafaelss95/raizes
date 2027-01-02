@@ -1,0 +1,102 @@
+accessibility problems:
+
+
+- dialog "Sobre":
+  - heading "Sobre" [level=2]
+  - button "Fechar"
+  - group "Assuntos":
+    - button "Níveis de certeza"
+    - button "Outros sites" [pressed]
+  - paragraph: O FamilySearch e o MyHeritage são ótimos para procurar. O Raízes serve para entender o que já foi achado.
+  - heading "Lado a lado" [level=3]
+  - list:
+    - listitem: Sim
+    - listitem: Em parte
+    - listitem: Não
+  - table "Lado a lado":
+    - rowgroup:
+      - row "Assunto Raízes FamilySearch MyHeritage":
+        - columnheader "Assunto"
+        - columnheader "Raízes"
+        - columnheader "FamilySearch"
+        - columnheader "MyHeritage"
+    - rowgroup:
+      - row "Certeza do parentesco Sim Em parte Em parte":
+        - rowheader "Certeza do parentesco"
+        - cell "Sim"
+        - cell "Em parte"
+        - cell "Em parte"
+      - row "Documentos já lidos Sim Em parte Em parte":
+        - rowheader "Documentos já lidos"
+        - cell "Sim"
+        - cell "Em parte"
+        - cell "Em parte"
+      - row "Histórias da família Sim Em parte Em parte":
+        - rowheader "Histórias da família"
+        - cell "Sim"
+        - cell "Em parte"
+        - cell "Em parte"
+      - row "Só por convite Sim Não Em parte":
+        - rowheader "Só por convite"
+        - cell "Sim"
+        - cell "Não"
+        - cell "Em parte"
+      - row "Grátis Sim Sim Em parte":
+        - rowheader "Grátis"
+        - cell "Sim"
+        - cell "Sim"
+        - cell "Em parte"
+      - row "Bilhões de registros Não Sim Sim":
+        - rowheader "Bilhões de registros"
+        - cell "Não"
+        - cell "Sim"
+        - cell "Sim"
+      - row "Pistas automáticas Não Sim Sim":
+        - rowheader "Pistas automáticas"
+        - cell "Não"
+        - cell "Sim"
+        - cell "Sim"
+      - row "Teste de DNA Não Não Sim":
+        - rowheader "Teste de DNA"
+        - cell "Não"
+        - cell "Não"
+        - cell "Sim"
+      - row "Criar a sua árvore Não Sim Sim":
+        - rowheader "Criar a sua árvore"
+        - cell "Não"
+        - cell "Sim"
+        - cell "Sim"
+  - heading "O que quer dizer \"em parte\"" [level=3]
+  - article:
+    - heading "Certeza do parentesco" [level=4]
+    - paragraph: No FamilySearch, quem muda a árvore escreve o motivo. No MyHeritage, cada fonte pode ter uma nota.
+  - article:
+    - heading "Documentos já lidos" [level=4]
+    - paragraph: "Nos dois, o computador lê os papéis: no FamilySearch, para a busca, e no MyHeritage, quando você pede. Aqui a leitura já está pronta, também em português de hoje."
+  - article:
+    - heading "Histórias da família" [level=4]
+    - paragraph: O FamilySearch guarda fotos e relatos que as pessoas enviam. O MyHeritage monta um livro automático. Aqui elas são escritas com os documentos.
+  - article:
+    - heading "Só por convite" [level=4]
+    - paragraph: No MyHeritage, o dono da árvore decide quem vê.
+  - article:
+    - heading "Grátis" [level=4]
+    - paragraph: O MyHeritage é grátis até 250 pessoas na árvore.
+  - heading "Qual usar" [level=3]
+  - article:
+    - heading "Raízes" [level=4]
+    - paragraph: Para conhecer esta família, ler os papéis e saber o quanto cada parentesco é certo. A família sugere mudanças, e alguém aprova.
+  - article:
+    - heading "FamilySearch" [level=4]
+    - paragraph: Para procurar de graça entre mais de 13 bilhões de nomes. A árvore é uma só para o mundo todo, e qualquer usuário pode mudar. Vários documentos daqui vieram de lá.
+  - article:
+    - heading "MyHeritage" [level=4]
+    - paragraph: Para montar a sua árvore e fazer o teste de DNA, que é pago. Tem mais de 40 bilhões de registros, parte deles paga.
+  - paragraph: Conferido nos sites oficiais em 02/01/2027. Eles podem ter mudado depois.
+  - list:
+    - listitem:
+      - link "FamilySearch":
+        - /url: https://www.familysearch.org/en/about/is-it-really-free/
+    - listitem:
+      - link "MyHeritage":
+        - /url: https://www.myheritage.com/help/en/articles/12852341-is-myheritage-free

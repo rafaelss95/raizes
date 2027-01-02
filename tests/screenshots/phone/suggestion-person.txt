@@ -1,0 +1,106 @@
+accessibility problems:
+
+
+- dialog "Sugerir informação":
+  - heading "Sugerir informação" [level=2]
+  - button "Fechar"
+  - paragraph: Conte o que você lembra. A sugestão vai para revisão antes de entrar na árvore.
+  - text: Seu nome
+  - combobox "Seu nome": Alma Lago
+  - text: Sobre quem é
+  - combobox "Sobre quem é" [expanded]: Alguém novo ou a família toda
+  - dialog "Sobre quem é":
+    - combobox "Buscar pessoa na lista" [expanded]
+    - status
+    - listbox:
+      - option "Alguém novo ou a família toda" [selected]
+      - option "Alma Lago Você"
+      - option "Alma do Outeiro Bisavó"
+      - option "Breno Salina Marido"
+      - option "Caio Bosque Bisavô"
+      - option "Caio Capim Tetravô (4º)"
+      - option "Celina Alvorada Trisavó (3ª)"
+      - option "Celina da Fonte Tetravó (4ª)"
+      - option "Celina da Serra Avó"
+      - option "Clara Lago Tia"
+      - option "Clóvis Lago Tio"
+      - option "Davi do Vale Tetravô (4º)"
+      - option "Davi Lago Pai"
+      - option "Davi Pomar Trisavô (3º)"
+      - option "Dora Lago Irmã"
+      - option "Elza Cordilheira Tetravó (4ª)"
+      - option "Elza do Vale Avó"
+      - option "Elza Salgueiro Trisavó (3ª)"
+      - option "Fausto da Ladeira Trisavô (3º)"
+      - option "Fausto Lago Avô"
+      - option "Gilda Alvorada Tetravó (4ª)"
+      - option "Gilda Bosque Mãe"
+      - option "Gilda da Fonte Trisavó (3ª)"
+      - option "Heitor do Vale Trisavô (3º)"
+      - option "Heitor Lago Bisavô"
+      - option "Iracema das Dunas Trisavó (3ª)"
+      - option "Iracema do Recife Pentavó (5ª)"
+      - option "Iracema Pomar Bisavó"
+      - option "Iris Bosque Prima"
+      - option "Ivo da Serra Bisavô"
+      - option "Ivo do Outeiro Trisavô (3º)"
+      - option "Jonas Pinhal Companheiro da tia Clara"
+      - option "Levi do Vale Bosque Tio"
+      - option "Lia Lago Salina Filha"
+      - option "Maia Lago Sobrinha"
+      - option "Nara Pinhal Prima"
+      - option "Nestor da Serra Tetravô (4º)"
+      - option "Nestor do Vale Bisavô"
+      - option "Nestor Lago Penedo Trisavô (3º)"
+      - option "Noêmia Campina Bisavó"
+  - text: O que você quer acrescentar ou corrigir?
+  - textbox "O que você quer acrescentar ou corrigir?":
+    - /placeholder: Nomes completos, datas aproximadas, cidades, filhos, histórias...
+  - button "Anexar arquivo"
+  - text: Foto ou PDF, até 5 arquivos de 10 MB cada.
+  - button "Cancelar"
+  - button "Enviar"
+- dialog "Sobre quem é":
+  - combobox "Buscar pessoa na lista" [expanded]
+  - status
+  - listbox:
+    - option "Alguém novo ou a família toda" [selected]
+    - option "Alma Lago Você"
+    - option "Alma do Outeiro Bisavó"
+    - option "Breno Salina Marido"
+    - option "Caio Bosque Bisavô"
+    - option "Caio Capim Tetravô (4º)"
+    - option "Celina Alvorada Trisavó (3ª)"
+    - option "Celina da Fonte Tetravó (4ª)"
+    - option "Celina da Serra Avó"
+    - option "Clara Lago Tia"
+    - option "Clóvis Lago Tio"
+    - option "Davi do Vale Tetravô (4º)"
+    - option "Davi Lago Pai"
+    - option "Davi Pomar Trisavô (3º)"
+    - option "Dora Lago Irmã"
+    - option "Elza Cordilheira Tetravó (4ª)"
+    - option "Elza do Vale Avó"
+    - option "Elza Salgueiro Trisavó (3ª)"
+    - option "Fausto da Ladeira Trisavô (3º)"
+    - option "Fausto Lago Avô"
+    - option "Gilda Alvorada Tetravó (4ª)"
+    - option "Gilda Bosque Mãe"
+    - option "Gilda da Fonte Trisavó (3ª)"
+    - option "Heitor do Vale Trisavô (3º)"
+    - option "Heitor Lago Bisavô"
+    - option "Iracema das Dunas Trisavó (3ª)"
+    - option "Iracema do Recife Pentavó (5ª)"
+    - option "Iracema Pomar Bisavó"
+    - option "Iris Bosque Prima"
+    - option "Ivo da Serra Bisavô"
+    - option "Ivo do Outeiro Trisavô (3º)"
+    - option "Jonas Pinhal Companheiro da tia Clara"
+    - option "Levi do Vale Bosque Tio"
+    - option "Lia Lago Salina Filha"
+    - option "Maia Lago Sobrinha"
+    - option "Nara Pinhal Prima"
+    - option "Nestor da Serra Tetravô (4º)"
+    - option "Nestor do Vale Bisavô"
+    - option "Nestor Lago Penedo Trisavô (3º)"
+    - option "Noêmia Campina Bisavó"

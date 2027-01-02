@@ -1,0 +1,51 @@
+accessibility problems:
+
+
+- dialog "Dúvidas":
+  - button "Dúvidas"
+  - button "Fechar"
+  - heading "Que documento prova que Ivo da Serra é filho de Saul da Serra e Gilda da Fonte?" [level=3]
+  - button "Copiar prompt para o agente"
+  - paragraph: "Falta: prova da ligação com os pais"
+  - heading "O que já se sabe" [level=3]
+  - term: Nascimento
+  - definition: 11/11/1903, Porto das Conchas/BA
+  - term: Casamento
+  - definition: 06/06/1927, Monte Sereno/SP
+  - term: Falecimento
+  - definition: 13/01/1966, Campo Claro/SP
+  - term: Pais
+  - definition: Saul da Serra e Gilda da Fonte
+  - term: Casamento com
+  - definition: Noêmia Campina
+  - term: Filhos
+  - definition: Celina da Serra
+  - heading "Hipóteses" [level=3]
+  - button "Onde foi o batismo?"
+  - text: A conferir
+  - paragraph: O assento de batismo ainda não foi achado.
+  - paragraph: Pista ainda não está na árvore. A conferir já está, mas falta ver o documento.
+  - heading "O que se espera" [level=3]
+  - list:
+    - listitem:
+      - 'button "Arquivo da comarca de Monte Sereno há 30 dias Assento de batismo Agora: Esperar a resposta até junho."'
+  - heading "Onde já se procurou" [level=3]
+  - list:
+    - listitem: Nada Nada Nada no livro de 1901.
+  - heading "Onde procurar" [level=3]
+  - paragraph: Ainda sem pista. Falta saber um lugar ou uma época para começar a busca.
+  - heading "Notas" [level=3]
+  - list:
+    - listitem: Os pais vieram de uma lista que só traz o primeiro nome do filho.
+  - text: Só administradores veem
+  - heading "Você enviou" [level=3]
+  - list:
+    - listitem: Guardado
+    - listitem: Na árvore Depois de conferido, na próxima publicação
+  - list:
+    - listitem:
+      - time: 18/05/2026, 09:00
+      - paragraph: Vi no livro de 1901.
+  - heading "Prompt para o agente" [level=3]
+  - paragraph: "Você é um pesquisador de genealogia. Objetivo: responder a esta pergunta com documentos. Que documento prova que Ivo da Serra é filho de Saul da Serra e Gilda da Fonte? O que falta na árvore: - prova da ligação com os pais O que já se sabe: - Nascimento: 11/11/1903, Porto das Conchas/BA - Casamento: 06/06/1927, Monte Sereno/SP - Falecimento: 13/01/1966, Campo Claro/SP - Pais: Saul da Serra e Gilda da Fonte - Casamento com: Noêmia Campina - Filhos: Celina da Serra Hipóteses em aberto, ainda sem prova: - [A conferir] Onde foi o batismo? O assento de batismo ainda não foi achado. Notas da pesquisa: - Os pais vieram de uma lista que só traz o primeiro nome do filho. Nomes e grafias para testar, um grupo por pessoa. Teste também as trocas da época (s e z, i e y, f e ph, letra dobrada) e o nome sem sobrenome: - Ivo da Serra, Ivo Serra - Saul da Serra, Saul Serra - Gilda da Fonte, Gilda Fonte - Noêmia Campina, Noemia Campina, Noemia Campinna - Celina da Serra, Celina Serra, Celinna da Serra Traga de volta, para cada registro: - a imagem e o link direto - a fonte exata: acervo, livro, folha, número do termo e data - o texto copiado como está no original, com [?] no que não der para ler - o que ele prova, o que só sugere e o que continua em aberto - se não achar, quais livros e anos você olhou Regras: - não invente nomes, datas, lugares nem fontes - separe fato provado, pista forte e hipótese - se houver duas pessoas com o mesmo nome, mostre as duas - árvore de outra pessoa na internet é pista, não prova - só consulte: não altere nada no FamilySearch, não fale com ninguém e não peça certidões - não contorne login, captcha ou limite de acesso: se aparecer bloqueio, pare e diga onde parou - de quem pode estar vivo, copie só o necessário para achar o registro"
+  - button "Enviar mais"

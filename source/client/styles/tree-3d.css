@@ -1,0 +1,19 @@
+.tree-3d {
+  background-color: var(--night);
+  border-radius: var(--radius-12);
+  color: var(--cream);
+  font-family: var(--font-serif);
+  height: var(--stage-height);
+  min-height: 26rem;
+  overflow: hidden;
+  position: relative;
+}
+
+.tree-3d:focus-visible {
+  outline: 0.125rem solid var(--accent);
+  outline-offset: 0.125rem;
+}
+
+.tree-3d[hidden] {
+  display: none;
+}

@@ -1,0 +1,304 @@
+.avatar {
+  align-items: center;
+  border-radius: 50%;
+  display: flex;
+  flex: none;
+  font-size: var(--avatar-font-size);
+  height: var(--avatar-size);
+  justify-content: center;
+  width: var(--avatar-size);
+}
+
+.bud {
+  align-items: center;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  font-size: var(--font-size-12);
+  gap: var(--space-4);
+  position: absolute;
+  transition: background-color var(--duration-180) ease, box-shadow var(--duration-180) ease, color var(--duration-180) ease;
+  translate: -50% -50%;
+  white-space: nowrap;
+}
+
+.bud-sign {
+  font-size: var(--font-size-15);
+  line-height: var(--line-height-1);
+}
+
+.bud.mini {
+  justify-content: center;
+  padding: 0;
+  width: 1.5rem;
+}
+
+.bud::before {
+  content: '';
+  inset: -0.5rem -0.125rem;
+  position: absolute;
+}
+
+.bud:active {
+  transform: scale(0.96);
+}
+
+.bud:focus-visible {
+  box-shadow: 0 0 0 0.1875rem color-mix(in srgb, var(--accent) 35%, transparent);
+  outline: 0;
+}
+
+.bud:has(.flower):not(.mini) {
+  padding: 0 var(--space-8) 0 var(--space-7);
+}
+
+.bud:hover {
+  @media (hover: hover) {
+    --bud-halo: 0 0 0 0.1875rem color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+}
+
+.bud:not(.mini, :has(.flower)) {
+  padding: 0 var(--space-9) 0 var(--space-7);
+}
+
+.bud:not(:focus-visible) {
+  box-shadow: var(--bud-halo, none);
+}
+
+.canopy .leaves {
+  transition: opacity var(--duration-220) ease;
+}
+
+.canopy .limb {
+  transition: fill var(--duration-180) ease, opacity var(--duration-180) ease;
+}
+
+.canopy.far .bud,
+.canopy.far .kinship,
+.canopy.far .years {
+  display: none;
+}
+
+.canopy.far .plaque {
+  --avatar-font-size: var(--font-size-21);
+  --avatar-size: 3.125rem;
+}
+
+.canopy.far .plaque .given-name {
+  font-size: min(var(--font-size-18), calc(var(--font-size-72) / var(--two-line-width)));
+  line-height: var(--line-height-1-1);
+  padding-top: var(--space-6);
+}
+
+.canopy.far .plaque .surname {
+  font-size: min(var(--font-size-16), calc(var(--font-size-70) / var(--text-width)));
+  line-height: var(--line-height-1-2);
+}
+
+.canopy:has(.card.selected) .leaves {
+  opacity: 0.35;
+}
+
+.canopy:not(.far) .bud {
+  display: inline-flex;
+}
+
+.canopy:not(.far) .plaque {
+  --avatar-font-size: var(--font-size-15);
+  --avatar-size: 2.5rem;
+}
+
+.canopy:not(.far) .plaque .given-name {
+  font-size: min(var(--font-size-13-5), calc(var(--font-size-74) / var(--text-width)));
+  line-height: var(--line-height-15-pixels);
+}
+
+.canopy:not(.far) .plaque .surname {
+  font-size: min(var(--font-size-12), calc(var(--font-size-78) / var(--text-width)));
+  line-height: var(--line-height-14-pixels);
+}
+
+.canopy:not(.far) .years {
+  display: flex;
+}
+
+.canopy:not(.lines) .bud {
+  border: 0.0625rem solid;
+  font-weight: 500;
+  height: 1.625rem;
+}
+
+.canopy:not(.lines) .bud.open-state {
+  background-color: var(--text);
+  border-color: var(--text);
+  color: var(--paper);
+}
+
+.canopy:not(.lines) .bud:not(.open-state) {
+  background-color: var(--paper);
+  border-color: var(--text-soft);
+  color: var(--text);
+}
+
+.card {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  text-align: center;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity var(--duration-220) ease, box-shadow var(--duration-200) ease, border-color var(--duration-200) ease, transform var(--duration-200) var(--ease-smooth);
+  }
+}
+
+.card.dimmed {
+  opacity: 0.45;
+}
+
+.card.on-the-way {
+  color: var(--text-quiet);
+}
+
+.card.on-the-way:not(.mini)::after {
+  background-color: var(--surface);
+  border-radius: inherit;
+  content: '';
+  inset: 0;
+  opacity: 0.6;
+  position: absolute;
+}
+
+.card:active {
+  transform: scale(0.98);
+}
+
+.card:not(.mini) {
+  height: 8.625rem;
+  width: 5.375rem;
+}
+
+.card:not(.mini) .given-name,
+.card:not(.mini) .surname {
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.cross-icon {
+  display: inline-block;
+  height: 0.52lh;
+  vertical-align: baseline;
+  width: 0.35lh;
+}
+
+.fact-dot {
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+  height: var(--fact-dot-size);
+  width: var(--fact-dot-size);
+}
+
+.fact-dot.mixed {
+  background-image: linear-gradient(90deg, var(--success) 50%, var(--text-faint) 50%);
+}
+
+.given-name {
+  --text-width: 1;
+  --two-line-width: 1;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  display: -webkit-box;
+}
+
+.missing-surname {
+  color: var(--text-soft);
+  flex: auto;
+  font-size: var(--font-size-10-2);
+  font-style: italic;
+  line-height: var(--line-height-1-2);
+  padding-top: var(--space-2);
+  text-wrap: balance;
+}
+
+.plaque {
+  background-color: var(--level-fill, var(--plaque));
+  border: var(--level-line, 0.0625rem solid) var(--plaque-hover-edge, var(--plaque-edge, var(--level-edge, var(--plaque-border))));
+  border-radius: var(--radius-4);
+  box-shadow: var(--plaque-ring, var(--plaque-hover-ring, var(--plaque-frame, none)));
+  padding: var(--space-8) var(--space-4) var(--space-6);
+}
+
+.plaque .avatar {
+  border: 0.0625rem solid var(--monogram, var(--text-soft));
+  color: var(--monogram, var(--text-soft));
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: var(--letter-spacing-wide);
+}
+
+.plaque .given-name {
+  color: var(--level-ink, inherit);
+  font-family: var(--font-serif);
+  font-weight: 600;
+}
+
+.plaque .kinship {
+  --text-width: 1;
+  color: var(--text-soft);
+  font-family: var(--font-serif);
+  font-size: min(var(--font-size-11-5), calc(var(--font-size-75) / var(--text-width)));
+  font-style: italic;
+  line-height: var(--line-height-14-pixels);
+  max-width: 100%;
+  overflow: hidden;
+  padding-top: var(--space-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plaque .surname {
+  flex: auto;
+  font-family: var(--font-serif);
+}
+
+.plaque .years {
+  --fact-dot-size: 0.375rem;
+  --text-width: 1;
+  font-size: min(var(--font-size-10-2), calc(var(--font-size-63) / var(--text-width)));
+  gap: var(--space-3);
+  letter-spacing: var(--letter-spacing-tighter);
+  line-height: var(--line-height-14-pixels);
+}
+
+.plaque.start-person {
+  --plaque-edge: var(--text);
+  --plaque-frame: inset 0 0 0 0.125rem var(--plaque), inset 0 0 0 0.1875rem var(--plaque-border);
+}
+
+.plaque[data-family-side='father'] {
+  --monogram: var(--monogram-father);
+}
+
+.plaque[data-family-side='mother'] {
+  --monogram: var(--monogram-mother);
+}
+
+.surname {
+  --text-width: 1;
+  color: var(--text-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.years {
+  align-items: center;
+  color: var(--text-soft);
+  white-space: pre;
+}
+
+[data-view='canopy'] .viewport {
+  background-color: var(--paper);
+  background-image: none;
+}

@@ -1,0 +1,67 @@
+.full-screen .legend-button,
+.full-screen .minimap,
+.full-screen .reading-full-screen,
+.full-screen .zoom-controls {
+  translate: 0 calc(-1 * env(safe-area-inset-bottom));
+}
+
+.full-screen .page-main {
+  max-width: none;
+  padding: 0;
+}
+
+.full-screen .tab-tree .reading-pane,
+.full-screen .tab-tree .tree-3d,
+.full-screen .tab-tree .viewport {
+  border: 0;
+  border-radius: 0;
+  height: 100dvh;
+}
+
+.full-screen .views,
+.full-screen .page-footer,
+.full-screen .page-header {
+  display: none;
+}
+
+.full-screen [data-full-screen] .enter-icon,
+:not(.full-screen):root [data-full-screen] .leave-icon {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+.full-screen body {
+  padding: 0;
+}
+
+.full-screen-icon {
+  grid-area: 1 / 1;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity var(--duration-220) ease, transform var(--duration-320) var(--ease-smooth);
+  }
+}
+
+.reading-full-screen {
+  background-color: var(--surface);
+  bottom: var(--full-screen-bottom, 0.625rem);
+  box-shadow: 0 0.0625rem 0.25rem var(--black-12);
+  position: absolute;
+  right: 0.625rem;
+  top: var(--full-screen-top, auto);
+  z-index: var(--layer-reading-full-screen);
+}
+
+.stage:has(.reading-pane[hidden]):not(:has(.tree-3d:not([hidden]))) .reading-full-screen {
+  display: none;
+}
+
+[data-full-screen] {
+  display: inline-grid;
+  place-items: center;
+}
+
+[data-view='3d'] .reading-full-screen {
+  --full-screen-bottom: auto;
+  --full-screen-top: 0.625rem;
+}

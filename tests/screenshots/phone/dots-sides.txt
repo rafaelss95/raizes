@@ -1,0 +1,10 @@
+accessibility problems:
+
+
+- dialog "A família em pontos":
+  - region "A família em pontos":
+    - heading "Dois lados, uma família" [level=3]
+    - paragraph: As cores mostram de que lado cada um é seu parente.
+  - button "Voltar"
+  - button "Continuar"
+  - button "Fechar"

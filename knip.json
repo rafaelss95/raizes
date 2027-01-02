@@ -1,7 +1,8 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["scripts/*.ts", "source/infrastructure/worker.ts"],
+  "entry": ["scripts/*.ts", "source/infrastructure/worker.ts", "tests/screens/screen-server.ts"],
+  "ignoreDependencies": ["@expo-google-fonts/.+"],
   "ignoreIssues": { "source/infrastructure/worker.ts": ["exports"] },
   "includeEntryExports": true,
-  "project": ["scripts/**/*.ts", "source/**/*.ts", "tests/**/*.ts"]
+  "project": ["scripts/**/*.ts", "source/**/*.{ts,tsx}", "tests/**/*.{ts,tsx}"]
 }

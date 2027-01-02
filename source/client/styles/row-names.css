@@ -1,0 +1,8 @@
+.document-name,
+.who-name {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: var(--font-size-16);
+  font-weight: 600;
+  line-height: var(--line-height-1-25);
+}

@@ -1,0 +1,79 @@
+.level-intro {
+  color: var(--text-soft);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-1-45);
+}
+
+.level-item {
+  border-top: 0.0625rem solid var(--border-soft);
+  column-gap: var(--space-14);
+  display: grid;
+  grid-template-columns: 2.25rem 1fr;
+  padding: var(--space-10) 0;
+}
+
+.level-item .level-line {
+  --line-width: 2.25rem;
+  translate: 0 0.625rem;
+}
+
+.level-item[data-chosen] {
+  background-color: var(--subtle);
+  border-color: transparent;
+  border-radius: var(--radius-10);
+  box-shadow: -0.625rem 0 0 var(--subtle), 0.625rem 0 0 var(--subtle);
+}
+
+.level-items {
+  list-style: none;
+  padding: 0;
+}
+
+.level-line {
+  background-image: linear-gradient(
+    90deg,
+    var(--text-soft) var(--line-ink, 100%),
+    transparent var(--line-ink, 100%)
+  );
+  background-size: var(--line-step, 100%) 100%;
+  display: inline-block;
+  flex: none;
+  height: 0.125rem;
+  vertical-align: middle;
+  width: var(--line-width, 1.375rem);
+}
+
+.level-line[data-level='probable'] {
+  --line-ink: 0.25rem;
+  --line-step: 0.4375rem;
+}
+
+.level-line[data-level='very-probable'] {
+  --line-ink: 0.5625rem;
+  --line-step: 0.8125rem;
+}
+
+.level-meaning {
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-1-45);
+  padding-top: var(--space-2);
+}
+
+.level-name {
+  font-size: var(--font-size-16);
+  font-weight: 600;
+}
+
+.level-reason {
+  color: var(--text-soft);
+  font-size: var(--font-size-13);
+  line-height: var(--line-height-1-45);
+  padding-top: var(--space-6);
+}
+
+.level-told {
+  align-items: center;
+  display: flex;
+  gap: var(--space-8);
+  min-height: 2rem;
+}

@@ -1,0 +1,45 @@
+accessibility problems:
+
+
+- dialog "Folha de família":
+  - heading "Folha de família" [level=2]
+  - 'button "Ajuda: como ler"': "?"
+  - button "Fechar"
+  - text: Casal
+  - combobox "Casal": Fausto Lago e Celina da Serra
+  - button "Fausto Lago"
+  - term: Nascimento
+  - definition: 05/05/1928, Lagoa Mansa/SP
+  - term: Óbito
+  - definition: 20/05/1999, Monte Sereno/SP
+  - term: Pais
+  - definition: Heitor Lago; Iracema Pomar
+  - term: Outros casamentos
+  - definition: Com Palmira Capim, 1971
+  - button "Folha dos pais"
+  - button "Celina da Serra"
+  - term: Nascimento
+  - definition: 06/06/1932, Monte Sereno/SP
+  - term: Óbito
+  - definition: 08/08/1991, Porto das Conchas/BA
+  - term: Pais
+  - definition: Ivo da Serra; Noêmia Campina
+  - button "Folha dos pais"
+  - term: Casamento
+  - definition: 03/03/1956, Porto das Conchas/BA.
+  - heading "Filhos" [level=3]
+  - list:
+    - listitem:
+      - button "1 Clóvis Lago 1957 –"
+    - listitem:
+      - button "2 Clara Lago 1957 –"
+      - text: União com Jonas Pinhal
+      - button "Folha de família"
+    - listitem:
+      - button "3 Davi Lago 1959 –"
+      - text: Casamento com Gilda Bosque, 1985
+      - button "Folha de família"
+  - heading "Documentos e fontes" [level=3]
+  - paragraph: Nenhum documento no acervo ainda.
+  - link "Baixar PDF":
+    - /url: blob:http://localhost:4620/…

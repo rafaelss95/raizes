@@ -1,0 +1,18 @@
+accessibility problems:
+
+
+- dialog "Parentesco":
+  - button "Voltar para Pessoas"
+  - heading "Parentesco" [level=2]
+  - button "Fechar"
+  - button "Fausto Lago Trocar"
+  - button "Nara Pinhal Trocar"
+  - paragraph: Fausto Lago é avô de Nara Pinhal.
+  - paragraph: Nara Pinhal é neta de Fausto Lago.
+  - heading "Como os dois se ligam" [level=3]
+  - button "Fausto"
+  - button "Clara mãe de Nara Pinhal"
+  - button "Nara Pinhal"
+  - heading "Documentos que citam os dois" [level=3]
+  - paragraph: Nenhum documento do Acervo cita os dois.
+  - button "Copiar texto"

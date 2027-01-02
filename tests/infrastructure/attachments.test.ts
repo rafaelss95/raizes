@@ -3,7 +3,7 @@ import { copy, fileTooLargeText } from '#source/copy';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { valueAt } from '#source/infrastructure/json-values';
 import { memoryStore } from '#tests/support/memory-store';
-import { callWorker } from '#tests/support/worker-calls';
+import { ADMINISTRATOR_EMAIL, callWorker } from '#tests/support/worker-calls';
 
 const FILE_TEXT = 'file';
 const MAXIMUM_MEGABYTE_COUNT = 10;
@@ -20,7 +20,7 @@ test('stores a file with its name and kind, and gives it back to the administrat
   });
   const id = String(valueAt(sent.body, 'id'));
   const { response, text } = await callWorker(store, 'GET', `/api/anexos/${id}`, {
-    isAdministrator: true,
+    email: ADMINISTRATOR_EMAIL,
   });
   expect(sent.body).toStrictEqual({ id, ok: true });
   expect(text).toBe(FILE_TEXT);
@@ -43,7 +43,9 @@ test('names a file without a readable name with the default one', async () => {
 test('sends a file stored without details as a download of any kind', async () => {
   const store = memoryStore();
   store.entries.set('anexo:abc', { text: FILE_TEXT });
-  const { response } = await callWorker(store, 'GET', '/api/anexos/abc', { isAdministrator: true });
+  const { response } = await callWorker(store, 'GET', '/api/anexos/abc', {
+    email: ADMINISTRATOR_EMAIL,
+  });
   expect(response.headers.get('content-type')).toBe('application/octet-stream');
 });
 
@@ -65,7 +67,7 @@ test('refuses a file of another kind, an empty one, and one over the limit', asy
     HttpStatus.BAD_REQUEST,
     HttpStatus.TOO_LARGE,
   ]);
-  expect(answers.map(({ body }) => valueAt(body, 'erro'))).toStrictEqual([
+  expect(answers.map(({ body }) => valueAt(body, 'error'))).toStrictEqual([
     copy.text.wrongFileKind,
     copy.text.emptyFile,
     fileTooLargeText(MAXIMUM_MEGABYTE_COUNT),
@@ -74,8 +76,8 @@ test('refuses a file of another kind, an empty one, and one over the limit', asy
 
 test('answers not found for a file that does not exist', async () => {
   const { body, response } = await callWorker(memoryStore(), 'GET', '/api/anexos/missing', {
-    isAdministrator: true,
+    email: ADMINISTRATOR_EMAIL,
   });
   expect(response.status).toBe(HttpStatus.NOT_FOUND);
-  expect(valueAt(body, 'erro')).toBe(copy.text.fileNotFound);
+  expect(valueAt(body, 'error')).toBe(copy.text.fileNotFound);
 });

@@ -1,0 +1,24 @@
+import { vi } from 'vitest';
+import type { MemoryStore } from '#tests/support/memory-store';
+import { registerPageActions } from '#source/client/app/page-actions';
+import { setBuiltFamily } from '#source/client/tree-changes/changes-store';
+import { serveWorker } from '#tests/client/access/fakes/served-worker';
+import { showAddress } from '#tests/client/app/fakes/fake-history';
+import { sampleFamily } from '#tests/support/sample-family';
+import { sampleHypotheses } from '#tests/support/sample-hypotheses';
+
+export const treePageActions = {
+  openPerson: vi.fn<(id: string) => void>(),
+  render: vi.fn<(shouldRefit: boolean) => void>(),
+  renderPanel: vi.fn<() => void>(),
+  showNotice: vi.fn<(text: string, undo?: () => void) => void>(),
+  showToast: vi.fn<(text: string) => void>(),
+  updateFiltersBadge: vi.fn<() => void>(),
+};
+
+export function startTree(email: string, store: MemoryStore): void {
+  showAddress('');
+  setBuiltFamily({ ...sampleFamily, hypotheses: sampleHypotheses }, { entries: [], failure: null });
+  serveWorker(email, store);
+  registerPageActions(treePageActions);
+}

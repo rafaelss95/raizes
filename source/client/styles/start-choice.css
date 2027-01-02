@@ -1,0 +1,64 @@
+.person-list {
+  display: flex;
+  flex-direction: column;
+  height: min(18.75rem, 42dvh);
+  overflow-y: auto;
+}
+
+.person-option {
+  background-color: var(--person-option-background, transparent);
+  border: 0;
+  border-bottom: 0.0625rem solid var(--border-soft);
+  cursor: pointer;
+  flex: none;
+  font-size: var(--font-size-15);
+  min-height: 2.75rem;
+  padding: var(--space-8);
+  text-align: start;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: background-color var(--duration-160) ease;
+  }
+}
+
+.person-option-role {
+  color: var(--text-soft);
+  display: block;
+  font-size: var(--font-size-12-5);
+  font-weight: 400;
+  padding-top: var(--space-1);
+}
+
+.person-option:active {
+  transform: scale(0.99);
+}
+
+.person-option:focus-visible {
+  --person-option-background: var(--subtle);
+}
+
+.person-option:hover:not(:focus-visible) {
+  @media (hover: hover) {
+    --person-option-background: var(--subtle);
+  }
+}
+
+.person-option:not([aria-current='true']) {
+  color: var(--text);
+}
+
+.person-option[aria-current='true'] {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.person-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.start-search {
+  font-size: var(--font-size-16);
+  min-height: 2.75rem;
+  padding: var(--space-8) var(--space-12);
+}

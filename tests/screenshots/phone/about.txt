@@ -1,0 +1,63 @@
+accessibility problems:
+scrollable-region-focusable: 1
+
+- dialog "Sobre":
+  - heading "Sobre" [level=2]
+  - button "Fechar"
+  - group "Assuntos":
+    - button "Níveis de certeza" [pressed]
+    - button "Outros sites"
+  - paragraph: O Raízes conta a história desta família a partir dos documentos. Cada parentesco tem um nível, que diz o quanto temos certeza.
+  - heading "Os três níveis" [level=3]
+  - table "Os três níveis":
+    - rowgroup:
+      - row "Nível O que quer dizer":
+        - columnheader "Nível"
+        - columnheader "O que quer dizer"
+    - rowgroup:
+      - row "Confirmado Temos a prova Vimos o papel que diz quem são os pais. Um parente conheceu a pessoa e confirma.":
+        - rowheader "Confirmado"
+        - cell "Temos a prova Vimos o papel que diz quem são os pais. Um parente conheceu a pessoa e confirma.":
+          - text: Temos a prova
+          - list:
+            - listitem: Vimos o papel que diz quem são os pais.
+            - listitem: Um parente conheceu a pessoa e confirma.
+      - row "Muito provável Quase certo, falta pouco Lemos só uma cópia, um resumo ou o índice do papel. O papel traz o nome do pai ou da mãe, e mais duas coisas combinam.":
+        - rowheader "Muito provável"
+        - cell "Quase certo, falta pouco Lemos só uma cópia, um resumo ou o índice do papel. O papel traz o nome do pai ou da mãe, e mais duas coisas combinam.":
+          - text: Quase certo, falta pouco
+          - list:
+            - listitem: Lemos só uma cópia, um resumo ou o índice do papel.
+            - listitem: O papel traz o nome do pai ou da mãe, e mais duas coisas combinam.
+      - row "Provável Há indícios, pode mudar Papéis da época dão a entender quem são os pais. Só um livro ou estudo afirma.":
+        - rowheader "Provável"
+        - cell "Há indícios, pode mudar Papéis da época dão a entender quem são os pais. Só um livro ou estudo afirma.":
+          - text: Há indícios, pode mudar
+          - list:
+            - listitem: Papéis da época dão a entender quem são os pais.
+            - listitem: Só um livro ou estudo afirma.
+      - row "Fora da árvore Só o nome é igual.":
+        - rowheader "Fora da árvore"
+        - cell "Só o nome é igual."
+  - heading "Perguntas comuns" [level=3]
+  - article:
+    - heading "Por que uma cópia não confirma?" [level=4]
+    - paragraph: Quem copiou pode ter errado um nome. Quando virmos o papel original, o parentesco passa a Confirmado.
+  - article:
+    - heading "Que coisas precisam combinar?" [level=4]
+    - paragraph: O papel traz o nome do pai ou da mãe, e outras duas coisas também combinam, como a paróquia e o padrinho. Juntas, elas deixam pouca dúvida.
+  - article:
+    - heading "Por que nem tudo está confirmado?" [level=4]
+    - paragraph: Muitos papéis antigos se perderam ou ainda não foram achados. Em vez de esconder o que sabemos, mostramos o nível e, na ficha, o que falta.
+  - article:
+    - heading "Onde estão os prováveis?" [level=4]
+    - paragraph: A árvore abre só com os confirmados. Para ver os outros, toque em Filtros e depois em Confirmação.
+  - article:
+    - heading "O nível pode mudar?" [level=4]
+    - paragraph: Sim. Ele sobe quando achamos uma prova melhor, e desce se um papel mostrar outra coisa.
+  - article:
+    - heading "E se só um dos pais está confirmado?" [level=4]
+    - paragraph: Se os pais têm níveis diferentes, a ficha diz o de cada um. No caminho até você, vale o mais fraco.
+  - article:
+    - heading "Por que não basta o nome ser igual?" [level=4]
+    - paragraph: "Nomes se repetiam muito, às vezes na mesma cidade. Por isso, só o nome não põe ninguém na árvore: fica como pista em Dúvidas."

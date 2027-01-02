@@ -11,26 +11,11 @@ const HEXADECIMAL_BASE_NUMBER = 16;
 const RATE_KEY_LENGTH = 24;
 const RATE_WINDOW_IN_MILLISECONDS = 600_000;
 
-async function digestOf(text: string): Promise<string> {
+export async function digestOf(text: string): Promise<string> {
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return [...new Uint8Array(bytes)]
     .map((byte) => byte.toString(HEXADECIMAL_BASE_NUMBER).padStart(BYTE_TEXT_LENGTH, '0'))
     .join('');
-}
-
-export async function requireAdministrator(
-  environment: Environment,
-  request: Request,
-): Promise<void> {
-  const sent = request.headers.get('authorization') ?? '';
-  const token = environment.ADMIN_TOKEN ?? '';
-  const [sentDigest, expectedDigest] = await Promise.all([
-    digestOf(sent),
-    digestOf(`Bearer ${token}`),
-  ]);
-  if (token.length === 0 || sentDigest !== expectedDigest) {
-    throw new RefusalError(HttpStatus.UNAUTHORIZED, copy.text.unauthorized);
-  }
 }
 
 export async function requireRate(

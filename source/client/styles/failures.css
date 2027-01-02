@@ -1,0 +1,17 @@
+.start-failure .button {
+  text-decoration: none;
+}
+
+.start-failure:not([hidden]) {
+  align-content: center;
+  background-color: var(--background);
+  display: grid;
+  gap: var(--space-12);
+  inset: 0;
+  justify-items: center;
+  padding: var(--space-24);
+  position: fixed;
+  text-align: center;
+  text-wrap: balance;
+  z-index: var(--layer-notice);
+}

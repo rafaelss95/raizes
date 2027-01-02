@@ -1,0 +1,37 @@
+accessibility problems:
+
+
+- dialog "Histórias":
+  - heading "Histórias" [level=2]
+  - button "Fechar"
+  - group "Partes das histórias":
+    - button "Melhores"
+    - button "Ramos"
+    - button "Descobertas" [pressed]
+  - group "Assuntos":
+    - button "Recordes"
+    - button "Casos"
+    - button "Trabalho"
+    - button "Enganos" [pressed]
+  - heading "Enganos nos papéis" [level=3]
+  - article:
+    - paragraph: Engano no papel, 1927
+    - heading "Heitor Lago" [level=4]
+    - paragraph: O papel traz a profissão dele como "lavrador". O certo é ferreiro. É o que dizem os outros papéis dele.
+    - button "Casamento no cartório de Lagoa Mansa": Ver o documento
+    - link "Ver a ficha":
+      - /url: http://localhost:4620/?person=line8
+  - article:
+    - paragraph: Engano na idade, 1927
+    - heading "Heitor Lago" [level=4]
+    - paragraph: O papel traz "24 anos". O certo é 26 anos, porque nasceu em 09/09/1900.
+    - button "Casamento no cartório de Lagoa Mansa": Ver o documento
+    - link "Ver a ficha":
+      - /url: http://localhost:4620/?person=line8
+  - article:
+    - paragraph: Engano na idade, 1927
+    - heading "Iracema Pomar" [level=4]
+    - paragraph: O papel traz "20 anos". O certo é 27 anos, porque nasceu em 10/10/1899.
+    - button "Casamento no cartório de Lagoa Mansa": Ver o documento
+    - link "Ver a ficha":
+      - /url: http://localhost:4620/?person=line9

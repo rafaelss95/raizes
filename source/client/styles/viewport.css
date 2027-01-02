@@ -1,0 +1,148 @@
+.away {
+  @supports (content-visibility: hidden) {
+    content-visibility: hidden;
+    translate: none;
+  }
+}
+
+.camera {
+  left: 0;
+  position: absolute;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.camera:not(.still) {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform var(--duration-300) var(--ease-smooth);
+  }
+}
+
+.limbs-button {
+  @media (--smallest-phone) {
+    padding-inline: var(--space-5);
+  }
+}
+
+.reading-pane {
+  --father-side: var(--monogram-father);
+  --mother-side: var(--monogram-mother);
+  background-color: var(--paper);
+  border: 0.0625rem solid var(--border);
+  border-radius: var(--radius-12);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: var(--space-64);
+}
+
+.reading-pane[hidden],
+.viewport[hidden] {
+  display: none;
+}
+
+.stage {
+  padding-top: var(--stage-gap, 0);
+  position: relative;
+}
+
+.tab-tree {
+  position: relative;
+
+  @media (--desktop) {
+    --stage-height: calc(100dvh - 10.75rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+
+  @media (--phone) {
+    --stage-height: calc(100dvh - 7.875rem - var(--second-views-row, 0rem) - env(safe-area-inset-top) - max(var(--space-16), env(safe-area-inset-bottom)));
+  }
+}
+
+.viewport {
+  background-color: var(--subtle);
+  background-image: radial-gradient(var(--border) 0.0625rem, transparent 0.0625rem);
+  background-size: 1.125rem 1.125rem;
+  border: 0.0625rem solid var(--border);
+  border-radius: var(--radius-12);
+  overflow: hidden;
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.viewport,
+.reading-pane {
+  height: var(--stage-height);
+  min-height: 21.25rem;
+}
+
+.viewport.dragging {
+  @media (hover: hover) {
+    cursor: grabbing;
+  }
+}
+
+.viewport:not(.dragging) {
+  @media (hover: hover) {
+    cursor: grab;
+  }
+}
+
+.world {
+  transform-origin: 0 0;
+}
+
+.world-drawing {
+  left: 0;
+  overflow: visible;
+  position: absolute;
+  top: 0;
+}
+
+.world-drawing .away {
+  display: none;
+}
+
+.world-drawing [data-stroke] {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity var(--duration-220) ease;
+  }
+}
+
+.zoom-controls {
+  bottom: 0.625rem;
+  display: flex;
+  gap: var(--space-6);
+  position: absolute;
+  right: 0.625rem;
+  z-index: var(--layer-zoom-controls);
+}
+
+.zoom-controls .button {
+  background-color: var(--surface);
+  box-shadow: 0 0.0625rem 0.25rem var(--black-12);
+}
+
+.zoom-in,
+.zoom-out {
+  @media (--narrow-phone) {
+    display: none;
+  }
+}
+
+:not(.full-screen):root .tab-tree {
+  --stage-gap: var(--space-8);
+
+  @media (--desktop) {
+    padding-top: var(--space-8);
+  }
+
+  @media (--phone) {
+    padding-top: var(--space-10);
+  }
+}
+
+[data-view='fan'] .limbs-button {
+  display: none;
+}

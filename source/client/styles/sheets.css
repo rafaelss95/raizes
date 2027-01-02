@@ -1,0 +1,57 @@
+.sheet-foot {
+  border-top: 0.0625rem solid var(--border-soft);
+  flex: none;
+  padding: var(--space-12) var(--space-16) calc(var(--space-12) + env(safe-area-inset-bottom));
+}
+
+.sheet-foot .button {
+  font-size: var(--font-size-15);
+  height: auto;
+  min-height: 2.75rem;
+  text-decoration: none;
+}
+
+.sheet-foot .button[hidden],
+.sheet-foot .hint:empty {
+  display: none;
+}
+
+.sheet-foot .hint.error {
+  color: var(--error);
+}
+
+.sheet-message {
+  color: var(--text-soft);
+  display: grid;
+  font-size: var(--font-size-15);
+  gap: var(--space-12);
+  justify-items: center;
+  line-height: var(--line-height-1-5);
+  padding: var(--space-32) var(--space-16);
+  text-align: center;
+}
+
+.sheet-tabs {
+  background-color: inherit;
+  flex: none;
+  padding: var(--space-12) var(--space-16) var(--space-8);
+  z-index: var(--layer-window-head);
+}
+
+.sheet-tabs:empty {
+  display: none;
+}
+
+.sheet-tabs:not(:empty) ~ .window-body {
+  --window-body-top: 0rem;
+}
+
+.steady-modal .list-box {
+  @media (--desktop) {
+    height: min(45rem, calc(100dvh - 2rem));
+  }
+
+  @media (--phone) {
+    height: 88dvh;
+  }
+}

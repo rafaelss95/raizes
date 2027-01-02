@@ -1,0 +1,18 @@
+accessibility problems:
+
+
+- dialog "Parentesco":
+  - button "Voltar para Pessoas"
+  - heading "Parentesco" [level=2]
+  - button "Fechar"
+  - button "Fausto Lago Trocar"
+  - button "Celina da Serra Trocar"
+  - paragraph: Fausto Lago foi casado com Celina da Serra.
+  - paragraph: Celina da Serra foi casada com Fausto Lago.
+  - button "Fausto"
+  - button "Celina da Serra"
+  - heading "Casamento" [level=3]
+  - paragraph: 03/03/1956, Porto das Conchas/BA
+  - heading "Documentos que citam os dois" [level=3]
+  - paragraph: Nenhum documento do Acervo cita os dois.
+  - button "Copiar texto"

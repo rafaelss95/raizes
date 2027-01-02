@@ -1,0 +1,32 @@
+accessibility problems:
+
+
+- dialog "Pessoas":
+  - heading "Pessoas" [level=2]
+  - button "Fechar"
+  - button "Descobrir o parentesco entre duas pessoas"
+  - searchbox "Buscar por nome ou parentesco": xyz
+  - text: Confirmação
+  - combobox "Confirmação": Todos
+  - text: Época
+  - combobox "Época": Todos
+  - text: Lugar
+  - combobox "Lugar": Todos
+  - text: Nome
+  - combobox "Nome": Todos
+  - text: Novidade
+  - combobox "Novidade": Todos
+  - text: O que falta
+  - combobox "O que falta": Todos
+  - text: Parentesco
+  - combobox "Parentesco": Todos
+  - text: Ramo
+  - combobox "Ramo": Todos
+  - text: Situação
+  - combobox "Situação": Todos
+  - text: Sobrenome
+  - combobox "Sobrenome": Todos
+  - paragraph: Nenhuma pessoa
+  - button "Limpar filtros"
+  - text: Ninguém com estes filtros
+  - paragraph: Tente outro nome ou tire um dos filtros.

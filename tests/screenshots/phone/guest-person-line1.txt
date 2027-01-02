@@ -1,0 +1,64 @@
+accessibility problems:
+
+
+- document:
+  - banner:
+    - 'heading "Raízes: Lago, da Serra, Bosque e do Vale" [level=1]':
+      - 'img "Raízes: Lago, da Serra, Bosque e do Vale"'
+    - button "Filtros, 1 filtro ativo": Filtros 1
+    - button "Buscar pessoa ou documento"
+    - button "Menu"
+  - main:
+    - group "Visualização":
+      - button "Copa" [pressed]
+      - button "Família"
+      - button "Gerações"
+      - button "Leque"
+      - button "Linhas"
+      - button "Mapa"
+      - button "3D"
+    - 'button "Fausto Lago, Avô, Origem: São Paulo, Brasil"': FL Avô Fausto Lago 1928 – 1999
+    - 'button "Celina da Serra, Avó, Origem: São Paulo, Brasil"': CS Avó Celina da Serra 1932 – 1991
+    - button "Davi Lago, Pai": DL Pai Davi Lago Sem data
+    - 'button "Elza do Vale, Avó, Origem: São Paulo, Brasil"': EV Avó Elza do Vale 1930 – 2003
+    - 'button "Otto Bosque, Avô, Origem: Bahia, Brasil"': OB Avô Otto Bosque 1931 – 1997
+    - button "Gilda Bosque, Mãe": GB Mãe Gilda Bosque Sem data
+    - button "Alma Lago, Base": AL Base Alma Lago Sem data
+    - button "Breno Salina, Marido": BS Marido Breno Salina Sem data
+    - button "Lia Lago Salina, Filha": LS Filha Lia Salina Sem data
+    - button "Téo Lago Salina, Filho": TS Filho Téo Salina Sem data
+    - 'button "Casados: Fausto Lago e Celina da Serra"'
+    - 'button "Casal: Davi Lago e Gilda Bosque"'
+    - 'button "Casados: Otto Bosque e Elza do Vale"'
+    - 'button "Casal: Alma Lago e Breno Salina"'
+    - button "Abrir pais de Fausto": Pais
+    - button "Abrir pais de Celina da Serra": Pais
+    - button "Abrir 2 irmãos de Davi": 2 irmãos
+    - button "Abrir pais de Elza do Vale": Pais
+    - button "Abrir pais de Otto": Pais
+    - button "Abrir 1 irmão de Gilda": 1 irmão
+    - button "Abrir 2 irmãos de Alma": 2 irmãos
+    - button "Fechar 2 filhos de Alma" [expanded]: 2 filhos
+    - button "Abrir ramos"
+    - button "Centralizar a árvore"
+    - button "Enquadrar a árvore na tela"
+    - button "Tela cheia"
+    - button "Legenda"
+    - complementary "Ficha de Alma Lago":
+      - button "Ver a foto de Alma Lago"
+      - text: Alma Lago Base da árvore
+      - button "Fechar"
+      - text: Pai
+      - button "Davi Lago"
+      - text: Mãe
+      - button "Gilda Bosque"
+      - text: Marido
+      - button "Breno Salina"
+      - text: Filhos
+      - 'button "Ajuda: Filhos"': "?"
+      - button "Lia Lago Salina"
+      - button "Téo Lago Salina"
+      - text: Irmãos
+      - button "Dora Lago"
+      - button "Ravi Lago"
+      - button "Mais"

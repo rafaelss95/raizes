@@ -1,0 +1,12 @@
+accessibility problems:
+
+
+- dialog "Comparar documentos":
+  - heading "Comparar documentos" [level=2]
+  - button "Fechar"
+  - button "Escolher documento"
+  - button:
+    - status: Toque para escolher um papel e ver os dois juntos.
+  - button "Escolher documento"
+  - button:
+    - status: Toque para escolher um papel e ver os dois juntos.

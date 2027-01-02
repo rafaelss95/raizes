@@ -1,0 +1,62 @@
+.camera-button {
+  background-color: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  padding: 0;
+  position: relative;
+  z-index: var(--layer-sheet-face);
+}
+
+.camera-button:active {
+  transform: scale(0.96);
+}
+
+.photo-camera {
+  --photo-mark-bottom: 0.25rem;
+  --photo-mark-right: 0.75rem;
+  bottom: -0.5rem;
+  cursor: pointer;
+  height: 2.75rem;
+  position: absolute;
+  right: -1rem;
+  width: 2.75rem;
+}
+
+.photo-camera:active {
+  --photo-mark-scale: 0.94;
+}
+
+.photo-camera:focus-within .photo-mark {
+  outline: 0.125rem solid var(--accent);
+}
+
+.photo-mark {
+  align-items: center;
+  background-color: var(--accent);
+  border: 0.125rem solid var(--surface);
+  border-radius: 50%;
+  bottom: var(--photo-mark-bottom, -0.25rem);
+  color: var(--accent-foreground);
+  display: flex;
+  height: 1.5rem;
+  justify-content: center;
+  position: absolute;
+  right: var(--photo-mark-right, -0.25rem);
+  transform: scale(var(--photo-mark-scale, 1));
+  width: 1.5rem;
+  z-index: var(--layer-sheet-face-camera);
+}
+
+.sheet-face {
+  --monogram-font-size: var(--font-size-17);
+  --monogram-size: 3.25rem;
+  background-color: transparent;
+  border: 0;
+  color: var(--text);
+  display: inline-flex;
+  flex: none;
+  isolation: isolate;
+  padding: 0;
+  position: relative;
+}

@@ -1,0 +1,99 @@
+name: Screens
+
+on:
+  push:
+    branches-ignore:
+      - main
+
+concurrency:
+  group: screens-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  find:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      pull-request: ${{ steps.find.outputs.pull-request }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: scripts
+      - id: find
+        run: scripts/find-pull-request.sh
+
+  compare:
+    if: needs.find.outputs.pull-request != ''
+    needs: find
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: motions-1, part: 1/3, suite: motions, workers: 50% }
+          - { name: motions-2, part: 2/3, suite: motions, workers: 50% }
+          - { name: motions-3, part: 3/3, suite: motions, workers: 50% }
+          - { name: pictures-1, part: 1/4, suite: pictures, workers: 200% }
+          - { name: pictures-2, part: 2/4, suite: pictures, workers: 200% }
+          - { name: pictures-3, part: 3/4, suite: pictures, workers: 200% }
+          - { name: pictures-4, part: 4/4, suite: pictures, workers: 200% }
+          - { name: safari-1, part: 1/1, suite: safari, workers: 200% }
+          - { name: visits-1, part: 1/3, suite: visits, workers: 200% }
+          - { name: visits-2, part: 2/3, suite: visits, workers: 200% }
+          - { name: visits-3, part: 3/3, suite: visits, workers: 200% }
+    env:
+      PLAYWRIGHT_BLOB_OUTPUT_NAME: ${{ matrix.name }}.zip
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      - run: scripts/install-browser.sh ${{ matrix.suite }}
+      - run: scripts/compare-screens.sh ${{ matrix.suite }} --shard ${{ matrix.part }} --workers ${{ matrix.workers }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens-${{ matrix.name }}
+          path: node_modules/.cache/screens/blobs
+          retention-days: 7
+
+  comment:
+    if: always() && needs.find.outputs.pull-request != '' && (needs.compare.result == 'failure' || needs.compare.result == 'success')
+    needs:
+      - compare
+      - find
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      PLAYWRIGHT_HTML_OUTPUT_DIR: node_modules/.cache/screens/report
+      PLAYWRIGHT_JSON_OUTPUT_NAME: node_modules/.cache/screens/report.json
+      PULL_REQUEST: ${{ needs.find.outputs.pull-request }}
+      REPORT_FOLDER: screens-report
+      REPORT_REFERENCE: refs/screens-report/pr-${{ needs.find.outputs.pull-request }}
+      RUN_ADDRESS: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: node_modules/.cache/screens/blobs
+          pattern: screens-*
+      - run: pnpm exec playwright merge-reports --reporter json,html node_modules/.cache/screens/blobs
+      - run: pnpm run report:screens
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screens-report
+          path: node_modules/.cache/screens/report
+          retention-days: 14
+      - run: scripts/publish-screens.sh
+      - run: scripts/count-screens.sh

@@ -1,0 +1,22 @@
+:where(
+  [href],
+  [role='button'],
+  [type='button'],
+  [type='checkbox'],
+  [type='file'],
+  [type='radio'],
+  [type='range'],
+  [type='submit'],
+  .ui-select
+) {
+  cursor: pointer;
+}
+
+:where(:not([type], .modal-window)) {
+  margin: 0;
+}
+
+:where([type], .ui-select, .ui-textarea) {
+  color: inherit;
+  font: inherit;
+}

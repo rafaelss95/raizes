@@ -1,0 +1,175 @@
+import type { ReactNode } from 'react';
+import { Fragment } from 'react';
+import { LockDrawing, LockedSeal } from '#source/client/design-system/lock-drawing';
+import '#source/client/design-system/media-card.css';
+
+export enum BadgeTone {
+  PLAIN = 'plain',
+  WARNING = 'warning',
+}
+
+export enum MediaFrame {
+  LINE = 'line',
+  NONE = 'none',
+}
+
+export enum MediaState {
+  LOCKED = 'locked',
+  OPEN = 'open',
+  RESERVED = 'reserved',
+}
+
+const badgeClasses = {
+  [BadgeTone.PLAIN]: 'badge',
+  [BadgeTone.WARNING]: 'badge warning',
+} satisfies Record<BadgeTone, string>;
+
+export function MediaCard(props: MediaCardProps): ReactNode {
+  return (
+    <button
+      className="document-card"
+      data-frame={props.frame ?? MediaFrame.LINE}
+      data-part={props.part}
+      onClick={props.onPress}
+      type="button"
+    >
+      <Thumbnail picture={props.thumbnail} />
+      <span>
+        <b className="document-name">
+          {props.title}
+          <MediaBadges badges={props.badges ?? []} />
+        </b>
+        <small className="document-note">{props.note}</small>
+      </span>
+    </button>
+  );
+}
+
+export function MediaBadges({ badges }: MediaBadgesProps): ReactNode {
+  return badges.map(({ label, tone }) => (
+    <Fragment key={label}>
+      {' '}
+      <span className="badge-slot">
+        <span className={badgeClasses[tone]}>{label}</span>
+      </span>
+    </Fragment>
+  ));
+}
+
+export function MediaLink(props: MediaLinkProps): ReactNode {
+  return (
+    <a
+      className="document-card media-link"
+      data-frame={MediaFrame.LINE}
+      data-part={props.part}
+      href={props.address}
+      rel="noopener"
+      target="_blank"
+    >
+      <span className="document-thumbnail" data-picture="broken">
+        <MissingPicture />
+      </span>
+      <span>
+        <b className="document-name">{props.title}</b>
+        {props.notes.map((note) => (
+          <small className="document-note" key={note}>
+            {note}
+          </small>
+        ))}
+      </span>
+    </a>
+  );
+}
+
+export function Thumbnail({ picture }: ThumbnailProps): ReactNode {
+  switch (picture.state) {
+    case MediaState.LOCKED:
+      return <LockedPicture />;
+    case MediaState.OPEN:
+      return <Picture picture={picture} />;
+    case MediaState.RESERVED:
+      return (
+        <Picture picture={picture}>
+          <span className="reserved-seal">
+            <LockDrawing label={picture.reservedLabel} />
+          </span>
+        </Picture>
+      );
+  }
+}
+
+function LockedPicture(): ReactNode {
+  return (
+    <span className="document-thumbnail locked-thumbnail">
+      <svg
+        aria-hidden="true"
+        className="locked-page"
+        preserveAspectRatio="xMidYMid slice"
+        viewBox="0 34 120 65"
+      >
+        <use href="#locked-page-drawing" />
+      </svg>
+      <LockedSeal />
+    </span>
+  );
+}
+
+function MissingPicture(): ReactNode {
+  return (
+    <svg aria-hidden="true" className="missing-picture" viewBox="0 0 24 24">
+      <use className="picture-shape" href="#missing-picture-shape" />
+    </svg>
+  );
+}
+
+function Picture({ children, picture }: PictureProps): ReactNode {
+  return (
+    <span className="document-thumbnail" data-picture="loading">
+      <svg aria-hidden="true" className="thumbnail-leaf" viewBox="0 -6 16 12">
+        <use className="picture-shape" href="#leaf-shape" />
+      </svg>
+      <MissingPicture />
+      <img
+        alt=""
+        className="thumbnail-picture"
+        height={picture.height}
+        loading="lazy"
+        src={picture.address}
+        width={96}
+      />
+      {children}
+    </span>
+  );
+}
+
+export type MediaBadge = { label: string; tone: BadgeTone };
+
+type MediaBadgesProps = { badges: ReadonlyArray<MediaBadge> };
+
+type MediaCardProps = {
+  badges?: ReadonlyArray<MediaBadge> | undefined;
+  frame?: MediaFrame | undefined;
+  note: string;
+  onPress: () => void;
+  part?: string | undefined;
+  thumbnail: MediaPicture;
+  title: string;
+};
+
+type MediaLinkProps = {
+  address: string;
+  notes: ReadonlyArray<string>;
+  part?: string | undefined;
+  title: string;
+};
+
+export type MediaPicture = {
+  address: string;
+  height: number;
+  reservedLabel: string;
+  state: MediaState;
+};
+
+type PictureProps = { children?: ReactNode; picture: MediaPicture };
+
+type ThumbnailProps = { picture: MediaPicture };

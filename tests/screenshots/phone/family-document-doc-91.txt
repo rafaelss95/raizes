@@ -1,0 +1,9 @@
+accessibility problems:
+
+
+- dialog "Nascimento":
+  - img "Página original do livro"
+  - heading "Nascimento" [level=2]
+  - paragraph: Cita Alma Lago, sua irmã, 1990
+  - paragraph: Este documento é reservado. Só abre para as pessoas citadas nele e para quem tem permissão no perfil de acesso.
+  - button "Fechar"

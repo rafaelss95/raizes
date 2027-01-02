@@ -1,0 +1,10 @@
+accessibility problems:
+
+
+- dialog "Fora do mapa":
+  - heading "Fora do mapa" [level=2]
+  - paragraph: 1 pessoa sem lugar conhecido
+  - button "Fechar"
+  - button "Tito Pinhal Primo(a) de 2º grau":
+    - strong: Tito Pinhal
+    - text: Primo(a) de 2º grau

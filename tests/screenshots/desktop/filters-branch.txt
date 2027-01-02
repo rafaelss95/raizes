@@ -1,0 +1,40 @@
+accessibility problems:
+
+
+- dialog "Filtros":
+  - text: Filtros
+  - button "Fechar"
+  - text: Alcance
+  - 'button "Ajuda: Alcance"': "?"
+  - combobox "Alcance": Tronco principal
+  - text: Confirmação
+  - 'button "Ajuda: Confirmação"': "?"
+  - combobox "Confirmação": Confirmados
+  - text: Documentos
+  - combobox "Documentos": Todos
+  - text: Época
+  - combobox "Época": Todos
+  - text: Lugar
+  - combobox "Lugar": Todos
+  - text: Novidade
+  - combobox "Novidade": Todos
+  - text: Ramo
+  - 'button "Ajuda: Ramo"': "?"
+  - combobox "Ramo" [expanded]: Todos
+  - listbox "Ramo":
+    - option "Bosque Só este" [selected]:
+      - text: Bosque
+      - button "Só este"
+    - option "da Serra Só este" [selected]:
+      - text: da Serra
+      - button "Só este"
+    - option "do Vale Só este" [selected]:
+      - text: do Vale
+      - button "Só este"
+    - option "Lago Só este" [selected]:
+      - text: Lago
+      - button "Só este"
+  - text: Situação
+  - combobox "Situação": Todos
+  - text: Sobrenome
+  - combobox "Sobrenome": Todos

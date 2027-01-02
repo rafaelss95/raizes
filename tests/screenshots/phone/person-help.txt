@@ -1,0 +1,5 @@
+accessibility problems:
+
+
+- 'dialog "Ajuda: Número"':
+  - paragraph: Cada antepassado tem um número. Quem está na base da árvore é o 1. O pai tem sempre o dobro do número do filho, e a mãe, o dobro mais um.

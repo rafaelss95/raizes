@@ -1,0 +1,19 @@
+accessibility problems:
+
+
+- dialog "Revisar hipótese":
+  - heading "Revisar hipótese" [level=2]
+  - button "Fechar"
+  - text: Ramo Bosque / do Vale
+  - strong: Era o mesmo Saul da lista?
+  - text: Ainda não sabemos se é verdade, por isso fica fora da árvore.
+  - paragraph: Sua revisão vai para o Alma conferir. Nada muda na árvore automaticamente.
+  - text: Seu nome
+  - combobox "Seu nome": Alma Lago
+  - text: O que fazer com esta hipótese
+  - combobox "O que fazer com esta hipótese": Aprovar como está
+  - text: Detalhes ou correção (opcional)
+  - textbox "Detalhes ou correção (opcional)":
+    - /placeholder: "Ex.: Confirmado por uma tia, nasceu no interior por volta de 1915"
+  - button "Cancelar"
+  - button "Enviar"

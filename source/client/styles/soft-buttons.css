@@ -1,0 +1,11 @@
+.family-window :where([type='button']:not(.button, .help-button, .select-button)) {
+  background-color: transparent;
+  border: 0;
+  color: var(--text);
+  font: inherit;
+  padding: 0;
+}
+
+:where(.family-window [type='button']:not(.button)) {
+  cursor: pointer;
+}

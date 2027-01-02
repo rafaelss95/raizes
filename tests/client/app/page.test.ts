@@ -1,0 +1,237 @@
+import { readFileSync } from 'node:fs';
+import { expect, test, vi } from 'vitest';
+import { StorageKey, storedText } from '#source/client/app/browser-storage';
+import { closeWindow, openWindows, WindowName } from '#source/client/app/open-windows';
+import { pageAction } from '#source/client/app/page-actions';
+import { Reach, viewState, ViewId } from '#source/client/app/view-state';
+import { currentViewerId } from '#source/client/app/viewer';
+import { isDrawerOpen } from '#source/client/controls/drawer-space';
+import { filtersState } from '#source/client/controls/filters-state';
+import { messageState } from '#source/client/controls/message-state';
+import { LifeState, anyTrait, TraitKind } from '#source/client/family/person-traits';
+import { openPersonOf } from '#source/client/scenes/documents/read-person';
+import { openingPersonId } from '#source/client/scenes/opening/opening-film';
+import { switchView } from '#source/client/views/switch-view';
+import { choosePerson, StartQuestion } from '#source/client/windows/start-choice';
+import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
+import { openWholePage, personIdsIn } from '#tests/client/app/fakes/whole-page';
+import { controlLike, controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
+import { anyValue, holderLike } from '#tests/client/scenes/fakes/element-look';
+import { sceneFamily } from '#tests/support/scene-family';
+
+const ENTRY_COUNT = 4;
+const FILTER_COUNT = 3;
+const FRAME_IN_MILLISECONDS = 16;
+const OPENING_END_IN_MILLISECONDS = 2000;
+const PUBLISHED_HOST = 'tree.example.test';
+const newVisitor = { isAnswered: true, isNew: true, linkedPersonId: null, sessionSeconds: null };
+const GUEST_STYLES = readFileSync(
+  new URL('../../../source/client/styles/guest.css', import.meta.url),
+  'utf8',
+);
+
+function openGuestPage(): void {
+  openWholePage({ family: { ...sceneFamily, isGuest: true } });
+}
+
+test('draws the tree of the start person', () => {
+  const { history } = openWholePage();
+  expect(personIdsIn({ inside: 'world', part: 'card' })).toContain('grandfather');
+  expect(history.address.search).toBe('?view=canopy');
+  expect(history.pushState).not.toHaveBeenCalled();
+  expect(controlOf('person-panel').hidden).toBe(true);
+});
+
+test('opens on the person and the filters of the address', () => {
+  const search = '?view=canopy&person=aunt&reach=complete&branches=bosque&life=living';
+  const { history } = openWholePage({ search });
+  expect(viewState).toMatchObject({
+    branches: ['bosque'],
+    reach: Reach.COMPLETE,
+    selectedId: 'aunt',
+    traits: { ...anyTrait, [TraitKind.LIVES]: [LifeState.LIVING] },
+  });
+  expect(controlOf('person-panel').getAttribute('aria-label')).toContain('Eva do Bosque');
+  expect(filtersState.current().filterCount).toBe(FILTER_COUNT + 1);
+  expect(history.address.search).toBe(search);
+  expect(history).toHaveLength(1);
+});
+
+test('counts the filters of an address without a person', () => {
+  openWholePage({ search: '?view=canopy&reach=complete&branches=bosque' });
+  expect(filtersState.current().filterCount).toBe(FILTER_COUNT);
+});
+
+test('opens the details of a person in the family view again', () => {
+  const search = '?view=family&person=aunt&details';
+  const { history } = openWholePage({ search });
+  expect(viewState).toMatchObject({ focusedId: 'aunt', selectedId: 'aunt' });
+  expect(controlOf('person-panel').hidden).toBe(false);
+  expect(history.address.search).toBe(search);
+  pageAction('leavePanel')();
+  expect(history.address.search).toBe('?view=family&person=aunt');
+});
+
+test('closes the filters in the family view, which has none', () => {
+  const { history } = openWholePage({ search: '?view=canopy&filters' });
+  expect(isDrawerOpen()).toBe(true);
+  switchView(ViewId.FAMILY);
+  expect(isDrawerOpen()).toBe(false);
+  expect(history.address.search).not.toContain('filters');
+});
+
+test('opens no filters from an address of the family view', () => {
+  const { history } = openWholePage({ search: '?view=family&filters' });
+  expect(isDrawerOpen()).toBe(false);
+  expect(history.address.search).not.toContain('filters');
+});
+
+test('asks a new visitor of the published site who they are', () => {
+  openWholePage({ hostname: PUBLISHED_HOST });
+  expect(openWindows().has(WindowName.VIEW_AS)).toBe(true);
+  expect(currentViewerId()).toBeNull();
+});
+
+test('tells the story of the family on the first visit', () => {
+  openWholePage({ stored: {} });
+  expect(openingPersonId()).toBe('child');
+  expect(openWindows().has(WindowName.OPENING)).toBe(true);
+  expect(messageState.current().isHintShown).toBe(false);
+  expect(storedText(StorageKey.OPENING)).not.toBeNull();
+});
+
+test.each(['map', 'family', 'fan'])('keeps a first visit on the linked view %s', async (view) => {
+  const visitor = Promise.resolve(newVisitor);
+  const { history } = openWholePage({ search: `?view=${view}`, stored: {}, visitor });
+  await vi.advanceTimersByTimeAsync(OPENING_END_IN_MILLISECONDS);
+  expect(viewState.view).toBe(view);
+  expect(openWindows().has(WindowName.OPENING)).toBe(false);
+  expect(openWindows().has(WindowName.TOUR)).toBe(false);
+  expect(storedText(StorageKey.OPENING)).toBeNull();
+  expect(history.address.search).toBe(`?view=${view}`);
+});
+
+test('keeps the linked view after the visitor says who they are', async () => {
+  openWholePage({ hostname: PUBLISHED_HOST, search: '?view=map', stored: {} });
+  choosePerson('child', StartQuestion.VIEWER);
+  await vi.advanceTimersByTimeAsync(OPENING_END_IN_MILLISECONDS);
+  expect(viewState.view).toBe(ViewId.MAP);
+  expect(openWindows().has(WindowName.OPENING)).toBe(false);
+});
+
+test('follows the back button to the person and the view before', () => {
+  const { history } = openWholePage();
+  switchView(ViewId.FAMILY);
+  expect(viewState.view).toBe(ViewId.FAMILY);
+  controlLike({ data: { focus: 'father' }, inside: 'reading-pane' }).fire('click');
+  expect(history.address.search).toBe('?view=family&person=father');
+  controlLike({ data: { focus: 'grandfather' }, inside: 'reading-pane' }).fire('click');
+  expect(history.address.search).toBe('?view=family&person=grandfather');
+  history.go(-1);
+  vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
+  expect(viewState.focusedId).toBe('father');
+  history.go(-1);
+  vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
+  expect(viewState.focusedId).toBe('child');
+  history.go(-1);
+  vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
+  expect(viewState.view).toBe(ViewId.CANOPY);
+  expect(history).toHaveLength(ENTRY_COUNT);
+});
+
+test.each([
+  { address: 'appearance', name: WindowName.APPEARANCE },
+  { address: 'archive', name: WindowName.ARCHIVE },
+  { address: 'dates', name: WindowName.DATES },
+  { address: 'document=book', name: WindowName.DOCUMENT },
+  { address: 'glossary', name: WindowName.GLOSSARY },
+  { address: 'stories=discoveries,cases', name: WindowName.STORIES },
+  { address: 'stories=lago', name: WindowName.STORIES },
+  { address: 'timeline', name: WindowName.TIMELINE },
+  { address: 'view-as', name: WindowName.VIEW_AS },
+  { address: 'journey', name: WindowName.JOURNEY },
+  { address: 'suggestion=aunt', name: WindowName.SUGGESTION },
+])('opens the $name of the address and leaves it with the back button', ({ address, name }) => {
+  const { history } = openWholePage();
+  history.pushState({ layers: [name] }, '', `?view=canopy&${address}`);
+  history.go(0);
+  vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
+  expect(openWindows().has(name)).toBe(true);
+  history.go(-1);
+  vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
+  expect(openWindows().has(name)).toBe(false);
+  expect(history.address.search).toBe('?view=canopy');
+});
+
+test('opens the discoveries from their old address', () => {
+  const { history } = openWholePage({ search: '?view=canopy&discoveries=cases' });
+  expect(history.address.search).toBe('?view=canopy&stories=discoveries,cases');
+});
+
+test('opens a visit on the window of its address, above the person', () => {
+  const { history } = openWholePage({ search: '?view=canopy&person=aunt&documents' });
+  expect(openWindows().has(WindowName.ARCHIVE)).toBe(true);
+  expect(controlOf('person-panel').hidden).toBe(false);
+  expect(history.address.search).toBe('?view=canopy&person=aunt&archive');
+  closeWindow(WindowName.ARCHIVE);
+  expect(history.address.search).toBe('?view=canopy&person=aunt');
+  expect(history).toHaveLength(1);
+});
+
+test('returns from a document to the archive that it was opened from', () => {
+  const { history } = openWholePage({ search: '?view=canopy&archive' });
+  pageAction('openDocument')('book');
+  expect(history.address.search).toBe('?view=canopy&archive&document=book');
+  closeWindow(WindowName.DOCUMENT);
+  vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
+  expect(history.address.search).toBe('?view=canopy&archive');
+  expect(openWindows().has(WindowName.ARCHIVE)).toBe(true);
+  pageAction('openDocument')('book');
+  openPersonOf('grandfather');
+  vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
+  expect(openWindows().has(WindowName.ARCHIVE)).toBe(false);
+  expect(history.address.search).toBe('?view=canopy&person=grandfather');
+});
+
+test('starts as usual for an address with wrong values and corrects it', () => {
+  const search = '?view=fan&person=stranger&document=stranger&kinship=child,child&other=1';
+  const { history } = openWholePage({ search });
+  expect(history.address.search).toBe('?view=fan');
+  expect(history).toHaveLength(1);
+  expect(controlOf('person-panel').hidden).toBe(true);
+  expect(openWindows().has(WindowName.DOCUMENT)).toBe(false);
+});
+
+test('refuses a page without its family', () => {
+  const family = structuredClone(sceneFamily);
+  Reflect.deleteProperty(family, 'documents');
+  expect(() => openWholePage({ family })).toThrow(UnreadableFamilyError);
+  expect(controlsLike({ inside: 'world', part: 'card' })).toHaveLength(0);
+});
+
+test.each([
+  { data: { element: 'notifications-button' } },
+  { data: { element: 'suggestion-button' } },
+])('hides %s from a guest', (look) => {
+  openGuestPage();
+  const control = controlLike(look);
+  const holder = holderLike({ data: { familyOnly: anyValue } }, control);
+  expect(holder).not.toBeNull();
+  expect(GUEST_STYLES).toContain("[data-access='guest'] [data-family-only] {\n  display: none;");
+});
+
+test.each(['access', 'alerts', 'history'])('never offers %s to a guest', async (name) => {
+  openGuestPage();
+  await Promise.resolve();
+  expect(controlsLike({ data: { opens: name } })).toHaveLength(0);
+});
+
+test.each([
+  ['the book', 'openBook'],
+  ['the calendar', 'openCalendar'],
+  ['the suggestions', 'openSuggestions'],
+] as const)('opens no window when a guest asks for %s', (_name, action) => {
+  openGuestPage();
+  pageAction(action)();
+  expect(openWindows().size).toBe(0);
+});
