@@ -16,6 +16,7 @@ import { startReports } from '#source/client/scenes/family-reports/report-window
 import { startSearch } from '#source/client/search/search-window';
 import { startFailures } from '#source/client/site-failures/failures-window';
 import { startSuggestions } from '#source/client/suggestions/suggestions-window';
+import { startEdit } from '#source/client/tree-changes/edit-window';
 import { startHistory } from '#source/client/tree-changes/history-window';
 import { startUnlink } from '#source/client/tree-changes/unlink-window';
 import { startAlerts } from '#source/client/tree-watch/alerts-window';
@@ -46,6 +47,7 @@ export const reactWindows = [
     value: godparentKey({ baptismId: 'aunt', name: GODPARENT_NAME }),
   },
   { family: sampleFamily, name: WindowName.HISTORY, start: startHistory, value: '' },
+  { family: sampleFamily, name: WindowName.EDIT, start: startEdit, value: 'grandfather' },
   servedWindow(WindowName.QUESTIONS, startQuestions),
   { family: sampleFamily, name: WindowName.RECOLLECTION, start: startRecollections, value: '' },
   { family: sampleFamily, name: WindowName.SUGGESTIONS, start: startSuggestions, value: '' },

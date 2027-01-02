@@ -42,12 +42,20 @@ export function FormStatus(props: FormStatusProps): ReactNode {
   );
 }
 
+export function HiddenField(props: HiddenFieldProps): ReactNode {
+  return <input name={props.name} type="hidden" value={props.value} />;
+}
+
 export function Hint(props: HintProps): ReactNode {
   return (
     <p className="hint" id={props.id}>
       {props.children}
     </p>
   );
+}
+
+export function OptionalFields(props: OptionalFieldsProps): ReactNode {
+  return <div hidden={!props.isShown}>{props.children}</div>;
 }
 
 type FormProps = {
@@ -65,4 +73,8 @@ type FormStatusProps = {
   tone: StatusTone;
 };
 
+type HiddenFieldProps = { name: string; value: string };
+
 type HintProps = { children: ReactNode; id?: string | undefined };
+
+type OptionalFieldsProps = { children: ReactNode; isShown: boolean };
