@@ -12,7 +12,7 @@ import { recordedFiliations } from '#source/family-file/recorded-filiations';
 import { recordedRelatives } from '#source/family-file/recorded-people';
 import { yearsOfAge } from '#source/family-file/written-age';
 
-const FULL_DATE_PATTERN = /^\d\d\/\d\d\/\d{4}$/u;
+const FULL_DATE_PATTERN = /^\d{2}\/\d{2}\/\d{4}$/u;
 const YEAR_PATTERN = /\d{4}/u;
 const documentKinds = {
   [LifeFact.BAPTISM]: DocumentFactKind.BAPTISM,

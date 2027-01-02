@@ -4,7 +4,7 @@ import { Proof } from '#source/client/family/family-types';
 import { dayText, momentIn, MomentLimit } from '#source/client/family/written-moment';
 import { dateWords } from '#source/client/texts/written-fact-texts';
 
-const BIRTHDAY_PATTERN = /^\d\d\/\d\d(?=[\s,]|$)/u;
+const BIRTHDAY_PATTERN = /^\d{2}\/\d{2}(?=[\s,]|$)/u;
 const YEAR_PATTERN = /\d{4}/u;
 const unsureProofs = new Set<Proof | undefined>([Proof.INDEXED, Proof.PROBABLE]);
 

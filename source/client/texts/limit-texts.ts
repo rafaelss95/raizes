@@ -1,6 +1,6 @@
 import { numberOrNull } from '@rafaelss95/toolkit/parsed-number';
 
-const DATE = String.raw`(?:\d\d/\d\d/|[a-zç]+ de )?(\d\d\d\d)`;
+const { source: DATE } = /(?:\d{2}\/\d{2}\/|[a-zç]+ de )?(\d{4})/u;
 const DOUBT_PATTERN = /\b(?:deve|hipótese|pode|provável|provavelmente|talvez)\b/iu;
 const SENTENCE_PATTERN = /(?<=[.;])\s+/u;
 const INDEX_PATTERN = new RegExp(String.raw`^índice de óbitos? de (\S+).*?${DATE}`, 'iu');

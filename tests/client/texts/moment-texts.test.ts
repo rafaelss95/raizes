@@ -16,7 +16,7 @@ test.each([
 );
 
 test('writes the day and the time in full', () =>
-  expect(fullMomentText('2026-03-04T12:00:00Z')).toMatch(/^04\/03\/2026, \d\d:00$/u));
+  expect(fullMomentText('2026-03-04T12:00:00Z')).toMatch(/^04\/03\/2026, \d{2}:00$/u));
 
 test('writes nothing for a text that is not a moment', () => {
   expect(fullMomentText('soon')).toBeNull();

@@ -52,6 +52,7 @@ The site is moving to React and Motion, as in knockdown. New screens follow thes
 - Inside the design system, a native button, field, or text tag stays in the components that `source/checks/native-tag-rules.ts` lists. Every other component composes them. `source/checks/native-tags.json` lists the ones that still do not, and it only shrinks.
 - A class has its styles in one file, so one screen can never restyle another. `source/checks/shared-classes.json` lists the older classes that two files share, and it only shrinks.
 - A drawing has its path in one file. Two places that show it use the same component, with an enum for the look.
+- A pattern counts its digits, as in `\d{2}` and `\d{1,2}`, and writes a digit as `\d`, also inside brackets. Two patterns with the same name follow the same rule, and a pattern with another rule says it in its name.
 - The tree needs React in the first load. Base UI and the windows never enter it: `source/checks/lazy-screen-rules.ts` follows the imports of `main.ts` and refuses them, so each window loads with `import()` from a page part.
 
 A test fails when a file of the site writes markup in text or creates elements by hand, and no file is an exception. A canvas that never enters the page is left out.

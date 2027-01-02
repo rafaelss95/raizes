@@ -11,7 +11,7 @@ import { citationsByPerson, isCertain } from '#source/family-file/citations';
 import { paperDate } from '#source/family-file/recorded-facts';
 import { yearsOfAge } from '#source/family-file/written-age';
 
-const FULL_DATE_PATTERN = /^\d\d\/\d\d\/\d{4}/u;
+const LEADING_DATE_PATTERN = /^\d{2}\/\d{2}\/\d{4}/u;
 const certainProofs = new Set<Proof | undefined>([
   Proof.CERTIFICATE,
   Proof.DOCUMENT,
@@ -32,7 +32,7 @@ function ageMistake(citation: Citation, birth: string): ReadonlyArray<AgeMistake
   const written = cited.age ?? '';
   const told = yearsOfAge(written);
   const date = paperDate(citation);
-  if (told == null || !isCertain(citation) || !FULL_DATE_PATTERN.test(date)) {
+  if (told == null || !isCertain(citation) || !LEADING_DATE_PATTERN.test(date)) {
     return [];
   }
   const years = yearsFrom(birth, date);
@@ -45,7 +45,7 @@ function exactBirth({ birth = '', birthProof }: StoredPerson): string | null {
   const moment = momentIn(birth);
   const isExact = moment?.limit === MomentLimit.EXACT;
   const day = isExact ? dayText(moment.start) : '';
-  return certainProofs.has(birthProof) && FULL_DATE_PATTERN.test(day) ? day : null;
+  return certainProofs.has(birthProof) && LEADING_DATE_PATTERN.test(day) ? day : null;
 }
 
 function personMistakes(

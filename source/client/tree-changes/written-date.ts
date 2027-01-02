@@ -3,7 +3,7 @@ import { monthNames } from '#source/client/texts/month-names';
 import { dateWords } from '#source/client/texts/written-fact-texts';
 
 const DAY_AND_MONTH_PATTERN = /^(\d{1,2})\/(\d{1,2})$/u;
-const FULL_DATE_PATTERN = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/u;
+const TYPED_DATE_PATTERN = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/u;
 const LEAP_YEAR = 2000;
 const MONTH_COUNT = 12;
 const MONTH_NAME_PATTERN = /^(\p{L}+)(?:\/| de )(\d{4})$/u;
@@ -69,7 +69,7 @@ function namedMonthOrNull(text: string, today: Date): WrittenDate | null {
 }
 
 function numberedDateOrNull(text: string, today: Date): WrittenDate | null {
-  const [, day = '', month = '', year = ''] = FULL_DATE_PATTERN.exec(text) ?? [];
+  const [, day = '', month = '', year = ''] = TYPED_DATE_PATTERN.exec(text) ?? [];
   if (year.length === 0) {
     return null;
   }

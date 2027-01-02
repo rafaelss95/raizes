@@ -22,7 +22,7 @@ const PICTURE_EXTENSION = '.webp';
 const PICTURE_LIMIT = 2;
 const SITE_START = 'https://';
 const encoder = new TextEncoder();
-const UNSAFE_PATTERN = /[^a-z0-9]+/gu;
+const UNSAFE_PATTERN = /[^\da-z]+/gu;
 const EDGE_PATTERN = /^-|-$/gu;
 
 export async function requestZip(

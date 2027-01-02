@@ -11,7 +11,7 @@ import { lifeCopy } from '#source/client/texts/life-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
 import { momentText } from '#source/client/texts/written-moment-texts';
 
-const YEAR_PATTERN = /\b(?:1\d{3}|20\d\d)\b/u;
+const YEAR_PATTERN = /\b(?:1\d{3}|20\d{2})\b/u;
 const childFacts = [LifeFact.BIRTH, LifeFact.BAPTISM] as const;
 const eventsByFamily = new WeakMap<Family, ReadonlyMap<string, ReadonlyArray<LifeEvent>>>();
 const factOrder = [

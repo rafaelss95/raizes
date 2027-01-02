@@ -9,7 +9,7 @@ import { listedText } from '#source/client/texts/joined-text';
 import { FeastDay, recordedTexts } from '#source/client/texts/recorded-texts';
 
 const CENTURY_YEARS = 100;
-const DATE_PATTERN = /^(?<day>\d\d)\/(?<month>\d\d)\/(?<year>\d{4})/u;
+const DATE_PATTERN = /^(?<day>\d{2})\/(?<month>\d{2})\/(?<year>\d{4})/u;
 const DAY_MILLISECONDS = 86_400_000;
 const DRIFT_CENTURIES = 25;
 const DRIFT_START = 8;

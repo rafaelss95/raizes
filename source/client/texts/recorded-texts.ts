@@ -25,7 +25,7 @@ export enum FeastDay {
 
 const FEMALE_NAME_PATTERN = /a$|^i[sz]abel$/iu;
 const OLD_MONTHS_PATTERN = /^mezes$/iu;
-const YEARS_END_PATTERN = /(?<=[2-9]|\d\d) anos$/u;
+const YEARS_END_PATTERN = /(?<=[2-9]|\d{2}) anos$/u;
 const feasts = {
   [FeastDay.ALL_SAINTS]: { name: 'dia de Todos os Santos', words: /\bsantos\b/iu },
   [FeastDay.ANNE]: { name: 'dia de Santa Ana', words: /\bann?a\b/iu },

@@ -60,7 +60,7 @@ test('puts one folder for each question, in the order of the guide', async () =>
   const files = await filesOf();
   const guide = textOf(files, requestFileTexts.guide);
   const folders = [...files.keys()].flatMap((name) => name.split(`/${requestFileTexts.item}`, 1));
-  const numbered = folders.filter((name) => /^\d\d-[a-z-]+$/u.test(name));
+  const numbered = folders.filter((name) => /^\d{2}-[a-z-]+$/u.test(name));
   expect(numbered).toStrictEqual([
     '01-quem-eram-os-pais-de-ivo-lago',
     '02-quando-e-onde-gil-lago-filho-nasceu',

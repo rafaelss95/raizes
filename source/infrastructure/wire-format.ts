@@ -112,7 +112,7 @@ export const PERSON_PHOTOS_PATH = '/api/person-photos';
 export const PHOTO_SIDE_IN_PIXELS = 640;
 export const RECOLLECTIONS_PATH = '/api/recollections';
 export const RECORD_PATH_PATTERN =
-  /^(\/api\/(?:anexos|own-suggestions|research|sugestoes|tree-alerts|tree-changes))\/([A-Za-z0-9_-]{1,40})$/u;
+  /^(\/api\/(?:anexos|own-suggestions|research|sugestoes|tree-alerts|tree-changes))\/([\dA-Za-z_-]{1,40})$/u;
 export const RESEARCH_JOURNAL_PATH = '/api/research-journal';
 export const RESEARCH_PATH = '/api/research';
 export const RESEARCH_REQUESTS_PATH = '/api/research-requests';

@@ -81,7 +81,7 @@ test('gives the tree as a file and goes back to the options', async () => {
   expect(element).toHaveTextContent(String(sceneFamily.people.length));
   const save = await screen.findByRole('link', { name: pageCopy.saveExport });
   expect(save).toHaveAttribute('href', FILE_ADDRESS);
-  const name: unknown = expect.stringMatching(/^raizes-arvore-\d{4}-\d\d-\d\d\.ged$/u);
+  const name: unknown = expect.stringMatching(/^raizes-arvore-\d{4}-\d{2}-\d{2}\.ged$/u);
   expect(save).toHaveAttribute('download', name);
   await expect(writtenText()).resolves.toMatch(/^0 HEAD\r\n[^]*0 TRLR\r\n$/u);
   await settled(() => screen.getByRole('button', { name: pageCopy.exportBack }).click());
