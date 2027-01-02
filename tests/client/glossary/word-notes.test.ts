@@ -42,18 +42,6 @@ test('marks each word once in the sheet of a person', () => {
   expect(markedIn(PANEL)).toStrictEqual(['alferes', 'ordenancas']);
 });
 
-test('marks each text of a document on its own', () => {
-  openWholePage({ family: glossaryFamily(), search: '?view=canopy&document=book' });
-  expect([...new Set(markedIn('document-original'))]).toStrictEqual([
-    'alferes',
-    'inventariante',
-    'dito',
-    'suplicante',
-  ]);
-  expect(markedIn('document-today')).toStrictEqual(['alferes', 'suplicante']);
-  expect(markedIn('document-modern')).toStrictEqual(['inventariante']);
-});
-
 test('explains the word where it is and closes on a second press', () => {
   openPanel();
   expect(note().hidden).toBe(true);

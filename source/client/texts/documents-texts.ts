@@ -12,14 +12,25 @@ export enum OwnerRelation {
 const SIGNATURE_PATTERN = /^(?:O )?Vigario/u;
 export const documentTexts = {
   clue: 'Pista',
+  clueExplanation: 'O nome combina com alguém da família, mas falta provar que é a mesma pessoa.',
+  clueHelp: 'Ajuda: Pista',
+  documentPage: 'Página original do livro',
   failure: 'Não consegui abrir a imagem. O texto está logo abaixo.',
   literalVoice: 'A leitura é literal. A voz pode tropeçar nas abreviações do texto antigo.',
+  nextSheet: 'Próxima folha',
   oldWords: 'Palavras antigas',
   openAsYourself: 'Abrir como você',
   opening: 'Abrindo o livro…',
+  partialText: 'Aqui está só uma parte do documento.',
+  placeHint: 'Escolha uma frase para ver onde ela está no livro.',
+  previousSheet: 'Folha anterior',
   readAgain: 'Ler de novo',
+  readingSpeed: 'Velocidade da leitura',
   reserved: 'Reservado',
   skip: 'Pular leitura',
+  summary: 'Resumo',
+  textVersions: 'Versão do texto',
+  transcription: 'Transcrição',
   tryAgain: 'Tentar de novo',
 };
 const partNames = {

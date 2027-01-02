@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { treeLook } from '#source/client/scenes/tree-3d/open-tree';
+import { forgetTree, treeLook } from '#source/client/scenes/tree-3d/open-tree';
 import { chooseInTree, flyTo, runTree } from '#source/client/scenes/tree-3d/tree-flight';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import {
@@ -61,8 +61,10 @@ test('draws with fewer pixels when the frames are slow', () => {
 
 test('does nothing while the tree is closed', () => {
   openWholePage();
+  forgetTree();
+  const look = treeLook.current();
   flyTo({ turn: 1 }, 1);
   chooseInTree('father');
   runTree(0);
-  expect(treeLook.current().captionId).toBeNull();
+  expect(treeLook.current()).toBe(look);
 });

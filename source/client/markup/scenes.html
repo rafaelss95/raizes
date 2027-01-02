@@ -1,222 +1,26 @@
-<div
-  aria-labelledby="document-title"
-  aria-modal="true"
-  class="document"
-  data-element="document"
-  hidden
-  role="dialog"
-  tabindex="-1"
->
-  <div class="table">
-    <canvas class="document-canvas" data-page-aria-label="{page.documentPage}" role="img"></canvas>
-    <div class="document-wait">
-      <svg aria-hidden="true" class="loading-branch" viewBox="0 0 240 180">
-        <defs>
-          <path d="M0 0C3.5-4.6 10-5.2 16 0 10 5.2 3.5 4.6 0 0Z" id="leaf-shape" />
-        </defs>
-        <path class="branch-stem" d="M14 132C70 122 120 58 214 52" pathLength="1" />
-        <g transform="translate(41 124)">
-          <g class="branch-leaf" data-turn="1">
-            <use href="#leaf-shape" transform="rotate(-72) scale(1.92)" />
-          </g>
-        </g>
-        <g transform="translate(56 116)">
-          <g class="branch-leaf" data-tone="light" data-turn="2">
-            <use href="#leaf-shape" transform="rotate(19) scale(2.00)" />
-          </g>
-        </g>
-        <g transform="translate(72 107)">
-          <g class="branch-leaf" data-tone="deep" data-turn="3">
-            <use href="#leaf-shape" transform="rotate(-76) scale(2.06)" />
-          </g>
-        </g>
-        <g transform="translate(89 97)">
-          <g class="branch-leaf" data-turn="4">
-            <use href="#leaf-shape" transform="rotate(14) scale(2.09)" />
-          </g>
-        </g>
-        <g transform="translate(106 87)">
-          <g class="branch-leaf" data-tone="light" data-turn="5">
-            <use href="#leaf-shape" transform="rotate(-73) scale(2.10)" />
-          </g>
-        </g>
-        <g transform="translate(124 77)">
-          <g class="branch-leaf" data-tone="deep" data-turn="6">
-            <use href="#leaf-shape" transform="rotate(17) scale(2.07)" />
-          </g>
-        </g>
-        <g transform="translate(144 68)">
-          <g class="branch-leaf" data-turn="7">
-            <use href="#leaf-shape" transform="rotate(-64) scale(2.02)" />
-          </g>
-        </g>
-        <g transform="translate(165 61)">
-          <g class="branch-leaf" data-tone="light" data-turn="8">
-            <use href="#leaf-shape" transform="rotate(24) scale(1.95)" />
-          </g>
-        </g>
-        <g transform="translate(188 55)">
-          <g class="branch-leaf" data-tone="deep" data-turn="9">
-            <use href="#leaf-shape" transform="rotate(-51) scale(1.85)" />
-          </g>
-        </g>
-        <g transform="translate(214 52)">
-          <g class="branch-leaf" data-turn="10">
-            <use href="#leaf-shape" transform="rotate(-4) scale(1.75)" />
-          </g>
-        </g>
-      </svg>
-      <svg aria-hidden="true" class="missing-picture" viewBox="0 0 24 24">
+<div hidden>
+  <svg aria-hidden="true">
+    <defs>
+      <path d="M0 0C3.5-4.6 10-5.2 16 0 10 5.2 3.5 4.6 0 0Z" id="leaf-shape" />
+      <path
+        d="M2 2L22 22M10.41 10.41a2 2 0 1 1-2.83-2.83M13.5 13.5L6 21M18 12L21 15M3.59 3.59A2 2 0 0 0 3 5v14a2 2 0 0 0 2 2h14c.55 0 1.052-.22 1.41-.59M21 15V5a2 2 0 0 0-2-2H9"
+        id="missing-picture-shape"
+      />
+      <g id="locked-page-drawing">
+        <path class="page-paper" d="M0 0H120V160H0Z" />
+        <path class="page-frame" d="M6 6H114V154H6ZM9 9H111V151H9Z" />
+        <path class="page-title" d="M38 24H82M48 31H72" />
         <path
-          d="M2 2L22 22M10.41 10.41a2 2 0 1 1-2.83-2.83M13.5 13.5L6 21M18 12L21 15M3.59 3.59A2 2 0 0 0 3 5v14a2 2 0 0 0 2 2h14c.55 0 1.052-.22 1.41-.59M21 15V5a2 2 0 0 0-2-2H9"
-          id="missing-picture-shape"
+          class="page-ink"
+          d="M20 46H100M20 54H94M20 62H98M20 70H76M20 86H100M20 94H90M20 102H97M20 110H60"
         />
-      </svg>
-      <p class="document-status" data-element="document-status" role="status"></p>
-    </div>
-    <div aria-hidden="true" class="locked-scene">
-      <svg class="locked-page" viewBox="0 0 120 160">
-        <g id="locked-page-drawing">
-          <path class="page-paper" d="M0 0H120V160H0Z" />
-          <path class="page-frame" d="M6 6H114V154H6ZM9 9H111V151H9Z" />
-          <path class="page-title" d="M38 24H82M48 31H72" />
-          <path
-            class="page-ink"
-            d="M20 46H100M20 54H94M20 62H98M20 70H76M20 86H100M20 94H90M20 102H97M20 110H60"
-          />
-          <path
-            class="page-signature"
-            d="M66 132C70 122 74 122 73 130S79 136 82 127 88 126 88 131 95 134 101 125M62 138H104"
-          />
-        </g>
-      </svg>
-      <span class="locked-seal">
-        <svg class="lock-drawing" viewBox="0 0 24 24">
-          <path d="M7.5 10.500V7.500a4.500 4.500 0 0 1 9 0v3" />
-          <rect height="9.500" rx="2.200" width="13" x="5.500" y="10.500" />
-          <path d="M12 14.300v2" />
-        </svg>
-      </span>
-    </div>
-    <div class="document-sheets" data-element="document-sheets" hidden>
-      <button
-        class="scene-button sheet-turn"
-        data-element="document-previous-sheet"
-        data-label="{page.previousSheet}"
-        data-page-aria-label="{page.previousSheet}"
-        type="button"
-      >
-        <svg aria-hidden="true" class="scene-icon" viewBox="0 0 24 24">
-          <path d="M15 5l-7 7 7 7" />
-        </svg>
-      </button>
-      <span aria-live="polite" data-element="document-sheet-place"></span>
-      <button
-        class="scene-button sheet-turn"
-        data-element="document-next-sheet"
-        data-label="{page.nextSheet}"
-        data-page-aria-label="{page.nextSheet}"
-        type="button"
-      >
-        <svg aria-hidden="true" class="scene-icon" viewBox="0 0 24 24">
-          <path d="M9 5l7 7-7 7" />
-        </svg>
-      </button>
-    </div>
-  </div>
-  <section class="text-sheet">
-    <div class="document-text" data-element="document-text">
-      <h2 class="document-title" data-element="document-title" id="document-title"></h2>
-      <p class="document-people" data-element="document-people"></p>
-      <div class="clue-help" data-element="document-clue" hidden>
-        <span class="badge warning">{page.clue}</span>
-        <button
-          aria-expanded="false"
-          aria-haspopup="dialog"
-          class="help-button"
-          data-help="clue"
-          data-page-aria-label="{page.clueHelp}"
-          type="button"
-        >
-          {page.questionMark}
-        </button>
-        <div data-element="help-text-clue" hidden>{page.clueExplanation}</div>
-      </div>
-      <p class="locked-note" data-element="locked-note"></p>
-      <div class="compare-opener">
-        <button class="scene-button" data-element="document-compare" type="button">
-          {page.compareWithOther}
-        </button>
-      </div>
-      <div class="document-level" data-element="document-level"></div>
-      <h3 class="document-heading text-name" data-element="transcription-heading">
-        {page.transcription}
-      </h3>
-      <div
-        class="text-tabs"
-        data-element="text-tabs"
-        data-page-aria-label="{page.textVersions}"
-        role="group"
-      ></div>
-      <div class="text-heading" data-element="text-heading">
-        <p class="place-hint" data-element="place-hint">
-          <svg aria-hidden="true" class="place-hint-icon" viewBox="0 0 24 24">
-            <ellipse cx="12" cy="12" rx="9.500" ry="6" />
-            <path d="M7.500 12h9" /></svg
-          >{page.placeHint}
-        </p>
-        <div class="text-tools" data-element="transcription-tools"></div>
-        <div class="text-tools" data-element="today-tools"></div>
-      </div>
-      <p class="voice-hint" data-element="voice-hint" hidden></p>
-      <p class="document-original" data-element="document-original" lang="pt"></p>
-      <div class="document-today" data-element="document-today" hidden></div>
-      <p class="partial-note" data-element="partial-note" hidden>{page.partialText}</p>
-      <div class="document-end" data-element="document-end">
-        <div class="text-heading">
-          <h3 class="document-heading">{page.summary}</h3>
-          <div class="text-tools" data-element="summary-tools"></div>
-        </div>
-        <p class="document-end-text" data-element="document-modern"></p>
-        <p class="document-end-text document-location" data-element="document-location"></p>
-      </div>
-    </div>
-    <div class="actions">
-      <p class="voice-notice" data-element="voice-notice" role="status"></p>
-      <details class="voice-help" data-element="voice-help" hidden></details>
-      <div class="action-row reading-bar">
-        <div
-          class="text-tabs"
-          data-element="reading-speeds"
-          data-page-aria-label="{page.readingSpeed}"
-          role="group"
-        ></div>
-        <button
-          class="listen-button scene-button"
-          data-element="reading-listen"
-          type="button"
-        ></button>
-      </div>
-      <div class="action-row">
-        <a class="scene-button" data-element="document-link" rel="noopener" target="_blank"
-          >{page.familySearch}</a
-        ><button class="main-action scene-button" data-element="document-skip" type="button">
-          {page.skipReading}
-        </button>
-      </div>
-    </div>
-  </section>
-  <button
-    class="round scene-button"
-    data-element="document-close"
-    data-label="{page.close}"
-    data-page-aria-label="{page.close}"
-    type="button"
-  >
-    <svg aria-hidden="true" class="scene-icon" viewBox="0 0 24 24">
-      <path d="M6 6l12 12M18 6L6 18" />
-    </svg>
-  </button>
+        <path
+          class="page-signature"
+          d="M66 132C70 122 74 122 73 130S79 136 82 127 88 126 88 131 95 134 101 125M62 138H104"
+        />
+      </g>
+    </defs>
+  </svg>
 </div>
 <div
   aria-labelledby="timeline-title"
