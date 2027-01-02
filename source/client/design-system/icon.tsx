@@ -6,6 +6,7 @@ const USUAL_WEIGHT = 2;
 const PENCIL_WEIGHT = 1.8;
 const CLIP_SIZE_IN_PIXELS = 15;
 const BACK_SIZE_IN_PIXELS = 20;
+const PEOPLE_SIZE_IN_PIXELS = 22;
 
 export function BackIcon(props: IconProps): ReactNode {
   return (
@@ -31,12 +32,38 @@ export function CloseIcon(props: IconProps): ReactNode {
   return <IconPath path={iconPaths.close} size={props.size} weight={props.weight} />;
 }
 
+export function CrossIcon(): ReactNode {
+  return (
+    <svg
+      aria-hidden="true"
+      className="cross-icon"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeWidth="1.3"
+      viewBox="0 0 8 12"
+    >
+      <path d="M4 .7v10.6M1 4h6" />
+    </svg>
+  );
+}
+
 export function DownIcon(props: IconProps): ReactNode {
   return <IconPath path={iconPaths.down} size={props.size} weight={props.weight} />;
 }
 
 export function ForwardIcon(props: IconProps): ReactNode {
   return <IconPath path={iconPaths.forward} size={props.size} weight={props.weight} />;
+}
+
+export function PeopleIcon(props: IconProps): ReactNode {
+  return (
+    <IconPath
+      path={iconPaths.people}
+      size={props.size ?? PEOPLE_SIZE_IN_PIXELS}
+      weight={props.weight ?? PENCIL_WEIGHT}
+    />
+  );
 }
 
 export function PencilIcon(props: IconProps): ReactNode {

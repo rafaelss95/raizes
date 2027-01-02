@@ -18,6 +18,7 @@ export function settledAtOnce(action: () => void): void {
 
 export function showScreenPage({ isSmallScreen = false }: ScreenPage = {}): void {
   document.body.innerHTML = SAMPLE_MARKUP;
+  Object.assign(Element.prototype, { scrollIntoView: vi.fn<() => void>() });
   const layer = elementOf('windows', HTMLElement);
   onTestFinished(() => settled(() => leaveRoot(layer)));
   vi.stubGlobal('IntersectionObserver', FakeAppearanceObserver);

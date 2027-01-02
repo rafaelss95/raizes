@@ -1,5 +1,6 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
+import { registerPageActions } from '#source/client/app/page-actions';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import {
   controlLike,
@@ -89,9 +90,11 @@ test('leaves with a press outside, with Escape, and with the word', () => {
 });
 
 test('goes from the note to the word in the glossary', () => {
+  const openGlossary = vi.fn<(wordId?: string) => void>();
   openPanel();
+  registerPageActions({ openGlossary });
   press({ data: { glossaryWord: 'alferes' }, inside: PANEL });
   press({ data: { openGlossary: 'alferes' } });
   expect(note().hidden).toBe(true);
-  expect(controlOf('glossary-modal').hidden).toBe(false);
+  expect(openGlossary).toHaveBeenCalledWith('alferes');
 });

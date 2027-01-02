@@ -7,9 +7,7 @@ const EMPTIED_IN_MILLISECONDS = 400;
 const redrawnWindows = [
   { bodyId: 'archive-body', name: WindowName.ARCHIVE, windowId: 'archive-modal' },
   { bodyId: 'dates-body', name: WindowName.DATES, windowId: 'dates-modal' },
-  { bodyId: 'glossary-body', name: WindowName.GLOSSARY, windowId: 'glossary-modal' },
   { bodyId: 'kinship-body', name: WindowName.KINSHIP, windowId: 'kinship-modal' },
-  { bodyId: 'people-body', name: WindowName.PEOPLE, windowId: 'people-modal' },
   { bodyId: 'questions-body', name: WindowName.QUESTIONS, windowId: 'questions-modal' },
   { bodyId: 'stories-body', name: WindowName.STORIES, windowId: 'stories-modal' },
 ];
@@ -32,10 +30,10 @@ test.each(redrawnWindows)(
 
 test('keeps a window that opens again at once', () => {
   openWholePage();
-  showWindow(WindowName.PEOPLE, '');
-  closeWindow(WindowName.PEOPLE);
-  controlOf('people-modal').fire('mutation');
-  showWindow(WindowName.PEOPLE, '');
+  showWindow(WindowName.KINSHIP, '');
+  closeWindow(WindowName.KINSHIP);
+  controlOf('kinship-modal').fire('mutation');
+  showWindow(WindowName.KINSHIP, '');
   vi.advanceTimersByTime(EMPTIED_IN_MILLISECONDS);
-  expect(controlOf('people-body').textContent).not.toBe('');
+  expect(controlOf('kinship-body').textContent).not.toBe('');
 });

@@ -4,8 +4,8 @@ import type { GrowingSection } from '#source/client/design-system/growing-list';
 import type { OriginPerson, OriginPlace } from '#source/client/family/ancestor-origins';
 import type { OriginGroup } from '#source/client/origins/origin-shares';
 import { pageAction } from '#source/client/app/page-actions';
+import { FaceList } from '#source/client/design-system/face-list';
 import { GrowingList } from '#source/client/design-system/growing-list';
-import { PictureRows } from '#source/client/design-system/picture-rows';
 import { HeadingSpace, Hint, PinnedSection } from '#source/client/design-system/section-heading';
 import { ShareHeading, SharePercent } from '#source/client/design-system/share-list';
 import { UNKNOWN_KEY } from '#source/client/family/ancestor-origins';
@@ -35,15 +35,16 @@ export function OriginPeople({ onLeave, place, rootId }: OriginPeopleProps): Rea
 function PersonRow({ onLeave, person, rootId }: PersonRowProps): ReactNode {
   const { id, share } = person;
   return (
-    <PictureRows.Row
+    <FaceList.Row
       aside={<SharePercent>{sharePercentText(share)}</SharePercent>}
-      details={[bloodKinship(rootId, id) ?? progressTexts.startPerson, clueText(person)]}
+      detail={clueText(person)}
+      face={<Monogram personId={id} />}
+      name={personOf(id).name}
       onPress={() => {
         onLeave();
         pageAction('openPerson')(id);
       }}
-      picture={<Monogram personId={id} />}
-      title={personOf(id).name}
+      role={bloodKinship(rootId, id) ?? progressTexts.startPerson}
     />
   );
 }
@@ -55,7 +56,7 @@ function personRow(person: OriginPerson, { onLeave, rootId }: Reading): ReactNod
 function sectionOf({ people, share, title }: OriginGroup, reading: Reading): GrowingSection {
   return {
     frame: (rows): ReactNode => {
-      const list = <PictureRows.Root>{rows}</PictureRows.Root>;
+      const list = <FaceList.Root>{rows}</FaceList.Root>;
       return title == null ? (
         list
       ) : (

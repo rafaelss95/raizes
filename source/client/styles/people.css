@@ -17,14 +17,6 @@
   opacity: 0.7;
 }
 
-.people-modal {
-  --window-body-top: 0rem;
-}
-
-.people-modal .window-body {
-  flex: auto;
-}
-
 .people-row {
   --monogram-font-size: var(--font-size-15);
   --monogram-size: 2.75rem;

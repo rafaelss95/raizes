@@ -1,5 +1,6 @@
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { KinshipPair } from '#source/client/kinship-window/kinship-pair';
+import { openWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { currentStartPersonId } from '#source/client/app/start-person';
 import { ViewId, viewState } from '#source/client/app/view-state';
@@ -25,16 +26,11 @@ import { copiedKinship } from '#source/client/kinship-window/kinship-sentence';
 import { SMOOTH_EASING, SPRING_EASING } from '#source/client/motion/easing';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
 import { textScale } from '#source/client/page/text-scale';
-import { kinshipSheet, peopleSheet } from '#source/client/people/people-sheets';
+import { kinshipSheet } from '#source/client/people/people-sheets';
 import { kinshipWindowCopy } from '#source/client/texts/kinship-window-texts';
 import { GrowingList } from '#source/client/windows/growing-list';
-import {
-  closeSheet,
-  isSheetOpen,
-  showSheet,
-  startSheet,
-  takePlaceOf,
-} from '#source/client/windows/sheet';
+import { takePlaceOfScreen } from '#source/client/windows/mixed-places';
+import { closeSheet, isSheetOpen, showSheet, startSheet } from '#source/client/windows/sheet';
 
 const SIDE_PADDING_IN_PIXELS = 32;
 const timing = {
@@ -231,8 +227,10 @@ function openPair(value: string): void {
 
 function showKinship(first: string, second: string | null): void {
   shown.pair = pairOf(first, second);
-  opening.isFromPeople = isSheetOpen(peopleSheet);
-  takePlaceOf(kinshipSheet, peopleSheet);
+  opening.isFromPeople = openWindows().has(WindowName.PEOPLE);
+  if (opening.isFromPeople) {
+    takePlaceOfScreen(kinshipSheet, WindowName.PEOPLE);
+  }
   renderKinship();
 }
 

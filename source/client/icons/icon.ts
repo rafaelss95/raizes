@@ -7,6 +7,7 @@ const usualLooks = {
   down: { size: 16, width: 2.2 },
   forward: { size: 18, width: 2 },
   pencil: { size: 18, width: 1.8 },
+  people: { size: 22, width: 1.8 },
   up: { size: 16, width: 2.2 },
 } satisfies Record<IconName, IconLook>;
 
