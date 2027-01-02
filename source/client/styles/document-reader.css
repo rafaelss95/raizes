@@ -533,3 +533,7 @@
   line-height: var(--line-height-1-5);
   padding-bottom: var(--space-10);
 }
+
+html:has(.document:not([hidden])) {
+  overflow: hidden;
+}

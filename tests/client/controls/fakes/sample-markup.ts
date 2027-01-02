@@ -30,6 +30,7 @@ export const SAMPLE_MARKUP = `
   <div data-element="family-map"><div data-element="map-filters"></div><div data-element="map-area"></div></div>
   <div data-element="tree-3d"></div>
   <div data-element="viewport">
+    <div data-element="falling-leaves"></div>
     <div data-element="world"><div data-element="hit-card" class="card filter-hit" data-part="card"></div></div>
     <button data-element="focus-root-button"></button>
     <button data-element="legend-button"></button>

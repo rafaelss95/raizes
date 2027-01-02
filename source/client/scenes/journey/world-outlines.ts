@@ -1,9 +1,9 @@
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
-import { geoPath } from 'd3-geo';
+import { geoPath, geoTransform } from 'd3-geo';
 import type { Position } from '#source/client/scenes/journey/map-geometry';
 import { family } from '#source/client/family/family-store';
 import { clamp } from '#source/client/motion/easing';
-import { worldProjection } from '#source/client/scenes/journey/map-geometry';
+import { projected } from '#source/client/scenes/journey/map-geometry';
 import outlines from '#source/client/scenes/journey/outlines.json';
 
 const FARTHEST_LATITUDE = 80;
@@ -18,7 +18,13 @@ export enum WorldOutline {
 }
 
 const areaOutlines = new Map<string, string>();
-const draw = geoPath(worldProjection).digits(5);
+const flatMap = geoTransform({
+  point(longitude, latitude) {
+    const { x, y } = projected([latitude, longitude]);
+    this.stream.point(x, y);
+  },
+});
+const draw = geoPath(flatMap).digits(5);
 const worldOutlines = new Map<WorldOutline, string>();
 
 export function areaOutline(area: string): string {

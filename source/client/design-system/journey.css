@@ -127,6 +127,17 @@
   display: none;
 }
 
+.journey-places[data-stage='arrived'] {
+  max-height: 3.75rem;
+}
+
+.journey-places[data-stage='traveling'] {
+  max-height: 0;
+  opacity: 0;
+  transform: translateY(0.625rem);
+  visibility: hidden;
+}
+
 .journey-sentence {
   line-height: var(--line-height-1-42);
   margin-inline: auto;
@@ -195,17 +206,6 @@
   }
 }
 
-.journey.arrived .journey-places {
-  max-height: 3.75rem;
-}
-
-.journey:not(.arrived) .journey-places {
-  max-height: 0;
-  opacity: 0;
-  transform: translateY(0.625rem);
-  visibility: hidden;
-}
-
-html:has(.film, .document:not([hidden]), .journey:not([hidden])) {
+html:has(.journey) {
   overflow: hidden;
 }

@@ -4,8 +4,6 @@ import { closeOpening, openingPersonId } from '#source/client/scenes/opening/ope
 import { openingTexts } from '#source/client/texts/opening-texts';
 import {
   choose,
-  drawnTexts,
-  forgetDrawing,
   onClose,
   openFilm,
   openingActions,
@@ -16,6 +14,7 @@ import {
 import { passSeconds } from '#tests/client/support/drawn-frames';
 import { MotionPreference } from '#tests/client/support/motion-preference';
 import { pageButton } from '#tests/client/support/page-button';
+import { drawnTexts, forgetDrawing } from '#tests/client/support/page-drawing';
 import { settled, settledAtOnce } from '#tests/client/windows/screen-page';
 
 vi.mock(import('motion/react'), async (importOriginal) => {
