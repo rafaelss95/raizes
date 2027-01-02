@@ -13,7 +13,6 @@ import { FactTile, FactTiles } from '#source/client/design-system/fact-tile';
 import { GrowingList } from '#source/client/design-system/growing-list';
 import { Space, Stack } from '#source/client/design-system/layout';
 import { List, ListLook } from '#source/client/design-system/list';
-import { LiveRegion } from '#source/client/design-system/live-region';
 import { WaitingArea } from '#source/client/design-system/loading';
 import {
   Heading,
@@ -48,10 +47,13 @@ export function AlertsScreen({ onClose }: ScreenProps): ReactNode {
     readAlerts().catch(ignoreFailure);
   }, []);
   return (
-    <PageWindow height={WindowHeight.STEADY} mark={<AdminBadge />} title={pageCopy.treeAlerts}>
-      <LiveRegion>
-        <AlertsBody onLeave={onClose} />
-      </LiveRegion>
+    <PageWindow
+      height={WindowHeight.STEADY}
+      isLive
+      mark={<AdminBadge />}
+      title={pageCopy.treeAlerts}
+    >
+      <AlertsBody onLeave={onClose} />
     </PageWindow>
   );
 }

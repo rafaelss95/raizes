@@ -9,6 +9,7 @@ import { accessLogTexts } from '#source/client/texts/access-log-texts';
 import { accessAnswerTexts, accessProfileTexts } from '#source/client/texts/access-role-texts';
 import { accessTexts, guestNoteText } from '#source/client/texts/access-texts';
 import { profileTexts } from '#source/client/texts/profile-texts';
+import { isScrollLocked } from '#source/client/windows/scroll-lock';
 import { copy } from '#source/copy';
 import { AccessProfile } from '#source/infrastructure/access-profile';
 import { GUEST_SESSION_IN_HOURS } from '#source/infrastructure/guest-session';
@@ -171,6 +172,15 @@ test('opens once, from the menu', async () => {
   await settled(() => closeWindow(WindowName.ACCESS));
   await answered(() => pageAction('openAccess')('log'));
   expect(titleText()).toBe(accessLogTexts.title);
+});
+
+test('has a name, takes the focus, and keeps the page in the same place', async () => {
+  await openAccess();
+  expect(accessWindow()).toHaveAccessibleName(accessTexts.title);
+  await waitFor(() => expect(accessWindow()).toHaveFocus());
+  expect(isScrollLocked()).toBe(false);
+  await settled(() => buttonNamed(accessTexts.close).click());
+  expect(openWindows().has(WindowName.ACCESS)).toBe(false);
 });
 
 test('closes only with a press that begins outside the content', async () => {

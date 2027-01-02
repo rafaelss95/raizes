@@ -1,3 +1,4 @@
+@import '#source/client/design-system/settings-page.css';
 @import '#source/client/styles/breakpoints.css';
 
 .settings-about {
@@ -159,6 +160,7 @@
 
 .settings-chevron {
   color: var(--text-soft);
+  display: flex;
   flex: none;
 }
 
@@ -324,14 +326,8 @@
 
 .settings-lock {
   color: var(--text-soft);
-  fill: none;
+  display: flex;
   flex: none;
-  height: 1.125rem;
-  stroke: currentcolor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 2;
-  width: 1.125rem;
 }
 
 .settings-name {
