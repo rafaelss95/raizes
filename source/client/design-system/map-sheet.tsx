@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { AnimatePresence, useIsPresent } from 'motion/react';
 import { dialog as MovingDialog } from 'motion/react-m';
 import { useEffect, useId, useRef } from 'react';
-import { Pressable } from '#source/client/design-system/button';
+import { IconPressable, Pressable } from '#source/client/design-system/button';
 import { smoothEasing } from '#source/client/design-system/easing';
 import { BackIcon, CloseIcon } from '#source/client/design-system/icon';
 import { Words, WordsTag } from '#source/client/design-system/typography';
@@ -71,15 +71,13 @@ export function MapSheet(props: MapSheetProps): ReactNode {
 
 function SheetButton({ action, icon }: SheetButtonProps): ReactNode {
   return (
-    <button
-      aria-label={action.label}
+    <IconPressable
       className="map-sheet-button"
-      data-label={action.label}
-      onClick={() => action.onPress()}
-      type="button"
+      label={action.label}
+      onPress={() => action.onPress()}
     >
       {icon}
-    </button>
+    </IconPressable>
   );
 }
 

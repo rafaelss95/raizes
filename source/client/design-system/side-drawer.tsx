@@ -1,6 +1,7 @@
 import type { ReactNode, Ref } from 'react';
 import { dialog as MovingDialog } from 'motion/react-m';
 import { useId } from 'react';
+import { IconPressable } from '#source/client/design-system/button';
 import { smoothEasing } from '#source/client/design-system/easing';
 import { CloseIcon } from '#source/client/design-system/icon';
 import { MotionScope } from '#source/client/design-system/motion-scope';
@@ -38,17 +39,15 @@ function Head({ head }: HeadContent): ReactNode {
       >
         {head.resetText}
       </button>
-      <button
-        aria-label={head.closeText}
+      <IconPressable
         className="button button-icon filters-close window-close"
-        data-label={head.closeText}
-        data-part="filters-close"
-        onClick={() => head.onClose()}
+        label={head.closeText}
+        onPress={() => head.onClose()}
+        part="filters-close"
         ref={head.closeRef}
-        type="button"
       >
         <CloseIcon />
-      </button>
+      </IconPressable>
     </div>
   );
 }

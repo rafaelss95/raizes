@@ -8,7 +8,7 @@ export enum NoteCardLook {
   USUAL = 'usual',
 }
 
-export const NoteCards = { Introduction, Root, Section };
+export const NoteCards = { Introduction, Root };
 
 export function NoteCard(props: NoteCardProps): ReactNode {
   const { label, links, paragraphs = [], subtitle, text, title, warnings } = props;
@@ -103,17 +103,6 @@ function Root(props: NoteCardsProps): ReactNode {
   );
 }
 
-function Section(props: NoteSectionProps): ReactNode {
-  return (
-    <section className="note-card-section">
-      <Words className="note-card-section-title" tag={WordsTag.HEADING_3}>
-        {props.title}
-      </Words>
-      <Root>{props.children}</Root>
-    </section>
-  );
-}
-
 type ChildrenProps = { children: ReactNode };
 
 type LinkRowProps = { row: NoteCardLinkRow };
@@ -146,5 +135,3 @@ type NoteCardsProps = { children: ReactNode; look?: NoteCardLook | undefined };
 type NoteLabelProps = { text: string };
 
 type NoteLinkProps = { link: NoteCardLink };
-
-type NoteSectionProps = { children: ReactNode; title: string };

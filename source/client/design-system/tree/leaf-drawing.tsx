@@ -2,19 +2,19 @@ import type { ReactNode } from 'react';
 import { classNames } from '#source/client/design-system/class-names';
 import { useStyleProperties } from '#source/client/design-system/style-properties';
 
-const LEAF_ID = 'engraving-leaf';
+export const LEAF_ID = 'engraving-leaf';
 
-export function LeafDefinition(): ReactNode {
+export function LeafDefinition({ id }: LeafDefinitionProps): ReactNode {
   return (
     <defs>
-      <g id={LEAF_ID}>
+      <g id={id}>
         <LeafFigure />
       </g>
     </defs>
   );
 }
 
-export function LeafFigure(): ReactNode {
+function LeafFigure(): ReactNode {
   return (
     <>
       <path d="M0 0 C 3.500 -4.600 10 -5.200 16 0 C 10 5.200 3.500 4.600 0 0 Z" />
@@ -65,6 +65,8 @@ export function SprayFrame(props: SprayFrameProps): ReactNode {
     </g>
   );
 }
+
+type LeafDefinitionProps = { id: string };
 
 type LeafGroupProps = { children: ReactNode };
 

@@ -3,9 +3,10 @@ import { useCallback } from 'react';
 import type { ReadingSession } from '#source/client/scenes/documents/reading-session';
 import type { ReadingView } from '#source/client/scenes/documents/reading-view';
 import { useStore } from '#source/client/app/use-store';
-import { LockedScene, ReaderTable, SheetTurns } from '#source/client/design-system/reader-table';
+import { LockedScene, ReaderTable } from '#source/client/design-system/reader-table';
 import { ReaderText } from '#source/client/design-system/reader-text';
 import { ReaderLayer, ReaderLook, ReaderWindow } from '#source/client/design-system/reader-window';
+import { SheetTurns, SheetTurnsLook } from '#source/client/design-system/sheet-turns';
 import { LockedActions, ReaderActions } from '#source/client/features/documents/reader-actions';
 import { ReaderTextSheet } from '#source/client/features/documents/reader-text-sheet';
 import { isCovered } from '#source/client/scenes/documents/covered-document';
@@ -70,6 +71,7 @@ function Sheets({ session, view: { progress } }: SheetsProps): ReactNode {
   const { sheetIndex } = progress;
   return (
     <SheetTurns
+      look={SheetTurnsLook.READER}
       next={{
         isDisabled: nextId == null && sheetIndex === ownCount - 1,
         label: documentTexts.nextSheet,

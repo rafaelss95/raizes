@@ -67,17 +67,6 @@ export function MessageLetters(props: MessageLettersProps): ReactNode {
   );
 }
 
-export function MessageSection(props: MessageSectionProps): ReactNode {
-  return (
-    <section className="suggestion-section">
-      <Words className="suggestion-section-title" tag={WordsTag.HEADING_3}>
-        {props.title}
-      </Words>
-      {props.children}
-    </section>
-  );
-}
-
 export function MessageStatus(props: MessageStatusProps): ReactNode {
   return (
     <span className="suggestion-status" data-tone={props.tone}>
@@ -107,8 +96,6 @@ type ClipTextProps = { children: ReactNode };
 type MessageAuthorProps = { letters: string; moment: string; name: string };
 
 type MessageLettersProps = { letters: string };
-
-type MessageSectionProps = { children: ReactNode; title: string };
 
 type MessageStatusProps = { children: string; tone: MessageTone };
 

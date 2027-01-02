@@ -4,6 +4,7 @@ import type { PairProof } from '#source/client/kinship-window/pair-proof';
 import { Answer } from '#source/client/design-system/answer';
 import { Box } from '#source/client/design-system/layout';
 import { MediaFrame } from '#source/client/design-system/media-card';
+import { Section, SectionLook } from '#source/client/design-system/section';
 import { Paragraph } from '#source/client/design-system/typography';
 import { personOf } from '#source/client/family/family-store';
 import { DocumentCard } from '#source/client/features/common/document-card';
@@ -21,17 +22,17 @@ export function PairProofSections(props: PairProofSectionsProps): ReactNode {
   return (
     <Answer.Sections>
       {parentage == null ? null : (
-        <Answer.Section title={confidenceTexts.heading}>
+        <Section look={SectionLook.ANSWER} title={confidenceTexts.heading}>
           <Box>
             <Parentage level={parentage.level} person={personOf(parentage.childId)} />
           </Box>
-        </Answer.Section>
+        </Section>
       )}
       <WeakSection proof={proof} />
       {marriage == null ? null : (
-        <Answer.Section title={panelCopy.marriage}>
+        <Section look={SectionLook.ANSWER} title={panelCopy.marriage}>
           <Paragraph>{marriage}</Paragraph>
-        </Answer.Section>
+        </Section>
       )}
       <PaperSection proof={proof} />
     </Answer.Sections>
@@ -40,7 +41,7 @@ export function PairProofSections(props: PairProofSectionsProps): ReactNode {
 
 function PaperSection({ proof: { documents, pages } }: ProofProps): ReactNode {
   return (
-    <Answer.Section title={kinshipWindowCopy.sharedDocuments}>
+    <Section look={SectionLook.ANSWER} title={kinshipWindowCopy.sharedDocuments}>
       {documents.length + pages.length === 0 ? (
         <Paragraph>{kinshipWindowCopy.withoutDocument}</Paragraph>
       ) : null}
@@ -56,16 +57,16 @@ function PaperSection({ proof: { documents, pages } }: ProofProps): ReactNode {
           <SourceText source={source} />
         </Box>
       ))}
-    </Answer.Section>
+    </Section>
   );
 }
 
 function WeakSection({ proof: { linkCount, weakLinks } }: ProofProps): ReactNode {
   return weakLinks.length === 0 ? null : (
-    <Answer.Section title={kinshipWindowCopy.dashedLine}>
+    <Section look={SectionLook.ANSWER} title={kinshipWindowCopy.dashedLine}>
       <Paragraph>{kinshipWindowCopy.weakCount(weakLinks.length, linkCount)}</Paragraph>
       <WeakLinks links={weakLinks} />
-    </Answer.Section>
+    </Section>
   );
 }
 

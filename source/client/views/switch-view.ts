@@ -1,5 +1,6 @@
 import { updateAddress } from '#source/client/app/address';
 import { StorageKey, storedText, storeText } from '#source/client/app/browser-storage';
+import { closeOpenPerson } from '#source/client/app/close-person';
 import { closeWindow, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { MapSheetKind, viewState, ViewId } from '#source/client/app/view-state';
@@ -68,7 +69,7 @@ export function switchView(view: ViewId, isFlightSkipped = false): void {
   const personId = personInFocus();
   viewState.view = view;
   storeText(StorageKey.VIEW, view);
-  closePanel();
+  closeOpenPerson();
   keepInFocus(personId);
   applyViewLayout();
   drawView(personId);
@@ -78,13 +79,6 @@ export function switchView(view: ViewId, isFlightSkipped = false): void {
   updateAddress();
   enterView(faces);
   pageAction('updateFiltersBadge')();
-}
-
-function closePanel(): void {
-  if (viewState.selectedId != null) {
-    viewState.selectedId = null;
-    pageAction('renderPanel')();
-  }
 }
 
 function drawView(personId: string | null): void {

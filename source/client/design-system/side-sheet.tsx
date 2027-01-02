@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
-import { lookClasses, ButtonLook } from '#source/client/design-system/button';
+import { ButtonLook, IconPressable, lookClasses } from '#source/client/design-system/button';
 import '#source/client/design-system/side-sheet.css';
 
 export enum SheetButtonPlace {
@@ -27,17 +27,15 @@ function SheetBody(props: SheetPartProps): ReactNode {
 
 function SheetButton(props: SheetButtonProps): ReactNode {
   return (
-    <button
-      aria-label={props.label}
+    <IconPressable
       className={placeClasses[props.place ?? SheetButtonPlace.CORNER]}
-      data-label={props.label}
-      data-part={props.part}
-      onClick={props.onPress}
-      type="button"
+      label={props.label}
+      onPress={props.onPress}
+      part={props.part}
     >
       <props.icon />
       {props.children}
-    </button>
+    </IconPressable>
   );
 }
 

@@ -18,14 +18,13 @@ import {
 import { DateItem, DateItemLook, DateRing } from '#source/client/design-system/date-item';
 import {
   DateList,
-  DayMood,
   DayCards,
   DayPortraits,
-  DaySection,
   MonthSection,
 } from '#source/client/design-system/date-sections';
 import { EmptyPicture, EmptyState } from '#source/client/design-system/empty-state';
 import { GrowingList } from '#source/client/design-system/growing-list';
+import { Section, SectionLook } from '#source/client/design-system/section';
 import { birthdaySentence } from '#source/client/family-dates/date-sentences';
 import { birthdayKey, DateTrust } from '#source/client/family-dates/family-dates';
 import { shownDates } from '#source/client/family-dates/shown-dates';
@@ -64,7 +63,7 @@ function dateSections(now: Date, filter: DateFilter): ReadonlyArray<GrowingSecti
   return [
     todaySection(
       now,
-      isQuiet ? DayMood.QUIET : DayMood.FULL,
+      isQuiet ? SectionLook.TODAY_QUIET : SectionLook.TODAY,
       isQuiet ? (
         <QuietDay filter={filter} key={TODAY_KEY} next={next} />
       ) : (
@@ -92,12 +91,12 @@ function dateLine(row: DateRow, order: number): ReactNode {
   return <DateLine key={row.key} order={order} row={row} />;
 }
 
-function todaySection(now: Date, mood: DayMood, content: ReactNode): GrowingSection {
+function todaySection(now: Date, look: SectionLook, content: ReactNode): GrowingSection {
   return {
     frame: (rows) => (
-      <DaySection mood={mood} title={todayTitleText(now.getDate(), now.getMonth() + 1)}>
+      <Section look={look} title={todayTitleText(now.getDate(), now.getMonth() + 1)}>
         {rows}
-      </DaySection>
+      </Section>
     ),
     key: TODAY_KEY,
     rows: [(): ReactNode => content],

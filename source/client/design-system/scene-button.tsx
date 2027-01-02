@@ -1,5 +1,6 @@
 import type { ReactNode, Ref } from 'react';
 import type { SceneShape } from '#source/client/design-system/scene-icon';
+import { IconPressable } from '#source/client/design-system/button';
 import { SceneIcon } from '#source/client/design-system/scene-icon';
 
 export enum SceneButtonLook {
@@ -47,18 +48,16 @@ export function SceneButton(props: SceneButtonProps): ReactNode {
 
 export function SceneIconButton(props: SceneIconButtonProps): ReactNode {
   return (
-    <button
-      aria-label={props.label}
+    <IconPressable
       className={iconLookClasses[props.look]}
-      data-label={props.label}
-      data-part={props.part}
-      disabled={props.isDisabled}
-      onClick={props.onPress}
+      isDisabled={props.isDisabled}
+      label={props.label}
+      onPress={props.onPress}
+      part={props.part}
       ref={props.ref}
-      type="button"
     >
       <SceneIcon shape={props.shape} />
-    </button>
+    </IconPressable>
   );
 }
 

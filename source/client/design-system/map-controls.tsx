@@ -1,6 +1,6 @@
 import type { ReactNode, RefObject } from 'react';
 import '#source/client/design-system/map.css';
-import { Pressable } from '#source/client/design-system/button';
+import { ICON_BUTTON_CLASS, IconPressable, Pressable } from '#source/client/design-system/button';
 import { Words, WordsTag } from '#source/client/design-system/typography';
 
 const PLAY_ICON = 'M2.500 1.500v9L10.500 6z';
@@ -59,15 +59,9 @@ export function MapZoom({ children }: MapListsProps): ReactNode {
 
 export function MapZoomButton({ label, onPress, sign }: MapZoomButtonProps): ReactNode {
   return (
-    <button
-      aria-label={label}
-      className="button button-icon"
-      data-label={label}
-      onClick={onPress}
-      type="button"
-    >
+    <IconPressable className={ICON_BUTTON_CLASS} label={label} onPress={onPress}>
       {sign}
-    </button>
+    </IconPressable>
   );
 }
 

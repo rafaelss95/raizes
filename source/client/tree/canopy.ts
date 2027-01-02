@@ -3,7 +3,7 @@ import type { CanopyScene } from '#source/client/tree/canopy-scene';
 import type { CanopyLayout, PlacedPerson } from '#source/client/tree/canopy-types';
 import type { LayoutPosition } from '#source/client/tree/layout-types';
 import type { WorldArea } from '#source/client/tree/world-area';
-import { pageAction } from '#source/client/app/page-actions';
+import { closeOpenPerson } from '#source/client/app/close-person';
 import { viewState } from '#source/client/app/view-state';
 import { treeArea } from '#source/client/controls/drawer-space';
 import { treeFilterKey } from '#source/client/controls/tree-matches';
@@ -99,7 +99,7 @@ export function toggleBud(key: string, isByKeyboard = false): void {
     return;
   }
   chosenBuds().set(key, !bud.isOpen);
-  closePanel();
+  closeOpenPerson();
   redrawAround(bud.ownerId, before);
   if (isByKeyboard) {
     worldElement()
@@ -171,16 +171,9 @@ function closeEveryLimb(): void {
     chosenBuds().set(budKey(LimbKind.SIBLINGS, id), false);
     chosenBuds().set(budKey(LimbKind.CHILDREN, id), false);
   }
-  closePanel();
+  closeOpenPerson();
   renderCanopy(false);
   focusRoot();
-}
-
-function closePanel(): void {
-  if (viewState.selectedId != null) {
-    viewState.selectedId = null;
-    pageAction('renderPanel')();
-  }
 }
 
 function drawCanopy(layout: CanopyLayout): void {
@@ -239,7 +232,7 @@ function openEveryLimb(): void {
       chosenBuds().set(budKey(kind, id), true);
     }
   }
-  closePanel();
+  closeOpenPerson();
   redrawAround(middle.id, before, false);
   showMinimap();
 }

@@ -45,17 +45,6 @@ function AnswerRoot(props: AnswerProps): ReactNode {
   );
 }
 
-function AnswerSection(props: AnswerSectionProps): ReactNode {
-  return (
-    <section className="answer-section">
-      <Words className="answer-section-title" tag={WordsTag.HEADING_3}>
-        {props.title}
-      </Words>
-      {props.children}
-    </section>
-  );
-}
-
 function AnswerSections(props: AnswerProps): ReactNode {
   return (
     <div className="answer-sections" data-part="answer-sections">
@@ -94,15 +83,12 @@ function arriving(order: number): Arrival {
 export const Answer = {
   Block: AnswerBlock,
   Root: AnswerRoot,
-  Section: AnswerSection,
   Sections: AnswerSections,
   Text: AnswerText,
   Title: AnswerTitle,
 } as const;
 
 type AnswerProps = { children: ReactNode };
-
-type AnswerSectionProps = { children: ReactNode; title: string };
 
 type AnswerTextProps = { children: string; part: AnswerPart };
 

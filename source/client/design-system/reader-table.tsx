@@ -1,8 +1,6 @@
 import type { PointerEvent, ReactNode } from 'react';
 import { Branch, BranchLook } from '#source/client/design-system/loading';
 import { LockedSeal } from '#source/client/design-system/lock-drawing';
-import { SceneIconButton, SceneIconButtonLook } from '#source/client/design-system/scene-button';
-import { SceneShape } from '#source/client/design-system/scene-icon';
 
 export function ReaderTable(props: ReaderTableProps): ReactNode {
   return (
@@ -45,34 +43,6 @@ export function LockedScene(): ReactNode {
   );
 }
 
-export function SheetTurns({ next, place, previous }: SheetTurnsProps): ReactNode {
-  const { onPress: onNext } = next;
-  const { onPress: onPrevious } = previous;
-  return (
-    <div className="document-sheets" data-part="sheet-turns">
-      <SceneIconButton
-        isDisabled={previous.isDisabled}
-        label={previous.label}
-        look={SceneIconButtonLook.SHEET_TURN}
-        onPress={onPrevious}
-        part="previous-sheet"
-        shape={SceneShape.BACK}
-      />
-      <span aria-live="polite" data-part="sheet-place">
-        {place}
-      </span>
-      <SceneIconButton
-        isDisabled={next.isDisabled}
-        label={next.label}
-        look={SceneIconButtonLook.SHEET_TURN}
-        onPress={onNext}
-        part="next-sheet"
-        shape={SceneShape.FORWARD}
-      />
-    </div>
-  );
-}
-
 function pointedPlace({ buttons, nativeEvent }: PointerEvent): PointedPlace | null {
   return buttons === 0 ? { x: nativeEvent.offsetX, y: nativeEvent.offsetY } : null;
 }
@@ -86,7 +56,3 @@ type ReaderTableProps = {
   onReady: (canvas: HTMLCanvasElement) => () => void;
   status: string | null;
 };
-
-type SheetTurn = { isDisabled: boolean; label: string; onPress: () => void };
-
-type SheetTurnsProps = { next: SheetTurn; place: string; previous: SheetTurn };

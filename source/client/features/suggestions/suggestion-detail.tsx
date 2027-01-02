@@ -4,13 +4,9 @@ import { pageAction } from '#source/client/app/page-actions';
 import { changedPart } from '#source/client/corrections/changed-part';
 import { Button } from '#source/client/design-system/button';
 import { DetailLine } from '#source/client/design-system/detail-line';
-import {
-  MessageAuthor,
-  MessageLook,
-  MessageSection,
-  MessageText,
-} from '#source/client/design-system/message';
+import { MessageAuthor, MessageLook, MessageText } from '#source/client/design-system/message';
 import { MessageEvents } from '#source/client/design-system/message-events';
+import { Section, SectionLook } from '#source/client/design-system/section';
 import { ComparedText, TextComparison } from '#source/client/design-system/text-comparison';
 import { Paragraph } from '#source/client/design-system/typography';
 import { documentText } from '#source/client/family/document-text';
@@ -44,7 +40,7 @@ export function SuggestionDetail({
       )}
       {documentPart == null ? <MessageText look={MessageLook.BODY}>{message}</MessageText> : null}
       {files.length === 0 ? null : (
-        <MessageSection title={suggestionsTexts.files}>
+        <Section look={SectionLook.PLAIN} title={suggestionsTexts.files}>
           {files.map((file) =>
             isReviewer ? (
               <FileLink file={file} key={file.id} />
@@ -52,7 +48,7 @@ export function SuggestionDetail({
               <FileName file={file} key={file.id} />
             ),
           )}
-        </MessageSection>
+        </Section>
       )}
       <Conversation suggestion={suggestion} />
       <Subject onClose={onClose} suggestion={suggestion} />
@@ -63,7 +59,7 @@ export function SuggestionDetail({
 
 function Conversation({ suggestion: { events } }: SuggestionPartProps): ReactNode {
   return events.length === 0 ? null : (
-    <MessageSection title={suggestionsTexts.conversation}>
+    <Section look={SectionLook.PLAIN} title={suggestionsTexts.conversation}>
       <MessageEvents.Root>
         {events.map(({ createdAt, id, kind, message }) => (
           <MessageEvents.Item
@@ -75,7 +71,7 @@ function Conversation({ suggestion: { events } }: SuggestionPartProps): ReactNod
           />
         ))}
       </MessageEvents.Root>
-    </MessageSection>
+    </Section>
   );
 }
 
@@ -85,18 +81,18 @@ function Subject({ onClose, suggestion }: SubjectProps): ReactNode {
     const familyDocument = family().documents.find(({ id }) => id === documentId);
     const current = familyDocument == null ? '' : documentText(familyDocument, documentPart);
     return (
-      <MessageSection title={subject}>
+      <Section look={SectionLook.PLAIN} title={subject}>
         <Comparison current={current} suggested={message} />
-      </MessageSection>
+      </Section>
     );
   }
   const person = findPerson(personId);
   return person == null ? (
-    <MessageSection title={suggestionsTexts.subject}>
+    <Section look={SectionLook.PLAIN} title={suggestionsTexts.subject}>
       <Paragraph>{subject}</Paragraph>
-    </MessageSection>
+    </Section>
   ) : (
-    <MessageSection title={suggestionsTexts.current}>
+    <Section look={SectionLook.PLAIN} title={suggestionsTexts.current}>
       {recordedFacts(person).map(({ label, text }) => (
         <DetailLine key={label} label={label}>
           {text}
@@ -110,7 +106,7 @@ function Subject({ onClose, suggestion }: SubjectProps): ReactNode {
       >
         {suggestionsTexts.openPerson}
       </Button>
-    </MessageSection>
+    </Section>
   );
 }
 
