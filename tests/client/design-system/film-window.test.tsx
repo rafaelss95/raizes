@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { FilmLook, FilmWindow } from '#source/client/design-system/film-window';
 import { MotionScope } from '#source/client/design-system/motion-scope';
+import { filmTexts } from '#source/client/texts/film-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 import {
   opacityLater,
@@ -23,7 +24,7 @@ test('appears at a steady pace', async () => {
         onEscape={vi.fn<() => void>()}
         reference={{ current: null }}
       >
-        {pageCopy.skip}
+        {filmTexts.skip}
       </FilmWindow>
     </MotionScope>,
   );

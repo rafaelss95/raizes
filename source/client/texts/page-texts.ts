@@ -7,6 +7,7 @@ import { childrenTexts } from '#source/client/texts/children-texts';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { adminMenuTexts, controlsCopy } from '#source/client/texts/controls-texts';
 import { filiationTexts } from '#source/client/texts/filiation-texts';
+import { filmTexts } from '#source/client/texts/film-texts';
 import { levelTexts } from '#source/client/texts/level-texts';
 import { newcomerTexts } from '#source/client/texts/newcomer-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
@@ -173,7 +174,7 @@ export const pageCopy = {
   nextPage: 'Próxima página',
   notifications: 'Notificações',
   numberHelp: ancestorNumberTexts.explanation(ROOT_NUMBER),
-  opening: 'Abertura',
+  opening: filmTexts.opening,
   origins: windowTitles.origins,
   people: 'Pessoas',
   peopleSearch: 'Buscar por nome ou parentesco',
@@ -200,8 +201,6 @@ export const pageCopy = {
   reachSiblingsTerm: '+ Irmãos e tios:',
   reachSiblingsTooltip: 'inclui irmãos e tios, com a esposa, o marido ou quem vive com eles',
   reachTooltip: 'Controla quantos parentes aparecem:',
-  readBestStories: 'Ler as melhores histórias',
-  readBestStoriesHint: 'As mais curiosas, em poucos minutos',
   recollection: 'Você lembra?',
   rejectHypothesis: 'Descartar (não procede)',
   reportBack: 'Voltar',
@@ -214,7 +213,7 @@ export const pageCopy = {
   save: 'Salvar',
   saveBook: 'Baixar PDF',
   saveExport: 'Baixar arquivo',
-  saveImage: 'Salvar imagem',
+  saveImage: filmTexts.saveImage,
   savePdf: 'Baixar PDF',
   searchFamily: 'Buscar pessoa ou documento',
   searchHintClose: 'fechar',
@@ -226,13 +225,10 @@ export const pageCopy = {
   sendSuggestion: 'Enviar',
   shareHint: 'Toque e segure a imagem para salvar ou enviar.',
   showAll: 'Ver tudo',
-  showDocuments: 'Ver os documentos',
-  showDocumentsHint: 'Certidões e papéis antigos',
   showMyFamily: 'Ver minha família',
   showMyFamilyHint: 'Você, seus pais e seus avós',
   showPerson: 'Ver ficha',
-  siteName: 'Raízes',
-  skip: 'Pular',
+  siteName: filmTexts.siteName,
   startFailureText: 'O Raízes não abriu direito. Tente de novo.',
   startFailureTitle: 'Algo não funcionou',
   stories: windowTitles.stories,
@@ -264,7 +260,6 @@ export const pageCopy = {
   view: 'Visualização',
   viewAs: 'Ver como',
   weekSummary: adminMenuTexts.weekSummary,
-  whereToStart: 'Por onde você quer começar?',
   writeYourName: 'Digite seu nome',
   wrongViewer: 'Não é você? Corrigir',
   yourName: 'Seu nome',

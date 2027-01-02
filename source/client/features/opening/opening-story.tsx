@@ -9,7 +9,7 @@ import { useFilmParts } from '#source/client/features/opening/film-parts';
 import { OpeningEnding } from '#source/client/features/opening/opening-ending';
 import { OpeningRehearsal } from '#source/client/features/opening/opening-rehearsal';
 import { useOpeningFilm } from '#source/client/features/opening/use-opening-film';
-import { pageCopy } from '#source/client/texts/page-texts';
+import { filmTexts } from '#source/client/texts/film-texts';
 
 export function OpeningStory({ opening }: OpeningStoryProps): ReactNode {
   const { beginning, id, onChoose, onClose, onShare } = opening;
@@ -24,13 +24,13 @@ export function OpeningStory({ opening }: OpeningStoryProps): ReactNode {
   };
   return (
     <FilmWindow
-      label={pageCopy.opening}
+      label={filmTexts.opening}
       look={FilmLook.OPENING}
       onEscape={isAtEnd ? onClose : film.handleSkip}
       reference={parts.opening}
     >
       <FilmPicture canvas={parts.canvas} glow={parts.glow} />
-      <FilmMark isShown={film.isMarkShown} name={pageCopy.siteName} />
+      <FilmMark isShown={film.isMarkShown} name={filmTexts.siteName} />
       <FilmCaption text={narration.caption} />
       {hasEnding ? <OpeningEnding film={film} id={id} onChoose={onChoose} /> : null}
       {film.isMeasuring ? (
@@ -43,11 +43,11 @@ export function OpeningStory({ opening }: OpeningStoryProps): ReactNode {
       ) : null}
       {isAtEnd ? (
         <FilmCorner key="share" onPress={onShare}>
-          {pageCopy.saveImage}
+          {filmTexts.saveImage}
         </FilmCorner>
       ) : (
         <FilmCorner key="skip" onPress={handleSkip}>
-          {pageCopy.skip}
+          {filmTexts.skip}
         </FilmCorner>
       )}
     </FilmWindow>

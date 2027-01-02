@@ -8,7 +8,7 @@ import {
   firstPathTitle,
   OpeningPath,
 } from '#source/client/scenes/opening/opening-paths';
-import { pageCopy } from '#source/client/texts/page-texts';
+import { openingTexts } from '#source/client/texts/opening-texts';
 
 export function OpeningEnding({ film, id, onChoose, reference }: OpeningEndingProps): ReactNode {
   const { depth, fit, narration } = film;
@@ -32,22 +32,22 @@ export function OpeningEnding({ film, id, onChoose, reference }: OpeningEndingPr
             title: firstPathTitle(id),
           },
           {
-            hint: pageCopy.readBestStoriesHint,
+            hint: openingTexts.readBestStoriesHint,
             icon: ChoiceIcon.BOOK,
             look: ChoiceLook.PLAIN,
             onPress: () => onChoose(OpeningPath.STORIES),
-            title: pageCopy.readBestStories,
+            title: openingTexts.readBestStories,
           },
           {
-            hint: pageCopy.showDocumentsHint,
+            hint: openingTexts.showDocumentsHint,
             icon: ChoiceIcon.PAPER,
             look: ChoiceLook.PLAIN,
             onPress: () => onChoose(OpeningPath.DOCUMENTS),
-            title: pageCopy.showDocuments,
+            title: openingTexts.showDocuments,
           },
         ]}
         isOffered={stage === FilmStage.READY}
-        question={pageCopy.whereToStart}
+        question={openingTexts.whereToStart}
       />
     </FilmEnding>
   );

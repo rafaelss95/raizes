@@ -13,6 +13,7 @@ import {
   showOpening,
 } from '#source/client/scenes/opening/opening-film';
 import { buildOpeningScene } from '#source/client/scenes/opening/opening-scene';
+import { filmTexts } from '#source/client/texts/film-texts';
 import {
   ancestorCountText,
   openingTexts,
@@ -98,7 +99,7 @@ test('draws the whole mark before it measures the film', () => {
 test('takes the person to the tree from another view', async () => {
   viewState.view = ViewId.FAN;
   openFilm();
-  await choose(pageCopy.skip);
+  await choose(filmTexts.skip);
   await choose(new RegExp(openingTexts.enter, 'u'));
   await waitFor(() => expect(openingActions.switchView).toHaveBeenCalledWith(ViewId.CANOPY, true));
 });
@@ -121,19 +122,19 @@ test('stops at the paths with the key and closes once', async () => {
 test.each([0.3, 4, 9])('skips the film to its end after %d seconds', async (time) => {
   openFilm();
   passSeconds(time);
-  await choose(pageCopy.skip);
+  await choose(filmTexts.skip);
   expect(stageOfEnd()).toBe('ready');
   expect(screen.getByText('4')).toBeInTheDocument();
   expect(openingWindow()).toHaveFocus();
   await waitFor(() => expect(screen.queryByTestId('film-mark')).toBeNull());
-  expect(screen.queryByRole('button', { name: pageCopy.skip })).toBeNull();
+  expect(screen.queryByRole('button', { name: filmTexts.skip })).toBeNull();
   expect(onClose).not.toHaveBeenCalled();
 });
 
 test('saves the picture from the end', async () => {
   openFilm();
   expect(screen.queryByRole('button', { name: pageCopy.saveImage })).toBeNull();
-  await choose(pageCopy.skip);
+  await choose(filmTexts.skip);
   await choose(pageCopy.saveImage);
   expect(openingActions.openExport).toHaveBeenCalledExactlyOnceWith(ExportScreen.IMAGE);
 });
@@ -141,7 +142,7 @@ test('saves the picture from the end', async () => {
 test('shows the end of a tree of many generations', async () => {
   setFamily(repeatedAncestors(9));
   openFilm();
-  await choose(pageCopy.skip);
+  await choose(filmTexts.skip);
   expect(stageOfEnd()).toBe('ready');
   expect(drawnTexts()).toContain('Ana');
 });
@@ -149,8 +150,8 @@ test('shows the end of a tree of many generations', async () => {
 test('greets the viewer and names the nearest people', async () => {
   rememberViewer('child');
   openFilm();
-  await choose(pageCopy.skip);
-  const group = await screen.findByRole('group', { name: pageCopy.whereToStart });
+  await choose(filmTexts.skip);
+  const group = await screen.findByRole('group', { name: openingTexts.whereToStart });
   const paths = within(group);
   const [first] = await paths.findAllByRole('button');
   expect(first).toHaveTextContent(`${openingTexts.enterOwn}${openingTexts.nearestOwn}`);
@@ -168,7 +169,7 @@ test('surrounds a person without known parents with light', () => {
 
 test('draws again when the page changes its size', async () => {
   openFilm();
-  await choose(pageCopy.skip);
+  await choose(filmTexts.skip);
   forgetDrawing();
   fireEvent(openingWindow(), new Event('resize'));
   passSeconds(1);
