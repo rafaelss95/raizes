@@ -10,46 +10,41 @@ import { closeKinship } from '#source/client/kinship-window/kinship-window';
 import { ReportKind } from '#source/client/scenes/family-reports/report-kind';
 import { contextMenuCopy, viewingAsText } from '#source/client/texts/context-menu-texts';
 
+const runners = {
+  [PersonAction.ABSENCE]: (id): void => pageAction('openAbsence')(id),
+  [PersonAction.DESCENDANTS]: (id): void => openReportOf(ReportKind.DESCENDANTS, id),
+  [PersonAction.DOSSIER]: (id): void => pageAction('openDossier')(id),
+  [PersonAction.FAMILY_SHEET]: (id): void => openReportOf(ReportKind.FAMILY_SHEET, id),
+  [PersonAction.KINSHIP]: (id): void => {
+    closeWindows();
+    pageAction('openKinship')(id);
+  },
+  [PersonAction.LINK]: (id): void => copyPersonLink(id),
+  [PersonAction.PERSON]: (id): void => {
+    closeWindows();
+    showPerson(id);
+  },
+  [PersonAction.SUGGEST]: (id): void => {
+    closeWindows();
+    pageAction('openSuggestion')(id);
+  },
+  [PersonAction.TREE_3D]: (id): void => {
+    closeWindows();
+    pageAction('openTree3D')(id);
+  },
+  [PersonAction.VIEW_AS]: (id): void => {
+    closeWindows();
+    viewAs(id);
+  },
+} satisfies Record<PersonAction, (id: string) => void>;
+
 function copyPersonLink(id: string): void {
   const address = personAddress(id);
   copyAddress(address).catch(() => pageAction('showNotice')(address));
 }
 
 export function runPersonAction(action: PersonAction, id: string): void {
-  switch (action) {
-    case PersonAction.DESCENDANTS:
-      openReportOf(ReportKind.DESCENDANTS, id);
-      break;
-    case PersonAction.DOSSIER:
-      pageAction('openDossier')(id);
-      break;
-    case PersonAction.FAMILY_SHEET:
-      openReportOf(ReportKind.FAMILY_SHEET, id);
-      break;
-    case PersonAction.KINSHIP:
-      closeWindows();
-      pageAction('openKinship')(id);
-      break;
-    case PersonAction.LINK:
-      copyPersonLink(id);
-      break;
-    case PersonAction.PERSON:
-      closeWindows();
-      showPerson(id);
-      break;
-    case PersonAction.SUGGEST:
-      closeWindows();
-      pageAction('openSuggestion')(id);
-      break;
-    case PersonAction.TREE_3D:
-      closeWindows();
-      pageAction('openTree3D')(id);
-      break;
-    case PersonAction.VIEW_AS:
-      closeWindows();
-      viewAs(id);
-      break;
-  }
+  runners[action](id);
 }
 
 export function viewAs(id: string): void {

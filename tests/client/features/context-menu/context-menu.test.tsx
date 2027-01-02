@@ -8,9 +8,10 @@ import { PersonAction } from '#source/client/context-menu/person-action';
 import { personOf, setFamily } from '#source/client/family/family-store';
 import { firstName } from '#source/client/family/names';
 import { ContextMenu } from '#source/client/features/context-menu/context-menu';
+import { absenceTexts } from '#source/client/texts/absence-texts';
 import { actionText, contextMenuCopy } from '#source/client/texts/context-menu-texts';
 import { placeAt } from '#tests/client/scenes/fakes/place';
-import { sceneFamily } from '#tests/support/scene-family';
+import { familyWithPerson, sceneFamily } from '#tests/support/scene-family';
 
 const point = placeAt(1, 1);
 const openDossier = vi.fn<(personId?: string) => void>();
@@ -125,6 +126,14 @@ test('returns the focus to the page before an action opens a window', async () =
   await openFromSheet('father');
   chooseAction(PersonAction.DOSSIER);
   expect(focused).toStrictEqual([screen.getByRole('button')]);
+});
+
+test('asks what would change only about someone deceased', async () => {
+  await openFromSheet('father');
+  expect(shownNames()).not.toContain(absenceTexts.title);
+  setFamily(familyWithPerson('father', { isDeceased: true }));
+  await openFromSheet('father');
+  expect(shownNames()).toContain(absenceTexts.title);
 });
 
 test.each([

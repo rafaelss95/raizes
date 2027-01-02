@@ -54,6 +54,7 @@
   gap: var(--space-10);
   margin-inline: auto;
   max-width: 30rem;
+  min-height: 3.25rem;
   width: 100%;
 }
 

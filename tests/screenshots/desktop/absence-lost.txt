@@ -1,0 +1,11 @@
+accessibility problems:
+
+
+- dialog "E se Nestor não existisse?":
+  - heading "E se Nestor não existisse?" [level=3]
+  - text: "17"
+  - paragraph: pessoas da árvore também não existiriam
+  - paragraph: Você é uma delas.
+  - button "Ver quem são"
+  - button "Trazer de volta"
+  - button "Fechar"

@@ -2,6 +2,7 @@ import { Store } from '#source/client/app/store';
 
 export enum WindowName {
   ABOUT = 'about',
+  ABSENCE = 'absence',
   ACCESS = 'access',
   ADMINISTRATION = 'administration',
   ALERTS = 'alerts',

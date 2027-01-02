@@ -1,0 +1,44 @@
+.absence-answer {
+  align-content: start;
+  display: grid;
+  gap: var(--space-8);
+  min-height: 8.25rem;
+}
+
+.absence-dot {
+  fill: var(--cream-70);
+}
+
+.absence-dot-path {
+  fill: var(--gold);
+}
+
+.absence-generation {
+  transition: opacity var(--duration-500) var(--ease-smooth);
+}
+
+.absence-generation[data-lost] {
+  opacity: 0.07;
+}
+
+.absence-line {
+  fill: none;
+  stroke: var(--cream-26);
+  stroke-width: 0.7;
+}
+
+.absence-line-path {
+  stroke: var(--gold);
+  stroke-width: 1.6;
+}
+
+.absence-name {
+  fill: var(--cream);
+  font: 500 0.8125rem var(--font-system);
+}
+
+.absence-tree {
+  display: block;
+  height: min(100dvh - 24rem, 27rem);
+  width: 100%;
+}

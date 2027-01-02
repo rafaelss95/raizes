@@ -2,6 +2,7 @@ import { WindowName } from '#source/client/app/open-windows';
 
 export const escapeWindows = [
   'about',
+  'absence=line16',
   'access',
   'alerts',
   'appearance',

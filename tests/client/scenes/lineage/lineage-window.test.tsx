@@ -15,9 +15,9 @@ import {
   openPaperText,
   writtenCountText,
 } from '#source/client/texts/lineage-texts';
-import { MotionPreference, preferMotion } from '#tests/client/support/motion-preference';
 import { pageButton } from '#tests/client/support/page-button';
-import { settled, settledAtOnce, showScreenPage } from '#tests/client/windows/screen-page';
+import { pressButton, showFilmPage } from '#tests/client/windows/film-page';
+import { settled } from '#tests/client/windows/screen-page';
 import { writtenFamily } from '#tests/support/written-family';
 
 const NAME_COUNT = 4;
@@ -29,17 +29,10 @@ async function open(family: Family = writtenFamily()): Promise<void> {
   await settled(() => pageAction('openLineage')());
 }
 
-async function press(name: string): Promise<void> {
-  await settled(() => screen.getByRole('button', { name }).click());
-}
-
 beforeEach(() => {
   vi.clearAllMocks();
-  showScreenPage();
-  preferMotion(MotionPreference.REDUCED);
+  showFilmPage(startLineage);
   registerPageActions({ openDocument, openPerson });
-  settledAtOnce(startLineage);
-  setFamily(writtenFamily());
   storeStartPerson('child');
   setViewer('child');
 });
@@ -53,19 +46,19 @@ test('tells one name at a time and ends in the tree', async () => {
   );
   expect(screen.getByText(writtenCountText(NAME_COUNT))).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: lineageTexts.back })).toBeNull();
-  await press(lineageTexts.begin);
+  await pressButton(lineageTexts.begin);
   expect(screen.getByRole('img', { name: inkDescription('Beto Lago') })).toBeInTheDocument();
   expect(screen.getByText('The priest wrote father.')).toBeInTheDocument();
-  await press(openPaperText('Sample book'));
+  await pressButton(openPaperText('Sample book'));
   expect(openDocument).toHaveBeenCalledExactlyOnceWith('book', { personId: 'father' });
-  await press(lineageTexts.continue);
-  await press(lineageTexts.back);
+  await pressButton(lineageTexts.continue);
+  await pressButton(lineageTexts.back);
   expect(screen.getByText('The priest wrote father.')).toBeInTheDocument();
   for (let count = 0; count < NAME_COUNT; count += 1) {
-    await press(lineageTexts.continue);
+    await pressButton(lineageTexts.continue);
   }
   expect(screen.getAllByRole('listitem')).toHaveLength(NAME_COUNT);
-  await press(lineageTexts.inTree);
+  await pressButton(lineageTexts.inTree);
   await waitFor(() => expect(openWindows().has(WindowName.LINEAGE)).toBe(false));
   expect(openPerson).toHaveBeenCalledExactlyOnceWith('grandmother');
 });
@@ -98,6 +91,6 @@ test('tells a guest the story of the person they chose', async () => {
   setViewer(null);
   await open(guestFamily(writtenFamily()));
   expect(screen.getByRole('dialog', { name: lineageLabel('Ana Clara') })).toBeInTheDocument();
-  await press(lineageTexts.begin);
+  await pressButton(lineageTexts.begin);
   expect(screen.getByRole('img', { name: inkDescription('Beto Lago') })).toBeInTheDocument();
 });

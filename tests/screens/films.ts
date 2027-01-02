@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import type { Step } from '#tests/screens/scene-steps';
 import type { ScreenVisit } from '#tests/screens/screen-visit';
 import { StorageKey } from '#source/client/app/browser-storage';
+import { absenceTexts } from '#source/client/texts/absence-texts';
 import { lineageTexts } from '#source/client/texts/lineage-texts';
 import { pageShellTexts } from '#source/client/texts/page-shell-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
@@ -94,6 +95,13 @@ export const films = [
     name: 'opening-appears',
     steps: [],
     storedKeys: [StorageKey.HINT, StorageKey.TOUR],
+  },
+  {
+    ...slow,
+    address: '?absence=line16',
+    hasTrueAges: true,
+    name: 'absence-spreads',
+    steps: [pressing(absenceTexts.see)],
   },
   {
     ...slow,

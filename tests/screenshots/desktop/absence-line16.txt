@@ -1,0 +1,8 @@
+accessibility problems:
+
+
+- dialog "E se Nestor não existisse?":
+  - heading "E se Nestor não existisse?" [level=3]
+  - paragraph: Cada ponto é alguém que descende desta pessoa. A linha dourada vai até você.
+  - button "Ver o que mudaria"
+  - button "Fechar"

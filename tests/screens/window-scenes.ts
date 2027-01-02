@@ -1,4 +1,5 @@
 import type { Scene } from '#tests/screens/scenes';
+import { absenceTexts } from '#source/client/texts/absence-texts';
 import { archiveTexts } from '#source/client/texts/archive-texts';
 import { bookPickerTexts } from '#source/client/texts/book-picker-texts';
 import { documentTexts } from '#source/client/texts/documents-texts';
@@ -151,6 +152,12 @@ export const windowScenes = [
     address: '?notifications',
     name: 'notifications-read',
     steps: [pressing(pageCopy.markAllRead)],
+  },
+  { address: '?absence=line16' },
+  {
+    address: '?absence=line16',
+    name: 'absence-lost',
+    steps: [pressing(absenceTexts.see), seeing(absenceTexts.bringBack)],
   },
   { address: '?lineage' },
   { address: '?lineage', name: 'lineage-name', steps: [pressing(lineageTexts.begin)] },

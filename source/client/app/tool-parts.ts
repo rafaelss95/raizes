@@ -9,6 +9,14 @@ export const about = {
   },
   windowName: WindowName.ABOUT,
 } satisfies LazyPart;
+export const absence = {
+  actions: ['openAbsence'],
+  load: async (): Promise<StartPart> => {
+    const { startAbsence } = await import('#source/client/scenes/absence/absence-window');
+    return startAbsence;
+  },
+  windowName: WindowName.ABSENCE,
+} satisfies LazyPart;
 export const contextMenu: LazyPart = {
   actions: ['closeContextMenu', 'openContextMenu', 'openPersonMenu', 'viewAs'],
   load: async (): Promise<StartPart> => {

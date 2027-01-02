@@ -57,6 +57,7 @@ const names = new Map<string, WindowName>([
 ]);
 const checks = new Map<WindowName, ValueCheck>([
   [WindowName.ABOUT, isAboutTab],
+  [WindowName.ABSENCE, isKnownPerson],
   [WindowName.ARCHIVE, (value): boolean => CHOICES_PATTERN.test(value)],
   [WindowName.ACCESS, (value): boolean => ACCESS_SCREEN_PATTERN.test(value)],
   [WindowName.BOOK, (value): boolean => value.length === 0 || pickedPartOf(value) != null],

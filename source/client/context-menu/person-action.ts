@@ -1,4 +1,5 @@
 export enum PersonAction {
+  ABSENCE = 'absence',
   DESCENDANTS = 'descendants',
   DOSSIER = 'dossier',
   FAMILY_SHEET = 'familySheet',
