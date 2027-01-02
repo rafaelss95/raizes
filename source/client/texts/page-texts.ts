@@ -4,10 +4,10 @@ import { ancestorNumberTexts } from '#source/client/texts/ancestor-number-texts'
 import { calendarTexts } from '#source/client/texts/calendar-texts';
 import { cardCopy } from '#source/client/texts/card-texts';
 import { childrenTexts } from '#source/client/texts/children-texts';
-import { compareTexts } from '#source/client/texts/compare-texts';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
-import { adminMenuTexts, noticeTexts } from '#source/client/texts/controls-texts';
+import { adminMenuTexts, controlsCopy } from '#source/client/texts/controls-texts';
 import { filiationTexts } from '#source/client/texts/filiation-texts';
+import { filmTexts } from '#source/client/texts/film-texts';
 import { levelTexts } from '#source/client/texts/level-texts';
 import { newcomerTexts } from '#source/client/texts/newcomer-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
@@ -22,10 +22,9 @@ export const pageCopy = {
   allBranches: 'Todos',
   appearance: 'Aparência',
   approve: 'Aprovar como está',
-  archive: 'Acervo',
-  archiveSearch: 'Buscar no acervo',
+  archive: windowTitles.archive,
   attach: 'Anexar arquivo',
-  attachHint: ({ maximumFileCount, maximumMegabyteCount }: PageValues): string =>
+  attachHint: ({ maximumFileCount, maximumMegabyteCount }: FileLimits): string =>
     `Foto ou PDF, até ${String(maximumFileCount)} arquivos de ${String(maximumMegabyteCount)} MB cada.`,
   backups: 'Cópias de segurança',
   beginning: 'Início',
@@ -36,9 +35,6 @@ export const pageCopy = {
   branchesTooltip:
     'Cada ramo é uma parte da família. A pessoa entra nele pelos antepassados, não pelo sobrenome:',
   calendar: calendarTexts.title,
-  calendarDevices: calendarTexts.devices,
-  calendarMemories: calendarTexts.memories,
-  calendarMemoriesHint: calendarTexts.memoriesHint,
   cancel: 'Cancelar',
   canopyView: 'Copa',
   centerTree: 'Centralizar a árvore',
@@ -48,11 +44,6 @@ export const pageCopy = {
   childrenNamesHelp: childrenTexts.names,
   clearSearch: 'Limpar',
   close: 'Fechar',
-  clue: 'Pista',
-  clueExplanation: 'O nome combina com alguém da família, mas falta provar que é a mesma pessoa.',
-  clueHelp: 'Ajuda: Pista',
-  compareTwo: compareTexts.compare,
-  compareWithOther: compareTexts.compareWithOther,
   confirmation: confidenceTexts.filter,
   confirmationDocumentTerm: 'Por documento:',
   confirmationDocumentTooltip: 'todos os elos têm um papel que prova',
@@ -77,7 +68,6 @@ export const pageCopy = {
   discardText:
     'Tem certeza que deseja descartar as alterações? As informações preenchidas ainda não foram enviadas e serão perdidas.',
   discardTitle: 'Descartar alterações',
-  documentPage: 'Página original do livro',
   dossier: 'Baixar dossiê',
   editPerson: 'Editar',
   emailNews: 'Resumo por e-mail',
@@ -92,7 +82,6 @@ export const pageCopy = {
     'Cada parentesco sai marcado como está no site: confirmado por documento, confirmado pela família, muito provável ou provável.',
   exportTree: 'Exportar',
   failures: 'Erros',
-  familySearch: 'FamilySearch ↗',
   familySheet: 'Folha de família',
   familyView: 'Família',
   fanLegend: 'Pais ainda por provar',
@@ -104,10 +93,9 @@ export const pageCopy = {
   generationsView: 'Gerações',
   glossary: windowTitles.glossary,
   glossarySearch: 'Buscar palavra',
-  godparent: windowTitles.godparent,
   hypothesisAction: 'O que fazer com esta hipótese',
   hypothesisDetails: 'Detalhes ou correção (opcional)',
-  hypothesisExample: ({ exampleYear }: PageValues): string =>
+  hypothesisExample: ({ exampleYear }: ExampleYear): string =>
     `Ex.: Confirmado por uma tia, nasceu no interior por volta de ${String(exampleYear)}`,
   journey: 'Viagem',
   keyDown: '↓',
@@ -173,7 +161,7 @@ export const pageCopy = {
   linesView: 'Linhas',
   maintenance: adminMenuTexts.maintenance,
   mapBack: 'Voltar',
-  mapClear: 'Limpar filtros',
+  mapClear: controlsCopy.clearFilters,
   mapEmpty: 'Nenhum lugar conhecido com estes filtros.',
   mapJourney: 'Viagem pelos lugares',
   mapJumps: 'Ir para',
@@ -182,23 +170,18 @@ export const pageCopy = {
   markAllRead: 'Marcar todas como lidas',
   menu: 'Menu',
   minusSign: '−',
-  mouseHint: 'Clique com o botão direito para mais opções.',
   nameExample: 'Ex.: Ana Moreira',
   nextPage: 'Próxima página',
-  nextSheet: 'Próxima folha',
   notifications: 'Notificações',
   numberHelp: ancestorNumberTexts.explanation(ROOT_NUMBER),
-  opening: 'Abertura',
+  opening: filmTexts.opening,
   origins: windowTitles.origins,
-  partialText: 'Aqui está só uma parte do documento.',
   people: 'Pessoas',
   peopleSearch: 'Buscar por nome ou parentesco',
   photo: 'Foto',
-  placeHint: 'Escolha uma frase para ver onde ela está no livro.',
   plusSign: '+',
   presentation: 'Rever apresentação',
   previousPage: 'Página anterior',
-  previousSheet: 'Folha anterior',
   printPaper: 'Tamanho do papel',
   progress: windowTitles.progress,
   questionMark: panelCopy.questionMark,
@@ -218,9 +201,6 @@ export const pageCopy = {
   reachSiblingsTerm: '+ Irmãos e tios:',
   reachSiblingsTooltip: 'inclui irmãos e tios, com a esposa, o marido ou quem vive com eles',
   reachTooltip: 'Controla quantos parentes aparecem:',
-  readBestStories: 'Ler as melhores histórias',
-  readBestStoriesHint: 'As mais curiosas, em poucos minutos',
-  readingSpeed: 'Velocidade da leitura',
   recollection: 'Você lembra?',
   rejectHypothesis: 'Descartar (não procede)',
   reportBack: 'Voltar',
@@ -233,7 +213,7 @@ export const pageCopy = {
   save: 'Salvar',
   saveBook: 'Baixar PDF',
   saveExport: 'Baixar arquivo',
-  saveImage: 'Salvar imagem',
+  saveImage: filmTexts.saveImage,
   savePdf: 'Baixar PDF',
   searchFamily: 'Buscar pessoa ou documento',
   searchHintClose: 'fechar',
@@ -245,14 +225,10 @@ export const pageCopy = {
   sendSuggestion: 'Enviar',
   shareHint: 'Toque e segure a imagem para salvar ou enviar.',
   showAll: 'Ver tudo',
-  showDocuments: 'Ver os documentos',
-  showDocumentsHint: 'Certidões e papéis antigos',
   showMyFamily: 'Ver minha família',
   showMyFamilyHint: 'Você, seus pais e seus avós',
   showPerson: 'Ver ficha',
-  siteName: 'Raízes',
-  skip: 'Pular',
-  skipReading: 'Pular leitura',
+  siteName: filmTexts.siteName,
   startFailureText: 'O Raízes não abriu direito. Tente de novo.',
   startFailureTitle: 'Algo não funcionou',
   stories: windowTitles.stories,
@@ -263,34 +239,27 @@ export const pageCopy = {
   suggestionHint: 'Conte o que você lembra. A sugestão vai para revisão antes de entrar na árvore.',
   suggestionQuestion: 'O que você quer acrescentar ou corrigir?',
   suggestions: 'Sugestões',
-  summary: 'Resumo',
   textSize: 'Tamanho da letra',
   textSizeLarge: 'Grande',
   textSizeLargest: 'Maior',
   textSizeLetter: 'A',
   textSizeNormal: 'Normal',
-  textVersions: 'Versão do texto',
   theme: 'Tema',
   themeDark: 'Escuro',
   themeDevice: 'Dispositivo',
   themeLight: 'Claro',
   timeline: 'Linha do tempo',
   timelineOpener: 'Ver tudo em uma linha do tempo',
-  touchHint: 'Segure o cartão para mais opções.',
-  transcription: 'Transcrição',
   tree3D: ({ dimensionCount }: PageValues): string => `Árvore em ${String(dimensionCount)}D`,
   tree3DHint: 'Arraste para girar. Toque em alguém para voar até lá.',
   tree3DView: ({ dimensionCount }: PageValues): string => `${String(dimensionCount)}D`,
   treeAlerts: adminMenuTexts.alerts,
-  treeHint: 'Toque em + para abrir um galho e num cartão para ver a pessoa.',
   treeHistory: adminMenuTexts.history,
   tryAgain: 'Tentar de novo',
-  undo: noticeTexts.undo,
   unlink: 'Descartar parentesco',
   view: 'Visualização',
   viewAs: 'Ver como',
   weekSummary: adminMenuTexts.weekSummary,
-  whereToStart: 'Por onde você quer começar?',
   writeYourName: 'Digite seu nome',
   wrongViewer: 'Não é você? Corrigir',
   yourName: 'Seu nome',
@@ -298,10 +267,10 @@ export const pageCopy = {
   zoomOut: 'Diminuir zoom',
 };
 
-export type PageValues = {
-  dimensionCount: number;
-  exampleDeathYear: number;
-  exampleYear: number;
-  maximumFileCount: number;
-  maximumMegabyteCount: number;
-};
+type ExampleYear = { exampleYear: number };
+
+type FileLimits = { maximumFileCount: number; maximumMegabyteCount: number };
+
+export type PageValues = ExampleYear & FileLimits & SampleNumbers;
+
+type SampleNumbers = { dimensionCount: number; exampleDeathYear: number };

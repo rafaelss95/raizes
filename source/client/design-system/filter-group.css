@@ -1,0 +1,86 @@
+@import '#source/client/styles/breakpoints.css';
+
+.filter-field {
+  display: grid;
+  gap: var(--filter-gap, var(--space-4));
+  min-width: 0;
+}
+
+.filter-field .multiselect-button {
+  border: 0.0625rem solid var(--filter-border, var(--border));
+  height: 2.75rem;
+  padding: 0 var(--space-30) 0 var(--space-12);
+}
+
+.filter-field .multiselect-button[data-filtered='true'] {
+  --filter-border: var(--accent);
+}
+
+.filter-fields {
+  display: var(--filter-display, grid);
+  gap: var(--space-8);
+  grid-template-columns: repeat(var(--filter-column-count, 2), minmax(0, 1fr));
+}
+
+.filter-label {
+  color: var(--text-soft);
+  font-size: var(--font-size-12);
+}
+
+.filter-panel {
+  display: var(--filter-display, grid);
+  gap: var(--space-8);
+}
+
+.filter-panel[data-look='spread'] {
+  --filter-display: contents;
+}
+
+.filter-toggle {
+  gap: var(--space-6);
+  justify-content: center;
+  min-height: 2.75rem;
+
+  @media (--desktop) {
+    display: none;
+  }
+}
+
+.filter-toggle + .filter-fields {
+  @media (--desktop) {
+    --filter-column-count: 3;
+  }
+}
+
+.filter-toggle[aria-expanded='false'] + .filter-fields {
+  @media (--phone) {
+    --filter-display: none;
+  }
+}
+
+.filter-toggle[aria-expanded='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.filters-drawer .filter-field {
+  --filter-gap: var(--space-7);
+}
+
+.filters-drawer .filter-label {
+  min-height: 1rem;
+}
+
+.lone-filter .filter-label {
+  display: none;
+}
+
+.option-count {
+  color: var(--text-soft);
+  font-size: var(--font-size-13);
+  font-weight: 400;
+}
+
+.trait-fields {
+  --filter-display: contents;
+}

@@ -2,7 +2,6 @@ accessibility problems:
 
 
 - dialog "Monte Sereno":
-  - button "Voltar"
   - heading "Monte Sereno" [level=2]
   - paragraph: São Paulo · 27 pessoas · 1869 a 2021
   - button "Fechar"

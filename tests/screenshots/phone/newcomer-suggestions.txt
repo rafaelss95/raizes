@@ -1,7 +1,7 @@
 accessibility problems:
 
 
-- dialog "Sugestões":
+- dialog "Sugestões recebidas":
   - heading "Sugestões recebidas" [level=2]
   - text: Só você vê
   - button "Fechar"

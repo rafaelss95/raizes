@@ -5,9 +5,15 @@ import { fillFromMarkup } from '#tests/client/controls/fakes/page-markup';
 import { isSelectorMatch } from '#tests/client/controls/fakes/selector-match';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 
-const TEXT_TAG = '#text';
+export const TEXT_TAG = '#text';
 const endedEvents = new WeakSet<object>();
 const stoppedEvents = new WeakSet<object>();
+
+export enum NodeKind {
+  DOCUMENT = 9,
+  ELEMENT = 1,
+  TEXT = 3,
+}
 
 export class ControlElement extends FakeElement {
   static create: ElementMaker = (tag, attributes) => new ControlElement(tag, attributes);
@@ -104,6 +110,38 @@ export class ControlElement extends FakeElement {
     return Number(this.getAttribute('maxlength') ?? -1);
   }
 
+  get firstChild(): FakeElement | null {
+    return this.children.at(0) ?? null;
+  }
+
+  get lastChild(): FakeElement | null {
+    return this.children.at(-1) ?? null;
+  }
+
+  get nodeName(): string {
+    return this.tag === TEXT_TAG ? TEXT_TAG : this.tag.toUpperCase();
+  }
+
+  get nodeType(): number {
+    return this.tag === TEXT_TAG ? NodeKind.TEXT : NodeKind.ELEMENT;
+  }
+
+  get nodeValue(): string {
+    return this.textContent;
+  }
+
+  set nodeValue(text: string) {
+    this.textContent = text;
+  }
+
+  get ownerDocument(): Document {
+    return document;
+  }
+
+  get tagName(): string {
+    return this.nodeName;
+  }
+
   get nextElementSibling(): FakeElement | null {
     const siblings = this.parent instanceof ControlElement ? this.parent.elements : [];
     return siblings[siblings.indexOf(this) + 1] ?? null;
@@ -165,6 +203,11 @@ export class ControlElement extends FakeElement {
     }
   }
 
+  appendChild(element: ControlElement): ControlElement {
+    element.placeIn(this, null);
+    return element;
+  }
+
   before(element: ControlElement): void {
     element.placeIn(this.parent, this);
   }
@@ -203,6 +246,7 @@ export class ControlElement extends FakeElement {
       stopImmediatePropagation: endEvent,
       stopPropagation: stopEvent,
       target: this,
+      type,
       ...details,
     };
     this.#capture(type, event);
@@ -260,6 +304,11 @@ export class ControlElement extends FakeElement {
     detach(this);
   }
 
+  removeChild(element: ControlElement): ControlElement {
+    detach(element);
+    return element;
+  }
+
   removeEventListener(_type: string, listener: FakeListener): void {
     this.#removed.add(listener);
   }
@@ -276,6 +325,14 @@ export class ControlElement extends FakeElement {
 
   requestSubmit(): void {
     this.fire('submit');
+  }
+
+  override setAttribute(name: string, value: unknown): void {
+    const text = String(value);
+    super.setAttribute(name, text);
+    if (name === 'class') {
+      this.className = text;
+    }
   }
 
   showModal(): void {

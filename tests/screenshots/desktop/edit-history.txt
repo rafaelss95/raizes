@@ -1,7 +1,7 @@
 accessibility problems:
 
 
-- dialog "Editar":
+- dialog "Fausto Lago":
   - heading "Fausto Lago" [level=2]
   - text: Só administradores veem
   - button "Fechar"

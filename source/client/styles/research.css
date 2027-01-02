@@ -47,6 +47,12 @@
   text-align: start;
 }
 
+.hypothesis-button::after {
+  content: '';
+  inset: 0;
+  position: absolute;
+}
+
 .hypothesis-button:active {
   opacity: 0.86;
 }

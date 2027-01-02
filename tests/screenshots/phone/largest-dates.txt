@@ -9,7 +9,7 @@ accessibility problems:
     - button "Tudo" [pressed]
     - button "Aniversários"
     - button "Antepassados"
-  - button "Tipo de data Todos": Todos
+  - combobox "Tipo de data": Todos
   - heading "Hoje, 20 de maio" [level=3]
   - article:
     - button "Em memória Seu avô faleceu neste dia, há 27 anos Fausto Lago 20 de maio de 1999, em Monte Sereno/SP":

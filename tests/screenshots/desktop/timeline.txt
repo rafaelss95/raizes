@@ -1,5 +1,5 @@
 accessibility problems:
-list: 1
+
 
 - dialog "Linha do tempo":
   - heading "Linha do tempo" [level=2]

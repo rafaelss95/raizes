@@ -9,13 +9,11 @@ import { Reach, ViewId, viewState } from '#source/client/app/view-state';
 import { startArchive } from '#source/client/archive/archive-window';
 import { startAppearance } from '#source/client/controls/appearance-window';
 import { startControls } from '#source/client/controls/start-controls';
-import { startTraitFields } from '#source/client/controls/trait-fields';
 import { setFamily } from '#source/client/family/family-store';
 import { anyTrait } from '#source/client/family/person-traits';
 import { startHypothesisForm } from '#source/client/forms/hypothesis-form';
 import { startSuggestionForm } from '#source/client/forms/suggestion-form';
 import { startQuestions } from '#source/client/questions/questions-window';
-import { startSearchDocuments } from '#source/client/search/search-documents';
 import { startStartPicker } from '#source/client/windows/start-picker';
 import { showControlsPage } from '#tests/client/controls/fakes/controls-page';
 import { sampleFamily } from '#tests/support/sample-family';
@@ -28,6 +26,7 @@ enum StubbedName {
   HAS_MAP_MOVED = 'hasMapMoved',
   HIGHLIGHT_FAN_FAMILIES = 'highlightFanFamilies',
   IS_FAN_FAMILY_CHOSEN = 'isFanFamilyChosen',
+  LEAVE_PANEL = 'leavePanel',
   MOVE_VIEW = 'moveView',
   OPEN_ALERTS = 'openAlerts',
   OPEN_BACKUPS = 'openBackups',
@@ -48,6 +47,8 @@ enum StubbedName {
   RENDER_PANEL = 'renderPanel',
   SEE_NEWS = 'seeNews',
   SET_ROOT_PERSON = 'setRootPerson',
+  SHOW_FILTERS = 'showFilters',
+  SHOW_MENU = 'showMenu',
   SHOW_OPENING = 'showOpening',
   SHOW_PATHS = 'showPaths',
   UPDATE_HIGHLIGHT = 'updateHighlight',
@@ -73,8 +74,6 @@ export function startSampleControls({
   startStartPicker();
   startSuggestionForm();
   startQuestions();
-  startSearchDocuments();
-  startTraitFields();
   return actions;
 }
 
@@ -100,6 +99,7 @@ function stubbedActions(): StubbedActions {
     hasMapMoved: vi.fn<PageActions['hasMapMoved']>(() => false),
     highlightFanFamilies: vi.fn<PageActions['highlightFanFamilies']>(),
     isFanFamilyChosen: vi.fn<PageActions['isFanFamilyChosen']>(() => false),
+    leavePanel: vi.fn<PageActions['leavePanel']>(),
     moveView: vi.fn<PageActions['moveView']>(),
     openAlerts: vi.fn<PageActions['openAlerts']>(),
     openBackups: vi.fn<PageActions['openBackups']>(),
@@ -120,6 +120,8 @@ function stubbedActions(): StubbedActions {
     renderPanel: vi.fn<PageActions['renderPanel']>(),
     seeNews: vi.fn<PageActions['seeNews']>(),
     setRootPerson: vi.fn<PageActions['setRootPerson']>(),
+    showFilters: vi.fn<PageActions['showFilters']>(),
+    showMenu: vi.fn<PageActions['showMenu']>(),
     showOpening: vi.fn<PageActions['showOpening']>((onClose) => onClose()),
     showPaths: vi.fn<PageActions['showPaths']>(),
     updateHighlight: vi.fn<PageActions['updateHighlight']>(),

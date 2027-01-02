@@ -1,5 +1,5 @@
-import { expect, test } from 'vitest';
-import { openWindows, WindowName } from '#source/client/app/open-windows';
+import { expect, test, vi } from 'vitest';
+import { registerPageActions } from '#source/client/app/page-actions';
 import { Proof } from '#source/client/family/family-types';
 import { viewCopy } from '#source/client/texts/view-texts';
 import { isGrouped } from '#source/client/tree/canopy-items';
@@ -24,7 +24,7 @@ function rowLevels(): ReadonlyArray<number> {
 test('names each generation with the years of its births', () => {
   openWholePage({ family: familyWithPerson('grandmother', { baptism: '05/06/1934' }) });
   const [grandparents, parents, own] = bandTexts();
-  expect(grandparents).toContain('Avós1930 a 1934');
+  expect(grandparents).toContain('Avós 1930 a 1934');
   expect(parents).toContain('Pais');
   expect(own).toContain('2001');
 });
@@ -32,7 +32,7 @@ test('names each generation with the years of its births', () => {
 test('writes one year once', () => {
   openWholePage();
   const [grandparents] = bandTexts();
-  expect(grandparents).toBe('Avós19300%');
+  expect(grandparents).toBe('Avós 19300%');
 });
 
 test('names the generations below the start person', () => {
@@ -76,11 +76,12 @@ test('keeps the names in a column of their own and the years for a close look', 
 test('writes how much of each generation has proof, and opens the window there', () => {
   const people = sceneFamily.people.map((person) => ({ ...person, proof: Proof.ORIGINAL }));
   openWholePage({ family: { ...sceneFamily, people } });
+  const openProgress = vi.fn<(distance?: string) => void>();
+  registerPageActions({ openProgress });
   const proofs = controlsLike({ part: 'generation-proof' });
   expect(proofs.map(({ textContent }) => textContent)).toStrictEqual(['50%', '100%']);
   tap(controlLike({ data: { progress: '2' } }));
-  expect(controlOf('progress-modal').hidden).toBe(false);
-  expect(openWindows().get(WindowName.PROGRESS)).toBe('2');
+  expect(openProgress).toHaveBeenCalledWith('2');
 });
 
 test('gives a guest no number for a generation with someone alive', () => {

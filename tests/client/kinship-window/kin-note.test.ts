@@ -2,8 +2,7 @@ import { expect, test } from 'vitest';
 import type { Person } from '#source/client/family/family-types';
 import { setFamily } from '#source/client/family/family-store';
 import { Proof, Sex } from '#source/client/family/family-types';
-import { kinNoteHtml } from '#source/client/kinship-window/kin-note';
-import { plainHtml } from '#source/client/page/plain-html';
+import { kinNote } from '#source/client/kinship-window/kin-note';
 import { familyOfCousins } from '#tests/support/shared-ancestors';
 
 function noteOf(
@@ -19,7 +18,7 @@ function noteOf(
     ...changes[person.id],
   }));
   setFamily({ ...family, people });
-  return plainHtml(kinNoteHtml(firstId, secondId) ?? '');
+  return kinNote(firstId, secondId)?.text ?? '';
 }
 
 test('tells of whom both descend', () => {
@@ -28,21 +27,21 @@ test('tells of whom both descend', () => {
 });
 
 test('speaks of the past and of a probable link', () => {
-  const html = noteOf('mother', 'father', {
+  const text = noteOf('mother', 'father', {
     father: { isDeceased: true },
     mother: { parentageProof: Proof.PROBABLE },
   });
-  expect(html).toContain('Provavelmente os dois eram netos d');
+  expect(text).toContain('Provavelmente os dois eram netos d');
 });
 
 test('names each descent when the couple is not of one generation', () => {
-  const html = noteOf('first-brother', 'father', {
+  const text = noteOf('first-brother', 'father', {
     child: { mother: 'first-brother' },
     father: { father: 'second-brother', mother: 'second-wife', sex: Sex.MALE },
     'first-brother': { sex: Sex.FEMALE },
   });
-  expect(html).toContain('First-brother é filha e father é neto d');
-  expect(html).toContain(', ou seja, os dois são tia e sobrinho.');
+  expect(text).toContain('First-brother é filha e father é neto d');
+  expect(text).toContain(', ou seja, os dois são tia e sobrinho.');
 });
 
 test('says nothing of a couple who are not relatives', () =>

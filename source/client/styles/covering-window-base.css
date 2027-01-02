@@ -1,41 +1,13 @@
-.form-box {
-  @media (--desktop) {
-    max-height: calc(100dvh - 1.5rem);
-    padding: var(--space-12) var(--space-16) var(--space-16);
-    width: min(32.5rem, 100%);
-  }
-
-  @media (--phone) {
-    max-height: 92dvh;
-    padding: var(--space-8) var(--space-14) calc(var(--space-12) + env(safe-area-inset-bottom));
-    width: 100%;
-  }
-}
-
-.form-box.fits-screen {
-  overflow: auto hidden;
-}
-
-.form-box:not(.fits-screen) {
-  overflow: auto;
-}
-
-.hypothesis-modal,
-.archive-modal,
-.suggestion-form-window,
-.list-window,
-.suggestion-modal {
-  z-index: var(--layer-suggestion-modal);
-}
-
 .legend-popup,
-.multiselect-list,
 .panel,
-.panel-body,
 .select-list,
-.select-popup,
 .suggestion-box {
   overscroll-behavior: contain;
+}
+
+.list-window,
+.suggestion-modal {
+  z-index: calc(var(--layer-suggestion-modal) + var(--window-order, 0));
 }
 
 .suggestion-box {
@@ -69,40 +41,40 @@
     padding: 0;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    transition: display var(--window-time, var(--duration-280)) allow-discrete, opacity var(--window-time, var(--duration-240)) ease;
-  }
-
   @supports (backdrop-filter: blur(1rem)) {
     backdrop-filter: blur(var(--window-blur));
   }
 }
 
-.suggestion-modal .suggestion-box {
+.suggestion-modal:not([data-screen]) {
   @media (prefers-reduced-motion: no-preference) {
-    transition: transform var(--window-time, var(--duration-320)) var(--ease-smooth);
+    transition: display var(--duration-280) allow-discrete, opacity var(--duration-240) ease;
   }
 }
 
-.suggestion-modal.in-place {
-  --window-time: 0s;
+.suggestion-modal:not([data-screen]) .suggestion-box {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform var(--duration-320) var(--ease-smooth);
+  }
 }
 
 .suggestion-modal:not([hidden]) {
   display: flex;
+}
 
+.suggestion-modal:not([hidden], [data-screen]) {
   @media (prefers-reduced-motion: no-preference) {
-    animation: fade-window var(--window-time, var(--duration-240)) ease;
+    animation: fade-window var(--duration-240) ease;
   }
 }
 
-.suggestion-modal:not([hidden]) .suggestion-box {
+.suggestion-modal:not([hidden], [data-screen]) .suggestion-box {
   @media (--desktop) and (prefers-reduced-motion: no-preference) {
-    animation: window-rise var(--window-time, var(--duration-320)) var(--ease-smooth);
+    animation: window-rise var(--duration-320) var(--ease-smooth);
   }
 
   @media (--phone) and (prefers-reduced-motion: no-preference) {
-    animation: sheet-rise var(--window-time, var(--duration-320)) var(--ease-smooth);
+    animation: sheet-rise var(--duration-320) var(--ease-smooth);
   }
 }
 

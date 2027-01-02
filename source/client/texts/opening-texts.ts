@@ -13,6 +13,11 @@ export const openingTexts = {
   enter: 'Ver a família',
   enterOwn: 'Ver minha família',
   nearestOwn: 'Você, seus pais e seus avós',
+  readBestStories: 'Ler as melhores histórias',
+  readBestStoriesHint: 'As mais curiosas, em poucos minutos',
+  showDocuments: 'Ver os documentos',
+  showDocumentsHint: 'Certidões e papéis antigos',
+  whereToStart: 'Por onde você quer começar?',
   you: 'você',
 };
 

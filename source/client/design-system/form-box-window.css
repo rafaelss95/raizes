@@ -1,0 +1,27 @@
+@import '#source/client/styles/breakpoints.css';
+
+.suggestion-modal[data-width='form'] .list-box {
+  background-color: var(--surface);
+  display: block;
+  overflow: auto;
+
+  @media (--desktop) {
+    max-height: calc(100dvh - 1.5rem);
+    padding: var(--space-12) var(--space-16) var(--space-16);
+    width: min(32.5rem, 100%);
+  }
+
+  @media (--phone) {
+    max-height: 92dvh;
+    padding: var(--space-8) var(--space-14) calc(var(--space-12) + env(safe-area-inset-bottom));
+    width: 100%;
+  }
+}
+
+.suggestion-modal[data-width='form'] .window-head {
+  padding: 0 0 var(--space-8);
+}
+
+.suggestion-modal[data-width='form'] .window-head + .hint {
+  padding-top: var(--space-6);
+}

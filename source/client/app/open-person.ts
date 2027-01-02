@@ -57,7 +57,6 @@ export function setRootPerson(id: string): void {
   if (isReadingView() || isTree3DView()) {
     viewState.focusedId = null;
   }
-  pageAction('syncControls')();
   pageAction('render')(true);
   pageAction('renderPanel')();
   enterView(faces);
@@ -172,7 +171,6 @@ function openWithoutCard(id: string, before: ViewBefore): void {
 }
 
 function redrawControls(shouldRefit: boolean): void {
-  pageAction('syncControls')();
   pageAction('render')(shouldRefit);
   pageAction('updateFiltersBadge')();
 }

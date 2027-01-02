@@ -1,5 +1,4 @@
-import type { FieldLook } from '#source/client/controls/filter-panel';
-import type { ListedOption } from '#source/client/controls/multiselect-markup';
+import type { FieldLook, ListedOption } from '#source/client/controls/filter-panel';
 import { family } from '#source/client/family/family-store';
 import { traitCounts, TraitKind, UnknownTrait } from '#source/client/family/person-traits';
 import { traitLabels, traitText } from '#source/client/texts/trait-texts';

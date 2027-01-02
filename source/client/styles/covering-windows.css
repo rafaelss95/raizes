@@ -12,11 +12,6 @@
   min-height: 2.5rem;
 }
 
-.confirm-modal,
-.confirm-window {
-  z-index: var(--layer-confirm-modal);
-}
-
 .confirm-text {
   color: var(--text-soft);
   font-size: var(--font-size-13-5);
@@ -33,6 +28,7 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-16);
+  z-index: var(--layer-confirm-modal);
 }
 
 .family-window {
@@ -103,10 +99,6 @@
   gap: var(--space-12);
   justify-content: space-between;
   padding: var(--space-12) var(--space-16);
-}
-
-.window-head-bare {
-  padding: 0 0 var(--space-8);
 }
 
 .window-title {

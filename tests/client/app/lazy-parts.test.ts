@@ -9,11 +9,13 @@ import {
   WindowName,
 } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
+import { messageState } from '#source/client/controls/message-state';
+import { undoFromNotice } from '#source/client/controls/messages';
 import { setFamily } from '#source/client/family/family-store';
 import { listenToFailures } from '#source/client/site-failures/failure-listener';
 import { lazyPartsTexts } from '#source/client/texts/lazy-parts-texts';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
-import { controlOf } from '#tests/client/controls/fakes/controls-page';
+import { leavePage } from '#tests/client/controls/fakes/leave-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 import { passTime } from '#tests/client/scenes/fakes/fake-page';
 import { sampleFamily } from '#tests/support/sample-family';
@@ -38,7 +40,7 @@ function peoplePart(): PeoplePart {
 }
 
 function noticeText(): string {
-  return controlOf('notice-text').textContent;
+  return messageState.current().notice.text;
 }
 
 function serve(answer: () => Promise<Response>): Mock<(address: string) => void> {
@@ -54,9 +56,7 @@ beforeEach(() => {
   setFamily(sampleFamily);
 });
 
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
+afterEach(leavePage);
 
 test('opens a window that loads on the first tap', async () => {
   const { load, openPeople, part, start } = peoplePart();
@@ -160,9 +160,9 @@ test('tries again after the network comes back', async () => {
   pageAction('openPeople')('lago');
   await passTime(0);
   expect(noticeText()).toBe(lazyPartsTexts.failure);
-  expect(controlOf('notice-undo').textContent).toBe(lazyPartsTexts.tryAgain);
+  expect(messageState.current().notice.undoLabel).toBe(lazyPartsTexts.tryAgain);
   expect(openPeople).not.toHaveBeenCalled();
-  controlOf('notice-undo').click();
+  undoFromNotice();
   await passTime(0);
   expect(openPeople).toHaveBeenCalledExactlyOnceWith('lago');
 });
@@ -175,7 +175,7 @@ test('opens the new version of the site at the same window', async () => {
   pageAction('openPeople')('lago');
   await passTime(0);
   expect(assign).not.toHaveBeenCalled();
-  controlOf('notice-undo').click();
+  undoFromNotice();
   await passTime(0);
   expect(assign).toHaveBeenCalledExactlyOnceWith('?view=canopy&people=lago');
 });
@@ -187,15 +187,15 @@ test('keeps the page while the site is out of reach', async () => {
   startParts([{ ...part, windowName: null }], vi.fn<() => void>());
   pageAction('openPeople')();
   await passTime(0);
-  controlOf('notice-undo').click();
+  undoFromNotice();
   await passTime(0);
   expect(assign).not.toHaveBeenCalled();
-  expect(controlOf('notice').classList.contains('visible')).toBe(true);
+  expect(messageState.current().notice.isShown).toBe(true);
   serve(() => Promise.resolve(new Response()));
-  controlOf('notice-undo').click();
+  undoFromNotice();
   await passTime(0);
   expect(noticeText()).toBe(lazyPartsTexts.newVersion);
-  controlOf('notice-undo').click();
+  undoFromNotice();
   await passTime(0);
   expect(Reflect.get(location, 'assign')).toHaveBeenCalledExactlyOnceWith('?view=canopy');
 });

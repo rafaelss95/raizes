@@ -27,6 +27,7 @@ pnpm run dev
 <!-- docs -->
 
 - [Coding standards](docs/coding-standards.md): These rules apply to every change in this repository, on top of the coding standards of the toolkit
+- [First visit](docs/first-visit.md): Who opens the site for the first time sees the opening film, and only the mark of the site may come before it
 - [Lint exceptions](docs/lint-exceptions.md): This table lists the lint rules this repository turns off on top of the exceptions of the toolkit
 - [Operations](docs/operations.md): This guide covers local development, the encrypted files, the build, and the Cloudflare Worker that serves the site
 - [Screen tests](docs/screen-tests.md): These tests open the site in a real browser and compare it with pictures, films, and texts saved in `tests/screenshots`

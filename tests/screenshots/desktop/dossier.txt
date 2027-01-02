@@ -5,7 +5,7 @@ accessibility problems:
   - heading "Baixar dossiê" [level=2]
   - button "Fechar"
   - text: De quem
-  - button "De quem Alma Lago": Alma Lago
+  - combobox "De quem": Alma Lago
   - text: O que entra
   - radiogroup "O que entra":
     - radio "Só Alma 1 pessoa, 1 documento" [checked]

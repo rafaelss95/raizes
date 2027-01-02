@@ -38,11 +38,11 @@ accessibility problems:
     - 'button "Casados: Heitor Lago e Iracema Pomar"'
     - 'button "Casados: Fausto Lago e Celina da Serra"'
     - 'button "Casados: Ivo da Serra e Noêmia Campina"'
-    - 'button "Casados: Davi Lago e Gilda Bosque"'
+    - 'button "Casal: Davi Lago e Gilda Bosque"'
     - 'button "Casados: Nestor do Vale e Alma do Outeiro"'
     - 'button "Casados: Caio Bosque e Odete da Ladeira"'
     - 'button "Casados: Otto Bosque e Elza do Vale"'
-    - 'button "Casados: Alma Lago e Breno Salina"'
+    - 'button "Casal: Alma Lago e Breno Salina"'
     - button "Abrir pais de Heitor"
     - button "Abrir pais de Iracema"
     - button "Abrir 2 irmãos de Fausto": 2 irmãos

@@ -1,5 +1,5 @@
 import type { ViewId } from '#source/client/app/view-state';
-import type { Place } from '#source/client/context-menu/menu-position';
+import type { Place } from '#source/client/context-menu/menu-place';
 import type { FamilySuggestion } from '#source/client/suggestions/suggestions-client';
 import { MissingActionError } from '#source/errors/missing-action-error';
 
@@ -23,18 +23,20 @@ export type NoticeUndo = () => void;
 
 export type PageActions = {
   cancelDrag: () => void;
+  centerAboveSheet: (id: string) => void;
   changePhoto: (personId: string, file: File) => void;
   clearFanFamily: () => void;
-  closeSelects: () => void;
-  drawTraitFields: () => void;
+  clearSheet: () => void;
+  closeContextMenu: () => void;
+  drawSheet: (personId: string) => void;
   enterView: () => void;
-  explainLevels: (button: HTMLElement) => void;
   focusRoot: () => void;
+  focusSheet: () => void;
   frameView: () => void;
   hasMapMoved: () => boolean;
   highlightFanFamilies: () => void;
   isFanFamilyChosen: () => boolean;
-  markGlossary: (elements: ReadonlyArray<HTMLElement>) => void;
+  leavePanel: () => void;
   moveView: (deltaX: number, deltaY: number, shouldAnimate: boolean) => void;
   offerRecollection: () => void;
   openAccess: (shown?: string) => void;
@@ -81,6 +83,7 @@ export type PageActions = {
   openTree3D: (id: string) => void;
   openUnlink: (personId: string) => void;
   openWeekSummary: () => void;
+  redrawView: () => void;
   redrawWithMotion: (change: () => void) => void;
   render: (shouldRefit: boolean) => void;
   renderMap: () => void;
@@ -90,12 +93,12 @@ export type PageActions = {
   seeNews: (name: string) => void;
   selectPerson: (id: string) => void;
   setRootPerson: (id: string) => void;
-  showDoubts: (personId: string) => void;
   showFileExport: () => void;
-  showFoundDocuments: (searchText: string, peopleCount: number) => void;
+  showFilters: () => void;
+  showFoundDocuments: (searchText: string) => void;
   showHint: () => void;
   showInTree3D: (id: string) => void;
-  showLevelMoves: (personId: string) => void;
+  showMenu: () => void;
   showNews: () => void;
   showNotice: (text: string, undo?: NoticeUndo, undoLabel?: string) => void;
   showOpening: (onClose: () => void) => void;
@@ -103,8 +106,6 @@ export type PageActions = {
   showRoute: (id: string) => void;
   showToast: (text: string) => void;
   switchView: (view: ViewId, isFlightSkipped?: boolean) => void;
-  syncControls: () => void;
-  syncTraitFields: () => void;
   toggleNotifications: () => void;
   updateFiltersBadge: () => void;
   updateHighlight: () => void;

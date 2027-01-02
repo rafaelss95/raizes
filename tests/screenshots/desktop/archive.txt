@@ -6,19 +6,19 @@ accessibility problems:
   - button "Fechar"
   - searchbox "Buscar no acervo"
   - text: Certeza
-  - button "Certeza Todos": Todos
+  - combobox "Certeza": Todos
   - text: Época
-  - button "Época Todos": Todos
+  - combobox "Época": Todos
   - text: Imagem
-  - button "Imagem Todos": Todos
+  - combobox "Imagem": Todos
   - text: Novidade
-  - button "Novidade Todos": Todos
+  - combobox "Novidade": Todos
   - text: Pessoa
-  - button "Pessoa Todos": Todos
+  - combobox "Pessoa": Todos
   - text: Ramo
-  - button "Ramo Todos": Todos
+  - combobox "Ramo": Todos
   - text: Tipo
-  - button "Tipo Todos": Todos
+  - combobox "Tipo": Todos
   - paragraph: 9 itens
   - button "Comparar"
   - heading "Batismos" [level=3]

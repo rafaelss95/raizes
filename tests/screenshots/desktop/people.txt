@@ -7,25 +7,25 @@ accessibility problems:
   - button "Descobrir o parentesco entre duas pessoas"
   - searchbox "Buscar por nome ou parentesco"
   - text: Confirmação
-  - button "Confirmação Todos": Todos
+  - combobox "Confirmação": Todos
   - text: Época
-  - button "Época Todos": Todos
+  - combobox "Época": Todos
   - text: Lugar
-  - button "Lugar Todos": Todos
+  - combobox "Lugar": Todos
   - text: Nome
-  - button "Nome Todos": Todos
+  - combobox "Nome": Todos
   - text: Novidade
-  - button "Novidade Todos": Todos
+  - combobox "Novidade": Todos
   - text: O que falta
-  - button "O que falta Todos": Todos
+  - combobox "O que falta": Todos
   - text: Parentesco
-  - button "Parentesco Todos": Todos
+  - combobox "Parentesco": Todos
   - text: Ramo
-  - button "Ramo Todos": Todos
+  - combobox "Ramo": Todos
   - text: Situação
-  - button "Situação Todos": Todos
+  - combobox "Situação": Todos
   - text: Sobrenome
-  - button "Sobrenome Todos": Todos
+  - combobox "Sobrenome": Todos
   - paragraph: 60 pessoas
   - list:
     - listitem:
@@ -132,3 +132,5 @@ accessibility problems:
       - button "Nestor Lago Penedo Trisavô (3º) 1873 – 1947"
     - listitem:
       - button "Noêmia Campina Bisavó 1902 – 1972"
+    - listitem:
+      - button "Noêmia Cordilheira Trisavó (3ª) 1872 – 1930"

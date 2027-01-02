@@ -1,0 +1,15 @@
+.quote-box {
+  background-color: var(--subtle);
+  border-radius: var(--radius-12);
+  font-size: var(--font-size-18);
+  line-height: var(--line-height-1-4);
+  overflow-wrap: anywhere;
+  padding: var(--space-12) var(--space-16);
+  white-space: pre-line;
+}
+
+.quote-box-title {
+  color: var(--text-soft);
+  display: block;
+  font-size: var(--font-size-14);
+}

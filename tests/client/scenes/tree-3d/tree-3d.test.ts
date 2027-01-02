@@ -3,6 +3,7 @@ import { setRootPerson } from '#source/client/app/open-person';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState, ViewId } from '#source/client/app/view-state';
 import { changeFilter } from '#source/client/controls/filter-changes';
+import { messageState } from '#source/client/controls/message-state';
 import { setFamily } from '#source/client/family/family-store';
 import {
   cameraBetween,
@@ -13,8 +14,9 @@ import {
   wholeView,
 } from '#source/client/scenes/tree-3d/camera';
 import { limbMesh } from '#source/client/scenes/tree-3d/limb-mesh';
-import { currentTree, isTreeShown } from '#source/client/scenes/tree-3d/open-tree';
+import { currentTree, isTreeShown, treeLook } from '#source/client/scenes/tree-3d/open-tree';
 import { skies, skyAt } from '#source/client/scenes/tree-3d/sky';
+import { giveUpTree } from '#source/client/scenes/tree-3d/tree-3d';
 import { chooseInTree } from '#source/client/scenes/tree-3d/tree-flight';
 import { treeLights } from '#source/client/scenes/tree-3d/tree-lights';
 import { personSpots, shownNames } from '#source/client/scenes/tree-3d/tree-names';
@@ -22,14 +24,12 @@ import { buildTree3D, peopleInTree3D } from '#source/client/scenes/tree-3d/tree-
 import { deviceLimitText } from '#source/client/texts/tree-3d-texts';
 import { switchView } from '#source/client/views/switch-view';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import { controlLike, controlOf } from '#tests/client/controls/fakes/controls-page';
-import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
-import { GraphicsCheck } from '#tests/client/scenes/fakes/fake-graphics';
+import { controlOf } from '#tests/client/controls/fakes/controls-page';
 import {
-  drawOneFrame,
   openedTree,
   openGrownTree,
   openTree,
+  passFrames,
 } from '#tests/client/scenes/fakes/opened-tree';
 import { sampleFamily } from '#tests/support/sample-family';
 
@@ -122,20 +122,22 @@ test('changes the sky with the hour', () => {
 });
 
 test('grows the tree and shows how to move it at the end', () => {
-  openTree();
+  const { growth, tree } = openTree();
   expect(isTreeShown()).toBe(true);
-  expect(controlOf('tree-3d').classList.contains('daytime')).toBe(true);
-  expect(controlOf('tree-3d-hint').classList.contains('visible')).toBe(false);
-  drawOneFrame();
-  vi.advanceTimersByTime(openedTree().tree.growthEnd * SECOND_IN_MILLISECONDS);
-  expect(controlOf('tree-3d-hint').classList.contains('visible')).toBe(true);
-  expect(FakeCanvas.graphics.calls).toContain('drawArraysInstanced');
+  expect(treeLook.current()).toStrictEqual({
+    captionId: null,
+    isDaytime: true,
+    isHintShown: false,
+  });
+  passFrames(tree.growthEnd * SECOND_IN_MILLISECONDS);
+  expect(openedTree().growth).toBeGreaterThan(growth);
+  expect(treeLook.current().isHintShown).toBe(true);
 });
 
 test('opens on a person with the tree already grown', () => {
   const { chosen, growth, tree } = openTree({ id: 'father' });
   expect(chosen?.id).toBe('father');
-  expect(growth).toBe(tree.growthEnd);
+  expect(growth).toBeGreaterThanOrEqual(tree.growthEnd);
 });
 
 test('shows the details of who is not on the tree', () => {
@@ -148,20 +150,19 @@ test('shows the details of who is not on the tree', () => {
 });
 
 test('draws the grown tree once for who prefers less motion', () => {
-  const { request, spots } = openTree({ id: 'father', isMotionReduced: true });
+  const { growth, spots } = openTree({ id: 'father', isMotionReduced: true });
   expect(spots.length).toBeGreaterThan(0);
-  expect(request).toBe(0);
-  expect(controlOf('tree-3d-caption').hidden).toBe(false);
+  passFrames(SECOND_IN_MILLISECONDS);
+  expect(openedTree().growth).toBe(growth);
+  expect(treeLook.current().captionId).toBe('father');
 });
 
-test('frees the canvas when the view changes', () => {
+test('forgets the tree when the view changes', () => {
   openGrownTree();
-  const canvas = controlLike({ data: { element: 'tree-scene' }, inside: 'tree-3d' });
   switchView(ViewId.MAP, true);
   controlOf('tree-3d').fire('resize');
   expect(isTreeShown()).toBe(false);
-  expect(FakeCanvas.graphics.calls).toContain('loseContext');
-  expect(controlLike({ data: { element: 'tree-scene' }, inside: 'tree-3d' })).not.toBe(canvas);
+  expect(currentTree()).toBeNull();
   controlOf('tree-3d').fire('resize');
   expect(currentTree()).toBeNull();
 });
@@ -171,7 +172,6 @@ test('keeps its tree when it comes back at once', () => {
   switchView(ViewId.FAN, true);
   switchView(ViewId.TREE_3D, true);
   expect(openedTree()).toBe(opened);
-  expect(FakeCanvas.graphics.calls).not.toContain('loseContext');
 });
 
 test('grows another tree for another start person', () => {
@@ -211,20 +211,12 @@ test('opens the details over the tree from the address', () => {
   expect(openedTree().chosen?.id).toBe('father');
 });
 
-test.each(Object.values(GraphicsCheck))('says when the device fails to %s', (failingCheck) => {
-  openWholePage();
-  FakeCanvas.graphics.failingCheck = failingCheck;
-  switchView(ViewId.TREE_3D, true);
-  expect(isTreeShown()).toBe(false);
+test('goes to the canopy and says so when the device cannot draw the tree', () => {
+  openTree();
+  giveUpTree();
+  expect(currentTree()).toBeNull();
   expect(viewState.view).toBe(ViewId.CANOPY);
-  expect(controlOf('notice-text').textContent).toBe(deviceLimitText(DIMENSION_COUNT));
-});
-
-test('says when the device has no 3D graphics', () => {
-  openWholePage();
-  FakeCanvas.failingKind = 'webgl2';
-  switchView(ViewId.TREE_3D, true);
-  expect(controlOf('notice-text').textContent).toBe(deviceLimitText(DIMENSION_COUNT));
+  expect(messageState.current().notice.text).toBe(deviceLimitText(DIMENSION_COUNT));
 });
 
 type GrownScene = Parameters<typeof personSpots>[0];

@@ -3,38 +3,13 @@ import { elementOf, isPhone } from '#source/client/page/dom';
 
 const LOCK_CLASS = 'scroll-locked';
 const lockProperties = { left: '0', overflow: 'hidden', position: 'fixed' };
-const lockingWindowIds = [
-  'alerts-modal',
-  'archive-modal',
-  'book-modal',
-  'calendar-modal',
-  'confirm-modal',
-  'correction-modal',
-  'dates-modal',
-  'edit-modal',
-  'export-modal',
-  'glossary-modal',
-  'godparent-modal',
-  'history-modal',
-  'hypothesis-modal',
-  'kinship-modal',
-  'maintenance-modal',
-  'origins-modal',
-  'people-modal',
-  'photo-modal',
-  'progress-modal',
-  'proposal-modal',
-  'questions-modal',
-  'recollection-modal',
-  'report-modal',
-  'search-modal',
-  'stories-modal',
-  'suggestion-modal',
-  'suggestions-modal',
-  'unlink-modal',
-  'week-summary-modal',
-] as const;
+const screens = { openCount: 0 };
 let lockedScrollTop: number | null = null;
+
+export function coverPage(openCount: number): void {
+  screens.openCount = openCount;
+  syncScrollLock();
+}
 
 export function isScrollLocked(): boolean {
   return lockedScrollTop != null;
@@ -42,17 +17,15 @@ export function isScrollLocked(): boolean {
 
 export function startScrollLock(): void {
   const observer = new MutationObserver(syncScrollLock);
-  for (const id of ['person-panel', ...lockingWindowIds]) {
-    observer.observe(elementOf(id, HTMLElement), {
-      attributeFilter: ['class', 'hidden'],
-      attributes: true,
-    });
-  }
+  observer.observe(elementOf('person-panel', HTMLElement), {
+    attributeFilter: ['class', 'hidden'],
+    attributes: true,
+  });
   addEventListener('resize', syncScrollLock);
   syncScrollLock();
 }
 
-export function syncScrollLock(): void {
+function syncScrollLock(): void {
   const shouldLock = isPageCovered();
   if (shouldLock && lockedScrollTop == null) {
     lockPage();
@@ -62,10 +35,7 @@ export function syncScrollLock(): void {
 }
 
 function isPageCovered(): boolean {
-  return (
-    lockingWindowIds.some((id) => !isHidden(elementOf(id, HTMLElement))) ||
-    (isPhone() && !isHidden(elementOf('person-panel', HTMLElement)))
-  );
+  return screens.openCount > 0 || (isPhone() && !isHidden(elementOf('person-panel', HTMLElement)));
 }
 
 function lockPage(): void {

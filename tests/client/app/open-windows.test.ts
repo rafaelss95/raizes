@@ -2,36 +2,38 @@ import { expect, test, vi } from 'vitest';
 import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { closeWindow, openWindows, showWindow, WindowName } from '#source/client/app/open-windows';
 import { TextPart } from '#source/client/family/document-text';
-import { godparentKey } from '#source/client/godparents/godparent-key';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { settledAnswers } from '#tests/client/access/fakes/settled-answers';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { controlsLike } from '#tests/client/controls/fakes/controls-page';
+import { reactWindows } from '#tests/client/windows/react-windows';
 import { sampleHypotheses } from '#tests/support/sample-hypotheses';
 import { familyWithPerson } from '#tests/support/scene-family';
 import { ADMINISTRATOR_EMAIL } from '#tests/support/worker-calls';
 
 const CLOSED_IN_MILLISECONDS = 2500;
-const GODPARENT_NAME = 'Ruy de Souza';
 const LEAST_TEXT_LENGTH = 30;
 const TIMEOUT_IN_MILLISECONDS = 60_000;
 const withoutWindow = new Set([
+  WindowName.ACCESS,
+  ...reactWindows.map(({ name }) => name),
   WindowName.ADMINISTRATION,
+  WindowName.DOCUMENT,
   WindowName.FILTERS,
+  WindowName.JOURNEY,
+  WindowName.NOTIFICATIONS,
+  WindowName.OPENING,
   WindowName.SUGGESTION,
+  WindowName.TIMELINE,
+  WindowName.TOUR,
 ]);
-const family = {
-  ...familyWithPerson('aunt', { godparents: [{ name: GODPARENT_NAME }] }),
-  hypotheses: sampleHypotheses,
-};
+const family = { ...familyWithPerson('aunt', {}), hypotheses: sampleHypotheses };
 const names = Object.values(WindowName).filter((name) => !withoutWindow.has(name));
 const values = new Map([
   [WindowName.CORRECTION, `book,${TextPart.TRANSCRIPTION}`],
-  [WindowName.DOCUMENT, 'book'],
   [WindowName.DOSSIER, 'aunt'],
   [WindowName.EDIT, 'aunt'],
   [WindowName.EXPORT, 'file'],
-  [WindowName.GODPARENT, godparentKey({ baptismId: 'aunt', name: GODPARENT_NAME })],
   [WindowName.HYPOTHESIS, 'inside'],
   [WindowName.PHOTO, 'aunt'],
   [WindowName.RECOLLECTION, 'aunt'],

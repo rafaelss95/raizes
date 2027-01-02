@@ -1,4 +1,5 @@
 import type { Person } from '#source/client/family/family-types';
+import type { WrittenForm } from '#source/client/forms/written-form';
 import type { FamilySuggestion } from '#source/client/suggestions/suggestions-client';
 import type { Edit, PersonEdit, PersonValues } from '#source/client/tree-changes/change-types';
 import type { EditContext } from '#source/client/tree-changes/edit-context';
@@ -8,66 +9,38 @@ import { personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { parentsNote } from '#source/client/family/link-doubt';
 import { parentIds, partnerIds } from '#source/client/family/relatives';
-import { parentageProofNames, treeChangesTexts } from '#source/client/texts/tree-changes-texts';
+import { isMarkedIn } from '#source/client/forms/written-form';
+import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
 import { ChangeKind, FactField } from '#source/client/tree-changes/change-types';
 import { valuesOf } from '#source/client/tree-changes/changed-family';
 import { builtFamily } from '#source/client/tree-changes/changes-store';
-import {
-  doubtFieldsHtml,
-  PARENTAGE_FIELD,
-  readNotesWithDoubt,
-} from '#source/client/tree-changes/doubt-fields';
-import {
-  defaultSource,
-  suggestedBirthday,
-  suggestedNotes,
-} from '#source/client/tree-changes/edit-context';
-import {
-  checkboxHtml,
-  factFieldsHtml,
-  nameHtml,
-  notesHtml,
-  proofFieldHtml,
-  readChecked,
-  readNotes,
-  readProof,
-  readSex,
-  sexFieldHtml,
-} from '#source/client/tree-changes/edit-fields';
-import { godparentFieldsHtml, readGodparents } from '#source/client/tree-changes/godparent-fields';
+import { PARENTAGE_FIELD, readNotesWithDoubt } from '#source/client/tree-changes/doubt-fields';
+import { defaultSource, suggestedBirthday } from '#source/client/tree-changes/edit-context';
+import { readNotes, readProof, readSex } from '#source/client/tree-changes/edit-fields';
+import { readGodparents } from '#source/client/tree-changes/godparent-fields';
 import { noteChanges } from '#source/client/tree-changes/note-changes';
 import { factOf } from '#source/client/tree-changes/person-facts';
-import { readFacts, readName } from '#source/client/tree-changes/read-facts';
+import { readNamedFacts } from '#source/client/tree-changes/read-facts';
 import { toldFactField, withToldAnswer } from '#source/client/tree-changes/told-answer';
-import { readFact } from '#source/client/tree-changes/written-facts';
 
-const shownFields = [FactField.BIRTH, FactField.BAPTISM, FactField.MARRIAGE, FactField.DEATH];
+export const shownFields = [
+  FactField.BIRTH,
+  FactField.BAPTISM,
+  FactField.MARRIAGE,
+  FactField.DEATH,
+];
 const sameNotes = { added: [], edited: [], removed: [] };
 
-export function personFormHtml({ person, suggestion }: EditContext): string {
-  const facts = shownFields.map((field) => {
-    const known = readFact(factOf(person, field));
-    const suggested = suggestedFact(field, known, suggestion);
-    return factFieldsHtml(field, suggested ?? known, suggested != null);
-  });
-  const hasParents = parentIds(person.id).length > 0;
-  return [
-    nameHtml(person.name),
-    sexFieldHtml(person.sex ?? null),
-    person.isDeceased === true ? '' : checkboxHtml('edit-deceased', treeChangesTexts.dead),
-    facts.join(''),
-    godparentFieldsHtml(person),
-    `<p class="hint">${treeChangesTexts.placeHint}</p>`,
-    hasParents
-      ? `${proofFieldHtml(PARENTAGE_FIELD, treeChangesTexts.parentage, shownParentage(person), { names: parentageProofNames })}<p class="hint">${treeChangesTexts.parentageHint}</p>${doubtFieldsHtml(person)}`
-      : '',
-    notesHtml([shownNotes(person), suggestedNotes(suggestion)].flat(), treeChangesTexts.notes),
-  ].join('');
-}
-
-export function readPersonForm({ person, suggestion }: EditContext, today: Date): FormAnswer {
-  const { name, problem: nameProblem } = readName();
-  const { facts, problem: factProblem } = readFacts({
+export function readPersonForm(
+  form: WrittenForm,
+  { person, suggestion }: EditContext,
+  today: Date,
+): FormAnswer {
+  const {
+    facts,
+    name,
+    problem: writtenProblem,
+  } = readNamedFacts(form, {
     beforeOf: (field) => factOf(person, field),
     fields: shownFields,
     suggestion,
@@ -75,15 +48,15 @@ export function readPersonForm({ person, suggestion }: EditContext, today: Date)
   });
   const hasParents = parentIds(person.id).length > 0;
   const { notes: writtenNotes, problem: doubtProblem } = hasParents
-    ? readNotesWithDoubt(person)
-    : { notes: readNotes(), problem: null };
-  const { godparents, problem: godparentProblem } = readGodparents(person);
-  const problem = nameProblem ?? factProblem ?? godparentProblem ?? doubtProblem;
+    ? readNotesWithDoubt(form, person)
+    : { notes: readNotes(form), problem: null };
+  const { godparents, problem: godparentProblem } = readGodparents(form, person);
+  const problem = writtenProblem ?? godparentProblem ?? doubtProblem;
   if (problem != null) {
     return problem;
   }
   const values = {
-    ...changedDetails(person, name),
+    ...changedDetails(form, person, name),
     ...(godparents != null && { godparents }),
     facts,
   };
@@ -101,10 +74,14 @@ function birthdayFact(known: WrittenFact, date: string, source: string): Written
   return { ...known, date, proof: Proof.FAMILY, source };
 }
 
-function changedDetails(person: Person, name: string): Omit<PersonValues, 'facts'> {
-  const isDeceased = person.isDeceased !== true && readChecked('edit-deceased');
-  const parentage = parentIds(person.id).length === 0 ? null : readProof(PARENTAGE_FIELD);
-  const sex = readSex();
+function changedDetails(
+  form: WrittenForm,
+  person: Person,
+  name: string,
+): Omit<PersonValues, 'facts'> {
+  const isDeceased = person.isDeceased !== true && isMarkedIn(form, 'edit-deceased');
+  const parentage = parentIds(person.id).length === 0 ? null : readProof(form, PARENTAGE_FIELD);
+  const sex = readSex(form);
   return {
     ...(isDeceased && { isDeceased }),
     ...(name !== person.name && { name }),
@@ -128,17 +105,17 @@ function personEdit({ id }: Person, values: PersonValues, notes: PersonEdit['not
   return { base: valuesOf(built, values), notes, personId: id, values };
 }
 
-function shownNotes(person: Person): ReadonlyArray<string> {
+export function shownNotes(person: Person): ReadonlyArray<string> {
   const isDoubtful = parentIds(person.id).length > 0 && shownParentage(person) === Proof.PROBABLE;
   const doubt = isDoubtful ? parentsNote(person) : null;
   return person.notes.filter((note) => note !== doubt);
 }
 
-function shownParentage({ parentageProof, proof }: Person): Proof {
+export function shownParentage({ parentageProof, proof }: Person): Proof {
   return parentageProof ?? proof;
 }
 
-function suggestedFact(
+export function suggestedFact(
   field: FactField,
   known: WrittenFact,
   suggestion: FamilySuggestion | null,

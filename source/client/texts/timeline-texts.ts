@@ -2,6 +2,7 @@ import { monthDayText, monthNameOf } from '#source/client/texts/birthdays-texts'
 
 export const documentTitlePatterns = { baptism: /^Batismo/u, marriage: /^Casamento/u };
 export const timelineCopy = {
+  and: ' e ',
   approximateYear: 'Ano aproximado',
   baptized: { feminine: 'foi batizada', masculine: 'foi batizado', unknownSex: 'foi batizado' },
   married: 'se casaram',
@@ -12,10 +13,6 @@ export const timelineCopy = {
   wasBorn: 'nasceu',
   you: 'Você',
 };
-
-export function coupleHtml(names: ReadonlyArray<string>): string {
-  return names.map((name) => `<b class="fact-name">${name}</b>`).join(' e ');
-}
 
 export function diedText(age: number | null): string {
   if (age == null) {

@@ -1,9 +1,9 @@
 import { expect, test } from 'vitest';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
+import { ChosenShare } from '#source/client/design-system/chosen-share';
 import { setFamily } from '#source/client/family/family-store';
 import { ItemShortcut } from '#source/client/scenes/book/book-items';
 import {
-  ChosenShare,
   chooseEverything,
   chooseItems,
   choosePart,

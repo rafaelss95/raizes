@@ -64,13 +64,29 @@ export const films = [
     name: 'compare-closer',
     steps: [pressing('Aproximar')],
   },
-  { ...slow, address: '?document=doc-01', name: 'document-read', steps: [], tolerance: 0.02 },
+  {
+    ...slow,
+    address: '?document=doc-01',
+    hasTrueAges: true,
+    name: 'document-read',
+    steps: [],
+    tolerance: 0.02,
+  },
   {
     ...slow,
     address: '?',
     frameCount: 10,
+    hasTrueAges: true,
     name: 'opening',
     pace: 1600,
+    steps: [],
+    storedKeys: [StorageKey.HINT, StorageKey.TOUR],
+  },
+  {
+    ...quick,
+    address: '?',
+    hasTrueAges: true,
+    name: 'opening-appears',
     steps: [],
     storedKeys: [StorageKey.HINT, StorageKey.TOUR],
   },
@@ -113,6 +129,7 @@ export type Film = FilmDescription & ScreenVisit;
 type FilmDescription = {
   address: string;
   frameCount: number;
+  hasTrueAges?: boolean;
   name: string;
   pace: number;
   steps: ReadonlyArray<Step>;

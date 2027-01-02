@@ -9,7 +9,6 @@
     <title>{page.siteName}</title>
     <link href="/icons/favicon-32.png?v=4" rel="icon" sizes="32x32" type="image/png" />
     <link href="/icons/favicon.svg?v=4" rel="icon" type="image/svg+xml" />
-    <link href="/icons/apple-touch-icon.png" rel="apple-touch-icon" />
     <link crossorigin="use-credentials" href="/manifest.webmanifest" rel="manifest" vite-ignore />
     <meta content="{family.description}" property="og:description" />
     <meta
@@ -31,8 +30,11 @@
     <meta content="#0f1216" media="(prefers-color-scheme: dark)" name="theme-color" />
   </head>
   <body>
-    {markup.header} {markup.tree} {markup.list-windows} {markup.scenes} {markup.opening}
-    {markup.forms} {markup.start-failure}
+    {markup.header} {markup.tree}
+    <div data-element="windows"></div>
+    <div data-element="discard"></div>
+    <div data-element="profile-preview"></div>
+    {markup.scenes} {markup.forms} {markup.start-failure}
     <script data-element="family-data" type="application/json">
       {family.data}
     </script>

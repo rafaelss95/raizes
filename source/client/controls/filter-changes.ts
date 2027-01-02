@@ -45,7 +45,6 @@ function applyChange(change: () => void): void {
     viewState.selectedId = null;
     pageAction('renderPanel')();
   }
-  pageAction('syncControls')();
 }
 
 function tellNobodyMatches(): void {

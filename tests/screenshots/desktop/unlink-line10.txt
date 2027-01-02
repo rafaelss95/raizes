@@ -7,7 +7,7 @@ accessibility problems:
   - button "Fechar"
   - paragraph: Ivo da Serra
   - text: Qual parentesco?
-  - button "Qual parentesco? O pai e a mãe": O pai e a mãe
+  - combobox "Qual parentesco?": O pai e a mãe
   - paragraph: Saem da árvore 4 pessoas
   - list:
     - listitem: Saul da Serra

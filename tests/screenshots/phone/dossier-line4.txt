@@ -5,7 +5,7 @@ accessibility problems:
   - heading "Baixar dossiê" [level=2]
   - button "Fechar"
   - text: De quem
-  - button "De quem Fausto Lago": Fausto Lago
+  - combobox "De quem": Fausto Lago
   - text: O que entra
   - radiogroup "O que entra":
     - radio "Só Fausto 1 pessoa, 0 documentos" [checked]

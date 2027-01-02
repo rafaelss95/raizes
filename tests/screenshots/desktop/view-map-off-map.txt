@@ -2,7 +2,6 @@ accessibility problems:
 
 
 - dialog "Fora do mapa":
-  - button "Voltar"
   - heading "Fora do mapa" [level=2]
   - paragraph: 1 pessoa sem lugar conhecido
   - button "Fechar"

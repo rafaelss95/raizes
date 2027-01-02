@@ -4,7 +4,6 @@ import { registerPageActions } from '#source/client/app/page-actions';
 import { setBuiltFamily } from '#source/client/tree-changes/changes-store';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
-import { showControlsPage } from '#tests/client/controls/fakes/controls-page';
 import { sampleFamily } from '#tests/support/sample-family';
 import { sampleHypotheses } from '#tests/support/sample-hypotheses';
 
@@ -14,12 +13,10 @@ export const treePageActions = {
   renderPanel: vi.fn<() => void>(),
   showNotice: vi.fn<(text: string, undo?: () => void) => void>(),
   showToast: vi.fn<(text: string) => void>(),
-  syncControls: vi.fn<() => void>(),
   updateFiltersBadge: vi.fn<() => void>(),
 };
 
-export function showTreePage(email: string, store: MemoryStore): void {
-  showControlsPage();
+export function startTree(email: string, store: MemoryStore): void {
   showAddress('');
   setBuiltFamily({ ...sampleFamily, hypotheses: sampleHypotheses }, { entries: [], failure: null });
   serveWorker(email, store);

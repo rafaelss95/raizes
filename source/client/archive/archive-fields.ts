@@ -1,6 +1,5 @@
 import type { ArchiveFilter } from '#source/client/archive/archive-filter';
-import type { FilterField } from '#source/client/controls/filter-panel';
-import type { ListedOption } from '#source/client/controls/multiselect-markup';
+import type { FilterField, ListedOption } from '#source/client/controls/filter-panel';
 import { valueCounts } from '#source/client/archive/archive-filter';
 import { family, findPerson, isGuest } from '#source/client/family/family-store';
 import { searchedNames } from '#source/client/family/names';
@@ -19,34 +18,46 @@ import { traitLabels, traitText } from '#source/client/texts/trait-texts';
 const collator = new Intl.Collator('pt-BR', { numeric: true });
 
 export function archiveFields(
-  current: () => ArchiveFilter,
+  lists: ReadonlyArray<ArchiveList>,
+  filter: ArchiveFilter,
   change: (changes: Partial<ArchiveFilter>) => void,
 ): ReadonlyArray<FilterField> {
-  const fieldOf = (
-    key: keyof ArchiveFilter,
-    label: string,
-    options: ReadonlyArray<ListedOption>,
-  ): FilterField => ({
+  return lists.map(({ key, label, options }) => ({
     choose: (choices): void => {
       newDocuments.refresh();
       change({ [key]: choices });
     },
-    chosen: () => current()[key],
+    chosen: () => filter[key],
     hasSearch: key === 'ids',
     label,
     name: `archive-${key}`,
     options,
-  });
+  }));
+}
+
+export function archiveLists(): ReadonlyArray<ArchiveList> {
   const branches = family().branches.map(({ id, name }) => ({ text: name, value: id }));
   const { certainties, certainty, group, person, picture, pictures } = archiveTexts;
   return [
-    fieldOf('branches', peopleTexts.branches, counted('branches', branches)),
-    fieldOf('certainties', certainty, listed('certainties', Object.values(Certainty), certainties)),
-    fieldOf('eras', traitLabels[TraitKind.ERAS], eraOptions()),
-    fieldOf('groups', group, listed('groups', Object.values(PaperGroup), groupTexts)),
-    fieldOf('ids', person, personOptions()),
-    fieldOf('news', traitLabels[TraitKind.NEWS], newsOptions()),
-    fieldOf('pictures', picture, listed('pictures', Object.values(PictureKind), pictures)),
+    { key: 'branches', label: peopleTexts.branches, options: counted('branches', branches) },
+    {
+      key: 'certainties',
+      label: certainty,
+      options: listed('certainties', Object.values(Certainty), certainties),
+    },
+    { key: 'eras', label: traitLabels[TraitKind.ERAS], options: eraOptions() },
+    {
+      key: 'groups',
+      label: group,
+      options: listed('groups', Object.values(PaperGroup), groupTexts),
+    },
+    { key: 'ids', label: person, options: personOptions() },
+    { key: 'news', label: traitLabels[TraitKind.NEWS], options: newsOptions() },
+    {
+      key: 'pictures',
+      label: picture,
+      options: listed('pictures', Object.values(PictureKind), pictures),
+    },
   ];
 }
 
@@ -108,3 +119,9 @@ function personOptions(): ReadonlyArray<ListedOption> {
 function sorted(options: ReadonlyArray<ListedOption>): ReadonlyArray<ListedOption> {
   return options.toSorted((one, other) => collator.compare(one.text, other.text));
 }
+
+export type ArchiveList = {
+  key: keyof ArchiveFilter;
+  label: string;
+  options: ReadonlyArray<ListedOption>;
+};

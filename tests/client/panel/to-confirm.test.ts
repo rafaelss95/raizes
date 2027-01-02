@@ -2,9 +2,7 @@ import { expect, test } from 'vitest';
 import type { Person } from '#source/client/family/family-types';
 import { personOf, setFamily } from '#source/client/family/family-store';
 import { LifeFact, Proof } from '#source/client/family/family-types';
-import { plainHtml } from '#source/client/page/plain-html';
-import { toConfirmLines, toConfirmOf } from '#source/client/panel/to-confirm';
-import { GapStatus, toConfirmTexts } from '#source/client/texts/to-confirm-texts';
+import { toConfirmOf } from '#source/client/panel/to-confirm';
 import { familyWith } from '#tests/support/linked-family';
 
 const REASON = 'O papel pode ser de outra pessoa.';
@@ -36,7 +34,6 @@ test('has nothing left when each fact has its proof', () => {
     marriageProof: proven,
   };
   expect(textsOf('grandfather', changes)).toStrictEqual([]);
-  expect(toConfirmLines(personOf('grandfather'))).toStrictEqual([]);
 });
 
 test('takes a dated baptism in the place of the birth', () =>
@@ -80,17 +77,4 @@ test('names a probable date without a place, and a place outside the facts', () 
   const places = [{ isProbable: true, label: 'Morava em', place: 'Porto' }];
   expect(textsOf('half', { places }).at(-1)).toBe('likely: Morava em Porto');
   expect(textsOf('grandfather', { deathProof: Proof.PROBABLE })).toContain('likely: Óbito');
-});
-
-test('tells at the side of each item what it lacks', () => {
-  const { heading, statuses } = toConfirmTexts;
-  setFamily(familyWith({}));
-  const text = plainHtml(toConfirmLines(personOf('grandfather')).join(''));
-  const unproven = statuses[GapStatus.UNPROVEN];
-  const items = [
-    `Data do casamento ${statuses[GapStatus.MISSING]}`,
-    `Nascimento ${unproven}`,
-    `Óbito ${unproven}`,
-  ];
-  expect(text).toBe([heading, ...items].join(' '));
 });

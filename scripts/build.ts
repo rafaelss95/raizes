@@ -7,6 +7,7 @@ import { computedFieldProblems } from '#source/checks/computed-field-rules';
 import { contrastProblems } from '#source/checks/contrast-rules';
 import { curlyQuoteProblems } from '#source/checks/data-rules';
 import { familyProblems } from '#source/checks/family-rules';
+import { firstVisitProblems } from '#source/checks/first-visit-rules';
 import { formatProblems } from '#source/checks/format-rules';
 import { guestProblems } from '#source/checks/guest-rules';
 import { levelProblems } from '#source/checks/level-rules';
@@ -34,6 +35,7 @@ const problems = [
     ? []
     : [
         computedFieldProblems(FAMILY_TEXT),
+        firstVisitProblems(builtFiles),
         guestProblems(builtFiles, family),
         familyProblems(family),
         portraitProblems(

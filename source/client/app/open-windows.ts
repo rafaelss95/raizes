@@ -1,3 +1,5 @@
+import { Store } from '#source/client/app/store';
+
 export enum WindowName {
   ACCESS = 'access',
   ADMINISTRATION = 'administration',
@@ -44,12 +46,14 @@ export enum WindowName {
   WEEK_SUMMARY = 'week-summary',
 }
 
-const opened = new Map<WindowName, string>();
+export const openWindowsStore = new Store<OpenWindows>(new Map());
 const routes = new Map<WindowName, WindowRoute>();
 const watching: Watching = { onChange: null };
 
 export function closedWindow(name: WindowName): void {
+  const opened = new Map(openWindows());
   if (opened.delete(name)) {
+    openWindowsStore.change(opened);
     watching.onChange?.();
   }
 }
@@ -59,15 +63,15 @@ export function closeWindow(name: WindowName): void {
 }
 
 export function openedWindow(name: WindowName, value = ''): void {
-  if (opened.get(name) === value) {
+  if (openWindows().get(name) === value) {
     return;
   }
-  opened.set(name, value);
+  openWindowsStore.change(new Map(openWindows()).set(name, value));
   watching.onChange?.();
 }
 
 export function openWindows(): OpenWindows {
-  return opened;
+  return openWindowsStore.current();
 }
 
 export function registerWindow(name: WindowName, route: WindowRoute): void {
@@ -79,14 +83,14 @@ export function showWindow(name: WindowName, value: string): void {
 }
 
 export function showWindows(wanted: OpenWindows): void {
-  for (const name of [...opened.keys()].toReversed()) {
+  for (const name of [...openWindows().keys()].toReversed()) {
     if (wanted.has(name)) {
       continue;
     }
     routes.get(name)?.close();
   }
   for (const [name, value] of wanted) {
-    if (opened.get(name) === value) {
+    if (openWindows().get(name) === value) {
       continue;
     }
     routes.get(name)?.open(value);
@@ -94,7 +98,7 @@ export function showWindows(wanted: OpenWindows): void {
 }
 
 export function watchWindows(onChange: () => void): void {
-  opened.clear();
+  openWindowsStore.change(new Map());
   watching.onChange = onChange;
 }
 

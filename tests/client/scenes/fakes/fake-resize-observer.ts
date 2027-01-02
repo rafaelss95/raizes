@@ -1,4 +1,4 @@
-import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
+const PLATFORM_STOP = 'disconnect';
 
 export class FakeResizeObserver {
   #isStopped = false;
@@ -8,7 +8,11 @@ export class FakeResizeObserver {
     this.#onResize = onResize;
   }
 
-  observe(element: FakeElement): void {
+  [PLATFORM_STOP](): void {
+    this.#isStopped = true;
+  }
+
+  observe(element: Resizable): void {
     element.addEventListener('resize', () => {
       if (!this.#isStopped) {
         this.#onResize();
@@ -20,3 +24,5 @@ export class FakeResizeObserver {
     this.#isStopped = true;
   }
 }
+
+type Resizable = { addEventListener: (type: string, listen: () => void) => void };

@@ -12,7 +12,7 @@
   cursor: pointer;
 }
 
-:where(:not([type], .access-window, .modal-window)) {
+:where(:not([type], .modal-window)) {
   margin: 0;
 }
 

@@ -12,10 +12,10 @@ accessibility problems:
   - term: Sessão
   - definition: Nenhuma aberta
   - text: Perfil de acesso
-  - button "Perfil de acesso Família": Família
+  - combobox "Perfil de acesso": Família
   - paragraph: Envia sugestões. Dos documentos reservados, abre só os que citam a pessoa.
   - text: Quem é na árvore
-  - button "Quem é na árvore Dora Lago": Dora Lago
+  - combobox "Quem é na árvore": Dora Lago
   - paragraph: O site abre na visão desta pessoa e mostra o parentesco de todos com ela.
   - paragraph: Adicionado em 01/04/2026 por alma@example.test
   - button "Remover acesso"

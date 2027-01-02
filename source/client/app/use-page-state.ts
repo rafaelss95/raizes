@@ -1,0 +1,20 @@
+import type { OpenWindows } from '#source/client/app/open-windows';
+import type { ViewState } from '#source/client/app/view-state';
+import type { Family } from '#source/client/family/family-types';
+import { openWindowsStore } from '#source/client/app/open-windows';
+import { useStore, useStoreValue } from '#source/client/app/use-store';
+import { viewChanges, viewState } from '#source/client/app/view-state';
+import { family, familyChanges } from '#source/client/family/family-store';
+
+export function useFamily(): Family {
+  useStore(familyChanges);
+  return family();
+}
+
+export function useOpenWindows(): OpenWindows {
+  return useStore(openWindowsStore);
+}
+
+export function useViewState<T>(select: (state: ViewState) => T): T {
+  return useStoreValue(viewChanges, () => select(viewState));
+}

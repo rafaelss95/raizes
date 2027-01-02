@@ -5,7 +5,6 @@ import { isViewer } from '#source/client/app/viewer';
 import { family, personOf } from '#source/client/family/family-store';
 import { kinshipWithName } from '#source/client/family/kinship';
 import { normalizedText } from '#source/client/family/names';
-import { escapedHtml } from '#source/client/page/dom';
 import { capitalized } from '#source/client/texts/joined-text';
 import { kinshipCopy } from '#source/client/texts/kinship-texts';
 
@@ -34,13 +33,6 @@ export function peopleWithAccess(): ReadonlyArray<Person> {
     ({ isDeceased, isPlaceholder }) => isDeceased !== true && isPlaceholder !== true,
   );
   return people.toSorted(comparePeople);
-}
-
-export function personRowHtml(id: string): string {
-  const role = roleInList(id);
-  const roleHtml =
-    role.length === 0 ? '' : `<small class="person-option-role">${escapedHtml(role)}</small>`;
-  return `<span>${escapedHtml(personOf(id).name)}${roleHtml}</span><span class="multiselect-check" aria-hidden="true">✓</span>`;
 }
 
 export function roleInList(id: string): string {

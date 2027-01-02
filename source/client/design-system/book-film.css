@@ -1,0 +1,10 @@
+.book-film {
+  background-image: var(--book-night);
+  border-radius: var(--radius-12);
+  display: block;
+  font-family: var(--font-serif);
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  width: 100%;
+}

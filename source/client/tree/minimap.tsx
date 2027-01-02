@@ -1,0 +1,128 @@
+import type { CanopyLayout } from '#source/client/tree/canopy-types';
+import { showIn } from '#source/client/app/react-root';
+import { MinimapCard, MinimapTrunk } from '#source/client/design-system/tree/minimap-drawing';
+import { clamp } from '#source/client/motion/easing';
+import { viewportElement } from '#source/client/page/areas';
+import { elementOf } from '#source/client/page/dom';
+import { isGrouped } from '#source/client/tree/canopy-items';
+import { currentCanopy } from '#source/client/tree/canopy-store';
+import { viewTransform } from '#source/client/tree/layout-store';
+import { followView, tellViewMoved } from '#source/client/tree/view-followers';
+import { readViewSize, viewSize } from '#source/client/tree/view-size';
+import { showView } from '#source/client/tree/viewport';
+
+const largestSize = { height: 104, width: 150 };
+const LINGER_IN_MILLISECONDS = 2500;
+const state: MinimapState = { hideTimer: null, pointerId: null, scale: 0 };
+
+export function drawMinimap({
+  groundY,
+  placedPeople,
+  worldHeight,
+  worldWidth,
+}: CanopyLayout): void {
+  state.scale = Math.min(largestSize.width / worldWidth, largestSize.height / worldHeight);
+  const { style } = minimapElement();
+  style.width = `${worldWidth * state.scale}px`;
+  style.height = `${worldHeight * state.scale}px`;
+  const root = placedPeople.find((placed) => placed.level === 0 && !isGrouped(placed));
+  const tree = elementOf('minimap-tree', SVGElement);
+  tree.setAttribute('viewBox', `0 0 ${worldWidth} ${worldHeight}`);
+  showIn(
+    tree,
+    <>
+      {root == null ? null : <MinimapTrunk path={`M${root.x - 20} ${root.y}h40V${groundY}h-40z`} />}
+      {placedPeople.map(({ height, id, side, width, x, y }) => (
+        <MinimapCard
+          familySide={side}
+          height={height}
+          key={id}
+          width={width}
+          x={x - width / 2}
+          y={y}
+        />
+      ))}
+    </>,
+  );
+}
+
+export function showMinimap(): void {
+  const { classList } = minimapElement();
+  classList.add('in-use');
+  if (state.hideTimer != null) {
+    clearTimeout(state.hideTimer);
+  }
+  state.hideTimer = setTimeout(() => {
+    state.hideTimer = null;
+    classList.remove('in-use');
+  }, LINGER_IN_MILLISECONDS);
+}
+
+export function startMinimap(): void {
+  const minimap = minimapElement();
+  followView(placeFrame);
+  new ResizeObserver(() => {
+    readViewSize();
+    tellViewMoved(false);
+  }).observe(viewportElement());
+  minimap.addEventListener('pointerdown', (event) => {
+    event.preventDefault();
+    state.pointerId = event.pointerId;
+    minimap.setPointerCapture(event.pointerId);
+    goTo(event, true);
+  });
+  minimap.addEventListener('pointermove', (event) => {
+    if (event.pointerId === state.pointerId) {
+      goTo(event, false);
+    }
+  });
+  for (const type of ['pointercancel', 'pointerup'] as const) {
+    minimap.addEventListener(type, () => {
+      state.pointerId = null;
+    });
+  }
+}
+
+function goTo({ clientX, clientY }: PointerEvent, shouldAnimate: boolean): void {
+  const layout = currentCanopy();
+  if (layout == null) {
+    return;
+  }
+  const { height, width } = viewSize();
+  const { left, top } = elementOf('minimap-tree', SVGElement).getBoundingClientRect();
+  const { scale } = viewTransform;
+  const x = clamp((clientX - left) / state.scale, 0, layout.worldWidth);
+  const y = clamp((clientY - top) / state.scale, 0, layout.worldHeight);
+  showView({ scale, x: width / 2 - x * scale, y: height / 2 - y * scale }, shouldAnimate);
+  showMinimap();
+}
+
+function minimapElement(): HTMLElement {
+  return elementOf('minimap', HTMLElement);
+}
+
+function placeFrame(shouldAnimate: boolean): void {
+  const layout = currentCanopy();
+  if (layout == null) {
+    return;
+  }
+  const { height, width } = viewSize();
+  const { scale, x, y } = viewTransform;
+  const left = clamp(-x / scale, 0, layout.worldWidth);
+  const top = clamp(-y / scale, 0, layout.worldHeight);
+  const right = clamp((width - x) / scale, 0, layout.worldWidth);
+  const bottom = clamp((height - y) / scale, 0, layout.worldHeight);
+  const isWhole = right - left >= layout.worldWidth && bottom - top >= layout.worldHeight;
+  minimapElement().classList.toggle('whole', isWhole);
+  const { classList, style } = elementOf('minimap-frame', HTMLElement);
+  classList.toggle('still', !shouldAnimate);
+  style.transform = `translate(${left * state.scale}px,${top * state.scale}px)`;
+  style.width = `${(right - left) * state.scale}px`;
+  style.height = `${(bottom - top) * state.scale}px`;
+}
+
+type MinimapState = {
+  hideTimer: ReturnType<typeof setTimeout> | null;
+  pointerId: number | null;
+  scale: number;
+};

@@ -3,25 +3,12 @@ import { pageAction } from '#source/client/app/page-actions';
 import { personAddress } from '#source/client/app/page-address';
 import { viewState } from '#source/client/app/view-state';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
+import { PersonAction } from '#source/client/context-menu/person-action';
 import { showPerson } from '#source/client/context-menu/show-person';
-import { closeDates } from '#source/client/family-dates/dates-window';
 import { personOf } from '#source/client/family/family-store';
 import { closeKinship } from '#source/client/kinship-window/kinship-window';
 import { ReportKind } from '#source/client/scenes/family-reports/report-kind';
-import { closeStories } from '#source/client/stories/stories-window';
 import { contextMenuCopy, viewingAsText } from '#source/client/texts/context-menu-texts';
-
-export enum PersonAction {
-  DESCENDANTS = 'descendants',
-  DOSSIER = 'dossier',
-  FAMILY_SHEET = 'familySheet',
-  KINSHIP = 'kinship',
-  LINK = 'link',
-  PERSON = 'person',
-  SUGGEST = 'suggest',
-  TREE_3D = 'tree3D',
-  VIEW_AS = 'viewAs',
-}
 
 function copyPersonLink(id: string): void {
   const address = personAddress(id);
@@ -78,8 +65,8 @@ export function viewAs(id: string): void {
 function closeWindows(): void {
   closeWindow(WindowName.TIMELINE);
   closeKinship();
-  closeDates();
-  closeStories();
+  closeWindow(WindowName.DATES);
+  closeWindow(WindowName.STORIES);
 }
 
 async function copyAddress(address: string): Promise<void> {

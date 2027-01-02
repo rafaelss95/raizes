@@ -69,10 +69,6 @@ export const textStyles = {
   section: { color: bookColors.accent, font: BookFont.BOLD, lineHeight: 18, size: 13 },
 } satisfies Record<string, TextStyle>;
 
-export function bookPartOf(value: string | null | undefined): BookPart | null {
-  return bookOrder.find((part) => part === value) ?? null;
-}
-
 export function isPicked(part: BookPart): part is PickedPart {
   return pickedParts.some((picked) => picked === part);
 }

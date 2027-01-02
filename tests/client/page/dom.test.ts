@@ -12,8 +12,8 @@ import { controlOf, showControlsPage } from '#tests/client/controls/fakes/contro
 beforeEach(() => showControlsPage({ isPhone: true }));
 
 test('finds an element of the right kind', () => {
-  expect(elementOf('search', HTMLInputElement)).toBe(controlOf('search'));
-  expect(() => elementOf('search', HTMLButtonElement)).toThrow(MissingElementError);
+  expect(elementOf('sample-message', HTMLTextAreaElement)).toBe(controlOf('sample-message'));
+  expect(() => elementOf('sample-message', HTMLButtonElement)).toThrow(MissingElementError);
   expect(() => elementOf('absent', HTMLElement)).toThrow(MissingElementError);
 });
 

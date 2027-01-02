@@ -83,6 +83,10 @@ function hasFocusDetails(): boolean {
   return isFocusView() && viewState.selectedId != null;
 }
 
+export function hasPersonInAddress(search: string): boolean {
+  return new URLSearchParams(search).has(AddressKey.PERSON);
+}
+
 export function personAddress(id: string): string {
   const address = new URL(location.pathname, location.origin);
   address.searchParams.set(AddressKey.PERSON, id);

@@ -1,0 +1,9 @@
+.ui-textarea[data-height='long'] {
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-1-5);
+  min-height: 14rem;
+}
+
+.ui-textarea[data-height='tall'] {
+  min-height: 9rem;
+}

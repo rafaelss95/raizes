@@ -57,9 +57,24 @@
   --find-step-fill: var(--accent);
 }
 
-.question-copy {
-  height: 2.75rem;
-  width: 2.75rem;
+.foot-note > .file-choice {
+  align-items: center;
+  border: 0.0625rem dashed var(--border);
+  border-radius: var(--radius-10);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: row;
+  font-size: var(--font-size-15);
+  gap: var(--space-8);
+  min-height: 2.75rem;
+  overflow-wrap: anywhere;
+  padding: var(--space-8) var(--space-14);
+  position: relative;
+}
+
+.foot-note > .file-choice:active {
+  opacity: 0.7;
 }
 
 .question-count {
@@ -88,6 +103,11 @@
   align-items: start;
   display: flex;
   gap: var(--space-12);
+}
+
+.question-head > .button-icon {
+  height: 2.75rem;
+  width: 2.75rem;
 }
 
 .question-letters {
@@ -142,35 +162,6 @@
   text-wrap: balance;
 }
 
-.questions-modal .sheet-tabs:not(:empty) {
-  display: grid;
-  gap: var(--space-8);
-}
-
-.questions-modal .suggestion-picture {
+[data-element='questions-modal'] .suggestion-picture {
   max-height: 12rem;
-}
-
-.questions-modal .window-body {
-  flex: auto;
-}
-
-.sheet-foot > .file-choice {
-  align-items: center;
-  border: 0.0625rem dashed var(--border);
-  border-radius: var(--radius-10);
-  color: var(--text);
-  cursor: pointer;
-  display: flex;
-  flex-direction: row;
-  font-size: var(--font-size-15);
-  gap: var(--space-8);
-  min-height: 2.75rem;
-  overflow-wrap: anywhere;
-  padding: var(--space-8) var(--space-14);
-  position: relative;
-}
-
-.sheet-foot > .file-choice:active {
-  opacity: 0.7;
 }

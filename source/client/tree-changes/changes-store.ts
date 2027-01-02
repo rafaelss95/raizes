@@ -83,7 +83,6 @@ function showEntries(entries: ReadonlyArray<TreeEntry>): void {
   if (!isKnownPerson(viewState.rootId)) {
     storeStartPerson(family().startPersonId);
   }
-  pageAction('syncControls')();
   pageAction('render')(false);
   pageAction('renderPanel')();
   pageAction('updateFiltersBadge')();

@@ -19,11 +19,11 @@ accessibility problems:
       - button "3D"
     - region "Mapa":
       - text: Época
-      - button "Época Todos": Todos
+      - combobox "Época": Todos
       - text: Ramo
-      - button "Ramo Todos": Todos
-      - button "Lagoa Mansa e mais 2, 33 pessoas": 33 Lagoa Mansa e mais 2
+      - combobox "Ramo": Todos
       - button "Porto das Conchas, 19 pessoas": 19 Porto das Conchas
+      - button "Lagoa Mansa e mais 2, 33 pessoas": 33 Lagoa Mansa e mais 2
       - button "Vila Serena, 6 pessoas": 6 Vila Serena
       - group "Ir para":
         - button "Tudo"

@@ -1,0 +1,96 @@
+@import '#source/client/styles/breakpoints.css';
+
+.book-choice-count {
+  color: var(--text-soft);
+  display: block;
+  font-size: var(--font-size-13);
+  min-height: 1lh;
+}
+
+.book-choice-lock {
+  align-items: center;
+  color: var(--text-soft);
+  display: flex;
+  font-size: var(--font-size-13);
+  font-style: normal;
+  gap: var(--space-6);
+}
+
+.book-choice-lock-icon {
+  fill: none;
+  height: 0.9375rem;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-width: 2.2;
+  width: 0.9375rem;
+}
+
+.book-choice-more {
+  display: grid;
+  flex: none;
+  place-items: center end;
+}
+
+.book-choice-more .book-slot,
+.book-choice-pill {
+  grid-area: 1 / 1;
+}
+
+.book-choice-pill {
+  border: 0.0625rem solid var(--accent);
+  border-radius: var(--radius-pill);
+  color: var(--accent);
+  font-size: var(--font-size-13);
+  padding: var(--space-5) var(--space-12);
+}
+
+.book-choice-text {
+  color: var(--text);
+  flex: 1;
+  line-height: var(--line-height-1-25);
+}
+
+.book-choice[data-share='none'] .book-choice-pill {
+  opacity: 0;
+}
+
+.book-slot {
+  flex: none;
+  height: 2.25rem;
+  width: 3.25rem;
+}
+
+.suggestion-box .book-choice {
+  align-items: center;
+  border-bottom: 0.0625rem solid var(--border-soft);
+  cursor: pointer;
+  display: flex;
+  flex-direction: row;
+  font-size: var(--font-size-15);
+  gap: var(--space-12);
+  min-height: 2.5rem;
+  padding-top: 0;
+}
+
+.suggestion-box .book-choice-open {
+  align-items: center;
+  background-color: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex: 1;
+  font-size: inherit;
+  gap: var(--space-12);
+  min-width: 0;
+  padding: var(--space-3) 0;
+  text-align: start;
+}
+
+.suggestion-box .book-choice-open:active {
+  opacity: 0.7;
+}
+
+.suggestion-box .book-choice:active {
+  opacity: 0.7;
+}

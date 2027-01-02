@@ -72,6 +72,7 @@
   --amber: #d9a24a;
   --amber-pale: #ffdc9c;
   --black: #000;
+  --black-10: rgb(0 0 0 / 10%);
   --black-12: rgb(0 0 0 / 12%);
   --black-16: rgb(0 0 0 / 16%);
   --black-18: rgb(0 0 0 / 18%);
@@ -97,7 +98,6 @@
   --cream-60: rgb(246 238 221 / 60%);
   --cream-70: rgb(246 238 221 / 70%);
   --daylight-80: rgb(255 252 240 / 80%);
-  --duration-0: 0ms;
   --duration-160: 160ms;
   --duration-180: 180ms;
   --duration-200: 200ms;
@@ -124,7 +124,6 @@
   --duration-900: 900ms;
   --duration-1200: 1200ms;
   --duration-2400: 2400ms;
-  --duration-3500: 3500ms;
   --duration-4400: 4400ms;
   --dusk-62: rgb(8 18 14 / 62%);
   --dusk-panel-82: rgb(12 24 19 / 82%);

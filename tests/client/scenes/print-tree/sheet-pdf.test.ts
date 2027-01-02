@@ -1,5 +1,6 @@
 import { PDFDocument } from '@cantoo/pdf-lib';
 import { expect, test } from 'vitest';
+import { LetterStyle, straightText } from '#source/client/scenes/print-tree/letter-outlines';
 import { printedSheet } from '#source/client/scenes/print-tree/sheet-pdf';
 import { sampleSheet } from '#tests/client/scenes/fakes/sample-sheet';
 
@@ -36,4 +37,19 @@ test('stores a transparency only for the shape that has one', async () => {
   const entries = file.context.enumerateIndirectObjects().map(([, entry]) => String(entry));
   const transparencies = entries.join('\n').match(/\/GS-/gu);
   expect(transparencies).toHaveLength(1);
+});
+
+test('stores the outline of each letter once', async () => {
+  const letters = straightText('ana anna', { size: 8, style: LetterStyle.REGULAR, x: 20, y: 20 });
+  const shapes = [
+    { fill: '#102030', letters },
+    { fill: '#405060', letters },
+    { fill: '#405060', letters, opacity: 0.5 },
+  ];
+  const paper = { paperWidth: 420, title: 'Sample tree' };
+  const file = await PDFDocument.load(await printedSheet({ ...sampleSheet, shapes }, paper));
+  const entries = file.context.enumerateIndirectObjects().map(([, entry]) => String(entry));
+  expect(entries.filter((entry) => entry.includes('/Matrix [ 0.001 '))).toHaveLength(
+    new Set(['a', 'n']).size,
+  );
 });

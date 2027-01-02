@@ -113,3 +113,5 @@ accessibility problems:
       - button "Nestor Lago Penedo Trisavô (3º) 1873 – 1947"
     - listitem:
       - button "Noêmia Campina Bisavó 1902 – 1972"
+    - listitem:
+      - button "Noêmia Cordilheira Trisavó (3ª) 1872 – 1930"

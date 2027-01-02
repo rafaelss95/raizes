@@ -4,6 +4,7 @@ import type { LoadedDocuments } from '#source/client/scenes/documents/documents-
 import type { LoadedEntries } from '#source/client/tree-changes/changes-client';
 import { readAddress, startAddress } from '#source/client/app/address';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
+import { drawFirstMessage } from '#source/client/app/first-message';
 import { startParts } from '#source/client/app/lazy-parts';
 import { openPerson, setRootPerson } from '#source/client/app/open-person';
 import { showWindows } from '#source/client/app/open-windows';
@@ -15,18 +16,19 @@ import { hasChosenStart, loadStartPerson } from '#source/client/app/start-person
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
 import { startLongPress } from '#source/client/context-menu/long-press';
-import { hideHelpNote } from '#source/client/controls/help-note';
 import { startControls } from '#source/client/controls/start-controls';
 import { isTreeSearched } from '#source/client/controls/tree-matches';
 import { familyOrNull } from '#source/client/family/family-file';
 import { isGuest } from '#source/client/family/family-store';
-import { startFallingLeaves } from '#source/client/motion/falling-leaves';
-import { viewportElement } from '#source/client/page/areas';
 import { elementOf } from '#source/client/page/dom';
-import { renderPanel, selectPerson, startPersonPanel } from '#source/client/panel/person-panel';
+import {
+  leavePanel,
+  renderPanel,
+  selectPerson,
+  startPersonPanel,
+} from '#source/client/panel/person-panel';
 import { withLoadedDocuments } from '#source/client/scenes/documents/documents-client';
 import { startThumbnails } from '#source/client/scenes/documents/picture-state';
-import { startFireflies } from '#source/client/scenes/timeline/fireflies';
 import { CHANGES_FAILURE_TEXT } from '#source/client/texts/tree-news-texts';
 import { expectVisitor, isLinkToView, welcomeVisitor } from '#source/client/tour/tour-memory';
 import { setBuiltFamily } from '#source/client/tree-changes/changes-store';
@@ -41,7 +43,6 @@ import { startGenerationsView } from '#source/client/views/generations-view';
 import { isFamilyView, isFocusView, isMapView } from '#source/client/views/shown-view';
 import { applyViewLayout, startViewSwitch, switchView } from '#source/client/views/switch-view';
 import { enterView, redrawWithMotion } from '#source/client/views/view-motion';
-import { startEmptyingWindows } from '#source/client/windows/closed-windows';
 import { isScrollLocked } from '#source/client/windows/scroll-lock';
 import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
 
@@ -69,9 +70,7 @@ function closeFamilyActions(): void {
   }
 }
 
-function ignorePress(): void {
-  hideHelpNote();
-}
+function ignorePress(): void {}
 
 function loadFamily({ documents, linkedPersonId, loaded, updates }: FamilyAnswers): void {
   const family = familyOrNull(elementOf('family-data', HTMLScriptElement).text);
@@ -120,6 +119,7 @@ function registerActions(): void {
     hasMapMoved,
     highlightFanFamilies,
     isFanFamilyChosen,
+    leavePanel,
     moveView,
     openPerson,
     redrawWithMotion,
@@ -148,7 +148,6 @@ function showPlace(): void {
   const person = applyAddress();
   const isSameTree = rootId === viewState.rootId && view === viewState.view;
   applyViewLayout();
-  pageAction('syncControls')();
   if (isFamilyView()) {
     setFamilyFocus(viewState.rootId);
   }
@@ -164,7 +163,6 @@ function showPlace(): void {
 
 function startFamilyWindows(): void {
   startPersonPanel();
-  startEmptyingWindows();
   if (!isGuest()) {
     elementOf('notifications-button', HTMLElement).addEventListener('click', () =>
       pageAction('toggleNotifications')(),
@@ -183,8 +181,6 @@ export function startPage(answers: Partial<StartAnswers> = {}): void {
   expectVisitor(visitor);
   loadFamily({ documents, linkedPersonId, loaded, updates });
   registerActions();
-  const viewport = viewportElement();
-  startFallingLeaves(viewport);
   startCanopy();
   startFamilyView();
   startGenerationsView();
@@ -193,15 +189,14 @@ export function startPage(answers: Partial<StartAnswers> = {}): void {
   startPointer({ isScrollLocked });
   startFamilyWindows();
   startThumbnails();
-  startFireflies(viewport);
   const person = applyAddress();
   startLongPress();
   startControls();
   startParts(pageParts, closeFamilyActions);
+  drawFirstMessage();
   startAddress(showAddress);
   readAddress(() => {
     applyViewLayout();
-    pageAction('syncControls')();
     render(true);
     setTimeout(frameView, FIRST_FRAME_DELAY_IN_MILLISECONDS);
     openFirstScreen(person);

@@ -5,7 +5,6 @@ import { viewState } from '#source/client/app/view-state';
 import { contribute } from '#source/client/forms/contribution';
 import { viewportElement } from '#source/client/page/areas';
 import { elementOf, isPhone } from '#source/client/page/dom';
-import { kinshipSheet } from '#source/client/people/people-sheets';
 import { toggleBud } from '#source/client/tree/canopy';
 import { isPersonHovered, setHoveredPerson } from '#source/client/tree/highlight';
 import { viewTransform } from '#source/client/tree/layout-store';
@@ -23,7 +22,7 @@ const SUGGESTION_DELAY_IN_MILLISECONDS = 80;
 const UNION_SELECTOR = '.union-sign';
 const activePointers = new Map<number, Point>();
 const gesture: Gesture = { drag: null, ghostTap: null, hasMoved: false, pinch: null };
-const openedByTap = ['person-panel', kinshipSheet.element];
+const openedByTap = ['[data-element="person-panel"]', '[data-screen]'];
 const pressKeys = new Set([' ', 'Enter']);
 
 export function cancelDrag(): void {
@@ -151,7 +150,7 @@ function ignoreGhostTap(event: MouseEvent): void {
   const distance = Math.abs(event.clientX - x) + Math.abs(event.clientY - y);
   const isRecent = Date.now() - moment < GHOST_TAP_MILLISECONDS;
   const { target } = event;
-  const isOpened = openedByTap.some((name) => elementOf(name, HTMLElement).contains(target));
+  const isOpened = openedByTap.some((selector) => closestElement(target, selector) != null);
   if (isRecent && isOpened && distance < GHOST_TAP_DISTANCE_IN_PIXELS) {
     event.preventDefault();
     event.stopPropagation();
@@ -202,7 +201,7 @@ function pressFocused(event: KeyboardEvent): void {
   } else if (person != null) {
     event.preventDefault();
     pageAction('selectPerson')(person);
-    elementOf('close-panel', HTMLElement).focus({ preventScroll: true });
+    pageAction('focusSheet')();
   }
 }
 

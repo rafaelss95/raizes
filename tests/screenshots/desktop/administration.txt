@@ -10,20 +10,14 @@ accessibility problems:
     - button "Notificações, 5 não lidas"
     - button "Fechar menu" [expanded]
     - group "Só administradores veem":
-      - button "Voltar ao menu":
-        - text: Administração
-        - img "Só administradores veem"
-      - button "Sugestões recebidas 3 avisos novos":
-        - text: Sugestões recebidas
-        - img "3 avisos novos": "3"
+      - button "Voltar ao menu": Administração Só administradores veem
+      - button "Sugestões recebidas 3 avisos novos"
       - button "Conferir documento"
       - button "Acesso ao sistema"
       - button "Avisos"
       - button "Histórico"
       - button "Resumo da semana"
-      - button "Manutenção 2 avisos novos":
-        - text: Manutenção
-        - img "2 avisos novos": "2"
+      - button "Manutenção 2 avisos novos"
   - main:
     - group "Visualização":
       - button "Copa" [pressed]

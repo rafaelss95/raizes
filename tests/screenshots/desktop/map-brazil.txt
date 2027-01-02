@@ -20,14 +20,14 @@ accessibility problems:
       - button "3D"
     - region "Mapa":
       - text: Época
-      - button "Época Todos": Todos
+      - combobox "Época": Todos
       - text: Ramo
-      - button "Ramo Todos": Todos
-      - button "Porto das Conchas, 23 pessoas": "23"
-      - button "Vila Serena, 6 pessoas": "6"
-      - button "Lagoa Mansa, 28 pessoas": 28 Lagoa Mansa
-      - button "Monte Sereno, 27 pessoas": 27 Monte Sereno
+      - combobox "Ramo": Todos
       - button "Campo Claro, 24 pessoas": 24 Campo Claro
+      - button "Porto das Conchas, 23 pessoas": "23"
+      - button "Lagoa Mansa, 28 pessoas": 28 Lagoa Mansa
+      - button "Vila Serena, 6 pessoas": "6"
+      - button "Monte Sereno, 27 pessoas": 27 Monte Sereno
       - group "Ir para":
         - button "Tudo"
         - button "São Paulo"

@@ -49,8 +49,7 @@ accessibility problems:
       - button "Ver a foto de Alma Lago"
       - button "Trocar a foto de Alma Lago"
       - text: Alma Lago Você
-      - button "Editar":
-        - img "Só administradores veem"
+      - button "Editar": Só administradores veem
       - button "Fechar"
       - text: Número
       - 'button "Ajuda: Número"': "?"

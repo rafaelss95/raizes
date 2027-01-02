@@ -12,7 +12,7 @@ import { personUnions } from '#source/client/family/person-unions';
 import { areCompanions, areFormerSpouses, parentIds } from '#source/client/family/relatives';
 import { toldMarriageOf } from '#source/client/family/told-marriages';
 import { factsOf } from '#source/client/panel/fact-lines';
-import { weddingFact } from '#source/client/panel/marriage-lines';
+import { weddingFact } from '#source/client/panel/marriage-facts';
 import { bookYears } from '#source/client/scenes/book/book-people';
 import { shownDocuments } from '#source/client/scenes/documents/shown-documents';
 import { bookTexts, parentsWithLevel } from '#source/client/texts/book-texts';

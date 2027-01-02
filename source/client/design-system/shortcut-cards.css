@@ -1,0 +1,47 @@
+@import '#source/client/styles/breakpoints.css';
+
+.book-shortcut-count {
+  color: var(--text-soft);
+  font-size: var(--font-size-12);
+  font-variant-numeric: tabular-nums;
+  min-height: 1lh;
+}
+
+.book-shortcuts {
+  border: 0;
+  display: grid;
+  gap: var(--space-8);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  min-width: 0;
+  padding: 0;
+}
+
+.suggestion-box .book-shortcut {
+  background-color: var(--shortcut-background, transparent);
+  border: 0.0625rem solid var(--shortcut-border, var(--border));
+  border-radius: var(--radius-10);
+  color: var(--text);
+  cursor: var(--shortcut-cursor, pointer);
+  display: grid;
+  font-size: var(--font-size-14);
+  gap: var(--space-2);
+  line-height: var(--line-height-1-25);
+  min-height: 3.5rem;
+  padding: var(--space-8) var(--space-4);
+  place-content: center;
+  text-align: center;
+}
+
+.suggestion-box .book-shortcut:active {
+  transform: scale(0.97);
+}
+
+.suggestion-box .book-shortcut[aria-pressed='true'] {
+  --shortcut-background: var(--accent-soft);
+  --shortcut-border: var(--accent);
+}
+
+.suggestion-box .book-shortcut[disabled] {
+  --shortcut-cursor: default;
+  opacity: 0.5;
+}

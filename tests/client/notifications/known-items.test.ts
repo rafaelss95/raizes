@@ -2,17 +2,16 @@ import { expect, test, vi } from 'vitest';
 import type { Family } from '#source/client/family/family-types';
 import type { MemoryStore } from '#tests/support/memory-store';
 import { pageAction } from '#source/client/app/page-actions';
+import { messageState } from '#source/client/controls/message-state';
+import { traitField } from '#source/client/controls/trait-fields';
+import { NewsState, TraitKind } from '#source/client/family/person-traits';
+import { bellStore, readEverything } from '#source/client/notifications/bell-store';
 import { newcomerTexts } from '#source/client/texts/newcomer-texts';
 import { toggleBud } from '#source/client/tree/canopy';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { settledAnswers } from '#tests/client/access/fakes/settled-answers';
 import { openWholePage, personIdsIn } from '#tests/client/app/fakes/whole-page';
-import {
-  controlLike,
-  controlOf,
-  controlsLike,
-  press,
-} from '#tests/client/controls/fakes/controls-page';
+import { controlLike, controlsLike } from '#tests/client/controls/fakes/controls-page';
 import { memoryStore } from '#tests/support/memory-store';
 import { sceneFamily } from '#tests/support/scene-family';
 import { RELATIVE_EMAIL } from '#tests/support/worker-calls';
@@ -80,7 +79,7 @@ test('takes every badge away when all the news are marked as read', async () => 
   const store = memoryStore();
   await visit(store, familyBefore());
   await visit(store);
-  controlOf('notifications-read-all').fire('click');
+  readEverything();
   await settledAnswers();
   await visit(store);
   expect(controlsLike(badge)).toHaveLength(0);
@@ -112,8 +111,7 @@ test('shows only the newcomers, and keeps the one whose sheet opens', async () =
   const store = memoryStore();
   await visit(store, familyBefore());
   await visit(store);
-  controlOf('filters-button').click();
-  press({ inside: { data: { option: 'new' }, inside: 'news-trait-list' }, part: 'only' });
+  traitField(TraitKind.NEWS, 'news').choose([NewsState.NEW]);
   const shown = personIdsIn({ inside: 'world', part: 'card' });
   expect(shown.toSorted()).toStrictEqual(['child', 'father', NEWCOMER]);
   pageAction('openPerson')(NEWCOMER);
@@ -123,21 +121,19 @@ test('shows only the newcomers, and keeps the one whose sheet opens', async () =
 
 test('says that nobody is new', async () => {
   await visit(memoryStore());
-  controlOf('filters-button').click();
-  press({ inside: { data: { option: 'new' }, inside: 'news-trait-list' }, part: 'only' });
-  expect(controlOf('toast').textContent).toBe(newcomerTexts.nobody);
+  traitField(TraitKind.NEWS, 'news').choose([NewsState.NEW]);
+  expect(messageState.current().toast.text).toBe(newcomerTexts.nobody);
 });
 
 test('starts the bell at zero, and counts only what comes later', async () => {
   const store = memoryStore();
   await visit(store, familyWithNews('record', 'clue'));
-  expect(controlOf('notifications-badge').hidden).toBe(true);
+  expect(bellStore.current().unreadCount).toBe(0);
   await visit(store, familyWithNews('record', 'clue', 'later'));
-  expect(controlOf('notifications-badge').hidden).toBe(false);
-  expect(controlOf('notifications-badge').textContent).toBe('1');
+  expect(bellStore.current().unreadCount).toBe(1);
 });
 
 test('shows no number while the server has not told what was read', () => {
   openWholePage({ family: familyWithNews('unseen') });
-  expect(controlOf('notifications-badge').hidden).toBe(true);
+  expect(bellStore.current().unreadCount).toBe(0);
 });

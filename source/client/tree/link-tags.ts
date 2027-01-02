@@ -1,14 +1,18 @@
+import type { LinkLevel } from '#source/client/family/link-level';
 import type { CanopyLayout } from '#source/client/tree/canopy-types';
+import type { ScenePart } from '#source/client/tree/scene-part';
 import { groupedBy } from '#source/client/family/grouped';
 import { weakestLevel, weakLevelBetween } from '#source/client/family/link-level';
-import { inRem } from '#source/client/page/text-scale';
-import { confidenceTexts } from '#source/client/texts/confidence-texts';
-import { areaAttribute } from '#source/client/tree/world-area';
+import { scenePart } from '#source/client/tree/scene-part';
 
 const PIXELS_ABOVE_CARD = 15;
 const PIXELS_ABOVE_BUD = 25;
 
-export function linkTagsHtml({ buds, limbs, placedPeople }: CanopyLayout): string {
+export function linkTags({
+  buds,
+  limbs,
+  placedPeople,
+}: CanopyLayout): ReadonlyArray<ScenePart<LinkTagLook>> {
   const limbLevels = groupedBy(
     limbs.flatMap(({ childId, parentId }) => {
       const level = weakLevelBetween(parentId, childId);
@@ -16,16 +20,20 @@ export function linkTagsHtml({ buds, limbs, placedPeople }: CanopyLayout): strin
     }),
     ({ childId }) => childId,
   );
-  const tags = placedPeople.flatMap(({ id, x, y }) => {
+  const budsByOwner = groupedBy(buds, ({ ownerId }) => ownerId);
+  return placedPeople.flatMap(({ id, x, y }) => {
     const level = weakestLevel((limbLevels.get(id) ?? []).map((limb) => limb.level));
     if (level == null) {
       return [];
     }
-    const budAbove = buds.find((bud) => bud.ownerId === id && bud.y < y);
+    const budAbove = budsByOwner.get(id)?.find((bud) => bud.y < y);
     const top = budAbove == null ? y - PIXELS_ABOVE_CARD : budAbove.y - PIXELS_ABOVE_BUD;
-    return [
-      `<span aria-hidden="true" class="link-tag" data-level="${level}" data-link-tag="${id}" ${areaAttribute([{ x, y: top }])} style="left:${inRem(x)};top:${inRem(top)}">${confidenceTexts.levels[level]}</span>`,
-    ];
+    return [scenePart(tagKey(id), [{ x, y: top }], { id, level, x, y: top })];
   });
-  return tags.join('');
 }
+
+export function tagKey(id: string): string {
+  return `tag ${id}`;
+}
+
+export type LinkTagLook = { id: string; level: LinkLevel; x: number; y: number };

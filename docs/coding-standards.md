@@ -34,6 +34,38 @@ The repository is public and its history is permanent. These rules come before a
 
 Import a project file through a `#` subpath declared in `package.json`. Do not use a relative import. A file does not pass on an export of another one, so each name comes from the file that defines it. Do not write comments in code.
 
+## Screens
+
+The site is moving to React and Motion, as in knockdown. New screens follow these rules from the start, and the old ones leave as each part is converted.
+
+- `source/client/design-system` holds the components. Only this folder renders native tags, uses classes, and imports Base UI or Motion. It knows nothing of the site, so it imports only itself and packages.
+- `source/client/features` holds the screens, one folder for each subject. A screen composes components of the design system and renders no native tag, `className`, or `style`. It imports only its own folder and `features/common`, which holds what several screens share and knows the family.
+- A component that only one screen needs is still a component of the design system, named by what it looks like and not by the family.
+- One thing shown in several ways is one component with an enum, not several components or several booleans.
+- A length, color, or picture that only the running page knows goes through `useStyleProperties`, or through Motion when it moves.
+- A component of a list does not search the whole family for each item. Build a `Map` before the list.
+- The page reads its state through the hooks of `source/client/app/use-page-state.ts`.
+- A window is a screen that `registerScreen` of `source/client/windows/register-screen.ts` registers. It gets a row in `tests/client/windows/react-windows.ts`, which checks its name, its focus, and every way to close it.
+- Inside the design system, a native button, field, or text tag stays in the components that `source/checks/native-tag-rules.ts` lists. Every other component composes them. `source/checks/native-tags.json` lists the ones that still do not, and it only shrinks.
+- A class has its styles in one file, so one screen can never restyle another. `source/checks/shared-classes.json` lists the older classes that two files share, and it only shrinks.
+- The tree needs React in the first load. Base UI and the windows never enter it: `source/checks/lazy-screen-rules.ts` follows the imports of `main.ts` and refuses them, so each window loads with `import()` from a page part.
+
+`source/checks/handmade-markup.json` lists the files that still write markup in text or create elements by hand, with how many times each one does. A test fails when a file passes its number or a new file appears, and when a file is done and still listed. A canvas that never enters the page is left out.
+
+## Layers
+
+New logic starts in its layer, and the old folders move there after the screens.
+
+| Layer         | May import                                          | Holds                                           |
+| ------------- | --------------------------------------------------- | ----------------------------------------------- |
+| `domain`      | `domain`                                            | The rules of the family: dates, kinship, levels |
+| `application` | `application` and `domain`                          | The use cases and the ports they need           |
+| `contract`    | `application`, `contract`, and `domain`             | The data that the Worker and the site exchange  |
+| `adapters`    | `adapters` and every layer above                    | Storage, e-mail, and the routes of the Worker   |
+| `client`      | `client`, `contract`, `domain`, and the old folders | The site                                        |
+
+Every layer may use `source/errors`. `source/checks/layer-rules.ts` lists the packages of each one.
+
 ## Checks
 
 `pnpm run check` runs the checks of this repository, which are its tests, and then `toolkit check`, which runs every check of the [toolkit](https://github.com/rafaelss95/toolkit), `toolkit encrypted` included. Run it before handing off a change.

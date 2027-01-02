@@ -1,0 +1,129 @@
+.print-body {
+  display: flex;
+  flex: auto;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.print-count,
+.print-note {
+  color: var(--text-soft);
+  font-size: var(--font-size-13);
+}
+
+.print-desk {
+  background-color: var(--subtle);
+  border-radius: var(--radius-12);
+  display: grid;
+  inset: 0;
+  position: absolute;
+}
+
+.print-desk:not([data-zoom='true']) {
+  overflow: hidden;
+  padding: var(--space-14);
+  place-items: center;
+}
+
+.print-desk:not([data-zoom='true']) .print-preview {
+  max-height: 100%;
+  max-width: 100%;
+}
+
+.print-desk[data-shape='wide'] {
+  --print-zoom-width: 550%;
+}
+
+.print-desk[data-zoom='true'] {
+  overflow: auto;
+  overscroll-behavior: contain;
+  place-items: start;
+}
+
+.print-desk[data-zoom='true'] .print-preview {
+  width: var(--print-zoom-width, 350%);
+}
+
+.print-explanation {
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-1-35);
+  text-align: center;
+}
+
+.print-miniature {
+  box-shadow: 0 0.0625rem 0.25rem var(--border);
+  max-height: 100%;
+  max-width: 100%;
+}
+
+.print-model {
+  align-content: start;
+  background-color: var(--print-model-background, transparent);
+  border: 0.125rem solid var(--print-model-border, transparent);
+  border-radius: var(--radius-12);
+  color: var(--text);
+  cursor: pointer;
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+  padding: var(--space-6);
+}
+
+.print-model-name {
+  font-size: var(--font-size-14);
+}
+
+.print-model:active {
+  transform: scale(0.97);
+}
+
+.print-model[aria-pressed='true'] {
+  --print-model-background: var(--accent-soft);
+  --print-model-border: var(--accent);
+}
+
+.print-models {
+  border: 0;
+  display: grid;
+  flex: none;
+  gap: var(--space-8);
+  grid-template-columns: repeat(3, 1fr);
+  min-width: 0;
+  padding: 0;
+}
+
+.print-note {
+  min-height: 1lh;
+  text-align: center;
+}
+
+.print-preview {
+  box-shadow: var(--shadow);
+  display: block;
+  min-height: 0;
+}
+
+.print-stage {
+  flex: 1 0 11rem;
+  position: relative;
+}
+
+.print-thumbnail {
+  align-items: center;
+  display: flex;
+  height: 3.5rem;
+  justify-content: center;
+}
+
+.print-zoom {
+  bottom: var(--space-8);
+  font-size: var(--font-size-13);
+  min-height: 2.25rem;
+  position: absolute;
+  right: var(--space-8);
+}
+
+.window-body:has(> .print-body) {
+  display: flex;
+  flex-direction: column;
+}

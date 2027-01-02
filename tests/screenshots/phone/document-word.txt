@@ -27,6 +27,10 @@ accessibility problems:
     - button "filho legitimo"
     - text: de Saul Lago e de Odete Penedo desta
     - button "freguezia" [expanded]
+    - dialog "Freguesia":
+      - text: Freguesia
+      - paragraph: Paróquia e também o território dela. Quem morava ali era "freguês" da paróquia. Ainda é o nome de uma divisão do município em Portugal.
+      - button "Ver no Glossário"
     - text: Foram padrinhos Ivo Capim e Quiteria Salgueiro. O
     - button "Vigario"
     - text: Bento Alvorada Declaro mais que o baptizado nasceu em casa de seus avós

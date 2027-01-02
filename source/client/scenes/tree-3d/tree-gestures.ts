@@ -1,10 +1,15 @@
-import { pageAction } from '#source/client/app/page-actions';
 import { registerTreeTouch } from '#source/client/context-menu/tree-touch';
 import { clamp } from '#source/client/motion/easing';
-import { elementOf, isMotionReduced } from '#source/client/page/dom';
+import { isMotionReduced } from '#source/client/page/dom';
 import { wholeDistance } from '#source/client/scenes/tree-3d/camera';
-import { drawTree, namesCanvas } from '#source/client/scenes/tree-3d/draw-tree';
-import { currentTree, treeScreen, treeViewer } from '#source/client/scenes/tree-3d/open-tree';
+import { drawTree } from '#source/client/scenes/tree-3d/draw-tree';
+import {
+  currentTree,
+  keepNamesCanvas,
+  namesCanvas,
+  treeScreen,
+  treeViewer,
+} from '#source/client/scenes/tree-3d/open-tree';
 import { chooseInTree, hideHint } from '#source/client/scenes/tree-3d/tree-flight';
 
 const HIGHEST_RISE = 1.25;
@@ -39,17 +44,13 @@ function personAtTreePoint(x: number, y: number): string | null {
   return near.at(0)?.id ?? null;
 }
 
-export function startTreeGestures(): void {
-  const canvas = namesCanvas();
-  registerTreeTouch({
-    hold: holdTree,
-    personAt: (target, x, y) => (target === namesCanvas() ? personAtTreePoint(x, y) : null),
-  });
-  canvas?.addEventListener('pointerdown', onPointerDown);
-  canvas?.addEventListener('pointermove', onPointerMove);
-  canvas?.addEventListener('pointerup', onPointerEnd);
-  canvas?.addEventListener('pointercancel', onPointerEnd);
-  canvas?.addEventListener(
+export function addTreeGestures(canvas: HTMLCanvasElement): void {
+  keepNamesCanvas(canvas);
+  canvas.addEventListener('pointerdown', onPointerDown);
+  canvas.addEventListener('pointermove', onPointerMove);
+  canvas.addEventListener('pointerup', onPointerEnd);
+  canvas.addEventListener('pointercancel', onPointerEnd);
+  canvas.addEventListener(
     'wheel',
     (event) => {
       event.preventDefault();
@@ -59,12 +60,20 @@ export function startTreeGestures(): void {
     },
     { passive: false },
   );
-  elementOf('tree-3d-all', HTMLElement).addEventListener('click', () => choose(null));
-  elementOf('tree-3d-person', HTMLElement).addEventListener('click', () => {
-    const id = currentTree()?.chosen?.id;
-    if (id != null) {
-      pageAction('selectPerson')(id);
-    }
+}
+
+export function choosePerson(id: string | null): void {
+  const opened = currentTree();
+  if (opened != null) {
+    opened.lastMovedAt = performance.now();
+  }
+  chooseInTree(id);
+}
+
+export function startTreeGestures(): void {
+  registerTreeTouch({
+    hold: holdTree,
+    personAt: (target, x, y) => (target === namesCanvas() ? personAtTreePoint(x, y) : null),
   });
   treeViewer().addEventListener('keydown', onKeyDown);
 }
@@ -76,14 +85,6 @@ function approach(factor: number): void {
     const distance = clamp(opened.camera.distance * factor, NEAREST_CAMERA, farthest);
     opened.camera = { ...opened.camera, distance };
   }
-}
-
-function choose(id: string | null): void {
-  const opened = currentTree();
-  if (opened != null) {
-    opened.lastMovedAt = performance.now();
-  }
-  chooseInTree(id);
 }
 
 function distanceOfFingers(): number {
@@ -152,7 +153,7 @@ function onPointerEnd(event: PointerEvent): void {
   opened.lastMovedAt = performance.now();
   const id = personAtTreePoint(event.clientX, event.clientY);
   if (id !== (opened.chosen?.id ?? null)) {
-    choose(id);
+    choosePerson(id);
   }
 }
 

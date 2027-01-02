@@ -89,13 +89,13 @@ The index in the Drive lists everyone each document cites, with the role, from t
 
 The first screen loads the tree, the person panel, the search, the filters, the menu, the lists of the header, and the notifications. Every other window, the map, the menu of the long press, and the dates of today in the bell are in `source/client/app/page-parts.ts`. Each one is a separate script. The page loads them one after the other, in the background, right after the first screen. A guest skips the windows of the family.
 
-A tap that comes before the script waits for it, and the page says so when it takes long. An address that opens a window, or the map, loads its script with the first screen. A new window goes in that list, and never as an import of `page.ts`.
+The drawings of the fan, the family, and the generations come in `source/client/views/start-view-drawings.tsx`, in the same way. A tap that comes before the script waits for it, and the page says so when it takes long. An address that opens a window, or the map, loads its script with the first screen. A new window goes in that list, and never as an import of `page.ts`.
 
 A failure shows a notice with a button. The button asks for the script again. When the script is gone because a new version was published, the page opens the new version at the same window. An open page keeps the scripts that it already loaded, so a publication does not affect it.
 
 `main.ts` waits for those scripts, so no other script may import it. `vite.config.ts` keeps it apart from the rest of the first screen for that reason.
 
-The build fails when the scripts of the first screen, together, pass the limit in `builtSizeLimits` of `toolkit.config.json`.
+The build fails when the scripts of the first screen, together, pass the limit in `builtSizeLimits` of `toolkit.config.json`. The tree is the first screen and React draws it, so React, close to 64 KB, loads with it. That is why the limit went from 125 to 195 KB. It does not go up again.
 
 ### Pictures of a document
 
@@ -375,7 +375,7 @@ An address of another view skips the opening film too, and the next visit to the
 The menu has few items, in groups of more than one, and a window that only complements another opens from inside it:
 
 - The kinship of two people opens from the people window, takes its place, and goes back to the same list.
-- The timeline opens over the dates window, and closing it returns there.
+- The timeline opens over the dates window, and closing it returns there. `root-drawing.ts` draws its root in stretches of ten years, and a list that grows only adds stretches.
 - The journey opens from the map, because both tell where the family lived. It starts over each time it opens, and when the visitor leaves the page at its end with no place chosen. With less motion it opens at the end, and `Ver de novo` shows each stop as a still picture.
 - The list of sent suggestions has the button that starts a new one.
 
@@ -435,11 +435,11 @@ The views that draw the tree with cards or lines share these parts. None of them
 - A newcomer inside a closed limb puts a dot on the button that leads there by the shortest way, unless the filters hide that person. `known-items.ts` decides who is new, and `newcomers.ts` draws the badge. A guest has no read marks, so no badge.
 - A new country needs its name in `origin-texts.ts` and its drawing in `card-flag.ts`. A state without a drawing there keeps the flag of Brazil with its code. The legend shows one flag, on its example card.
 - `source/client/tree/camera.ts` moves the tree. The zoom stretches what is already drawn, and the tree is drawn sharp again once the fingers stop. `leaf-merging.ts` joins the leaves of a large tree in a few paths, and only the limbs on the screen grow when every limb opens.
-- `nearby-parts.ts` keeps drawn only what is on the screen or up to one screen away, so the cost of moving the tree follows the size of the screen and not the number of people. Everything that the tree draws writes its place in `data-area`, and a new kind of part needs it too. A card that rests keeps its box, its label, and its place in the order of the keyboard. With the whole tree on the screen, nothing rests.
-- `later-contents.ts` writes the inside of a card and the leaves only when they first come near the screen, so a page that opens does not prepare people whom nobody sees. Code that reads the inside of a card cannot count on a card that is far away.
+- `nearby-parts.ts` keeps drawn only what is on the screen or up to one screen away, so the cost of moving the tree follows the size of the screen and not the number of people. Everything that the tree draws has its place in the scene that `canopy-scene.ts` computes, and a new kind of part needs it too. A card that rests keeps its box, its label, and its place in the order of the keyboard. With the whole tree on the screen, nothing rests.
+- `canopy-world.tsx` draws the inside of a card and the leaves only when they first come near the screen, so a page that opens does not prepare people whom nobody sees. Code that reads the inside of a card cannot count on a card that is far away.
 - The places in the tree are written in `rem`, and the camera divides its zoom by the size of the text of the page, so a larger text keeps every card in proportion and only starts the tree closer.
 - The inks of the drawing are variables of `tokens.css`, so a change of theme draws nothing again, except the fan. Every transition waits while the theme changes. `theme.ts` stores a theme only when a person chooses one in the appearance window, so the page follows the device until then.
-- A window that draws its list on every opening is emptied shortly after it closes, so a closed list does not slow the page. `closed-windows.ts` lists these windows. A window that keeps something between two openings, such as the finished book, never goes there.
+- A window drawn with React leaves the page when it closes, so a closed list does not slow the page. A window that keeps something between two openings, such as the finished book, keeps it outside its drawing.
 
 A guest receives no place of anyone alive, so no flag either.
 
@@ -750,7 +750,7 @@ The window `?people` lists everyone in the tree by name. Its value holds the fil
 
 Every filter is a list of several options. All of them are chosen at first, and the button then says `Todos`, which is never an option of the list. Each row has `Só este`, and taking out the last one brings all of them back. A filter without a choice has no value in the address.
 
-`source/client/controls/filter-panel.ts` draws the filters of a window: two fit side by side, and with more, a phone keeps them behind one button. A list stays of single choice only when the options exclude each other, such as the reach of the tree and the tabs of a window.
+`source/client/features/common/filter-fields.tsx` draws the filters of a window: two fit side by side, and with more, a phone keeps them behind one button. A list stays of single choice only when the options exclude each other, such as the reach of the tree and the tabs of a window.
 
 The filter `?confirmation` takes one or more of the same levels, as in `?confirmation=document,very-probable`. Without it, the tree opens only with who is confirmed, by a document or by the family, and the button of the filters counts one. Opening someone who is hidden, by a link, the search, or the bell, turns on the levels up to the one of that person, and the notice offers the way back.
 
@@ -822,7 +822,7 @@ On the screen the kinship speaks to who is seeing it, by `source/client/family/k
 The whole family has only who the filters of the tree keep. Where the names do not fit in one sheet with letters that can be read, the drawing grows over several sheets that are put together, the window says how many, and the PDF has one page for each. A line that crosses a generation has its own place between the names, and no name enters the corner of the title and the legend.
 
 - `source/client/scenes/print-tree/` turns each model into plain shapes. The canvas of the preview and the PDF draw the same shapes, so they never differ.
-- Letters are outlines from `letters.json`, taken from EB Garamond, which has the Open Font License. The print shop needs no font. The models and the letters load only when the person asks for them, and `print-worker.ts` writes the PDF away from the page.
+- Letters are outlines from `letters.json`, taken from EB Garamond, which has the Open Font License. The PDF stores the outline of each letter once and stamps it wherever it is written, in `letter-stamps.ts`. The print shop needs no font, and the PDF has no text to search: the EB Garamond of Fontsource has other widths, so embedding it would move every name. The models and the letters load only when the person asks for them, and `print-worker.ts` writes the PDF away from the page.
 
 ### File for other programs
 

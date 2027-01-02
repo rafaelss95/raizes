@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { openedWindow, WindowName } from '#source/client/app/open-windows';
 import { ignoreFailure } from '#source/client/controls/elements';
+import { messageState } from '#source/client/controls/message-state';
+import { undoFromNotice } from '#source/client/controls/messages';
 import {
   markPageStarted,
   tellStartFailure,
@@ -10,6 +12,7 @@ import { failureNoticeTexts } from '#source/client/texts/failure-notice-texts';
 import { parsedJson } from '#source/infrastructure/json-values';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
 import { controlOf, fireOnWindow, pageRoot } from '#tests/client/controls/fakes/controls-page';
+import { leavePage } from '#tests/client/controls/fakes/leave-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 import { passTime } from '#tests/client/scenes/fakes/fake-page';
 
@@ -29,9 +32,7 @@ beforeEach(() => {
   watchFailures();
 });
 
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
+afterEach(leavePage);
 
 function brokenAt(line: number): Error {
   const failure = new TypeError(`The page lost ${PRIVATE_NAME}.`);
@@ -40,7 +41,7 @@ function brokenAt(line: number): Error {
 }
 
 function isNoticeShown(): boolean {
-  return controlOf('notice').classList.contains('visible');
+  return messageState.current().notice.isShown;
 }
 
 function sentReports(): ReadonlyArray<unknown> {
@@ -56,8 +57,8 @@ test('sends a failure without private words, and offers to try again', () => {
   expect(sentReports()).toStrictEqual([
     { message: '', name: 'TypeError', places: 'main-A1.js:1:2', screen: 'book', version: '' },
   ]);
-  expect(controlOf('notice-text').textContent).toBe(failureNoticeTexts.text);
-  controlOf('notice-undo').click();
+  expect(messageState.current().notice.text).toBe(failureNoticeTexts.text);
+  undoFromNotice();
   expect(reload).toHaveBeenCalledOnce();
 });
 

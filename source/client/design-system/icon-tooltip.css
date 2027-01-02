@@ -1,0 +1,25 @@
+.icon-tooltip {
+  background-color: var(--text);
+  border-radius: var(--radius-7);
+  box-shadow: 0 0.25rem 0.75rem var(--black-18);
+  color: var(--background);
+  font-size: var(--font-size-12);
+  max-width: min(18.125rem, calc(100vw - 1.5rem));
+  padding: var(--space-5) var(--space-9);
+  white-space: normal;
+  width: max-content;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity var(--duration-160) ease;
+  }
+}
+
+.icon-tooltip-place {
+  pointer-events: none;
+  z-index: var(--layer-notice);
+}
+
+.icon-tooltip[data-ending-style],
+.icon-tooltip[data-starting-style] {
+  opacity: 0;
+}

@@ -1,38 +1,34 @@
 import type { Camera } from '#source/client/scenes/tree-3d/camera';
+import type { OpenTree } from '#source/client/scenes/tree-3d/open-tree';
 import type { TreePerson } from '#source/client/scenes/tree-3d/tree-types';
 import { updateAddress } from '#source/client/app/address';
 import { viewState } from '#source/client/app/view-state';
-import { cardYears } from '#source/client/family/card-dates';
-import { personOf } from '#source/client/family/family-store';
-import { kinshipWithName } from '#source/client/family/kinship';
-import { roleInList } from '#source/client/family/people-list';
-import { SMOOTH_EASING, clamp, smoothStep } from '#source/client/motion/easing';
-import { withCrossIcon } from '#source/client/page/cross-icon';
-import { elementOf, isMotionReduced } from '#source/client/page/dom';
+import { clamp, smoothStep } from '#source/client/motion/easing';
+import { isMotionReduced } from '#source/client/page/dom';
 import { cameraBetween, nearestAngle, wholeView } from '#source/client/scenes/tree-3d/camera';
-import { drawTree } from '#source/client/scenes/tree-3d/draw-tree';
-import { currentTree, isTreeShown, treeScreen } from '#source/client/scenes/tree-3d/open-tree';
+import { drawTree, paintTree } from '#source/client/scenes/tree-3d/draw-tree';
+import {
+  changeLook,
+  currentTree,
+  isTreeShown,
+  treeLook,
+  treeScreen,
+} from '#source/client/scenes/tree-3d/open-tree';
 import { added } from '#source/client/scenes/tree-3d/vectors';
 
 const REST_IN_MILLISECONDS = 4500;
 
 export function chooseInTree(id: string | null): void {
   const opened = currentTree();
-  const chosen = opened?.tree.people.find((person) => person.id === id) ?? null;
-  if (opened == null || !isTreeShown() || (id != null && chosen == null)) {
+  if (opened == null || !isTreeShown()) {
     return;
   }
-  opened.chosen = chosen;
-  viewState.focusedId = chosen?.id ?? null;
-  updateAddress();
-  hideHint();
-  elementOf('tree-3d-caption', HTMLElement).hidden = chosen == null;
-  if (chosen == null) {
-    flyTo(wholeView(opened.tree, treeScreen()), 1.5);
-    return;
+  const chosen = opened.tree.people.find((person) => person.id === id) ?? null;
+  if (id == null || chosen != null) {
+    opened.chosen = chosen;
+    showChosen(chosen?.id ?? null);
+    flyToChosen(opened);
   }
-  showCaption(chosen.id);
-  flyTo(cameraNear(chosen, opened.camera), 1.7);
 }
 
 export function flyTo(destination: Partial<Camera>, duration: number): void {
@@ -51,12 +47,14 @@ export function flyTo(destination: Partial<Camera>, duration: number): void {
 }
 
 export function hideHint(): void {
-  elementOf('tree-3d-hint', HTMLElement).classList.remove('visible');
+  if (treeLook.current().isHintShown) {
+    changeLook({ isHintShown: false });
+  }
 }
 
 export function runTree(now: number): void {
   const opened = currentTree();
-  if (opened == null || !isTreeShown()) {
+  if (opened == null || !isTreeShown() || isMotionReduced()) {
     return;
   }
   const elapsed = (now - opened.lastFrameAt) / 1000;
@@ -66,8 +64,7 @@ export function runTree(now: number): void {
   opened.growth += step;
   keepFluid(elapsed);
   moveCamera(now, step);
-  drawTree();
-  opened.request = requestAnimationFrame(runTree);
+  paintTree(opened);
 }
 
 function cameraNear({ isSmaller, position }: TreePerson, { turn }: Camera): Camera {
@@ -78,6 +75,14 @@ function cameraNear({ isSmaller, position }: TreePerson, { turn }: Camera): Came
     target: added(position, { x: 0, y: -0.12, z: 0 }),
     turn: Math.hypot(x, z) > 0.4 ? nearestAngle(turn, Math.atan2(x, z)) : turn,
   };
+}
+
+function flyToChosen({ camera, chosen, tree }: OpenTree): void {
+  if (chosen == null) {
+    flyTo(wholeView(tree, treeScreen()), 1.5);
+  } else {
+    flyTo(cameraNear(chosen, camera), 1.7);
+  }
 }
 
 function keepFluid(elapsed: number): void {
@@ -114,21 +119,9 @@ function moveCamera(now: number, step: number): void {
   }
 }
 
-function showCaption(id: string): void {
-  const person = personOf(id);
-  const role = roleInList(id);
-  const kinship = role.length === 0 ? kinshipWithName(viewState.rootId, id) : role;
-  elementOf('tree-3d-name', HTMLElement).textContent = person.name;
-  elementOf('tree-3d-role', HTMLElement).innerHTML = withCrossIcon(
-    [kinship, cardYears(person)].filter((part) => part.length > 0).join(' · '),
-  );
-  if (!isMotionReduced()) {
-    elementOf('tree-3d-caption', HTMLElement).animate(
-      [
-        { opacity: 0, transform: 'translateY(16px)' },
-        { opacity: 1, transform: 'none' },
-      ],
-      { duration: 420, easing: SMOOTH_EASING },
-    );
-  }
+function showChosen(id: string | null): void {
+  viewState.focusedId = id;
+  updateAddress();
+  hideHint();
+  changeLook({ captionId: id });
 }

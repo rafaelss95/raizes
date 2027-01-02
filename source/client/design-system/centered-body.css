@@ -1,0 +1,12 @@
+.centered-body {
+  display: contents;
+}
+
+.window-body:has(> .centered-body) {
+  align-content: center;
+  display: grid;
+  gap: var(--space-14);
+  height: 25rem;
+  justify-items: center;
+  text-align: center;
+}

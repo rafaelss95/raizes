@@ -5,8 +5,6 @@ import { LifeFact, Proof, RelationshipKind, Sex } from '#source/client/family/fa
 import { LinkLevel, parentageLevel } from '#source/client/family/link-level';
 import { normalizedText } from '#source/client/family/names';
 import { momentIn } from '#source/client/family/written-moment';
-import { escapedHtml } from '#source/client/page/dom';
-import { detailLineHtml } from '#source/client/panel/detail-line';
 import { GapKind } from '#source/client/questions/gap-kind';
 import { gapsOf } from '#source/client/questions/gaps';
 import { capitalized, listedText } from '#source/client/texts/joined-text';
@@ -18,12 +16,6 @@ const factByGap: ReadonlyMap<GapKind, DateFact> = new Map([
   [GapKind.DEATH, LifeFact.DEATH],
   [GapKind.MARRIAGE, LifeFact.MARRIAGE],
 ] as const);
-
-export function toConfirmLines(person: Person): ReadonlyArray<string> {
-  const rows = toConfirmOf(person).map((item) => itemHtml(item));
-  const list = `<ul class="to-confirm">${rows.join('')}</ul>`;
-  return rows.length === 0 ? [] : [detailLineHtml(toConfirmTexts.heading, list)];
-}
 
 function dateGaps(person: Person): ReadonlyArray<DateGap> {
   return gapsOf(person).flatMap(({ isUnproven, kind }) => {
@@ -66,12 +58,6 @@ function isUnlikeParents({ father, mother }: Person, surname: string): boolean {
     parents.length > 1 &&
     parents.every((parent) => !normalizedText(parent.name).split(' ').includes(surname))
   );
-}
-
-function itemHtml({ kind, name, reason }: ItemToConfirm): string {
-  const note =
-    reason == null ? '' : `<span class="to-confirm-reason">${escapedHtml(reason)}</span>`;
-  return `<li class="to-confirm-item"><span>${escapedHtml(name)}</span> <span class="to-confirm-status">${toConfirmTexts.statuses[kind]}</span>${note}</li>`;
 }
 
 function itemOf(kind: GapStatus, name: string, reason: string | null = null): ItemToConfirm {
@@ -147,4 +133,4 @@ type DateFact = (typeof dateFacts)[number];
 
 type DateGap = { fact: DateFact; isUnproven: boolean };
 
-type ItemToConfirm = { kind: GapStatus; name: string; reason: string | null };
+export type ItemToConfirm = { kind: GapStatus; name: string; reason: string | null };

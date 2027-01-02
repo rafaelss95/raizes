@@ -1,4 +1,5 @@
 import type { FamilyDocument } from '#source/client/family/family-types';
+import type { LinkLevel } from '#source/client/family/link-level';
 import type { PathLink } from '#source/client/family/proven-path';
 import type { KinshipPath } from '#source/client/kinship-window/kinship-path';
 import { documentLabel } from '#source/client/family/document-label';
@@ -7,74 +8,54 @@ import { isWeakLinkBetween, parentageLevel } from '#source/client/family/link-le
 import { coupleIds } from '#source/client/family/relatives';
 import { toldMarriageOf } from '#source/client/family/told-marriages';
 import { pathLinks } from '#source/client/kinship-window/kinship-path';
-import { escapedHtml } from '#source/client/page/dom';
-import { parentageHtml } from '#source/client/panel/confidence-lines';
-import { weakLinkListHtml } from '#source/client/panel/kinship-lines';
-import { sourceHtml } from '#source/client/panel/source-links';
-import { documentCardHtml } from '#source/client/scenes/documents/document-cards';
 import { shownDocuments } from '#source/client/scenes/documents/shown-documents';
-import { confidenceTexts } from '#source/client/texts/confidence-texts';
-import { kinshipWindowCopy } from '#source/client/texts/kinship-window-texts';
-import { panelCopy } from '#source/client/texts/panel-texts';
 
-export function pairProofHtml(firstId: string, secondId: string, { points }: KinshipPath): string {
-  const steps = points.map(({ step }) => step);
-  const links = pathLinks(steps);
+export function pairProof(firstId: string, secondId: string, { points }: KinshipPath): PairProof {
+  const links = pathLinks(points.map(({ step }) => step));
   const [onlyLink] = links;
-  const sections = [
-    links.length === 1 && onlyLink != null ? parentSection(onlyLink) : weakSection(links),
-    marriageSection(firstId, secondId),
-    documentSection(firstId, secondId),
-  ];
-  return `<div class="pair-proof" data-part="pair-proof">${sections.join('')}</div>`;
+  const parentage = links.length === 1 && onlyLink != null ? parentageOf(onlyLink) : null;
+  const weakLinks =
+    links.length === 1
+      ? []
+      : links.filter(({ childId, parentId }) => isWeakLinkBetween(parentId, childId));
+  const isCouple = coupleIds(firstId).includes(secondId);
+  return {
+    linkCount: links.length,
+    marriage: isCouple ? (toldMarriageOf(firstId, secondId)?.text ?? null) : null,
+    parentage,
+    weakLinks,
+    ...sharedPapers(firstId, secondId),
+  };
 }
 
-function documentSection(firstId: string, secondId: string): string {
-  const shared = sharedSources(firstId, secondId);
+function parentageOf({ childId }: PathLink): ProvenParentage | null {
+  const level = parentageLevel(childId);
+  return level == null ? null : { childId, level };
+}
+
+function sharedPapers(firstId: string, secondId: string): SharedPapers {
+  const { sources = [] } = personOf(firstId);
+  const own = new Set(sources);
+  const shared = new Set(personOf(secondId).sources?.filter((source) => own.has(source)));
   const documents = shownDocuments().filter(
     (document) =>
       document.isClue !== true &&
       ([firstId, secondId].every((id) => document.people.includes(id)) ||
         shared.has(documentLabel(document))),
   );
-  const pages = (family().sourcePages ?? []).filter(({ text }) => shared.has(text));
-  const cards = documents.map((document: FamilyDocument) => documentCardHtml(document));
-  const links = pages.map(({ text }) => `<div>${sourceHtml(text)}</div>`);
-  const found = [cards, links].flat().join('');
-  return sectionHtml(
-    kinshipWindowCopy.sharedDocuments,
-    found.length === 0 ? `<p>${kinshipWindowCopy.withoutDocument}</p>` : found,
-  );
+  const pages = (family().sourcePages ?? []).flatMap(({ text }) => (shared.has(text) ? text : []));
+  return { documents, pages };
 }
 
-function marriageSection(firstId: string, secondId: string): string {
-  const told = coupleIds(firstId).includes(secondId) ? toldMarriageOf(firstId, secondId) : null;
-  return told == null ? '' : sectionHtml(panelCopy.marriage, `<p>${escapedHtml(told.text)}</p>`);
-}
+export type PairProof = ProvenLinks & SharedPapers;
 
-function parentSection({ childId }: PathLink): string {
-  const level = parentageLevel(childId);
-  return level == null
-    ? ''
-    : sectionHtml(confidenceTexts.heading, `<div>${parentageHtml(personOf(childId), level)}</div>`);
-}
+type ProvenLinks = {
+  linkCount: number;
+  marriage: string | null;
+  parentage: ProvenParentage | null;
+  weakLinks: ReadonlyArray<PathLink>;
+};
 
-function sectionHtml(title: string, html: string): string {
-  return `<section class="pair-proof-section"><h3 class="pair-proof-title">${title}</h3>${html}</section>`;
-}
+type ProvenParentage = { childId: string; level: LinkLevel };
 
-function sharedSources(firstId: string, secondId: string): ReadonlySet<string> {
-  const { sources = [] } = personOf(firstId);
-  const { sources: others = [] } = personOf(secondId);
-  return new Set(sources.filter((source) => others.includes(source)));
-}
-
-function weakSection(links: ReadonlyArray<PathLink>): string {
-  const weak = links.filter(({ childId, parentId }) => isWeakLinkBetween(parentId, childId));
-  return weak.length === 0
-    ? ''
-    : sectionHtml(
-        kinshipWindowCopy.dashedLine,
-        `<p>${kinshipWindowCopy.weakCount(weak.length, links.length)}</p>${weakLinkListHtml(weak)}`,
-      );
-}
+type SharedPapers = { documents: ReadonlyArray<FamilyDocument>; pages: ReadonlyArray<string> };

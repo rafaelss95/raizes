@@ -52,8 +52,7 @@ accessibility problems:
     - complementary "Ficha de Ivo da Serra":
       - button "Pôr uma foto de Ivo da Serra"
       - text: Ivo da Serra Bisavô
-      - button "Editar":
-        - img "Só administradores veem"
+      - button "Editar": Só administradores veem
       - button "Fechar"
       - text: Parentesco Seu bisavô Confirmado por documento Número
       - 'button "Ajuda: Número"': "?"
@@ -76,9 +75,7 @@ accessibility problems:
       - text: Pais Muito provável
       - 'button "Ajuda: Muito provável"': "?"
       - text: "Por quê: Os pais vieram de uma lista que só traz o primeiro nome do filho."
-      - button "Descartar parentesco Só administradores veem":
-        - text: Descartar parentesco
-        - img "Só administradores veem"
+      - button "Descartar parentesco Só administradores veem"
       - text: Esposa
       - button "Noêmia Campina"
       - text: Filha

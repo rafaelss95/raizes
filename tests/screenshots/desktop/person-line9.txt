@@ -55,8 +55,7 @@ accessibility problems:
     - complementary "Ficha de Iracema Pomar":
       - button "Pôr uma foto de Iracema Pomar"
       - text: Iracema Pomar Bisavó
-      - button "Editar":
-        - img "Só administradores veem"
+      - button "Editar": Só administradores veem
       - button "Fechar"
       - text: Parentesco Sua bisavó Confirmado por documento Número
       - 'button "Ajuda: Número"': "?"

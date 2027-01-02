@@ -1,5 +1,7 @@
 import type { Scene } from '#tests/screens/scenes';
+import { archiveTexts } from '#source/client/texts/archive-texts';
 import { bookPickerTexts } from '#source/client/texts/book-picker-texts';
+import { documentTexts } from '#source/client/texts/documents-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { printTexts } from '#source/client/texts/print-texts';
 import { tourTexts } from '#source/client/texts/tour-texts';
@@ -26,8 +28,8 @@ export const windowScenes = [
   { address: '?alerts' },
   { address: '?appearance' },
   { address: '?archive' },
-  { address: '?archive', name: 'archive-search', steps: [writing(pageCopy.archiveSearch, 'Otto')] },
-  { address: '?archive', name: 'archive-nothing', steps: [writing(pageCopy.archiveSearch, 'xyz')] },
+  { address: '?archive', name: 'archive-search', steps: [writing(archiveTexts.search, 'Otto')] },
+  { address: '?archive', name: 'archive-nothing', steps: [writing(archiveTexts.search, 'xyz')] },
   { address: '?backups' },
   { address: '?backups', name: 'backups-restore', steps: [pressing(/^Restaurar a cópia/u)] },
   { address: '?book' },
@@ -60,7 +62,7 @@ export const windowScenes = [
   {
     address: '?document=doc-01',
     name: 'document-second-sheet',
-    steps: [pressing(pageCopy.nextSheet)],
+    steps: [pressing(documentTexts.nextSheet)],
   },
   {
     address: '?document=doc-01',

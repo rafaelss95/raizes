@@ -19,3 +19,7 @@ export function brazilianDay(moment: Date): Date {
 export function brazilianDayKey(moment: Date): string {
   return dayFormat.format(moment);
 }
+
+export function brazilianToday(): Date {
+  return brazilianDay(new Date());
+}

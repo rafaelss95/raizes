@@ -1,7 +1,7 @@
 accessibility problems:
 
 
-- dialog "Editar":
+- dialog "Fausto Lago":
   - heading "Fausto Lago" [level=2]
   - text: Só administradores veem
   - button "Fechar"
@@ -10,20 +10,20 @@ accessibility problems:
     - button "Parente novo" [pressed]
     - button "Histórico"
   - text: Quem é
-  - button "Quem é Filho ou filha": Filho ou filha
+  - combobox "Quem é": Filho ou filha
   - text: Nome completo
   - textbox "Nome completo"
   - text: Sexo
-  - button "Sexo Não informado": Não informado
+  - combobox "Sexo": Não informado
   - text: Outro responsável
-  - button "Outro responsável Celina da Serra": Celina da Serra
+  - combobox "Outro responsável": Celina da Serra
   - checkbox "Já faleceu"
   - text: Já faleceu
   - group: Nascimento vazio
   - group: Óbito vazio
   - paragraph: Uma cidade que ainda não está no Mapa aparece só na ficha, até a posição dela entrar nos dados.
   - text: Como sabemos quem são os pais
-  - button "Como sabemos quem são os pais Confirmado pela família": Confirmado pela família
+  - combobox "Como sabemos quem são os pais": Confirmado pela família
   - text: Notas
   - textbox "Notas"
   - paragraph: Deixe uma linha em branco entre uma nota e outra.

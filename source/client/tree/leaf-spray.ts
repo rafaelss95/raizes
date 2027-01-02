@@ -1,6 +1,5 @@
 import type { Point } from '#source/client/motion/curves';
 
-const DEGREES_PER_RADIAN = 57.2958;
 const HASH_FACTOR = 31;
 const HASH_LIMIT = 9973;
 const HASH_START = 7;
@@ -39,15 +38,6 @@ export function drawnSpray({ angle, inks, length, seed, x, y }: SprayShape): Dra
     leaves,
     stemPath: `M ${x.toFixed(1)} ${y.toFixed(1)} Q ${middle.x.toFixed(1)} ${middle.y.toFixed(1)} ${end.x.toFixed(1)} ${end.y.toFixed(1)}`,
   };
-}
-
-export function leafSprayHtml({ color, ...shape }: LeafSpray): string {
-  const { leaves, stemPath } = drawnSpray(shape);
-  const htmlParts = leaves.map(
-    ({ direction, ink, size, x, y }) =>
-      `<use href="#engraving-leaf" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(direction * DEGREES_PER_RADIAN).toFixed(0)}) scale(${size.toFixed(2)})" fill="${ink}"/>`,
-  );
-  return `<path d="${stemPath}" fill="none" stroke="${color}" stroke-width="1.1" stroke-linecap="round"/>${htmlParts.join('')}`;
 }
 
 export function seededRandom(text: string, seedIndex: number): number {

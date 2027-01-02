@@ -6,5 +6,5 @@ accessibility problems:
   - button "Limpar"
   - button "Fechar"
   - listbox "Resultados da busca":
-    - option "Fausto Lago Avô" [selected]
+    - option "Fausto Lago Avô"
     - option "Fausto da Ladeira Trisavô (3º)"

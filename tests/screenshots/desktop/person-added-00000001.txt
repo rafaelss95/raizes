@@ -89,8 +89,7 @@ accessibility problems:
     - complementary "Ficha de Tito Pinhal":
       - button "Pôr uma foto de Tito Pinhal"
       - text: Tito Pinhal Primo(a) de 2º grau É filho(a) de Nara Pinhal, sua prima de 1º grau.
-      - button "Editar":
-        - img "Só administradores veem"
+      - button "Editar": Só administradores veem
       - button "Fechar"
       - text: Parentesco Seu(sua) primo(a) de 2º grau Confirmado pela família Nascimento Não identificado Pai Não identificado Mãe
       - button "Nara Pinhal"

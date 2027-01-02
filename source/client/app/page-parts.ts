@@ -1,33 +1,13 @@
 import type { LazyPart, StartPart } from '#source/client/app/lazy-parts';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { WindowName } from '#source/client/app/open-windows';
-import { viewInAddress } from '#source/client/app/page-address';
-import { doubts, levelMoves, levelNote } from '#source/client/app/panel-parts';
-import {
-  fileExport,
-  searchDocuments,
-  todayDates,
-  traitFields,
-} from '#source/client/app/tool-parts';
-import { map, tree3D, viewParts } from '#source/client/app/view-parts';
+import { hasPersonInAddress, viewInAddress } from '#source/client/app/page-address';
+import { personSheet } from '#source/client/app/panel-parts';
+import { filters, legend, menu, messages, todayDates } from '#source/client/app/surface-parts';
+import { contextMenu, fileExport, searchDocuments } from '#source/client/app/tool-parts';
+import { fireflies, map, tree3D, viewDrawings, viewParts } from '#source/client/app/view-parts';
 import { isFamilyWindow, windowNamesIn } from '#source/client/app/window-address';
 
-const contextMenu: LazyPart = {
-  actions: ['openContextMenu', 'openPersonMenu', 'viewAs'],
-  load: async (): Promise<StartPart> => {
-    const { startContextMenu } = await import('#source/client/context-menu/context-menu');
-    return startContextMenu;
-  },
-  windowName: null,
-};
-const glossaryWords: LazyPart = {
-  actions: ['markGlossary'],
-  load: async (): Promise<StartPart> => {
-    const { startWordNotes } = await import('#source/client/glossary/word-notes');
-    return startWordNotes;
-  },
-  windowName: null,
-};
 const notifications: LazyPart = {
   actions: ['seeNews', 'showNews', 'toggleNotifications'],
   load: async (): Promise<StartPart> => {
@@ -38,6 +18,14 @@ const notifications: LazyPart = {
   windowName: WindowName.NOTIFICATIONS,
 };
 const windowParts = [
+  {
+    actions: [],
+    load: async (): Promise<StartPart> => {
+      const { startSearch } = await import('#source/client/search/search-window');
+      return startSearch;
+    },
+    windowName: WindowName.SEARCH,
+  },
   {
     actions: ['openAppearance'],
     load: async (): Promise<StartPart> => {
@@ -109,7 +97,7 @@ const windowParts = [
   {
     actions: ['openCorrection'],
     load: async (): Promise<StartPart> => {
-      const { startCorrection } = await import('#source/client/corrections/correction');
+      const { startCorrection } = await import('#source/client/corrections/correction-window');
       return startCorrection;
     },
     needsTexts: true,
@@ -363,17 +351,19 @@ const windowParts = [
   },
 ] as const satisfies ReadonlyArray<LazyPart>;
 export const pageParts = [
+  messages,
+  filters,
+  legend,
+  viewDrawings,
+  personSheet,
+  menu,
   notifications,
-  doubts,
-  levelMoves,
-  glossaryWords,
-  levelNote,
   searchDocuments,
   contextMenu,
   map,
   fileExport,
   todayDates,
-  traitFields,
+  fireflies,
   tree3D,
   ...windowParts,
 ] as const;
@@ -381,11 +371,11 @@ export const pageParts = [
 export function firstScreenParts(search: string): ReadonlyArray<LazyPart> {
   const names = new Set<WindowName>(windowNamesIn(new URLSearchParams(search)));
   if (storedText(StorageKey.OPENING) == null) {
-    names.add(WindowName.OPENING).add(WindowName.EXPORT);
+    names.add(WindowName.OPENING);
   }
   const windows = windowParts.filter(({ windowName }) => names.has(windowName));
   const view = viewParts.get(viewInAddress(search));
-  return view == null ? windows : [view, ...windows];
+  return [hasPersonInAddress(search) ? [personSheet] : [], view ?? [], windows].flat();
 }
 
 export function guestParts(): ReadonlyArray<LazyPart> {

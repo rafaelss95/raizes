@@ -100,8 +100,7 @@ accessibility problems:
       - button "Ver a foto de Dora Lago"
       - button "Trocar a foto de Dora Lago"
       - text: Dora Lago Irmã
-      - button "Editar":
-        - img "Só administradores veem"
+      - button "Editar": Só administradores veem
       - button "Fechar"
       - text: Parentesco Sua irmã Confirmado por documento Nascimento 06/06/1993,
       - 'link "Naturalidade: Campo Claro/SP. Abrir no mapa"':

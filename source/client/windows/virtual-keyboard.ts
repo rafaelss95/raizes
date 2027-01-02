@@ -1,23 +1,10 @@
 import { isHidden } from '#source/client/controls/elements';
-import { elementOf, isPhone } from '#source/client/page/dom';
+import { isPhone } from '#source/client/page/dom';
 
 const FOCUS_DELAY_IN_MILLISECONDS = 50;
 const MINIMUM_KEYBOARD_HEIGHT_IN_PIXELS = 60;
-const OPENING_TIME_IN_MILLISECONDS = 350;
 const OPEN_CLASS = 'keyboard-open';
-const formWindowIds = [
-  'correction-modal',
-  'dates-modal',
-  'edit-modal',
-  'hypothesis-modal',
-  'proposal-modal',
-  'questions-modal',
-  'recollection-modal',
-  'search-modal',
-  'suggestion-modal',
-  'suggestions-modal',
-  'unlink-modal',
-] as const;
+const SCREEN_SELECTOR = '[data-screen]';
 
 export function startVirtualKeyboard(): void {
   if (visualViewport != null) {
@@ -27,17 +14,10 @@ export function startVirtualKeyboard(): void {
 
 function followKeyboard(screen: VisualViewport): void {
   const liftWindows = (): void => {
-    for (const id of formWindowIds) {
-      liftWindow(elementOf(id, HTMLElement), screen);
+    for (const element of document.querySelectorAll<HTMLElement>(SCREEN_SELECTOR)) {
+      liftWindow(element, screen);
     }
   };
-  const observer = new MutationObserver(() => {
-    setTimeout(liftWindows, FOCUS_DELAY_IN_MILLISECONDS);
-    setTimeout(liftWindows, OPENING_TIME_IN_MILLISECONDS);
-  });
-  for (const id of formWindowIds) {
-    observer.observe(elementOf(id, HTMLElement), { attributeFilter: ['hidden'], attributes: true });
-  }
   screen.addEventListener('resize', liftWindows);
   screen.addEventListener('scroll', liftWindows);
   document.addEventListener('focusin', () => {

@@ -3,7 +3,7 @@ import type { ListenerOptions } from '#tests/client/controls/fakes/control-eleme
 import type { ElementLook } from '#tests/client/scenes/fakes/element-look';
 import type { FakeListener } from '#tests/client/scenes/fakes/fake-element';
 import { MissingElementError } from '#source/errors/missing-element-error';
-import { ControlElement } from '#tests/client/controls/fakes/control-element';
+import { ControlElement, NodeKind, TEXT_TAG } from '#tests/client/controls/fakes/control-element';
 import { FakeMutationObserver } from '#tests/client/controls/fakes/fake-mutation-observer';
 import { FakeOption } from '#tests/client/controls/fakes/fake-option';
 import { FakePhoto } from '#tests/client/controls/fakes/fake-photo';
@@ -81,10 +81,6 @@ export function pointAt(element: FakeElement | null): void {
   page.pointed = element;
 }
 
-export function press(look: ElementLook): void {
-  controlLike(look).fire('click');
-}
-
 export function pressPageKey(key: string): void {
   page.body.fire('keydown', { key });
 }
@@ -123,10 +119,12 @@ export function showControlsPage(look: ControlsPageLook = {}): void {
       addEventListener: (type: string, listener: () => void): void =>
         page.surface.addEventListener(`${type} ${query}`, listener),
       matches: isQueryMatch(query, look),
+      removeEventListener: (): void => {},
     }),
     scrollTo: vi.fn<() => void>(),
     scrollY: 40,
     visualViewport: look.hasVisualViewport === false ? null : page.screen,
+    window: globalThis,
     ...fieldKinds(),
   };
   for (const [name, value] of Object.entries(globals)) {
@@ -159,11 +157,20 @@ function fakeDocument(): object {
     adoptedStyleSheets: [],
     body,
     createElement: (tag: string): FakeElement => newElement(tag),
+    createElementNS: (_space: string, tag: string): FakeElement => newElement(tag),
+    createTextNode: (text: string): FakeElement => {
+      const node = newElement(TEXT_TAG);
+      node.textContent = text;
+      return node;
+    },
+    defaultView: globalThis,
     documentElement: root,
     elementFromPoint: (): FakeElement | null => page.pointed,
     fullscreenElement: null,
+    nodeType: NodeKind.DOCUMENT,
     querySelector: (selector: string): FakeElement | null => root.firstMatch(selector),
     querySelectorAll: (selector: string): ReadonlyArray<FakeElement> => root.allMatches(selector),
+    removeEventListener: (): void => {},
   };
 }
 
@@ -186,6 +193,7 @@ function fieldKinds(): Readonly<Record<string, object>> {
     HTMLButtonElement: kindOf('button'),
     HTMLCanvasElement: FakeCanvas,
     HTMLFormElement: kindOf('form'),
+    HTMLIFrameElement: kindOf('iframe'),
     HTMLImageElement: kindOf('img'),
     HTMLInputElement: kindOf('input'),
     HTMLScriptElement: kindOf('script'),

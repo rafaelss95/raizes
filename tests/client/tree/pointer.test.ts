@@ -1,10 +1,11 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
-import { openWindows, WindowName } from '#source/client/app/open-windows';
+import { registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { viewTransform } from '#source/client/tree/layout-store';
 import { hasMapMoved } from '#source/client/tree/pointer';
-import { syncScrollLock } from '#source/client/windows/scroll-lock';
+import { coverPage } from '#source/client/windows/scroll-lock';
+import { watchSuggestionOpening } from '#tests/client/app/fakes/suggestion-opening';
 import {
   markedPersonIds,
   openWholePage,
@@ -22,6 +23,10 @@ function finger(type: string, pointerId: number, left: number, top: number): voi
 
 function cardOf(id: string): FakeElement {
   return controlLike({ data: { id }, inside: 'world', part: 'card' });
+}
+
+function isDimmed(id: string): boolean {
+  return cardOf(id).classList.contains('dimmed');
 }
 
 beforeEach(() => {
@@ -94,14 +99,14 @@ test('zooms with the buttons and stops at the limits', () => {
 
 test('stays still under an open window', () => {
   const preventDefault = vi.fn<() => void>();
-  controlOf('archive-modal').hidden = false;
-  syncScrollLock();
+  coverPage(1);
   controlOf('viewport').fire('wheel', { clientX: 0, clientY: 0, deltaY: -1, preventDefault });
   controlOf('viewport').fire('pointerdown', { button: 0, cancelable: false, pointerId: 1 });
   controlOf('viewport').fire('pointerdown', { button: 0, pointerId: 1, preventDefault });
   finger('pointermove', 1, 90, 90);
   expect(viewTransform).toStrictEqual({ scale: 1, ...placeAt(100, 50) });
   expect(preventDefault).toHaveBeenCalledWith();
+  coverPage(0);
 });
 
 test('selects a person with a tap and ignores the click that follows it', () => {
@@ -109,7 +114,7 @@ test('selects a person with a tap and ignores the click that follows it', () => 
   tap(cardOf('father'));
   expect(viewState.selectedId).toBe('father');
   tap(cardOf('mother'));
-  controlOf('close-panel').fire('click', { clientX: 12, clientY: 10, preventDefault });
+  controlOf('person-panel').fire('click', { clientX: 12, clientY: 10, preventDefault });
   expect(preventDefault).not.toHaveBeenCalled();
 });
 
@@ -119,11 +124,11 @@ test('swallows the click that a tap leaves on the panel', () => {
   pointAt(card);
   finger('pointerdown', 1, 10, 10);
   finger('pointerup', 1, 10, 10);
-  controlOf('close-panel').fire('click', { clientX: 12, clientY: 10, preventDefault });
+  controlOf('person-panel').fire('click', { clientX: 12, clientY: 10, preventDefault });
   expect(preventDefault).toHaveBeenCalledOnce();
   expect(viewState.selectedId).toBe('father');
-  controlOf('close-panel').fire('click', { clientX: 12, clientY: 10 });
-  expect(viewState.selectedId).toBeNull();
+  controlOf('person-panel').fire('click', { clientX: 12, clientY: 10, preventDefault });
+  expect(preventDefault).toHaveBeenCalledOnce();
 });
 
 test('opens the siblings with a tap on their bud', () => {
@@ -133,11 +138,11 @@ test('opens the siblings with a tap on their bud', () => {
 
 test('asks for the missing parent with a tap on the empty place', () => {
   openWholePage({ search: '?view=lines' });
+  const opening = watchSuggestionOpening();
   tap(controlLike({ data: { suggest: 'mother' }, inside: 'world' }));
-  expect(controlOf('suggestion-modal').hidden).toBe(true);
+  expect(opening).not.toHaveBeenCalled();
   vi.advanceTimersByTime(100);
-  expect(controlOf('suggestion-modal').hidden).toBe(false);
-  expect(controlOf('suggestion-person').value).toBe('mother');
+  expect(opening).toHaveBeenCalledExactlyOnceWith('mother');
 });
 
 test('closes the panel with a tap on the empty tree only on a phone', () => {
@@ -161,8 +166,10 @@ test.each([
 });
 
 test('goes into the panel with the keyboard and back to the card with Escape', () => {
+  const focusSheet = vi.fn<() => void>();
+  registerPageActions({ focusSheet });
   cardOf('father').fire('keydown', { key: 'Enter' });
-  expect(PageElement.focused).toBe(controlOf('close-panel'));
+  expect(focusSheet).toHaveBeenCalledOnce();
   controlOf('person-panel').fire('keydown', { key: 'a' });
   expect(viewState.selectedId).toBe('father');
   controlOf('person-panel').fire('keydown', { key: 'Escape' });
@@ -179,17 +186,18 @@ test('opens a bud and an empty place with the keyboard', () => {
   expect(PageElement.focused?.dataset.bud).toBe('siblings:child');
   controlOf('viewport').fire('keydown', { key: 'Enter' });
   openWholePage({ search: '?view=lines' });
+  const opening = watchSuggestionOpening();
   controlLike({ data: { suggest: 'mother' }, inside: 'world' }).fire('keydown', { key: ' ' });
-  expect(controlOf('suggestion-modal').hidden).toBe(false);
+  expect(opening).toHaveBeenCalledExactlyOnceWith('mother');
 });
 
 test('lights the family line of the person under the mouse', () => {
   cardOf('grandfather').fire('mouseover');
-  expect(cardOf('mother').style.opacity).toBe('0.45');
-  expect(cardOf('father').style.opacity).toBe('1');
+  expect(isDimmed('mother')).toBe(true);
+  expect(isDimmed('father')).toBe(false);
   controlOf('viewport').fire('mouseleave');
   controlOf('viewport').fire('mouseleave');
-  expect(cardOf('mother').style.opacity).toBe('1');
+  expect(isDimmed('mother')).toBe(false);
   expect(markedPersonIds('selected', { inside: 'world', part: 'card' })).toHaveLength(0);
 });
 
@@ -197,10 +205,10 @@ test('lights the person under the mouse right after a drag', () => {
   finger('pointerdown', 1, 200, 200);
   finger('pointermove', 1, 240, 170);
   cardOf('grandfather').fire('mouseover');
-  expect(cardOf('mother').style.opacity).toBe('1');
+  expect(isDimmed('mother')).toBe(false);
   finger('pointerup', 1, 240, 170);
   cardOf('grandfather').fire('mouseover');
-  expect(cardOf('mother').style.opacity).toBe('0.45');
+  expect(isDimmed('mother')).toBe(true);
 });
 
 test('keeps the size when one of three fingers leaves', () => {
@@ -232,12 +240,16 @@ test('keeps the size when the wheel only goes sideways', () => {
 test('opens the kinship of the two people of a link', () => {
   const people = { 'data-child': 'child', 'data-parent': 'father' };
   const limb = new PageElement('path', new Map(Object.entries(people)));
+  const openKinshipPair = vi.fn<(pair: string) => void>();
+  registerPageActions({ openKinshipPair });
   pointAt(limb);
   finger('pointerdown', 1, 200, 200);
   finger('pointerup', 1, 200, 200);
-  expect(openWindows().get(WindowName.KINSHIP)).toBe('child,father');
+  expect(openKinshipPair).toHaveBeenCalledExactlyOnceWith('child,father');
+  const sheet = controlOf('windows');
+  sheet.attributes.set('data-screen', '');
   const preventDefault = vi.fn<() => void>();
-  controlOf('kinship-body').fire('click', { clientX: 201, clientY: 200, preventDefault });
+  sheet.fire('click', { clientX: 201, clientY: 200, preventDefault });
   expect(preventDefault).toHaveBeenCalledOnce();
   expect(viewState.selectedId).toBeNull();
 });
