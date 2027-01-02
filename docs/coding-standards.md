@@ -79,4 +79,4 @@ A property of a type has no `readonly`. What is read only is the collection: a l
 
 `toolkit source` fails when a text file outside the encrypted paths has an em dash or a curly quote, and when a file looks like a key or an environment file. The build fails when the site stops telling search engines to stay away.
 
-CI runs the same checks in parallel jobs, scans the Git history with gitleaks, builds the site, and checks that the title of the pull request is a Conventional Commit. The `all-checks` job fails when any other job fails or is canceled, and it is the one the `main` branch requires before a merge.
+CI runs the same checks in parallel jobs, scans the Git history with gitleaks, builds the site, and checks that the title of the pull request is a Conventional Commit. The `all-checks` job fails when any other job fails or is canceled, and it is the one the `main` branch requires before a merge. The `test-part` jobs run the tests in parts, without a minimum of coverage, and the `test` job joins their results and applies the minimum to the whole.

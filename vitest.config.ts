@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 const COVERAGE_MINIMUM_IN_PERCENT = 90;
+const IS_PART = process.argv.includes('--shard');
 const TIMEOUT_IN_MILLISECONDS = 15_000;
 const importAliases = [
   {
@@ -19,12 +20,14 @@ export default defineConfig({
       include: ['source/**/*.{ts,tsx}'],
       provider: 'v8',
       reporter: ['text'],
-      thresholds: {
-        branches: COVERAGE_MINIMUM_IN_PERCENT,
-        functions: COVERAGE_MINIMUM_IN_PERCENT,
-        lines: COVERAGE_MINIMUM_IN_PERCENT,
-        statements: COVERAGE_MINIMUM_IN_PERCENT,
-      },
+      ...(!IS_PART && {
+        thresholds: {
+          branches: COVERAGE_MINIMUM_IN_PERCENT,
+          functions: COVERAGE_MINIMUM_IN_PERCENT,
+          lines: COVERAGE_MINIMUM_IN_PERCENT,
+          statements: COVERAGE_MINIMUM_IN_PERCENT,
+        },
+      }),
     },
     projects: [
       {
