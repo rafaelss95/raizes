@@ -43,6 +43,18 @@ test('opens the menu of a card after a long press', async ({ page }) => {
   await expect(page.getByRole('menu', { name: 'Davi Lago' })).toBeVisible();
 });
 
+test('opens the photo under the finger and changes it only on the camera', async ({ page }) => {
+  await openScreen(page, '?person=line4');
+  const photo = page.getByRole('button', { name: /^Ver a foto de/u });
+  const { height, width, x, y } = await boxOf(photo);
+  const chooser = page.waitForEvent('filechooser');
+  await page.touchscreen.tap(x + width - 8, y + height - 8);
+  await chooser;
+  await expect(page).not.toHaveURL(/photo/u);
+  await photo.tap();
+  await expect(page).toHaveURL(/photo=line4/u);
+});
+
 for (const [address, label] of [
   ['?people', /^Alma do Outeiro/u],
   ['?archive', /^Batismo na igreja/u],
