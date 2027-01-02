@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { div as MovingBlock, p as MovingText } from 'motion/react-m';
 import '#source/client/design-system/answer.css';
 import { smoothEasing } from '#source/client/design-system/easing';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 import { useMotionReduced } from '#source/client/design-system/use-screen';
 
 const STEP_IN_SECONDS = 0.09;
@@ -47,7 +48,9 @@ function AnswerRoot(props: AnswerProps): ReactNode {
 function AnswerSection(props: AnswerSectionProps): ReactNode {
   return (
     <section className="answer-section">
-      <h3 className="answer-section-title">{props.title}</h3>
+      <Words className="answer-section-title" tag={WordsTag.HEADING_3}>
+        {props.title}
+      </Words>
       {props.children}
     </section>
   );
@@ -77,7 +80,11 @@ function AnswerText({ children, part }: AnswerTextProps): ReactNode {
 }
 
 function AnswerTitle(props: AnswerProps): ReactNode {
-  return <h3 className="answer-title">{props.children}</h3>;
+  return (
+    <Words className="answer-title" tag={WordsTag.HEADING_3}>
+      {props.children}
+    </Words>
+  );
 }
 
 function arriving(order: number): Arrival {

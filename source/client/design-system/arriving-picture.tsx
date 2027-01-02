@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import { img as MovingPicture } from 'motion/react-m';
 import { smoothEasing } from '#source/client/design-system/easing';
-import { useMotionReduced } from '#source/client/design-system/use-screen';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 import '#source/client/design-system/arriving-picture.css';
+import { useMotionReduced } from '#source/client/design-system/use-screen';
 
 const arrival = { duration: 0.52, ease: smoothEasing } as const;
 const start = { opacity: 0, transform: 'translateY(18px) scale(0.96)' };
@@ -25,7 +26,9 @@ export function ArrivingPicture(props: ArrivingPictureProps): ReactNode {
           width={props.width}
         />
       )}
-      <p className="picture-hint">{props.hint}</p>
+      <Words className="picture-hint" tag={WordsTag.PARAGRAPH}>
+        {props.hint}
+      </Words>
     </div>
   );
 }

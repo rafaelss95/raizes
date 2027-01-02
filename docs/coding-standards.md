@@ -47,12 +47,13 @@ The site is moving to React and Motion, as in knockdown. New screens follow thes
 - The page reads its state through the hooks of `source/client/app/use-page-state.ts`.
 - A window is a screen that `registerScreen` of `source/client/windows/register-screen.ts` registers. It gets a row in `tests/client/windows/react-windows.ts`, which checks its name, its focus, and every way to close it.
 - The build writes the page with React too, so the header and the buttons of the tree show before any script. Each group of buttons is an island in `source/client/features/page-shell/page-islands.tsx`. `startPageShell` wakes them in place, so their first drawing may not depend on the browser, the address, or the visitor: a store gives its first value there.
+- A button of the page answers even when it is pressed before the scripts arrive: `source/client/page/early-press-start.ts` keeps the last press, and `repeatEarlyPress` repeats it.
 - A part of the page that loads later enters through `fillSlot` of `source/client/app/page-slots.ts`. `source/client/index.html` holds only the head and the scripts.
 - Inside the design system, a native button, field, or text tag stays in the components that `source/checks/native-tag-rules.ts` lists. Every other component composes them. `source/checks/native-tags.json` lists the ones that still do not, and it only shrinks.
 - A class has its styles in one file, so one screen can never restyle another. `source/checks/shared-classes.json` lists the older classes that two files share, and it only shrinks.
 - The tree needs React in the first load. Base UI and the windows never enter it: `source/checks/lazy-screen-rules.ts` follows the imports of `main.ts` and refuses them, so each window loads with `import()` from a page part.
 
-`source/checks/handmade-markup.json` lists the files that still write markup in text or create elements by hand, with how many times each one does. A test fails when a file passes its number or a new file appears, and when a file is done and still listed. A canvas that never enters the page is left out.
+A test fails when a file of the site writes markup in text or creates elements by hand, and no file is an exception. A canvas that never enters the page is left out.
 
 ## Layers
 

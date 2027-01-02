@@ -78,6 +78,21 @@ test('reads the document to the end and reads it again', async () => {
   expect(scrollTo).toHaveBeenLastCalledWith({ top: 0 });
 });
 
+test('offers no reading of a document without marked passages', async () => {
+  await openReader({ ...sampleDocument, passages: [] });
+  expect(screen.queryByTestId('go-on')).not.toBeInTheDocument();
+  await passTime(30_000);
+  expect(reader.isFinished).toBe(true);
+  expect(screen.queryByTestId('go-on')).not.toBeInTheDocument();
+});
+
+test('tries again a document without marked passages whose picture does not open', async () => {
+  const sheets = sampleDocument.sheets.map((sheet) => ({ ...sheet, file: 'broken.webp' }));
+  await openReader({ ...sampleDocument, passages: [], sheets });
+  await passTime(100);
+  expect(screen.getByTestId('go-on')).toHaveTextContent(documentTexts.tryAgain);
+});
+
 test.each([
   { found: 'Vigario', place: sheetPlaceText(2, 2), searchText: 'vigario' },
   { found: 'Gil', place: sheetPlaceText(1, 2), searchText: 'gil' },

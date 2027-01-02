@@ -9,6 +9,7 @@ import { useMenuMovement } from '#source/client/design-system/menu-movement';
 import { MotionScope } from '#source/client/design-system/motion-scope';
 import { pointMenuPlace } from '#source/client/design-system/point-menu-place';
 import '#source/client/design-system/point-menu.css';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 const closingKeys = new Set(['Escape', 'Tab']);
 
@@ -43,7 +44,9 @@ function MenuBody(props: MenuText): ReactNode {
   return (
     <>
       <header className="point-menu-head">
-        <b className="point-menu-title">{props.title}</b>
+        <Words className="point-menu-title" tag={WordsTag.NAME}>
+          {props.title}
+        </Words>
         <span className="point-menu-detail">{props.detail}</span>
       </header>
       {props.children}

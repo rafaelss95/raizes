@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
 import { useLayoutEffect, useRef } from 'react';
 import type { Draw } from '#source/client/design-system/drawing';
-import { Drawing } from '#source/client/design-system/drawing';
+import { Pressable } from '#source/client/design-system/button';
 import '#source/client/design-system/print-desk.css';
+import { Drawing } from '#source/client/design-system/drawing';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export enum DeskShape {
   TALL = 'tall',
@@ -13,18 +15,17 @@ const HALF = 0.5;
 
 function Choice(props: ChoiceProps): ReactNode {
   return (
-    <button
-      aria-pressed={props.isChosen}
-      className="print-model"
-      onClick={props.onChoose}
-      type="button"
-    >
+    <Pressable className="print-model" isPressed={props.isChosen} onPress={props.onChoose}>
       <span className="print-thumbnail">
         <Drawing className="print-miniature" draw={props.draw} />
       </span>
-      <b className="print-model-name">{props.name}</b>
-      <small className="print-count">{props.count}</small>
-    </button>
+      <Words className="print-model-name" tag={WordsTag.NAME}>
+        {props.name}
+      </Words>
+      <Words className="print-count" tag={WordsTag.NOTE}>
+        {props.count}
+      </Words>
+    </Pressable>
   );
 }
 
@@ -33,11 +34,19 @@ function Choices(props: WordsProps): ReactNode {
 }
 
 function Explanation(props: WordsProps): ReactNode {
-  return <p className="print-explanation">{props.children}</p>;
+  return (
+    <Words className="print-explanation" tag={WordsTag.PARAGRAPH}>
+      {props.children}
+    </Words>
+  );
 }
 
 function Note(props: WordsProps): ReactNode {
-  return <p className="print-note">{props.children}</p>;
+  return (
+    <Words className="print-note" tag={WordsTag.PARAGRAPH}>
+      {props.children}
+    </Words>
+  );
 }
 
 function Root(props: WordsProps): ReactNode {
@@ -60,9 +69,9 @@ function Stage(props: StageProps): ReactNode {
       <div className="print-desk" data-shape={props.shape} data-zoom={isClose} ref={desk}>
         <Drawing className="print-preview" draw={props.draw} label={props.label} />
       </div>
-      <button className="button print-zoom" onClick={props.onZoom} type="button">
+      <Pressable className="button print-zoom" onPress={props.onZoom}>
         {props.zoomText}
-      </button>
+      </Pressable>
     </div>
   );
 }

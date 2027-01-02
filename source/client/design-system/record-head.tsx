@@ -1,13 +1,18 @@
 import type { ReactNode } from 'react';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export function RecordHead(props: RecordHeadProps): ReactNode {
   return (
     <>
-      <h3 className="question-title">{props.title}</h3>
-      <p className="hint">{props.text}</p>
-      <p className="journal-status">
+      <Words className="question-title" tag={WordsTag.HEADING_3}>
+        {props.title}
+      </Words>
+      <Words className="hint" tag={WordsTag.PARAGRAPH}>
+        {props.text}
+      </Words>
+      <Words className="journal-status" tag={WordsTag.PARAGRAPH}>
         {props.status} {props.chip}
-      </p>
+      </Words>
     </>
   );
 }

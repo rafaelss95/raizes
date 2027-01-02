@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { classNames } from '#source/client/design-system/class-names';
 import { useStyleProperties } from '#source/client/design-system/style-properties';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export enum GroupSide {
   FATHER = 'father',
@@ -59,19 +60,25 @@ export function PeopleGroup(props: PeopleGroupProps): ReactNode {
   });
   return (
     <div className={sideClasses[props.side]} ref={group}>
-      <h3 className="family-group-title">
+      <Words className="family-group-title" tag={WordsTag.HEADING_3}>
         {props.title}
         {props.origin == null ? null : (
-          <small className="family-group-origin">{props.origin}</small>
+          <Words className="family-group-origin" tag={WordsTag.NOTE}>
+            {props.origin}
+          </Words>
         )}
-      </h3>
+      </Words>
       <div className="family-group-people">{props.children}</div>
     </div>
   );
 }
 
 export function PersonLine({ children }: PersonLineProps): ReactNode {
-  return <small className="person-line">{children}</small>;
+  return (
+    <Words className="person-line" tag={WordsTag.NOTE}>
+      {children}
+    </Words>
+  );
 }
 
 export function PersonRow(props: PersonRowProps): ReactNode {
@@ -84,7 +91,9 @@ export function PersonRow(props: PersonRowProps): ReactNode {
     >
       {props.picture}
       <span className="person-text">
-        <b className="person-name">{props.name}</b>
+        <Words className="person-name" tag={WordsTag.NAME}>
+          {props.name}
+        </Words>
         {props.children}
       </span>
     </button>

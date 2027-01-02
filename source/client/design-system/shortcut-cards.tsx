@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import '#source/client/design-system/shortcut-cards.css';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export function ShortcutCards<T extends string>(props: ShortcutCardsProps<T>): ReactNode {
   return (
@@ -13,8 +14,10 @@ export function ShortcutCards<T extends string>(props: ShortcutCardsProps<T>): R
           onClick={() => props.onChoose(value)}
           type="button"
         >
-          <b>{name}</b>
-          <small className="book-shortcut-count">{count}</small>
+          <Words tag={WordsTag.NAME}>{name}</Words>
+          <Words className="book-shortcut-count" tag={WordsTag.NOTE}>
+            {count}
+          </Words>
         </button>
       ))}
     </fieldset>

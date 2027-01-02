@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
+import { Pressable } from '#source/client/design-system/button';
 import { useStyleProperties } from '#source/client/design-system/style-properties';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export const RingRows = { Item, Ordered, Root, Waiting };
 
@@ -7,19 +9,21 @@ function Item(props: RingRowProps): ReactNode {
   const ring = useStyleProperties<HTMLSpanElement>({ '--color': props.color });
   return (
     <li className="suggestion-item">
-      <button className="suggestion-row" onClick={props.onPress} type="button">
+      <Pressable className="suggestion-row" onPress={props.onPress}>
         <span aria-hidden="true" className="question-letters" ref={ring}>
           {props.letters}
         </span>
         <span>
-          <b className="suggestion-title">{props.title}</b>
+          <Words className="suggestion-title" tag={WordsTag.NAME}>
+            {props.title}
+          </Words>
           {props.details.map((detail) => (
             <small className="suggestion-detail" key={detail}>
               {detail}
             </small>
           ))}
         </span>
-      </button>
+      </Pressable>
     </li>
   );
 }
@@ -36,8 +40,12 @@ function Waiting(props: WaitingRowProps): ReactNode {
   return (
     <li className="request-waiting suggestion-item">
       <span>
-        <b className="request-heading">{props.title}</b>
-        <small className="request-since">{props.detail}</small>
+        <Words className="request-heading" tag={WordsTag.NAME}>
+          {props.title}
+        </Words>
+        <Words className="request-since" tag={WordsTag.NOTE}>
+          {props.detail}
+        </Words>
       </span>
       {props.children}
     </li>

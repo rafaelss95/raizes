@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { brandDrawing } from '#source/client/design-system/brand-drawing';
 
+const { height, left, top, width } = brandDrawing.area;
+
 export function BrandLogo(): ReactNode {
   return (
     <svg
@@ -8,7 +10,7 @@ export function BrandLogo(): ReactNode {
       className="header-logo"
       data-element="header-logo"
       focusable="false"
-      viewBox="-4 10 2491 1010"
+      viewBox={`${left} ${top} ${width} ${height}`}
     >
       <g id="brand-tree">
         <g className="trunk" fill="var(--trunk)">

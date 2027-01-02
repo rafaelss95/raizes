@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
+import { Pressable } from '#source/client/design-system/button';
 import { DownIcon, UpIcon } from '#source/client/design-system/icon';
-import { RowTitle } from '#source/client/design-system/row-title';
 import '#source/client/design-system/move-rows.css';
+import { RowTitle } from '#source/client/design-system/row-title';
 
 export enum MoveDirection {
   DOWN = 'down',
@@ -26,12 +27,7 @@ export function MoveArrow({ direction }: MoveArrowProps): ReactNode {
 function MoveRow(props: MoveRowProps): ReactNode {
   return (
     <li className="suggestion-item">
-      <button
-        className="move-row suggestion-row"
-        data-part="move-row"
-        onClick={props.onPress}
-        type="button"
-      >
+      <Pressable className="move-row suggestion-row" onPress={props.onPress} part="move-row">
         <MoveArrow direction={props.direction} />
         <span>
           <RowTitle detail={props.detail} title={props.title} />
@@ -46,7 +42,7 @@ function MoveRow(props: MoveRowProps): ReactNode {
             </small>
           ))}
         </span>
-      </button>
+      </Pressable>
     </li>
   );
 }

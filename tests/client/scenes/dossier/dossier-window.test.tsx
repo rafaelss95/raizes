@@ -82,7 +82,7 @@ test('keeps the file ready to save and forgets it with another choice', async ()
   expect(within(zipCard()).getByRole('button')).toBeDisabled();
   await waitForStage(FileStage.READY);
   const save = within(zipCard()).getByRole('link', { name: dossierTexts.zip.save });
-  expect(save).toHaveFocus();
+  await waitFor(() => expect(save).toHaveFocus());
   expect(save).toHaveAttribute('href', FILE_ADDRESS);
   expect(save).toHaveAttribute(
     'download',
@@ -104,6 +104,28 @@ test('offers to try again when no picture opens', async () => {
   fetchFile.mockImplementation(answerPicture);
   await press(dossierTexts.retry);
   await waitForStage(FileStage.READY);
+});
+
+test('fills the bar while the pictures arrive', async () => {
+  const last = Promise.withResolvers<Response>();
+  const [familyDocument] = sceneFamily.documents;
+  expect.assert(familyDocument != null);
+  const documents = sceneFamily.documents.flatMap((each) => [
+    each,
+    { ...each, id: `${each.id}-2` },
+  ]);
+  await openDossier('grandfather', { ...sceneFamily, documents });
+  const sheetCount = familyDocument.sheets.length;
+  for (let index = 0; index < sheetCount; index += 1) {
+    fetchFile.mockImplementationOnce(answerPicture);
+  }
+  fetchFile.mockReturnValue(last.promise);
+  await press(dossierTexts.zip.create);
+  const fill = await within(zipCard()).findByTestId('file-card-fill');
+  await waitFor(() => expect(fill).toHaveStyle({ transform: 'scaleX(0.5)' }));
+  last.resolve(new Response('picture'));
+  await waitForStage(FileStage.READY);
+  expect(within(zipCard()).queryByTestId('file-card-fill')).toBeNull();
 });
 
 test('stops the file when the window closes', async () => {

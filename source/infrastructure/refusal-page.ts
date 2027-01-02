@@ -1,4 +1,3 @@
-import { textElement } from '#source/client/placeholder-page';
 import { sessionEndedText } from '#source/client/texts/session-texts';
 import { copy } from '#source/copy';
 import { GUEST_SESSION_IN_HOURS } from '#source/infrastructure/guest-session';
@@ -82,6 +81,10 @@ function closedPage({ link, text, title }: RefusalTexts, status: number): Respon
     },
     status,
   });
+}
+
+function textElement(tag: string, text: string): string {
+  return `<${tag}>${text}</${tag}>`;
 }
 
 type RefusalTexts = { link: string; text: string; title: string };

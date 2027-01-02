@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import '#source/client/design-system/report.css';
+import { Pressable } from '#source/client/design-system/button';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export enum FactsLook {
   PERSON = 'person',
@@ -41,11 +43,11 @@ function Entry({ children, name, number, onOpen, state, years, ...line }: EntryP
       data-direct-line={line.isDirectLine === true ? '' : undefined}
       data-state={state ?? undefined}
     >
-      <button className="report-open" onClick={onOpen} type="button">
+      <Pressable className="report-open" onPress={onOpen}>
         {number != null && <span className="report-number">{number}</span>}
         <span className="report-name">{name}</span>
         {years != null && <span className="report-years">{years}</span>}
-      </button>
+      </Pressable>
       {children}
     </li>
   );
@@ -82,9 +84,9 @@ function Couple({ children }: PartProps): ReactNode {
 
 function Link({ onOpen, text }: LinkProps): ReactNode {
   return (
-    <button className="report-link" onClick={onOpen} type="button">
+    <Pressable className="report-link" onPress={onOpen}>
       {text}
-    </button>
+    </Pressable>
   );
 }
 
@@ -106,7 +108,11 @@ function Note({ text, tone = NoteTone.PLAIN }: NoteProps): ReactNode {
 }
 
 function Notice({ text }: TextProps): ReactNode {
-  return <p className="report-legend">{text}</p>;
+  return (
+    <Words className="report-legend" tag={WordsTag.PARAGRAPH}>
+      {text}
+    </Words>
+  );
 }
 
 function People({ children, order = PeopleOrder.NUMBERED }: PeopleProps): ReactNode {
@@ -125,7 +131,9 @@ function Root({ children, look }: RootProps): ReactNode {
 function Section({ children, title }: SectionProps): ReactNode {
   return (
     <section className="report-section">
-      <h3 className="report-heading">{title}</h3>
+      <Words className="report-heading" tag={WordsTag.HEADING_3}>
+        {title}
+      </Words>
       {children}
     </section>
   );
@@ -134,9 +142,9 @@ function Section({ children, title }: SectionProps): ReactNode {
 function Person({ children, name, onOpen }: PersonProps): ReactNode {
   return (
     <section className="sheet-person">
-      <button className="report-open" onClick={onOpen} type="button">
+      <Pressable className="report-open" onPress={onOpen}>
         <span className="sheet-name">{name}</span>
-      </button>
+      </Pressable>
       {children}
     </section>
   );
@@ -148,9 +156,9 @@ function Pill({ text }: TextProps): ReactNode {
 
 function Summary({ text }: TextProps): ReactNode {
   return (
-    <p className="report-summary" data-part="summary">
+    <Words className="report-summary" part="summary" tag={WordsTag.PARAGRAPH}>
       {text}
-    </p>
+    </Words>
   );
 }
 

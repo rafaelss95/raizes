@@ -54,7 +54,7 @@ function senderOf(file: File, sentence: string): (() => void) | null {
 }
 
 async function sharePicture(id: string): Promise<SharePicture> {
-  const { canvas, sentence } = await drawnShareCard(id);
+  const { canvas, sentence } = drawnShareCard(id);
   const picture = await pictureOf(canvas);
   const name = shareFileName(normalizedText(firstName(id)).replaceAll(SPACE_PATTERN, '-'));
   return {

@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
+import { Pressable } from '#source/client/design-system/button';
 
 export function LineButton(props: LineButtonProps): ReactNode {
   return (
-    <button className="journal-person" onClick={props.onPress} type="button">
+    <Pressable className="journal-person" onPress={props.onPress}>
       {props.children}
-    </button>
+    </Pressable>
   );
 }
 

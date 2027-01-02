@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
 import { div as MovingCaption, p as MovingHint } from 'motion/react-m';
+import { Pressable } from '#source/client/design-system/button';
 import { gentleEasing, smoothEasing } from '#source/client/design-system/easing';
-import { useMotionReduced } from '#source/client/design-system/use-screen';
 import '#source/client/design-system/scene-canvas.css';
+import { Words, WordsTag } from '#source/client/design-system/typography';
+import { useMotionReduced } from '#source/client/design-system/use-screen';
 
 export enum SceneLight {
   DAY = 'day',
@@ -31,23 +33,23 @@ export function SceneCaption(props: SceneCaptionProps): ReactNode {
       initial={isStill ? false : below}
       transition={appearing}
     >
-      <b className="scene-caption-title">{title}</b>
+      <Words className="scene-caption-title" tag={WordsTag.NAME}>
+        {title}
+      </Words>
       <span className="scene-caption-detail">{detail}</span>
       <div className="scene-caption-actions">
-        <button
+        <Pressable
           className="scene-button scene-caption-button"
-          onClick={() => secondary.onPress()}
-          type="button"
+          onPress={() => secondary.onPress()}
         >
           {secondary.label}
-        </button>
-        <button
+        </Pressable>
+        <Pressable
           className="main-action scene-button scene-caption-button"
-          onClick={() => primary.onPress()}
-          type="button"
+          onPress={() => primary.onPress()}
         >
           {primary.label}
-        </button>
+        </Pressable>
       </div>
     </MovingCaption>
   );

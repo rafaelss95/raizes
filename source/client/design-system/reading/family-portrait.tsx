@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { classNames } from '#source/client/design-system/class-names';
 import { useStyleProperties } from '#source/client/design-system/style-properties';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export enum FigurePlace {
   CHILD = 'child',
@@ -60,9 +61,13 @@ export function Figure(props: FigureProps): ReactNode {
       type="button"
     >
       {props.picture}
-      <b className="figure-name">{props.name}</b>
+      <Words className="figure-name" tag={WordsTag.NAME}>
+        {props.name}
+      </Words>
       {props.note.length === 0 ? null : <em className="figure-note">{props.note}</em>}
-      <small className="figure-years">{props.years}</small>
+      <Words className="figure-years" tag={WordsTag.NOTE}>
+        {props.years}
+      </Words>
       {props.spoken == null ? null : <span className="spoken">{props.spoken}</span>}
     </button>
   );
@@ -71,7 +76,11 @@ export function Figure(props: FigureProps): ReactNode {
 export function FigureChildren({ children, heading, row }: FigureChildrenProps): ReactNode {
   return (
     <div className={rowClasses[row]} data-part="children">
-      {heading == null ? null : <h3 className="children-count">{heading}</h3>}
+      {heading == null ? null : (
+        <Words className="children-count" tag={WordsTag.HEADING_3}>
+          {heading}
+        </Words>
+      )}
       <div className="children-figures">{children}</div>
     </div>
   );
@@ -123,7 +132,7 @@ export function MiddleFigure(props: MiddleFigureProps): ReactNode {
 
 export function PartnerLine(props: PartnerLineProps): ReactNode {
   return (
-    <p className="partner-line">
+    <Words className="partner-line" tag={WordsTag.PARAGRAPH}>
       {props.children}
       <button
         className="partner-link reading-button"
@@ -133,7 +142,7 @@ export function PartnerLine(props: PartnerLineProps): ReactNode {
       >
         {props.name}
       </button>
-    </p>
+    </Words>
   );
 }
 
@@ -172,7 +181,9 @@ export function UnknownFigure({ action, name, personId }: UnknownFigureProps): R
       <span aria-hidden="true" className="monogram">
         ?
       </span>
-      <b className="figure-name">{name}</b>
+      <Words className="figure-name" tag={WordsTag.NAME}>
+        {name}
+      </Words>
       <em className="figure-note">{action}</em>
     </button>
   );

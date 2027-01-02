@@ -3,6 +3,7 @@ import type { OptionSubject } from '#source/client/design-system/option-drawing'
 import { iconPaths } from '#source/client/design-system/icon-paths';
 import { OptionDrawing } from '#source/client/design-system/option-drawing';
 import '#source/client/design-system/option-card.css';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export function OptionCards(props: OptionCardsProps): ReactNode {
   return <div className="option-cards">{props.children}</div>;
@@ -15,8 +16,12 @@ export function OptionCard(props: OptionCardProps): ReactNode {
         <OptionDrawing subject={props.subject} />
       </span>
       <span className="option-words">
-        <b className="option-name">{props.name}</b>
-        <small className="option-note">{props.note}</small>
+        <Words className="option-name" tag={WordsTag.NAME}>
+          {props.name}
+        </Words>
+        <Words className="option-note" tag={WordsTag.NOTE}>
+          {props.note}
+        </Words>
       </span>
       <span className="option-end">{props.isLocked ? <LockDrawing /> : <ArrowDrawing />}</span>
     </button>

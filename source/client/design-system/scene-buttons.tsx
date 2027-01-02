@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import '#source/client/design-system/journey.css';
+import { Pressable } from '#source/client/design-system/button';
 
 export function SceneClose({ label, onPress }: SceneCloseProps): ReactNode {
   return (
@@ -19,9 +20,9 @@ export function SceneClose({ label, onPress }: SceneCloseProps): ReactNode {
 
 export function SceneSkip({ children, onPress }: SceneSkipProps): ReactNode {
   return (
-    <button className="journey-skip scene-button" onClick={onPress} type="button">
+    <Pressable className="journey-skip scene-button" onPress={onPress}>
       {children}
-    </button>
+    </Pressable>
   );
 }
 

@@ -46,7 +46,10 @@
   flex-direction: column;
   font-size: var(--font-size-13);
   gap: var(--space-7);
+}
 
+.field-label,
+[data-place='foot'] {
   @media (--desktop) and (--tall-screen) {
     padding-top: var(--space-10);
   }

@@ -41,6 +41,7 @@ const nativeTagGroups = [
   {
     advice: 'use the typography of the design system',
     files: [
+      'bare-page.tsx',
       'card-grid.tsx',
       'compare-choices.tsx',
       'compare-side.tsx',

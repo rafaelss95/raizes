@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { groupedNumber } from '@rafaelss95/toolkit/counted-text';
 import '#source/client/design-system/tabs.css';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export function Tabs<T extends string>(props: TabsProps<T>): ReactNode {
   return (
@@ -29,8 +30,10 @@ export function Tabs<T extends string>(props: TabsProps<T>): ReactNode {
 function DetailedLabel({ detail, label }: DetailedLabelProps): ReactNode {
   return (
     <span className="detailed-tab">
-      <b>{label}</b>
-      <small className="tab-detail">{detail}</small>
+      <Words tag={WordsTag.NAME}>{label}</Words>
+      <Words className="tab-detail" tag={WordsTag.NOTE}>
+        {detail}
+      </Words>
     </span>
   );
 }

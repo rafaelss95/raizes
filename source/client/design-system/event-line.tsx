@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
 import '#source/client/design-system/event-line.css';
+import { Pressable } from '#source/client/design-system/button';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export enum EventLineLook {
   FRESH = 'fresh',
@@ -18,25 +20,30 @@ function Item(props: EventLineItemProps): ReactNode {
       </span>
       <div>
         {props.onOpen == null ? (
-          <b className="event-title">{props.title}</b>
-        ) : (
-          <button className="event-link event-title" onClick={props.onOpen} type="button">
+          <Words className="event-title" tag={WordsTag.NAME}>
             {props.title}
-          </button>
+          </Words>
+        ) : (
+          <Pressable className="event-link event-title" onPress={props.onOpen}>
+            {props.title}
+          </Pressable>
         )}
-        {props.detail.length === 0 ? null : <p className="event-detail">{props.detail}</p>}
+        {props.detail.length === 0 ? null : (
+          <Words className="event-detail" tag={WordsTag.PARAGRAPH}>
+            {props.detail}
+          </Words>
+        )}
         <time className="event-time" dateTime={props.date}>
           {props.moment}
         </time>
       </div>
-      <button
-        aria-label={props.action.label}
+      <Pressable
         className="button button-icon event-mark"
-        onClick={() => props.action.onPress()}
-        type="button"
+        label={props.action.label}
+        onPress={() => props.action.onPress()}
       >
         <props.action.icon weight={ICON_WEIGHT} />
-      </button>
+      </Pressable>
     </li>
   );
 }

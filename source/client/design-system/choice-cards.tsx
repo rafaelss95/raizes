@@ -1,5 +1,6 @@
 import type { ReactNode, Ref } from 'react';
 import '#source/client/design-system/choice-cards.css';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 function ChoiceCard(props: ChoiceCardProps): ReactNode {
   return (
@@ -13,8 +14,14 @@ function ChoiceCard(props: ChoiceCardProps): ReactNode {
       type="button"
     >
       {props.picture}
-      <b className="choice-name">{props.name}</b>
-      {props.note == null ? null : <small className="choice-change">{props.note}</small>}
+      <Words className="choice-name" tag={WordsTag.NAME}>
+        {props.name}
+      </Words>
+      {props.note == null ? null : (
+        <Words className="choice-change" tag={WordsTag.NOTE}>
+          {props.note}
+        </Words>
+      )}
     </button>
   );
 }

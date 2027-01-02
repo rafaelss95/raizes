@@ -2,7 +2,9 @@ import type { ReactNode, RefObject } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { div as Moving } from 'motion/react-m';
 import type { NotePlace } from '#source/client/design-system/spotlight-placement';
+import { Pressable } from '#source/client/design-system/button';
 import { gentleEasing, smoothEasing } from '#source/client/design-system/easing';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 const atOnce = { duration: 0 } as const;
 const hidden = { opacity: 0, y: 8 } as const;
@@ -35,19 +37,23 @@ export function SpotlightNote({ content, isReady, note, place }: SpotlightNotePr
       }
     >
       <div aria-live="polite">
-        <p className="spotlight-count">{count}</p>
+        <Words className="spotlight-count" tag={WordsTag.PARAGRAPH}>
+          {count}
+        </Words>
         <h2 className="spotlight-title">{title}</h2>
-        <p className="spotlight-text">{text}</p>
+        <Words className="spotlight-text" tag={WordsTag.PARAGRAPH}>
+          {text}
+        </Words>
       </div>
       <div className="spotlight-actions">
         {skip == null ? null : (
-          <button className="button spotlight-button" onClick={onSkip} type="button">
+          <Pressable className="button spotlight-button" onPress={onSkip}>
             {skip}
-          </button>
+          </Pressable>
         )}
-        <button className="button primary spotlight-button" onClick={onNext} type="button">
+        <Pressable className="button primary spotlight-button" onPress={onNext}>
           {next}
-        </button>
+        </Pressable>
       </div>
     </Dialog.Popup>
   );

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Pressable } from '#source/client/design-system/button';
 
 export function OutsideLink(props: OutsideLinkProps): ReactNode {
   return (
@@ -10,9 +11,9 @@ export function OutsideLink(props: OutsideLinkProps): ReactNode {
 
 export function TextLink(props: TextLinkProps): ReactNode {
   return (
-    <button className="source-link" data-part="text-link" onClick={props.onPress} type="button">
+    <Pressable className="source-link" onPress={props.onPress} part="text-link">
       {props.children}
-    </button>
+    </Pressable>
   );
 }
 

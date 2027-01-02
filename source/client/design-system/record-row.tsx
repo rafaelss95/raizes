@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export const RecordRow = { Item, Root };
 
@@ -6,14 +7,16 @@ function Item(props: RecordRowItemProps): ReactNode {
   const content = (
     <>
       <span className="journal-head">
-        <b className="journal-name">{props.title}</b>
+        <Words className="journal-name" tag={WordsTag.NAME}>
+          {props.title}
+        </Words>
         {props.chip}
       </span>
       <span>{props.text}</span>
       {props.details.map(([label, detail]) =>
         detail.length === 0 ? null : (
           <small className="journal-detail" key={label}>
-            <b>{label}:</b> {detail}
+            <Words tag={WordsTag.NAME}>{label}:</Words> {detail}
           </small>
         ),
       )}

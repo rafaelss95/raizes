@@ -1,13 +1,20 @@
 import type { ReactNode } from 'react';
 import '#source/client/design-system/message-note.css';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export function MessageNote(props: MessageNoteProps): ReactNode {
   return (
     <div className="message-note">
-      <b>{props.author}</b>
+      <Words tag={WordsTag.NAME}>{props.author}</Words>
       {props.children}
-      <p className="message-note-text">{props.text}</p>
-      {props.hint == null ? null : <p className="hint message-note-text">{props.hint}</p>}
+      <Words className="message-note-text" tag={WordsTag.PARAGRAPH}>
+        {props.text}
+      </Words>
+      {props.hint == null ? null : (
+        <Words className="hint message-note-text" tag={WordsTag.PARAGRAPH}>
+          {props.hint}
+        </Words>
+      )}
     </div>
   );
 }

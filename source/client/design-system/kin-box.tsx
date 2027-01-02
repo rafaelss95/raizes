@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import '#source/client/design-system/kin-box.css';
+import { Pressable } from '#source/client/design-system/button';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 const TWO_LINES_PATH = 'M0 2.5h24M0 7.5h24';
 
@@ -7,12 +9,12 @@ function KinBoxRoot(props: KinBoxProps): ReactNode {
   return (
     <div className="kin-box-space">
       <div className="kin-box" data-part="kin-box">
-        <b className="kin-box-title">
+        <Words className="kin-box-title" tag={WordsTag.NAME}>
           <svg aria-hidden="true" className="kin-box-sign" viewBox="0 0 24 10">
             <path d={TWO_LINES_PATH} />
           </svg>
           {props.title}
-        </b>
+        </Words>
         {props.children}
       </div>
     </div>
@@ -21,9 +23,9 @@ function KinBoxRoot(props: KinBoxProps): ReactNode {
 
 function KinBoxSource(props: KinBoxSourceProps): ReactNode {
   return (
-    <button className="kin-box-source" onClick={props.onPress} type="button">
+    <Pressable className="kin-box-source" onPress={props.onPress}>
       {props.children}
-    </button>
+    </Pressable>
   );
 }
 

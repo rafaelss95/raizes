@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { button as MovingButton, p as MovingParagraph } from 'motion/react-m';
 import { useId } from 'react';
 import { gentleEasing, smoothEasing } from '#source/client/design-system/easing';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export enum ChoiceIcon {
   BOOK = 'book',
@@ -69,8 +70,12 @@ function Choice({ choice, isOffered }: ChoiceProps): ReactNode {
         <path d={choiceIcons[choice.icon]} />
       </svg>
       <span>
-        <b className="film-choice-title">{choice.title}</b>
-        <small className="film-choice-hint">{choice.hint}</small>
+        <Words className="film-choice-title" tag={WordsTag.NAME}>
+          {choice.title}
+        </Words>
+        <Words className="film-choice-hint" tag={WordsTag.NOTE}>
+          {choice.hint}
+        </Words>
       </span>
     </MovingButton>
   );
