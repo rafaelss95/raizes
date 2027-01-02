@@ -137,6 +137,10 @@
   gap: var(--space-6);
 }
 
+.legend-married {
+  --union-ink: var(--confirmed-edge);
+}
+
 .legend-note {
   align-self: center;
   font-size: var(--font-size-12);

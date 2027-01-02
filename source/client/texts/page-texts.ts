@@ -119,7 +119,8 @@ export const pageCopy = {
   legend: 'Legenda',
   legendBranch: 'Ramo',
   legendBranchNote: 'pela cor do círculo',
-  legendCardEdge: 'A borda do cartão mostra o elo mais fraco até você.',
+  legendCardEdge:
+    'A borda do cartão mostra o elo mais fraco até você. A linha do casal mostra a certeza do casamento.',
   legendCardInitials: 'RJ',
   legendCardKinship: 'Bisavó',
   legendCardName: 'Rosa',
@@ -157,7 +158,6 @@ export const pageCopy = {
   legendProbable: levelTexts.legend[LinkLevel.PROBABLE],
   legendRepeated: 'Antepassado por mais de uma linha',
   legendRepeatedSample: ancestorNumberTexts.badge(FEWEST_MEETING_LINES),
-  legendSeparated: 'Separados',
   legendSiblings: 'Irmãos, linha por cima',
   legendSolidLine: 'Parentesco confirmado',
   legendSource: 'Fonte',
