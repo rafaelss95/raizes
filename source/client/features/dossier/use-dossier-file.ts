@@ -27,7 +27,7 @@ export function useDossierFile(format: DossierFormat, order: DossierOrder): Doss
 
 async function createFile(creation: Creation): Promise<void> {
   const { onRetry, setMade, signal } = creation;
-  setMade({ stage: FileStage.WORKING, text: dossierTexts.preparing });
+  setMade({ share: 0, stage: FileStage.WORKING, text: dossierTexts.preparing });
   try {
     setMade(await createdFile(creation));
   } catch (error) {
@@ -42,9 +42,9 @@ async function createFile(creation: Creation): Promise<void> {
 }
 
 async function createdFile({ format, order, setMade, signal }: Creation): Promise<MadeFile> {
-  const { file, missingCount } = await dossierFile(format, order, async (_share, text) => {
+  const { file, missingCount } = await dossierFile(format, order, async (share, text) => {
     signal.throwIfAborted();
-    setMade({ stage: FileStage.WORKING, text });
+    setMade({ share, stage: FileStage.WORKING, text });
     await new Promise((resolve) => {
       setTimeout(resolve, 0);
     });

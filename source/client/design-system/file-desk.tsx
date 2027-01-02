@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { span as MovingSpan } from 'motion/react-m';
 import { useEffect, useId, useRef } from 'react';
 import type { ButtonLook } from '#source/client/design-system/button';
 import { Button } from '#source/client/design-system/button';
@@ -32,7 +33,7 @@ function FileAction({ file, look, onCreate, texts }: FileCardProps): ReactNode {
     case FileStage.WORKING:
       return (
         <Button
-          isDisabled={file.isEmpty === true || file.stage === FileStage.WORKING}
+          isDisabled={file.stage === FileStage.WORKING || file.isEmpty === true}
           look={look}
           onPress={onCreate}
         >
@@ -52,7 +53,9 @@ function FileCard({ file, look, onCreate, texts }: FileCardProps): ReactNode {
         {texts.detail}
       </Words>
       <output className="file-card-status file-card-text">{file.text}</output>
-      <div aria-hidden="true" className="file-card-track" />
+      <div aria-hidden="true" className="file-card-track">
+        <FileFill file={file} />
+      </div>
       <FileAction file={file} look={look} onCreate={onCreate} texts={texts} />
     </section>
   );
@@ -72,6 +75,25 @@ function FileField({ children, label }: FileFieldProps): ReactNode {
       {children(labelId)}
     </div>
   );
+}
+
+function FileFill({ file }: FileFillProps): ReactNode {
+  switch (file.stage) {
+    case FileStage.FAILED:
+    case FileStage.READY:
+    case FileStage.WAITING:
+      return null;
+    case FileStage.WORKING:
+      return (
+        <MovingSpan
+          animate={{ scaleX: file.share }}
+          className="file-card-fill"
+          data-part="file-card-fill"
+          initial={{ scaleX: 0 }}
+          transition={{ duration: 0.3, ease: 'easeOut' }}
+        />
+      );
+  }
 }
 
 function FileRoot({ children }: FileDeskProps): ReactNode {
@@ -101,14 +123,14 @@ type FileDeskProps = { children: ReactNode };
 
 type FileFieldProps = { children: (labelId: string) => ReactNode; label: string };
 
-export type MadeFile = ReadyFile | UnreadyFile;
+type FileFillProps = { file: MadeFile };
+
+export type MadeFile = ReadyFile | UnreadyFile | WorkingFile;
 
 type ReadyFile = { address: string; name: string; stage: FileStage.READY; text: string };
 
 type SaveLinkProps = { address: string; children: ReactNode; name: string };
 
-type UnreadyFile = {
-  isEmpty?: boolean;
-  stage: FileStage.FAILED | FileStage.WAITING | FileStage.WORKING;
-  text: string;
-};
+type UnreadyFile = { isEmpty?: boolean; stage: FileStage.FAILED | FileStage.WAITING; text: string };
+
+type WorkingFile = { share: number; stage: FileStage.WORKING; text: string };

@@ -65,9 +65,10 @@ export function ReaderActions({ session, view }: ReaderActionsProps): ReactNode 
 }
 
 function SkipButton({ session, view }: ReaderActionsProps): ReactNode {
-  return (
+  const text = skipText(view, session);
+  return text == null ? null : (
     <SceneButton look={SceneButtonLook.MAIN} onPress={() => session.goOn()} part="go-on">
-      {skipText(view, session.isLocked)}
+      {text}
     </SceneButton>
   );
 }
