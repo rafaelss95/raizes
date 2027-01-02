@@ -9,7 +9,6 @@ const redrawnBodies = [
   { bodyId: 'origins-body', windowId: 'origins-modal' },
   { bodyId: 'people-body', windowId: 'people-modal' },
   { bodyId: 'progress-body', windowId: 'progress-modal' },
-  { bodyId: 'report-body', windowId: 'report-modal' },
   { bodyId: 'questions-body', windowId: 'questions-modal' },
   { bodyId: 'stories-body', windowId: 'stories-modal' },
 ] as const;

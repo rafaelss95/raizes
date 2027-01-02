@@ -782,37 +782,3 @@
     <a class="button primary" data-element="export-save" data-file>{page.saveExport}</a>
   </div>
 </template>
-<template class="family-window report-modal steady-modal" data-window="report">
-  <header data-window-head>
-    <button
-      class="suggestions-back"
-      data-element="report-back"
-      data-page-aria-label="{page.reportBack}"
-      hidden
-      type="button"
-    >
-      {icon.back}
-    </button>
-    <div class="label-row">
-      <h2 class="report-title window-title" data-element="report-title" data-window-name></h2>
-      <button
-        aria-expanded="false"
-        aria-haspopup="dialog"
-        class="help-button"
-        data-element="report-help"
-        data-help="report"
-        data-page-aria-label="{page.reportHelp}"
-        type="button"
-      >
-        {page.questionMark}
-      </button>
-      <div data-element="help-text-report" hidden></div>
-    </div>
-  </header>
-  <div class="report-tools" data-element="report-tools"></div>
-  <div class="report-body window-body" data-element="report-body"></div>
-  <div class="sheet-foot">
-    <button class="button primary" data-element="report-retry" type="button"></button>
-    <a class="button primary" data-element="report-save" data-file hidden>{page.savePdf}</a>
-  </div>
-</template>

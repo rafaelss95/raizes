@@ -21,3 +21,15 @@
 .suggestion-modal[data-layer='above'] {
   z-index: var(--layer-correction);
 }
+
+.suggestion-modal[data-width='wide'] {
+  --list-box-width: min(48rem, 100%);
+}
+
+.window-choices {
+  border-bottom: 0.0625rem solid var(--border-soft);
+  display: grid;
+  flex: none;
+  gap: var(--space-10);
+  padding: var(--space-10) var(--space-16) var(--space-12);
+}

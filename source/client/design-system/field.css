@@ -1,0 +1,15 @@
+.field {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.field-name {
+  color: var(--text-soft);
+  font-size: var(--font-size-13-5);
+  line-height: var(--line-height-1-4);
+}
+
+.field-select {
+  position: relative;
+}

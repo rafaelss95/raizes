@@ -23,11 +23,17 @@ export enum WindowLayer {
 }
 
 export enum WindowTop {
+  CHOICES = 'choices',
   TABS = 'tabs',
   TOOLS = 'tools',
 }
 
+export enum WindowWidth {
+  WIDE = 'wide',
+}
+
 const topClasses = {
+  [WindowTop.CHOICES]: 'window-choices',
   [WindowTop.TABS]: 'sheet-tabs',
   [WindowTop.TOOLS]: 'people-tools',
 } satisfies Record<WindowTop, string>;
@@ -70,6 +76,7 @@ function WindowPopup({ frame, window }: FramedWindowProps): ReactNode {
       data-height={window.height ?? WindowHeight.CONTENT}
       data-layer={window.layer}
       data-screen
+      data-width={window.width}
       initialFocus={popup}
       onClick={(event: MouseEvent) => {
         if (event.target === event.currentTarget) {
@@ -106,7 +113,7 @@ function bodyKey({ value }: WindowFrame, { listKey = '' }: WindowProps): string 
   return `${value} ${listKey}`;
 }
 
-function WindowTopBand({ window }: TopBandProps): ReactNode {
+function WindowTopBand({ window }: PartOfWindowProps): ReactNode {
   return window.top == null ? null : (
     <div className={topClasses[window.topLook ?? WindowTop.TABS]}>{window.top}</div>
   );
@@ -126,7 +133,7 @@ function WindowHead({ frame, window }: FramedWindowProps): ReactNode {
           <BackIcon />
         </button>
       )}
-      <Dialog.Title className="window-title">{window.title}</Dialog.Title>
+      <WindowName window={window} />
       {window.aside}
       <IconButton
         icon={CloseIcon}
@@ -138,9 +145,21 @@ function WindowHead({ frame, window }: FramedWindowProps): ReactNode {
   );
 }
 
+function WindowName({ window: { help, title } }: PartOfWindowProps): ReactNode {
+  const name = <Dialog.Title className="window-title">{title}</Dialog.Title>;
+  return help == null ? (
+    name
+  ) : (
+    <div className="label-row">
+      {name}
+      {help}
+    </div>
+  );
+}
+
 type FramedWindowProps = { frame: WindowFrame; window: WindowProps };
 
-type TopBandProps = { window: WindowProps };
+type PartOfWindowProps = { window: WindowProps };
 
 type WindowBack = { label: string; onPress: () => void };
 
@@ -151,9 +170,11 @@ export type WindowProps = {
   closeLabel: string;
   foot?: ReactNode;
   height?: WindowHeight | undefined;
+  help?: ReactNode;
   layer?: WindowLayer | undefined;
   listKey?: string | undefined;
   title: string;
   top?: ReactNode;
   topLook?: WindowTop | undefined;
+  width?: WindowWidth | undefined;
 };

@@ -11,11 +11,13 @@ export function PageWindow(props: PageWindowProps): ReactNode {
       closeLabel={commonTexts.close}
       foot={props.foot}
       height={props.height}
+      help={props.help}
       layer={props.layer}
       listKey={props.listKey}
       title={props.title}
       top={props.top}
       topLook={props.topLook}
+      width={props.width}
     >
       {props.children}
     </Window>

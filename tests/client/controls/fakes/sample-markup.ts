@@ -224,7 +224,6 @@ export const SAMPLE_MARKUP = `
   <button data-dismiss data-part="close"></button>
   <div data-element="progress-body" class="window-body"></div>
 </div>
-<div data-element="report-modal" class="suggestion-modal" hidden></div>
 <div data-element="questions-modal" class="suggestion-modal" hidden>
   <div data-element="questions-head"></div>
   <button data-element="questions-close" data-dismiss data-part="close"></button>
