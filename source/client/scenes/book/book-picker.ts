@@ -20,7 +20,12 @@ import {
   pickerHtml,
   shortcutHint,
 } from '#source/client/scenes/book/book-picker-markup';
-import { chooseItems, chosenIds, chosenShortcut } from '#source/client/scenes/book/book-selection';
+import {
+  chooseItems,
+  chosenIds,
+  chosenShortcut,
+  turnItems,
+} from '#source/client/scenes/book/book-selection';
 import { BookPart } from '#source/client/scenes/book/book-types';
 import {
   chosenDocumentsText,
@@ -106,21 +111,11 @@ function changeBox(event: Event): void {
   if (part == null || box == null) {
     return;
   }
-  const turned = turnedIds(box);
-  const ids = new Set(chosenIds(part));
-  const isWhole = turned.every((id) => ids.has(id));
-  for (const id of turned) {
-    if (isWhole) {
-      ids.delete(id);
-    } else {
-      ids.add(id);
-    }
-  }
-  changeItems(part, ids);
+  turnItems(part, turnedIds(box));
+  tellChange(part);
 }
 
-function changeItems(part: PickedPart, ids: ReadonlySet<string>): void {
-  chooseItems(part, ids);
+function tellChange(part: PickedPart): void {
   showPicked(part);
   showTotal();
   state.listeners.onChange();
@@ -179,7 +174,8 @@ function pressPicker(event: Event): void {
   if (element === 'book-picker-back' || element === 'book-picker-done') {
     leavePicker();
   } else if (wantedShortcut != null) {
-    changeItems(part, shortcutIds(part, wantedShortcut, viewState.rootId));
+    chooseItems(part, shortcutIds(part, wantedShortcut, viewState.rootId));
+    tellChange(part);
   } else if (wantedGrouping != null) {
     Object.assign(state, { grouping: wantedGrouping, openKeys: new Set() });
     drawGroups();

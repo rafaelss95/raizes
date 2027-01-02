@@ -22,6 +22,8 @@ import {
 import '#source/client/design-system/select.css';
 
 const initialFocuses: InitialFocuses = { [SelectLook.SEARCHED_MULTIPLE]: isKeyboard };
+const HALF = 0.5;
+const listStarts: ListStarts = { [SelectLook.SEARCHED_SINGLE]: showChosen };
 const PAGE_LENGTH = 40;
 const SCREENS_AHEAD = 2;
 
@@ -178,7 +180,11 @@ function SearchableList(props: SearchableListProps): ReactNode {
             type="search"
           />
           <Combobox.Empty className="select-empty">{search.emptyText}</Combobox.Empty>
-          <Combobox.List className="select-list" onScroll={props.onScroll}>
+          <Combobox.List
+            className="select-list"
+            onScroll={props.onScroll}
+            ref={listStarts[props.look]}
+          >
             {props.children}
           </Combobox.List>
         </Combobox.Popup>
@@ -205,6 +211,14 @@ function isKeyboard(openType: string): boolean {
 
 function isSameOption(one: SelectOption, other: SelectOption): boolean {
   return one.value === other.value;
+}
+
+function showChosen(list: HTMLElement | null): void {
+  const chosen = list?.querySelector<HTMLElement>('[aria-selected="true"]');
+  if (list != null && chosen != null) {
+    const freeHeight = list.clientHeight - chosen.offsetHeight;
+    Object.assign(list, { scrollTop: Math.max(0, chosen.offsetTop - freeHeight * HALF) });
+  }
 }
 
 function textOf({ text }: SelectOption): string {
@@ -245,6 +259,8 @@ type Growth = {
 };
 
 type InitialFocuses = Partial<Record<SelectLook, ComboboxPopupProps['initialFocus']>>;
+
+type ListStarts = Partial<Record<SelectLook, (list: HTMLElement | null) => void>>;
 
 type MultipleItemProps = {
   isSole: boolean;

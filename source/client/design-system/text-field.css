@@ -1,0 +1,10 @@
+.date-row {
+  display: grid;
+  gap: var(--space-10);
+  grid-template-columns: 1fr 1fr 1.6fr;
+}
+
+.ui-input[data-size='large'] {
+  font-size: var(--font-size-18);
+  min-height: 3rem;
+}

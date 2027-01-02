@@ -1,4 +1,5 @@
-import { beforeEach, expect, test } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
+import { registerPageActions } from '#source/client/app/page-actions';
 import { hideHelpNote } from '#source/client/controls/help-note';
 import { setFamily } from '#source/client/family/family-store';
 import { Evidence, Proof } from '#source/client/family/family-types';
@@ -8,7 +9,9 @@ import { startLevelNote } from '#source/client/levels/level-note';
 import { levelsHtml } from '#source/client/levels/levels-markup';
 import { toldLevelHtml } from '#source/client/levels/told-level';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
+import { levelMoveTexts } from '#source/client/texts/level-move-texts';
 import { levelTexts } from '#source/client/texts/level-texts';
+import { setBuiltFamily } from '#source/client/tree-changes/changes-store';
 import {
   controlLike,
   controlOf,
@@ -16,6 +19,7 @@ import {
   press,
 } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
+import { bothParents, familyAfter } from '#tests/support/level-change-family';
 import { familyWith } from '#tests/support/linked-family';
 
 const chosen = { data: { chosen: 'true' } };
@@ -57,4 +61,19 @@ test('marks the level of a sibling who is only probable', () => {
   setFamily(familyWith({ aunt: { notes, siblingProof: Proof.PROBABLE } }));
   openNote('aunt');
   expect(controlLike(chosen).textContent).toContain('Só um relato. Falta o nome completo.');
+});
+
+test('leads to what changed, only when something did', () => {
+  const openLevelChanges = vi.fn<() => void>();
+  registerPageActions({ openLevelChanges });
+  const family = familyAfter(bothParents);
+  setFamily(family);
+  setBuiltFamily(family, { entries: [] });
+  openNote('father');
+  press({ data: { levelChanges: '' } });
+  expect(openLevelChanges).toHaveBeenCalledOnce();
+  expect(controlLike({ part: 'help-note' }).hidden).toBe(true);
+  setFamily(familyAfter([]));
+  openNote('father');
+  expect(controlLike({ part: 'help-note' }).textContent).not.toContain(levelMoveTexts.see);
 });

@@ -3,7 +3,7 @@ import type {
   Permissions,
   SwitchName,
 } from '#source/infrastructure/profile-permissions';
-import { FORWARD_ICON, fieldHtml, optionHtml } from '#source/client/access/access-parts';
+import { FORWARD_ICON, fieldHtml, optionsHtml } from '#source/client/access/access-parts';
 import { escapedHtml } from '#source/client/page/dom';
 import { lockIconHtml } from '#source/client/scenes/documents/lock-look';
 import { accessLogTexts } from '#source/client/texts/access-log-texts';
@@ -56,9 +56,9 @@ export function profileHtml(
 ): string {
   const options = Object.values(ReservedReach)
     .toReversed()
-    .map((reach) => optionHtml(reach, reservedReachTexts[reach], reach === reservedReach));
+    .map((reach) => ({ text: reservedReachTexts[reach], value: reach }));
   const rows = switchNames.map((name) => switchHtml(name, switches[name]));
-  return `<div class="access-people"><b>${peopleCountText(names.length)}</b><span class="access-detail">${escapedHtml(names.join(', '))}</span></div><div class="access-switches">${rows.join('')}</div>${fieldHtml('reserved', profileTexts.reserved, options.join(''))}<p class="access-note">${profileTexts.everyone}</p>`;
+  return `<div class="access-people"><b>${peopleCountText(names.length)}</b><span class="access-detail">${escapedHtml(names.join(', '))}</span></div><div class="access-switches">${rows.join('')}</div>${fieldHtml('reserved', profileTexts.reserved, optionsHtml(options, reservedReach))}<p class="access-note">${profileTexts.everyone}</p>`;
 }
 
 export function profileOfScreen(shown: string): ConfigurableProfile | null {

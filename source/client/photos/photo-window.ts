@@ -7,7 +7,7 @@ import { elementOf } from '#source/client/page/dom';
 import {
   canChangePhoto,
   forgetPhoto,
-  hasPhoto,
+  hasPicture,
   isOwnPhoto,
   rememberPhoto,
 } from '#source/client/photos/person-photos';
@@ -56,7 +56,7 @@ function changePhoto(personId: string, file: File): void {
 function draw(): void {
   const person = findPerson(screen.personId);
   screen.stage = null;
-  if (person == null || !(canChangePhoto(person.id) || hasPhoto(person.id))) {
+  if (person == null || !(canChangePhoto(person.id) || hasPicture(person.id))) {
     closeSheet(sheet);
     return;
   }
@@ -99,7 +99,7 @@ async function openFile(file: File): Promise<void> {
 function openPhoto(personId: string): void {
   Object.assign(screen, { isBusy: false, openNumber: screen.openNumber + 1, personId });
   showSheet(sheet, personId);
-  if (hasPhoto(personId) || isOwnPhoto(personId) || canChangePhoto(personId)) {
+  if (hasPicture(personId) || isOwnPhoto(personId) || canChangePhoto(personId)) {
     draw();
   }
   if (!canChangePhoto(personId)) {

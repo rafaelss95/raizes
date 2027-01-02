@@ -1,39 +1,14 @@
 import type { TreeEntry } from '#source/client/tree-changes/change-types';
 import type { HistoryLine, HistoryRow } from '#source/client/tree-changes/history-rows';
 import { currentProfile } from '#source/client/access/access-role';
-import { pageAction } from '#source/client/app/page-actions';
 import { isKnownPerson } from '#source/client/family/family-store';
 import { escapedHtml } from '#source/client/page/dom';
 import { fullMomentText } from '#source/client/texts/moment-texts';
-import {
-  doneText,
-  madeByText,
-  treeChangesTexts,
-  undoLabel,
-} from '#source/client/texts/tree-changes-texts';
-import { markTreeChange } from '#source/client/tree-changes/changes-client';
-import { builtFamily, showSavedEntries } from '#source/client/tree-changes/changes-store';
+import { madeByText, treeChangesTexts, undoLabel } from '#source/client/texts/tree-changes-texts';
+import { builtFamily } from '#source/client/tree-changes/changes-store';
 import { historyRows } from '#source/client/tree-changes/history-rows';
 import { EmptyDrawing, emptyListHtml } from '#source/client/windows/empty-list';
 import { isOwnerProfile } from '#source/infrastructure/access-profile';
-
-const work = { isBusy: false };
-
-export async function changeStatus(id: string, isUndone: boolean): Promise<StatusAnswer> {
-  if (work.isBusy) {
-    return null;
-  }
-  work.isBusy = true;
-  const { active, entries, failure } = await markTreeChange(id, isUndone);
-  work.isBusy = false;
-  if (entries == null) {
-    pageAction('showToast')(failure);
-    return null;
-  }
-  showSavedEntries(active);
-  pageAction('showToast')(doneText(isUndone));
-  return entries;
-}
 
 export function historyHtml(entries: ReadonlyArray<TreeEntry>, personId: string | null): string {
   const rows = historyRows(builtFamily(), entries, personId);
@@ -75,5 +50,3 @@ function rowHtml(row: HistoryRow): string {
       : '';
   return `<li class="history-row"${isUndone ? ' data-undone' : ''}>${titleHtml}<small class="history-moment">${escapedHtml(made)}</small>${list}${state.length + button.length === 0 ? '' : `<div class="history-foot">${state}${button}</div>`}</li>`;
 }
-
-type StatusAnswer = ReadonlyArray<TreeEntry> | null;

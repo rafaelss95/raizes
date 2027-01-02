@@ -10,7 +10,7 @@ import { kinGroupOf, kinGroupValue } from '#source/client/family/kin-groups';
 import { firmestFirst, pathLevel } from '#source/client/family/path-level';
 import { comparePeople, isPersonMatch } from '#source/client/family/people-list';
 import { hasTraits, traitCounts, TraitKind } from '#source/client/family/person-traits';
-import { hasPhoto } from '#source/client/photos/person-photos';
+import { hasPicture } from '#source/client/photos/person-photos';
 
 export enum MissingPart {
   DATE = 'no-date',
@@ -113,7 +113,7 @@ function missingParts(person: Person, documented: ReadonlySet<string>): Readonly
   const parts = [
     hasDate(person) ? [] : [MissingPart.DATE],
     documented.has(person.id) ? [] : [MissingPart.DOCUMENT],
-    hasPhoto(person.id) ? [] : [MissingPart.PHOTO],
+    hasPicture(person.id) ? [] : [MissingPart.PHOTO],
   ].flat();
   return parts.length === 0 ? [MissingPart.WHOLE] : parts;
 }

@@ -1,7 +1,7 @@
 import type { AccessEmail } from '#source/client/access/access-client';
 import type { ReservedReaders } from '#source/client/scenes/documents/reserved-readers';
 import type { Profiles } from '#source/infrastructure/profile-permissions';
-import { nameOf } from '#source/client/access/access-markup';
+import { nameOf } from '#source/client/access/entry-name';
 import { isViewer } from '#source/client/app/viewer';
 import {
   AccessProfile,

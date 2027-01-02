@@ -6,6 +6,7 @@ import { pageAction } from '#source/client/app/page-actions';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { currentViewerId } from '#source/client/app/viewer';
 import { LifeState, anyTrait, TraitKind } from '#source/client/family/person-traits';
+import { openingPersonId } from '#source/client/scenes/opening/opening-film';
 import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
 import { openWholePage, personIdsIn } from '#tests/client/app/fakes/whole-page';
 import { controlLike, controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
@@ -94,10 +95,9 @@ test('asks a new visitor of the published site who they are', () => {
 
 test('tells the story of the family on the first visit', () => {
   openWholePage({ stored: {} });
-  expect(controlOf('opening').hidden).toBe(false);
+  expect(openingPersonId()).toBe('child');
+  expect(openWindows().has(WindowName.OPENING)).toBe(true);
   expect(controlOf('hint').classList.contains('visible')).toBe(false);
-  controlOf('opening-skip').click();
-  vi.advanceTimersByTime(OPENING_END_IN_MILLISECONDS);
   expect(storedText(StorageKey.OPENING)).not.toBeNull();
 });
 
@@ -106,8 +106,8 @@ test.each(['map', 'family', 'fan'])('keeps a first visit on the linked view %s',
   const { history } = openWholePage({ search: `?view=${view}`, stored: {}, visitor });
   await vi.advanceTimersByTimeAsync(OPENING_END_IN_MILLISECONDS);
   expect(viewState.view).toBe(view);
-  expect(controlOf('opening').hidden).toBe(true);
-  expect(controlOf('tour').hidden).toBe(true);
+  expect(openWindows().has(WindowName.OPENING)).toBe(false);
+  expect(openWindows().has(WindowName.TOUR)).toBe(false);
   expect(storedText(StorageKey.OPENING)).toBeNull();
   expect(history.address.search).toBe(`?view=${view}`);
 });
@@ -117,7 +117,7 @@ test('keeps the linked view after the visitor says who they are', async () => {
   controlLike({ data: { start: 'child' }, inside: 'start-modal' }).fire('click');
   await vi.advanceTimersByTimeAsync(OPENING_END_IN_MILLISECONDS);
   expect(viewState.view).toBe(ViewId.MAP);
-  expect(controlOf('opening').hidden).toBe(true);
+  expect(openWindows().has(WindowName.OPENING)).toBe(false);
 });
 
 test('follows the back button to the person and the view before', () => {
@@ -145,10 +145,7 @@ test.each([
   ['document=book', 'document'],
   ['journey', 'journey'],
   ['kinship=child,aunt', 'kinship-modal'],
-  ['origins', 'origins-modal'],
-  ['progress=2', 'progress-modal'],
   ['questions', 'questions-modal'],
-  ['opening', 'opening'],
   ['stories=discoveries,cases', 'stories-modal'],
   ['stories=lago', 'stories-modal'],
   ['suggestion=aunt', 'suggestion-modal'],
@@ -226,7 +223,6 @@ test('refuses a page without its family', () => {
 test.each([
   { data: { element: 'notifications-button' } },
   { data: { element: 'suggestion-button' } },
-  { data: { element: 'email-news' } },
 ])('hides %s from a guest', (look) => {
   openGuestPage();
   const control = controlLike(look);
@@ -243,10 +239,15 @@ test.each(['access', 'alerts', 'history'])('never offers %s to a guest', async (
 
 test.each([
   ['the book', 'openBook', 'book-modal'],
-  ['the suggestions', 'openSuggestions', 'suggestions-modal'],
   ['the calendar', 'openCalendar', 'calendar-modal'],
 ] as const)('opens nothing when a guest asks for %s', (_name, action, windowElement) => {
   openGuestPage();
   pageAction(action)();
   expect(controlOf(windowElement).hidden).toBe(true);
+});
+
+test('opens no suggestions when a guest asks for them', () => {
+  openGuestPage();
+  pageAction('openSuggestions')();
+  expect(openWindows().size).toBe(0);
 });

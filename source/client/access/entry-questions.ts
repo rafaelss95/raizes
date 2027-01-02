@@ -1,6 +1,6 @@
 import type { AccessEmail } from '#source/client/access/access-client';
 import { askToConfirm } from '#source/client/access/access-confirmation';
-import { nameOf } from '#source/client/access/access-markup';
+import { nameOf } from '#source/client/access/entry-name';
 import { accessTexts, blockEmailText, cancelCalendarText } from '#source/client/texts/access-texts';
 
 export function askAboutEntry(

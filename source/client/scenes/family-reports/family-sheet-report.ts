@@ -3,14 +3,13 @@ import type { Report, ReportOption } from '#source/client/scenes/family-reports/
 import { viewState } from '#source/client/app/view-state';
 import { allCouples, coupleIn } from '#source/client/family/couples';
 import { personOf } from '#source/client/family/family-store';
-import { familySheetHtml } from '#source/client/scenes/family-reports/family-sheet-markup';
 import { ReportKind } from '#source/client/scenes/family-reports/report-kind';
 import { sheetContents } from '#source/client/scenes/family-reports/sheet-contents';
 import { childrenTexts } from '#source/client/texts/children-texts';
 import { coupleNames, familySheetTitle } from '#source/client/texts/family-reports-texts';
 
 function familySheetOptions(): ReadonlyArray<ReportOption> {
-  return allCouples().map(({ ids, value }) => ({ label: coupleNames(namesOf(ids)), value }));
+  return allCouples().map(({ ids, value }) => ({ text: coupleNames(namesOf(ids)), value }));
 }
 
 export function openedFamilySheet(value: string): Report | null {
@@ -26,11 +25,10 @@ function reportOf(couple: Couple): Report {
   const contents = sheetContents(couple);
   const title = familySheetTitle(namesOf(couple.ids));
   return {
-    bodyHtml: familySheetHtml(contents),
     chosen: couple.value,
     chosenUnion: '',
+    content: { contents, kind: ReportKind.FAMILY_SHEET },
     helpTexts: [childrenTexts.order, childrenTexts.names],
-    kind: ReportKind.FAMILY_SHEET,
     options: familySheetOptions(),
     title,
     unions: [],

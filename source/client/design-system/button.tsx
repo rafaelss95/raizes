@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
+import '#source/client/design-system/button.css';
 
 export enum ButtonLook {
   DANGER = 'danger',
@@ -12,7 +13,18 @@ export enum ButtonKind {
   SUBMIT = 'submit',
 }
 
-const lookClasses = {
+export enum ButtonSize {
+  LARGE = 'large',
+  TALL = 'tall',
+  USUAL = 'usual',
+}
+
+export enum ButtonRowLook {
+  EVEN = 'even',
+  SPLIT = 'split',
+}
+
+export const lookClasses = {
   [ButtonLook.DANGER]: 'button danger',
   [ButtonLook.PLAIN]: 'button',
   [ButtonLook.PRIMARY]: 'button primary',
@@ -21,10 +33,13 @@ const lookClasses = {
 export function Button(props: ButtonProps): ReactNode {
   return (
     <button
+      aria-label={props.label}
       aria-pressed={props.isPressed}
       className={lookClasses[props.look ?? ButtonLook.PLAIN]}
       data-part={props.part}
+      data-size={props.size ?? ButtonSize.USUAL}
       disabled={props.isDisabled}
+      form={props.formId}
       onClick={props.onPress}
       type={props.kind ?? ButtonKind.BUTTON}
     >
@@ -51,7 +66,11 @@ export function IconButton(props: IconButtonProps): ReactNode {
 }
 
 export function ButtonRow(props: ButtonRowProps): ReactNode {
-  return <div className="button-row">{props.children}</div>;
+  return (
+    <div className={props.look == null ? 'button-row' : 'button-line'} data-look={props.look}>
+      {props.children}
+    </div>
+  );
 }
 
 export function Pressable(props: PressableProps): ReactNode {
@@ -92,8 +111,12 @@ type ButtonContent = {
   icon?: IconComponent | undefined;
   isPressed?: boolean | undefined;
   kind?: ButtonKind | undefined;
+  label?: string | undefined;
   look?: ButtonLook | undefined;
+  size?: ButtonSize | undefined;
 };
+
+type ButtonForm = { formId?: string | undefined };
 
 type ButtonPress = {
   isDisabled?: boolean | undefined;
@@ -101,9 +124,9 @@ type ButtonPress = {
   part?: string | undefined;
 };
 
-type ButtonProps = ButtonContent & ButtonPress;
+type ButtonProps = ButtonContent & ButtonForm & ButtonPress;
 
-type ButtonRowProps = { children: ReactNode };
+type ButtonRowProps = { children: ReactNode; look?: ButtonRowLook | undefined };
 
 type IconButtonProps = ButtonPress & IconContent;
 
