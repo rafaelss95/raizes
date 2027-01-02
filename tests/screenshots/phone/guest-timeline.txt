@@ -216,7 +216,6 @@ accessibility problems:
       - list:
         - listitem:
           - button "Heitor Lago e Iracema Pomar se casaram 5 de maio · Lagoa Mansa/SP"
-          - button "Ver o livro original"
         - listitem:
           - button "Ivo da Serra e Noêmia Campina se casaram 6 de junho · Monte Sereno/SP"
         - listitem:
