@@ -7,6 +7,7 @@ import { changedFamily } from '#source/client/tree-changes/changed-family';
 import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
 import { digestOf } from '#source/infrastructure/access';
 import { chosenReservedIds } from '#source/infrastructure/documents';
+import { wholeDocuments } from '#source/infrastructure/reading-texts';
 import { activeTreeChanges } from '#source/infrastructure/stored-tree-changes';
 import { KeyPrefix } from '#source/infrastructure/wire-format';
 
@@ -58,7 +59,10 @@ async function openFamilyText(
   if (family == null) {
     throw new UnreadableFamilyError();
   }
-  const documents = family.documents.filter(({ id }) => !closedIds.has(id));
+  const documents = await wholeDocuments(
+    environment,
+    family.documents.filter(({ id }) => !closedIds.has(id)),
+  );
   const open = guestFamily(changedFamily({ ...family, documents }, changes));
   const text = pageJson(open);
   if (version != null) {

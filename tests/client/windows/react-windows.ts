@@ -6,6 +6,7 @@ import { registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { startArchive } from '#source/client/archive/archive-window';
 import { startBackups } from '#source/client/backups/backups-window';
+import { startAppearance } from '#source/client/controls/appearance-window';
 import { startExport } from '#source/client/export/export-window';
 import { setFamily } from '#source/client/family/family-store';
 import { startGlossary } from '#source/client/glossary/glossary-window';
@@ -20,6 +21,7 @@ import { startRecollections } from '#source/client/recollections/recollection-wi
 import { startCompare } from '#source/client/scenes/compare/compare-window';
 import { startDossier } from '#source/client/scenes/dossier/dossier-window';
 import { startReports } from '#source/client/scenes/family-reports/report-window';
+import { startSearchDocuments } from '#source/client/search/search-documents';
 import { startSearch } from '#source/client/search/search-window';
 import { startFailures } from '#source/client/site-failures/failures-window';
 import { startSuggestions } from '#source/client/suggestions/suggestions-window';
@@ -39,6 +41,7 @@ import { ADMINISTRATOR_EMAIL } from '#tests/support/worker-calls';
 const siteFiles = { 'tree-watch.json': treeWatchFile(sampleFamily) };
 const GODPARENT_NAME = 'Ruy de Souza';
 export const reactWindows = [
+  { family: sceneFamily, name: WindowName.APPEARANCE, start: startAppearance, value: '' },
   servedWindow(WindowName.ALERTS, startAlerts),
   servedWindow(WindowName.BACKUPS, startBackups),
   servedWindow(WindowName.FAILURES, startFailures),
@@ -48,7 +51,7 @@ export const reactWindows = [
   { family: sceneFamily, name: WindowName.EXPORT, start: startExport, value: '' },
   { family: glossaryFamily(), name: WindowName.GLOSSARY, start: startGlossary, value: 'dito' },
   { family: sceneFamily, name: WindowName.PEOPLE, start: startPeopleOfChild, value: 'lago' },
-  { family: sceneFamily, name: WindowName.SEARCH, start: startSearch, value: '' },
+  { family: sceneFamily, name: WindowName.SEARCH, start: startWholeSearch, value: '' },
   {
     family: familyWithPerson('aunt', { godparents: [{ name: GODPARENT_NAME }] }),
     name: WindowName.GODPARENT,
@@ -101,6 +104,11 @@ function servedWindow(name: WindowName, start: () => void): ReactWindow {
 function startPeopleOfChild(): void {
   viewState.rootId = 'child';
   startPeople();
+}
+
+function startWholeSearch(): void {
+  startSearchDocuments();
+  startSearch();
 }
 
 export type ReactWindow = { family: Family; name: WindowName; start: () => void; value: string };

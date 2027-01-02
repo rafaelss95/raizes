@@ -1,10 +1,13 @@
 import { expect, test, vi } from 'vitest';
 import type { MemoryStore } from '#tests/support/memory-store';
+import { readingTextsFile, withoutReadingTexts } from '#source/client/family/reading-texts';
 import { guestFamily } from '#source/client/guest/guest-family';
+import { openDocuments } from '#source/client/guest/open-documents';
 import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
 import { guestPage } from '#source/infrastructure/guest-page';
 import { memoryStore } from '#tests/support/memory-store';
 import { sampleFamily } from '#tests/support/sample-family';
+import { sampleDocument } from '#tests/support/scene-family';
 import { birthEdit, childAddition } from '#tests/support/tree-entries';
 import {
   ADMINISTRATOR_EMAIL,
@@ -28,9 +31,17 @@ function pageWith(family: object): string {
   return `<html><script data-element="family-data" type="application/json">${text}</script></html>`;
 }
 
-async function openedPage(store: MemoryStore, home = pageWith(sampleFamily)): Promise<OpenedPage> {
+async function openedPage(
+  store: MemoryStore,
+  home = pageWith(sampleFamily),
+  texts = '',
+): Promise<OpenedPage> {
   const request = vi.fn<(asked: Request) => Promise<Response>>(({ url }) => {
-    const isGuestPage = new URL(url).pathname === '/guest/';
+    const { pathname } = new URL(url);
+    if (pathname.startsWith('/document-texts/')) {
+      return Promise.resolve(new Response(texts));
+    }
+    const isGuestPage = pathname === '/guest/';
     const html = isGuestPage ? pageWith(guestFamily(sampleFamily)) : home;
     const headers = { 'content-type': 'text/html', etag: isGuestPage ? '"guest"' : '"home"' };
     return Promise.resolve(new Response(html, { headers }));
@@ -84,6 +95,29 @@ test('fails instead of showing more than it should', async () => {
   const store = memoryStore();
   await save(store, '00000001', birthEdit);
   await expect(openedPage(store, 'broken')).rejects.toThrow(UnreadableFamilyError);
+});
+
+test('judges a document by its texts, which the page of the family does not have', async () => {
+  const [openId = ''] = openDocuments;
+  const open = {
+    ...sampleDocument,
+    id: openId,
+    ownerIds: [],
+    passages: [],
+    people: [],
+    sheets: [],
+    thumbnail: `/documents/${openId}.webp`,
+  };
+  const home = pageWith({ ...sampleFamily, documents: [withoutReadingTexts(open)] });
+  const secret = { ...open, modernText: 'CPF 123.456.789-09' };
+  const store = memoryStore();
+  await save(store, '00000001', birthEdit);
+  await expect(openedPage(store, home)).rejects.toThrow(UnreadableFamilyError);
+  const closed = await openedPage(store, home, readingTextsFile([secret]));
+  expect(closed.text).not.toContain(open.title);
+  await save(store, '00000002', childAddition);
+  const shown = await openedPage(store, home, readingTextsFile([open]));
+  expect(shown.text).toContain(open.modernText);
 });
 
 type OpenedPage = { requestCount: number; response: Response; text: string };

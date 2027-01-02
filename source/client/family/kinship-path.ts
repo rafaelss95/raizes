@@ -1,3 +1,4 @@
+import { rememberedByPerson } from '#source/client/family/family-memory';
 import {
   ancestorDepths,
   childIds,
@@ -12,6 +13,21 @@ export enum Heading {
   SIBLING = 'sibling',
   UP = 'up',
 }
+
+const arrivalsFrom = rememberedByPerson((firstId): ReadonlyMap<string, Arrival> => {
+  const arrivals = new Map<string, Arrival>([
+    [firstId, { before: null, step: { heading: null, id: firstId } }],
+  ]);
+  for (const [current, before] of arrivals) {
+    for (const step of neighbors(current)) {
+      if (arrivals.has(step.id)) {
+        continue;
+      }
+      arrivals.set(step.id, { before, step });
+    }
+  }
+  return arrivals;
+});
 
 export function pathBetween(first: string, second: string): ReadonlyArray<PathStep> {
   const top = closestCommonAncestor(first, second);
@@ -58,22 +74,12 @@ function pathThrough(first: string, second: string, top: string): ReadonlyArray<
 }
 
 function shortestPath(first: string, second: string): ReadonlyArray<PathStep> {
-  const reached = new Map<string, ReadonlyArray<PathStep>>([
-    [first, [{ heading: null, id: first }]],
-  ]);
-  for (const [current, steps] of reached) {
-    for (const step of neighbors(current)) {
-      if (reached.has(step.id)) {
-        continue;
-      }
-      const path = [...steps, step];
-      if (step.id === second) {
-        return withSharedParents(path);
-      }
-      reached.set(step.id, path);
-    }
+  const arrivals = arrivalsFrom(first);
+  const steps: PathStep[] = [];
+  for (let arrival = arrivals.get(second) ?? null; arrival != null; arrival = arrival.before) {
+    steps.push(arrival.step);
   }
-  return [];
+  return withSharedParents(steps.toReversed());
 }
 
 function withSharedParents(steps: ReadonlyArray<PathStep>): ReadonlyArray<PathStep> {
@@ -90,5 +96,7 @@ function withSharedParents(steps: ReadonlyArray<PathStep>): ReadonlyArray<PathSt
     return spouse == null ? step : { ...step, spouse };
   });
 }
+
+type Arrival = { before: Arrival | null; step: PathStep };
 
 export type PathStep = { heading: Heading | null; id: string; spouse?: string };

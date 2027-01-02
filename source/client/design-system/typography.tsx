@@ -74,6 +74,7 @@ export function Words(props: WordsProps): ReactNode {
       'aria-live': props.isLive === true ? 'polite' : undefined,
       className: props.className,
       'data-part': props.part,
+      id: props.id,
       role: props.role,
     },
     props.children,
@@ -122,6 +123,7 @@ type TimeProps = TextProps & TimeMoment;
 type WordsProps = {
   children: ReactNode;
   className: string;
+  id?: string | undefined;
   isLive?: boolean | undefined;
   part?: string | undefined;
   role?: string | undefined;

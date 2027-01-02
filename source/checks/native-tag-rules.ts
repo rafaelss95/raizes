@@ -15,6 +15,7 @@ const nativeTagGroups = [
       'compare-button.tsx',
       'compare-choices.tsx',
       'compare-side.tsx',
+      'drop-menu.tsx',
       'filter-group.tsx',
       'loading.tsx',
       'media-card.tsx',

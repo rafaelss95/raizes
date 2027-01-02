@@ -1,23 +1,20 @@
+import { StorageKey, storeText } from '#source/client/app/browser-storage';
 import { closedWindow, openedWindow, WindowName } from '#source/client/app/open-windows';
-import { elementOf } from '#source/client/page/dom';
+import { dayKey } from '#source/client/controls/day-key';
+import { changeMenu, MenuPage, menuState } from '#source/client/controls/menu-state';
 
-export enum MenuPage {
-  ADMINISTRATION = 'administration',
-  MAIN = 'main',
+export function setMenuOpen(isOpen: boolean): void {
+  changeMenu({ isOpen });
+  if (isOpen) {
+    changeMenu({ hasNews: false });
+    storeText(StorageKey.MENU, dayKey(new Date()));
+  } else if (menuState.current().page === MenuPage.ADMINISTRATION) {
+    turnMenuTo(MenuPage.MAIN);
+  }
 }
 
-export function isAdministrationShown(): boolean {
-  return elementOf('menu-list', HTMLElement).dataset.page === MenuPage.ADMINISTRATION;
-}
-
-export function menuPageOrNull(value: string | undefined): MenuPage | null {
-  return Object.values(MenuPage).find((page) => page === value) ?? null;
-}
-
-export function showMenuPage(page: MenuPage): void {
-  const list = elementOf('menu-list', HTMLElement);
-  list.dataset.page = page;
-  list.scrollTo(0, 0);
+export function turnMenuTo(page: MenuPage): void {
+  changeMenu({ page });
   switch (page) {
     case MenuPage.ADMINISTRATION:
       openedWindow(WindowName.ADMINISTRATION);

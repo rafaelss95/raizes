@@ -38,6 +38,8 @@ const BODY_PATTERN = /<body>(?<body>.*)<\/body>/su;
 const clientFolder = new URL('../../../../source/client/', import.meta.url);
 const firstPlace = placeAt(TAP_IN_PIXELS, TAP_IN_PIXELS);
 const areaIds = ['reading-pane', 'viewport'];
+vi.stubGlobal('document', { documentElement: { dataset: {} } });
+vi.stubGlobal('fetch', () => Promise.resolve(Response.json({ documents: [] })));
 await loadParts(pageParts);
 
 export function openWholePage({
@@ -51,11 +53,7 @@ export function openWholePage({
 }: WholePageLook = {}): WholePage {
   settlePage();
   FakeAppearanceObserver.forget();
-  Object.assign(FakeCanvas, {
-    failingKind: null,
-    graphics: { calls: [], failingCheck: null },
-    picture: new Blob(['picture']),
-  });
+  Object.assign(FakeCanvas, { failingKind: null, picture: new Blob(['picture']) });
   showControlsPage({ ...look, markup: wholeMarkup(family), stored });
   const history = showAddress(search, hostname);
   const copyText = vi.fn<CopyText>(() => Promise.resolve());

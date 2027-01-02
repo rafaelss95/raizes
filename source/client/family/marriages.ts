@@ -1,5 +1,4 @@
 import type {
-  FamilyDocument,
   Person,
   PersonPlace,
   Relationship,
@@ -7,8 +6,10 @@ import type {
 } from '#source/client/family/family-types';
 import type { ToldMarriage } from '#source/client/family/told-marriages';
 import { readFactDate } from '#source/client/family/fact-dates';
+import { rememberedByFamily } from '#source/client/family/family-memory';
 import { family, isGuest, personOf } from '#source/client/family/family-store';
 import { LifeFact, Proof, RelationshipKind } from '#source/client/family/family-types';
+import { groupedBy } from '#source/client/family/grouped';
 import { partnerKinWord } from '#source/client/family/kinship';
 import { firstName } from '#source/client/family/names';
 import {
@@ -24,6 +25,14 @@ import { panelCopy } from '#source/client/texts/panel-texts';
 
 const DATE_PART_LENGTH = 2;
 const LEAST_COUNT = 2;
+const marriageDocuments = rememberedByFamily(() => {
+  const owned = family().documents.flatMap(({ id, kind, ownerIds }) =>
+    kind === panelCopy.marriage
+      ? [...new Set(ownerIds)].map((ownerId) => ({ id, ownerId, ownerIds }))
+      : [],
+  );
+  return groupedBy(owned, ({ ownerId }) => ownerId);
+});
 
 export function childrenOutsideMarriages(
   { children }: Person,
@@ -81,11 +90,10 @@ function deathOf(id: string): KnownDeath | null {
 }
 
 function documentIdsOf(id: string, partnerId: string): ReadonlyArray<string> {
-  const { documents } = family();
-  const isOfCouple = (document: FamilyDocument): boolean =>
-    document.kind === panelCopy.marriage &&
-    [id, partnerId].every((each) => document.ownerIds.includes(each));
-  return documents.flatMap((document) => (isOfCouple(document) ? [document.id] : []));
+  const documents = marriageDocuments().get(id) ?? [];
+  return documents.flatMap((document) =>
+    document.ownerIds.includes(partnerId) ? [document.id] : [],
+  );
 }
 
 function endOf(id: string, partnerId: string): string | null {
