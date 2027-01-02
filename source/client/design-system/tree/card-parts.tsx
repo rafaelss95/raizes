@@ -28,7 +28,13 @@ export function CardFlag({ isProbable, picture, state, title }: CardFlagProps): 
       data-part="card-flag"
       title={title}
     >
-      <img alt="" className="card-flag-picture" src={picture} />
+      {isProbable ? (
+        <span className="card-flag-frame">
+          <img alt="" className="card-flag-faded" src={picture} />
+        </span>
+      ) : (
+        <img alt="" className="card-flag-picture" src={picture} />
+      )}
       {state == null ? null : <span className="card-flag-state">{state}</span>}
     </span>
   );
