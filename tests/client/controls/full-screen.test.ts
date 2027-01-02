@@ -54,10 +54,10 @@ test('works in a browser that refuses or lacks full screen', async () => {
 test('follows the browser and leaves with Escape when nothing else is open', () => {
   startSampleControls();
   controlOf('full-screen-button').click();
-  controlOf('notifications-panel').hidden = false;
+  controlOf('document').hidden = false;
   pressPageKey('Escape');
   expect(isFullScreen()).toBe(true);
-  controlOf('notifications-panel').hidden = true;
+  controlOf('document').hidden = true;
   pressPageKey('Escape');
   expect(isFullScreen()).toBe(false);
   controlOf('full-screen-button').click();

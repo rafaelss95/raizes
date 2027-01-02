@@ -48,43 +48,47 @@ const nativeTagGroups = [
   },
 ] as const satisfies ReadonlyArray<NativeTagGroup>;
 
-export function nativeTagProblems(file: ScriptFile): ReadonlyArray<string> {
+export function nativeTagProblems(
+  files: ReadonlyArray<ScriptFile>,
+  known: KnownTags,
+): ReadonlyArray<string> {
+  const tagsByPath = new Map(files.map((file) => [file.path, strayTags(file)]));
+  const added = [...tagsByPath].flatMap(([path, tags]) =>
+    tags.flatMap((tag) =>
+      known[path]?.includes(tag) === true
+        ? []
+        : [`${path} renders a native <${tag}>; ${groupOf(tag)?.advice ?? ''}`],
+    ),
+  );
+  const finished = Object.entries(known).flatMap(([path, tags]) =>
+    tags.flatMap((tag) =>
+      tagsByPath.get(path)?.includes(tag) === true
+        ? []
+        : [`${path} renders no native <${tag}> any more; take it out of native-tags.json`],
+    ),
+  );
+  return [added, finished].flat();
+}
+
+function strayTags(file: ScriptFile): ReadonlyArray<string> {
   if (!file.path.startsWith(DESIGN_SYSTEM_FOLDER) || !isTsxFile(file.path)) {
     return [];
   }
   const source = parsedScript(file);
-  const tags = new Set(
-    nodesIn(source).flatMap((node) =>
-      ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)
-        ? [node.tagName.getText(source)]
-        : [],
-    ),
+  const tags = nodesIn(source).flatMap((node) =>
+    ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)
+      ? [node.tagName.getText(source)]
+      : [],
   );
-  return [...tags].flatMap((tag) => {
-    const group = groupOf(tag);
-    return group == null || group.files.includes(basename(file.path))
-      ? []
-      : [`${file.path} renders a native <${tag}>; ${group.advice}`];
-  });
-}
-
-export function finishedNativeFiles(files: ReadonlyArray<ScriptFile>): ReadonlyArray<string> {
-  const textByName = new Map(
-    files.flatMap(({ path, text }) =>
-      path.startsWith(DESIGN_SYSTEM_FOLDER) ? [[basename(path), text] as const] : [],
-    ),
-  );
-  return nativeTagGroups.flatMap((group: NativeTagGroup) =>
-    group.files.flatMap((name) =>
-      group.tags.some((tag) => textByName.get(name)?.includes(`<${tag}`) === true)
-        ? []
-        : [`${name} renders no native <${group.tags.join('>, <')}>; take it off the list`],
-    ),
+  return [...new Set(tags)].filter(
+    (tag) => groupOf(tag)?.files.includes(basename(file.path)) === false,
   );
 }
 
 function groupOf(tag: string): NativeTagGroup | undefined {
   return nativeTagGroups.find(({ tags }: NativeTagGroup) => tags.includes(tag));
 }
+
+export type KnownTags = Readonly<Record<string, ReadonlyArray<string>>>;
 
 type NativeTagGroup = { advice: string; files: ReadonlyArray<string>; tags: ReadonlyArray<string> };

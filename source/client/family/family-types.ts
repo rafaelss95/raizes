@@ -1,5 +1,6 @@
 import type { DocumentAccess } from '#source/client/family/document-access';
 import type { DocumentRecord, Filiation } from '#source/client/family/document-record';
+import type { Portrait } from '#source/client/family/portrait';
 
 export enum DiscoveryTopic {
   ABROAD = 'abroad',
@@ -304,6 +305,7 @@ export type Person = {
   parentageProof?: Proof;
   place?: string;
   places?: ReadonlyArray<PersonPlace>;
+  portrait?: Portrait;
   proof: Proof;
   registry?: string;
   relationships: ReadonlyArray<Relationship>;
@@ -381,7 +383,7 @@ export type SourcePage = { address: string; text: string };
 
 type StrongerParent = { evidence: Evidence; id: string };
 
-export type SummaryLink = TextPlace & WrittenText;
+export type SummaryLink = TextPlace & Pick<DocumentLine, 'text'>;
 
 export type TextPlace = { firstLine: number; lastLine: number; passage: number };
 
@@ -396,5 +398,3 @@ type TodayText = {
 export type ToldFiliation = { documentId?: string; paper: string; told: Filiation };
 
 export type UpdateSubject = { id: string; kind: SubjectKind };
-
-type WrittenText = { text: string };

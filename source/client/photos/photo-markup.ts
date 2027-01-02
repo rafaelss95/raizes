@@ -2,8 +2,14 @@ import type { Person } from '#source/client/family/family-types';
 import { monogramHtml } from '#source/client/family/monogram';
 import { firstName } from '#source/client/family/names';
 import { escapedHtml } from '#source/client/page/dom';
-import { canChangePhoto, hasPhoto } from '#source/client/photos/person-photos';
+import {
+  canChangePhoto,
+  hasPhoto,
+  hasPicture,
+  shownPortrait,
+} from '#source/client/photos/person-photos';
 import { LARGEST_ZOOM } from '#source/client/photos/photo-crop';
+import { portraitLine } from '#source/client/photos/portrait-line';
 import {
   changePhotoText,
   photoTexts,
@@ -37,12 +43,12 @@ export function cropFootHtml(): string {
 export function panelPhotoHtml({ id, name }: Person): string {
   const canChange = canChangePhoto(id);
   const face = monogramHtml(id);
-  if (!canChange && !hasPhoto(id)) {
+  if (!canChange && !hasPicture(id)) {
     return `<span class="panel-photo">${face}</span>`;
   }
   const mark = `<span class="photo-mark">${CAMERA_ICON}</span>`;
   const field = fileFieldHtml(changePhotoText(name, hasPhoto(id)));
-  if (!hasPhoto(id)) {
+  if (!hasPicture(id)) {
     return `<label class="panel-photo photo-choice">${face}${mark}${field}</label>`;
   }
   const view = `<button aria-label="${escapedHtml(seePhotoText(name))}" class="camera-button" data-element="open-photo" type="button">${face}</button>`;
@@ -52,7 +58,7 @@ export function panelPhotoHtml({ id, name }: Person): string {
 
 export function photoBodyHtml({ id, name }: Person): string {
   const hint = canChangePhoto(id) ? photoTexts.privacy : '';
-  return `<div class="photo-face">${monogramHtml(id)}</div><b class="photo-name">${escapedHtml(name)}</b>${statusHtml(hint)}`;
+  return `<div class="photo-face">${monogramHtml(id)}</div><b class="photo-name">${escapedHtml(name)}</b>${portraitCreditHtml(id) ?? ''}${statusHtml(hint)}`;
 }
 
 export function removalFootHtml(id: string): string {
@@ -62,6 +68,21 @@ export function removalFootHtml(id: string): string {
 export function fileFieldHtml(label: string): string {
   const name = label.length === 0 ? '' : ` aria-label="${escapedHtml(label)}"`;
   return `<input accept="image/*"${name} class="photo-file" data-element="photo-file" type="file" />`;
+}
+
+function portraitCreditHtml(id: string): string | null {
+  const portrait = shownPortrait(id);
+  const line = portrait == null ? null : portraitLine(portrait);
+  if (portrait == null || line == null) {
+    return null;
+  }
+  const { address, detail } = portrait;
+  const source =
+    address == null
+      ? ''
+      : ` <a class="source-link" href="${escapedHtml(address)}" rel="noopener" target="_blank">${photoTexts.seeSource}</a>`;
+  const more = detail == null ? '' : ` ${escapedHtml(detail)}`;
+  return `<p class="hint" data-part="portrait-credit">${escapedHtml(line)}${more}${source}</p>`;
 }
 
 function statusHtml(text: string): string {

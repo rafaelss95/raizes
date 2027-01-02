@@ -1,0 +1,89 @@
+import type { Point } from '#source/client/motion/curves';
+import type { PrintShape } from '#source/client/scenes/print-tree/print-types';
+
+const COMMAND_PATTERN = /(?<command>[A-Za-z])(?<numbers>[^A-Za-z]*)/gu;
+const STRIP_IN_MILLIMETERS = 6;
+const knownBoxes = new WeakMap<PrintShape, DrawnBox>();
+
+export function boxOf(shape: PrintShape): DrawnBox {
+  const known = knownBoxes.get(shape);
+  if (known != null) {
+    return known;
+  }
+  const box = { bottom: -Infinity, left: Infinity, right: -Infinity, top: Infinity };
+  for (const { x, y } of pointsOf(shape)) {
+    box.bottom = Math.max(box.bottom, y);
+    box.left = Math.min(box.left, x);
+    box.right = Math.max(box.right, x);
+    box.top = Math.min(box.top, y);
+  }
+  knownBoxes.set(shape, box);
+  return box;
+}
+
+function isTouching(one: DrawnBox, other: DrawnBox, room: number): boolean {
+  return (
+    one.left < other.right - room &&
+    other.left < one.right - room &&
+    one.top < other.bottom - room &&
+    other.top < one.bottom - room
+  );
+}
+
+export function pointsOf({ path, place }: PrintShape): ReadonlyArray<Point> {
+  const { scale, x: left, y: top } = place ?? { scale: 1, x: 0, y: 0 };
+  let at = { x: 0, y: 0 };
+  return [...path.matchAll(COMMAND_PATTERN)].flatMap(({ groups }) => {
+    const { command = '', numbers: text = '' } = groups ?? {};
+    const numbers = text.length === 0 ? [] : text.split(' ').map(Number);
+    const points = placesOf(command, numbers, at);
+    at = points.at(-1) ?? at;
+    return points.map(({ x, y }) => ({ x: left + x * scale, y: top + y * scale }));
+  });
+}
+
+export function touchedBy(
+  boxes: ReadonlyArray<DrawnBox>,
+  others: ReadonlyArray<DrawnBox>,
+  room: number,
+): ReadonlyArray<DrawnBox> {
+  const strips = new Map<number, DrawnBox[]>();
+  for (const box of boxes) {
+    for (const strip of stripsOf(box)) {
+      const known = strips.get(strip) ?? [];
+      known.push(box);
+      strips.set(strip, known);
+    }
+  }
+  const touched = others.flatMap((other) =>
+    stripsOf(other).flatMap((strip) =>
+      (strips.get(strip) ?? []).filter((box) => box !== other && isTouching(box, other, room)),
+    ),
+  );
+  return [...new Set(touched)];
+}
+
+function stripsOf({ bottom, top }: DrawnBox): ReadonlyArray<number> {
+  const first = Math.floor(top / STRIP_IN_MILLIMETERS);
+  const count = Math.floor(bottom / STRIP_IN_MILLIMETERS) - first + 1;
+  return Array.from({ length: count }, (_strip, index) => first + index);
+}
+
+function placesOf(
+  command: string,
+  numbers: ReadonlyArray<number>,
+  at: Point,
+): ReadonlyArray<Point> {
+  const [first = 0] = numbers;
+  const places = new Map([
+    ['H', { x: first, y: at.y }],
+    ['V', { x: at.x, y: first }],
+    ['h', { x: at.x + first, y: at.y }],
+  ]);
+  const place = places.get(command);
+  return place == null
+    ? numbers.flatMap((x, index) => (index % 2 === 0 ? [{ x, y: numbers[index + 1] ?? 0 }] : []))
+    : [place];
+}
+
+export type DrawnBox = { bottom: number; left: number; right: number; top: number };

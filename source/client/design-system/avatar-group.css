@@ -1,0 +1,15 @@
+.avatar-group {
+  display: flex;
+  flex: none;
+}
+
+.avatar-group .monogram {
+  font-size: var(--font-size-15);
+  height: 3rem;
+  width: 3rem;
+}
+
+.avatar-group .monogram + .monogram {
+  left: -0.75rem;
+  position: relative;
+}

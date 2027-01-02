@@ -6,22 +6,21 @@ import { pageAction, registerPageActions } from '#source/client/app/page-actions
 import { startCorrection } from '#source/client/corrections/correction';
 import { TextPart } from '#source/client/family/document-text';
 import { family } from '#source/client/family/family-store';
-import { startSuggestions } from '#source/client/suggestions/suggestions-window';
+import { approve as startApproval } from '#source/client/suggestions/review-flow';
+import { loadSuggestions } from '#source/client/suggestions/suggestions-client';
 import {
   correctionSubject,
   correctionTexts,
   lineRulesOf,
 } from '#source/client/texts/correction-texts';
 import { formCopy } from '#source/client/texts/forms-texts';
-import { statusText } from '#source/client/texts/suggestions-texts';
 import { setBuiltFamily } from '#source/client/tree-changes/changes-store';
 import { startDiscardConfirmation } from '#source/client/windows/discard-confirmation';
 import { copy } from '#source/copy';
 import { AccessProfile } from '#source/infrastructure/access-profile';
 import { SuggestionKind, SuggestionStatus } from '#source/infrastructure/wire-format';
 import { settledAnswers } from '#tests/client/access/fakes/settled-answers';
-import { controlOf, controlsLike, press } from '#tests/client/controls/fakes/controls-page';
-import { anyValue } from '#tests/client/scenes/fakes/element-look';
+import { controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
 import { showTreePage, treePageActions } from '#tests/client/tree-changes/fakes/tree-page';
 import { roleAs } from '#tests/support/access-role';
 import { memoryStore } from '#tests/support/memory-store';
@@ -69,7 +68,6 @@ function start(email: string, store: MemoryStore): void {
   setAccessRole(roleAs(isOwner ? AccessProfile.OWNER : AccessProfile.FAMILY));
   registerPageActions({ openDocument });
   startDiscardConfirmation();
-  startSuggestions();
   startCorrection();
 }
 
@@ -136,21 +134,21 @@ test('shows both texts of a suggestion and changes the text when it is approved'
   const store = memoryStore();
   await sendSuggestion(store, suggestion);
   start(ADMINISTRATOR_EMAIL, store);
-  pageAction('openSuggestions')();
+  const { suggestions } = await loadSuggestions(true);
+  const openSuggestions = vi.fn<(id?: string) => void>();
+  registerPageActions({ openSuggestions });
+  for (const sent of suggestions) {
+    startApproval(sent);
+  }
   await settledAnswers();
-  press({ data: { suggestion: anyValue } });
-  expect(controlOf('suggestions-body').textContent).toContain('Sample text');
-  expect(controlOf('suggestions-body').textContent).toContain('Better text');
-  press({ data: { statusAction: SuggestionStatus.APPROVED } });
   expect(controlOf('correction-current').textContent).toBe('Sample text');
   expect(controlOf('correction-message').textContent).toBe('Better text');
   await send('Better text still');
   expect(summaryText()).toBe('Better text still');
   await settledAnswers();
-  press({ data: { tab: 'resolved' } });
-  expect(controlOf('suggestions-body').textContent).toContain(
-    statusText(SuggestionStatus.ADDED, true),
-  );
+  expect(openSuggestions).toHaveBeenCalledOnce();
+  const { suggestions: answered } = await loadSuggestions(true);
+  expect(answered.map(({ status }) => status)).toStrictEqual([SuggestionStatus.ADDED]);
 });
 
 test('stays closed for an unknown document or text', async () => {

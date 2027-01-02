@@ -20,6 +20,10 @@ export const treePageActions = {
 
 export function showTreePage(email: string, store: MemoryStore): void {
   showControlsPage();
+  startTree(email, store);
+}
+
+export function startTree(email: string, store: MemoryStore): void {
   showAddress('');
   setBuiltFamily({ ...sampleFamily, hypotheses: sampleHypotheses }, { entries: [], failure: null });
   serveWorker(email, store);

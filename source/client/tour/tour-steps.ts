@@ -1,13 +1,12 @@
-import type { TourText } from '#source/client/tour/tour-markup';
 import { canEditPerson } from '#source/client/access/edit-right';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { isViewer } from '#source/client/app/viewer';
+import { isInsideBox } from '#source/client/design-system/spotlight-placement';
 import { isGuest } from '#source/client/family/family-store';
 import { areFormerSpouses, childIds, parentIds, partnerIds } from '#source/client/family/relatives';
 import { viewportElement, worldElement } from '#source/client/page/areas';
 import { tourTexts } from '#source/client/texts/tour-texts';
-import { isInsideBox } from '#source/client/tour/tour-placement';
 
 const EDIT_BUTTON = '[data-element="person-panel"] [data-element="edit-from-panel"]';
 const SEARCH_BUTTONS = '[data-element="search-trigger"], [data-element="search-button"]';
@@ -92,3 +91,5 @@ type StepActions = { onNext?: () => void; onTouch?: () => void; target: () => El
 export type StepMaker = () => TourStep;
 
 export type TourStep = StepActions & TourText;
+
+type TourText = { next: string; text: string; title: string };

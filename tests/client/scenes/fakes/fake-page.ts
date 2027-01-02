@@ -22,19 +22,6 @@ const pageIds = [
   { id: 'journey-skip', parentId: 'journey' },
   { id: 'journey-text', parentId: 'journey' },
   { id: 'journey-title', parentId: 'journey' },
-  { id: 'opening-caption', parentId: 'opening' },
-  { id: 'opening-end', parentId: 'opening' },
-  { id: 'opening-documents', parentId: 'opening' },
-  { id: 'opening-enter', parentId: 'opening' },
-  { id: 'opening-enter-hint', parentId: 'opening-enter' },
-  { id: 'opening-enter-title', parentId: 'opening-enter' },
-  { id: 'opening-extra', parentId: 'opening' },
-  { id: 'opening-glow', parentId: 'opening' },
-  { id: 'opening-mark', parentId: 'opening' },
-  { id: 'opening-number', parentId: 'opening' },
-  { id: 'opening-sentence', parentId: 'opening' },
-  { id: 'opening-skip', parentId: 'opening' },
-  { id: 'opening-stories', parentId: 'opening' },
 ] as const;
 const START_TIME = '2026-03-04T12:00:00';
 const root = new FakeElement('html');

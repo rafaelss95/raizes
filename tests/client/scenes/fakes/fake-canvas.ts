@@ -1,10 +1,9 @@
-import type { CanvasCall } from '#tests/client/scenes/fakes/canvas-recording';
 import type { GraphicsRecord } from '#tests/client/scenes/fakes/fake-graphics';
 import { MissingElementError } from '#source/errors/missing-element-error';
 import { ControlElement } from '#tests/client/controls/fakes/control-element';
-import { recordingContext } from '#tests/client/scenes/fakes/canvas-recording';
 import { fakeGraphics } from '#tests/client/scenes/fakes/fake-graphics';
 
+const LETTER_PIXELS = 8;
 const PICTURE_ADDRESS = 'data:image/png;base64,';
 
 export class FakeCanvas extends ControlElement {
@@ -53,3 +52,35 @@ export class FakeCanvas extends ControlElement {
 export function textsOn({ calls }: FakeCanvas): ReadonlyArray<string> {
   return calls.flatMap(({ name, text }) => (name === 'fillText' ? [text] : []));
 }
+
+function opaquePixels(values: ReadonlyArray<unknown>): Uint8ClampedArray {
+  const [width = 0, height = 0] = values.slice(-2).map(Number);
+  return new Uint8ClampedArray(width * height * 4).fill(255);
+}
+
+export function recordingContext(calls: CanvasCall[]): object {
+  const state = new Map<string | symbol, unknown>();
+  return new Proxy(
+    {},
+    {
+      get: (_target, name): unknown =>
+        state.get(name) ??
+        ((...values: ReadonlyArray<unknown>): object => {
+          const [first] = values;
+          const text = String(first);
+          calls.push({ name: String(name), text, values });
+          return {
+            addColorStop: (): number => calls.length,
+            data: String(name).endsWith('ImageData') ? opaquePixels(values) : null,
+            width: text.length * LETTER_PIXELS,
+          };
+        }),
+      set: (_target, name, value): boolean => {
+        state.set(name, value);
+        return true;
+      },
+    },
+  );
+}
+
+export type CanvasCall = { name: string; text: string; values: ReadonlyArray<unknown> };

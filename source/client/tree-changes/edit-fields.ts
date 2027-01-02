@@ -1,7 +1,9 @@
+import type { WrittenForm } from '#source/client/forms/written-form';
 import type { FactField } from '#source/client/tree-changes/change-types';
 import type { WrittenFact } from '#source/client/tree-changes/written-facts';
 import { Proof, Sex } from '#source/client/family/family-types';
-import { elementOf, escapedHtml } from '#source/client/page/dom';
+import { textIn } from '#source/client/forms/written-form';
+import { escapedHtml } from '#source/client/page/dom';
 import { proofNames, treeChangesTexts } from '#source/client/texts/tree-changes-texts';
 import { factNames } from '#source/client/texts/tree-news-texts';
 import { proofOrNull, sexOrNull } from '#source/client/tree-changes/read-change';
@@ -100,36 +102,28 @@ export function proofFieldHtml(
   });
 }
 
-export function readChecked(name: string): boolean {
-  return elementOf(name, HTMLInputElement).checked;
-}
-
-export function readNotes(): ReadonlyArray<string> {
-  return elementOf('edit-notes', HTMLTextAreaElement)
-    .value.split(NOTE_BREAK_PATTERN)
+export function readNotes(form: WrittenForm): ReadonlyArray<string> {
+  return textIn(form, 'edit-notes')
+    .split(NOTE_BREAK_PATTERN)
     .flatMap((note) => note.trim() || []);
 }
 
-export function readProof(name: string): Proof | null {
-  return proofOrNull(elementOf(name, HTMLSelectElement).value);
+export function readProof(form: WrittenForm, name: string): Proof | null {
+  return proofOrNull(textIn(form, name));
 }
 
-export function readSex(): Sex | null {
-  return sexOrNull(elementOf('edit-sex', HTMLSelectElement).value);
+export function readSex(form: WrittenForm): Sex | null {
+  return sexOrNull(textIn(form, 'edit-sex'));
 }
 
-export function readText(name: string): string {
-  return elementOf(name, HTMLInputElement).value.trim();
-}
-
-export function readWrittenFact(field: FactField): WrittenFact {
+export function readWrittenFact(form: WrittenForm, field: FactField): WrittenFact {
   const name = `edit-${field}`;
   return {
-    date: readText(`${name}-date`),
-    details: readText(`${name}-details`),
-    place: readText(`${name}-place`),
-    proof: readProof(`${name}-proof`),
-    source: readText(`${name}-source`),
+    date: textIn(form, `${name}-date`),
+    details: textIn(form, `${name}-details`),
+    place: textIn(form, `${name}-place`),
+    proof: readProof(form, `${name}-proof`),
+    source: textIn(form, `${name}-source`),
   };
 }
 
