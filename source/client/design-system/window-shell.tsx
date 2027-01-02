@@ -140,7 +140,8 @@ function returnedFocus(popup: HTMLElement | null, opener: Element | null): HTMLE
   const { activeElement, body } = document;
   const isFocusFree =
     activeElement == null || activeElement === body || popup?.contains(activeElement) !== false;
-  return isFocusFree && opener instanceof HTMLElement && opener.isConnected ? opener : isFocusFree;
+  const hasOpener = opener instanceof HTMLElement && opener !== body && opener.isConnected;
+  return isFocusFree && hasOpener ? opener : false;
 }
 
 type Arrival = { move: Transition; rest: string; start: ArrivalStart };

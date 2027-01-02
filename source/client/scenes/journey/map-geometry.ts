@@ -6,10 +6,7 @@ import { MissingFamilyError } from '#source/errors/missing-family-error';
 
 const DEGREES_PER_RADIAN = 180 / Math.PI;
 const EARTH_IN_KILOMETERS = 6371;
-export const worldProjection = geoMercator()
-  .scale(DEGREES_PER_RADIAN)
-  .translate([0, 0])
-  .precision(0);
+const worldProjection = geoMercator().scale(DEGREES_PER_RADIAN).translate([0, 0]).precision(0);
 
 export function curveBetween(start: Point, end: Point): MapCurve {
   const deltaX = end.x - start.x;
