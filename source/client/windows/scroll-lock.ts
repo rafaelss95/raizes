@@ -25,7 +25,6 @@ const lockingWindowIds = [
   'search-modal',
   'suggestion-modal',
   'suggestions-modal',
-  'unlink-modal',
 ] as const;
 const screens = { openCount: 0 };
 let lockedScrollTop: number | null = null;

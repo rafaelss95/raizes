@@ -30,7 +30,7 @@ import {
 import { doneText, suggestionsTexts } from '#source/client/texts/suggestions-texts';
 import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
 import { ChangeKind } from '#source/client/tree-changes/change-types';
-import { saveTreeChange } from '#source/client/tree-changes/edit-window';
+import { saveTreeChange } from '#source/client/tree-changes/save-change';
 import { waitingHtml } from '#source/client/windows/loading';
 import {
   closeSheet,

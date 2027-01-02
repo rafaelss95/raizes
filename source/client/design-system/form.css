@@ -1,0 +1,5 @@
+.form-fields {
+  display: grid;
+  gap: var(--space-12);
+  overflow-wrap: anywhere;
+}

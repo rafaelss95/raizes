@@ -3,6 +3,7 @@ import '#source/client/design-system/list.css';
 
 export enum ListLook {
   BOXED = 'boxed',
+  BULLETED = 'bulleted',
   CARDS = 'cards',
   DIVIDED = 'divided',
   PLAIN = 'plain',

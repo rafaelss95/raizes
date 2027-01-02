@@ -7,6 +7,7 @@ import { startGodparent } from '#source/client/godparents/godparent-window';
 import { startFailures } from '#source/client/site-failures/failures-window';
 import { startStories } from '#source/client/stories/stories-window';
 import { startHistory } from '#source/client/tree-changes/history-window';
+import { startUnlink } from '#source/client/tree-changes/unlink-window';
 import { startAlerts } from '#source/client/tree-watch/alerts-window';
 import { treeWatchFile } from '#source/client/tree-watch/tree-watch-file';
 import { startWeekSummary } from '#source/client/week-summary/week-summary';
@@ -33,6 +34,7 @@ export const reactWindows = [
   { family: sampleFamily, name: WindowName.HISTORY, start: startHistory, value: '' },
   servedWindow(WindowName.WEEK_SUMMARY, startWeekSummary),
   { family: storyFamily, name: WindowName.STORIES, start: startStories, value: 'lago' },
+  { family: sampleFamily, name: WindowName.UNLINK, start: startUnlink, value: 'grandfather' },
 ] as const satisfies ReadonlyArray<ReactWindow>;
 
 function servedWindow(name: WindowName, start: () => void): ReactWindow {
