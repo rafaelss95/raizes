@@ -5,6 +5,7 @@ import { closeWindow, openWindows, WindowName } from '#source/client/app/open-wi
 import { pageAction } from '#source/client/app/page-actions';
 import { family, findPerson } from '#source/client/family/family-store';
 import { startProposal } from '#source/client/proposals/proposal-window';
+import { loadingTexts } from '#source/client/texts/loading-texts';
 import {
   approvedText,
   approveText,
@@ -12,7 +13,6 @@ import {
   proposalTexts,
   stateTexts,
 } from '#source/client/texts/proposal-texts';
-import { suggestionsTexts } from '#source/client/texts/suggestions-texts';
 import { doneText } from '#source/client/texts/tree-changes-texts';
 import { copy } from '#source/copy';
 import { failRequests } from '#tests/client/access/fakes/failed-requests';
@@ -273,7 +273,7 @@ test('offers to load again when the role does not come', async () => {
   await answered(() => pageAction('openProposal')());
   expect(shown()).toHaveTextContent(copy.text.failure);
   serveWorker(ADMINISTRATOR_EMAIL, store);
-  await press(suggestionsTexts.retry);
+  await press(loadingTexts.tryAgain);
   expect(shown()).toHaveTextContent(proposalTexts.chooseTitle);
 });
 

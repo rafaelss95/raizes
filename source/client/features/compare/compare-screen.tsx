@@ -4,7 +4,8 @@ import type { Disagreement } from '#source/client/family/disagreements';
 import type { ComparedPair } from '#source/client/scenes/compare/compare-state';
 import type { ScreenProps } from '#source/client/windows/window-screens';
 import { openedWindow, WindowName } from '#source/client/app/open-windows';
-import { CompareTopics, CompareViews } from '#source/client/design-system/compare-choices';
+import { ChoicePills, ChoicePillsLook } from '#source/client/design-system/choice-pills';
+import { CompareTopics } from '#source/client/design-system/compare-choices';
 import { CompareSide } from '#source/client/design-system/compare-side';
 import { CompareView, CompareWindow } from '#source/client/design-system/compare-window';
 import { personOf } from '#source/client/family/family-store';
@@ -66,7 +67,7 @@ export function CompareScreen({ onClose, value }: ScreenProps): ReactNode {
           }))}
         />
       )}
-      <CompareViews chosen={view} label={compareTexts.views} onChoose={setView} views={views} />
+      <ViewPills chosen={view} onChoose={setView} />
       <Sides
         compared={compared}
         onChange={(changed) => {
@@ -123,6 +124,18 @@ function topicText({ kind, personId }: Disagreement): string {
   return `${disagreementTexts.kinds[kind].of} ${firstName(personOf(personId).id)}`;
 }
 
+function ViewPills({ chosen, onChoose }: ViewPillsProps): ReactNode {
+  return (
+    <ChoicePills
+      chosen={chosen}
+      label={compareTexts.views}
+      look={ChoicePillsLook.COMPARE}
+      onChoose={onChoose}
+      options={views}
+    />
+  );
+}
+
 type SideReturn = { count: number; side: PairSide };
 
 type SidesProps = {
@@ -132,3 +145,5 @@ type SidesProps = {
   pickingSide: PairSide | null;
   topic: Disagreement | undefined;
 };
+
+type ViewPillsProps = { chosen: CompareView; onChoose: (view: CompareView) => void };

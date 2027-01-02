@@ -4,8 +4,8 @@ import { closeWindow, openWindows, showWindow, WindowName } from '#source/client
 import { findPerson } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { godparentTexts } from '#source/client/texts/godparent-texts';
+import { loadingTexts } from '#source/client/texts/loading-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
-import { suggestionsTexts } from '#source/client/texts/suggestions-texts';
 import {
   parentageProofNames,
   proofNames,
@@ -216,12 +216,12 @@ test('offers to load again when the role or the history does not come', async ()
   vi.stubGlobal('fetch', failRequest);
   await openEditOf('grandfather');
   serveWorker(ADMINISTRATOR_EMAIL, store);
-  await press(suggestionsTexts.retry);
+  await press(loadingTexts.tryAgain);
   expect(fieldOf('edit-name')).toHaveValue('Gil Lago Filho');
   vi.stubGlobal('fetch', failRequest);
   await press(treeChangesTexts.tabHistory);
   serveWorker(ADMINISTRATOR_EMAIL, store);
-  await press(suggestionsTexts.retry);
+  await press(loadingTexts.tryAgain);
   expect(fieldOf('edit-name')).toHaveValue('Gil Lago Filho');
 });
 

@@ -43,7 +43,6 @@ export const suggestionsTexts = {
   replyNote: 'Sua resposta',
   replyOwn: 'Responder',
   replySent: 'Resposta enviada.',
-  retry: 'Tentar de novo',
   saving: 'Salvando…',
   sent: 'Sugestões',
   subject: 'Assunto',

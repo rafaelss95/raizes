@@ -1,38 +1,32 @@
 import type { ReactNode } from 'react';
-import { Pressable } from '#source/client/design-system/button';
+import { RowList, RowLook } from '#source/client/design-system/row-list';
 import { Words, WordsTag } from '#source/client/design-system/typography';
 
-export const FaceList = { Root, Row };
-
-function Root(props: RootProps): ReactNode {
-  return <ul className="suggestion-rows">{props.children}</ul>;
-}
+export const FaceList = { Root: RowList.Root, Row };
 
 function Row(props: RowProps): ReactNode {
   return (
-    <li className="suggestion-item">
-      <Pressable className="people-row suggestion-row" onPress={props.onPress} part="face-row">
-        {props.face}
-        <span className="who">
-          <Words className="suggestion-title who-name" part="face-name" tag={WordsTag.NAME}>
-            {props.name}
-          </Words>
-          {props.role.length === 0 ? null : (
-            <Words className="suggestion-detail" tag={WordsTag.NOTE}>
-              {props.role}
-            </Words>
-          )}
-          <Words className="suggestion-detail" tag={WordsTag.NOTE}>
-            {props.detail}
-          </Words>
-        </span>
-        {props.aside}
-      </Pressable>
-    </li>
+    <RowList.Row
+      end={props.aside}
+      look={RowLook.FACE}
+      mark={props.face}
+      onPress={props.onPress}
+      part="face-row"
+    >
+      <Words className="suggestion-title who-name" part="face-name" tag={WordsTag.NAME}>
+        {props.name}
+      </Words>
+      {props.role.length === 0 ? null : (
+        <Words className="suggestion-detail" tag={WordsTag.NOTE}>
+          {props.role}
+        </Words>
+      )}
+      <Words className="suggestion-detail" tag={WordsTag.NOTE}>
+        {props.detail}
+      </Words>
+    </RowList.Row>
   );
 }
-
-type RootProps = { children: ReactNode };
 
 type RowProps = {
   aside?: ReactNode;

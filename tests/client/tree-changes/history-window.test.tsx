@@ -5,8 +5,8 @@ import { closeWindow, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { findPerson } from '#source/client/family/family-store';
 import { adminBadgeTexts } from '#source/client/texts/access-role-texts';
+import { loadingTexts } from '#source/client/texts/loading-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
-import { suggestionsTexts } from '#source/client/texts/suggestions-texts';
 import { doneText, treeChangesTexts, undoLabel } from '#source/client/texts/tree-changes-texts';
 import { changeTitle } from '#source/client/texts/tree-news-texts';
 import { startHistory } from '#source/client/tree-changes/history-window';
@@ -113,6 +113,6 @@ test('tells about a failure and tries again', async () => {
   await answered(() => pageAction('openHistory')());
   expect(bodyText()).toContain(copy.text.failure);
   serveWorker(ADMINISTRATOR_EMAIL, store);
-  await pressButton(suggestionsTexts.retry);
+  await pressButton(loadingTexts.tryAgain);
   expect(screen.getAllByTestId('history-row')).toHaveLength(1);
 });

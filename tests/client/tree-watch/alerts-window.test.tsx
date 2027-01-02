@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { closeWindow, openWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
-import { suggestionsTexts } from '#source/client/texts/suggestions-texts';
+import { loadingTexts } from '#source/client/texts/loading-texts';
 import { treeWatchTexts } from '#source/client/texts/tree-watch-texts';
 import { startAlerts } from '#source/client/tree-watch/alerts-window';
 import { copy } from '#source/copy';
@@ -106,7 +106,7 @@ test('tells about a failure and tries again', async () => {
   await open(answer);
   expect(windowText()).toContain(copy.text.failure);
   answer.mockImplementation(settling);
-  await pressAndWait(suggestionsTexts.retry);
+  await pressAndWait(loadingTexts.tryAgain);
   expect(windowText()).toContain(TITLE);
   answer.mockImplementation(refusal);
   await pressAndWait(SETTLE_NAME);

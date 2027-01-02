@@ -21,7 +21,6 @@ export const calendarTexts = {
     'O link é só seu. Quem tiver o link vê essas datas sem entrar no site.',
   ],
   outlook: 'Outlook',
-  retry: 'Tentar de novo',
   title: 'Aniversários no calendário',
 };
 export const calendarDeviceTexts = {

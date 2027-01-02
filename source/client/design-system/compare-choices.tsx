@@ -21,24 +21,6 @@ export function CompareTopics({ topics }: CompareTopicsProps): ReactNode {
   );
 }
 
-export function CompareViews<T extends string>(props: CompareViewsProps<T>): ReactNode {
-  return (
-    <fieldset aria-label={props.label} className="compare-views">
-      {props.views.map(({ text, value }) => (
-        <button
-          aria-pressed={value === props.chosen}
-          className="compare-view"
-          key={value}
-          onClick={() => props.onChoose(value)}
-          type="button"
-        >
-          {text}
-        </button>
-      ))}
-    </fieldset>
-  );
-}
-
 export function PickerGroup({ children, title }: PickerGroupProps): ReactNode {
   return (
     <section className="compare-group">
@@ -79,15 +61,6 @@ export function PickerNothing({ children }: PickerNothingProps): ReactNode {
 type CompareTopic = { isChosen: boolean; key: string; onPress: () => void; text: string };
 
 type CompareTopicsProps = { topics: ReadonlyArray<CompareTopic> };
-
-type CompareViewOption<T> = { text: string; value: T };
-
-type CompareViewsProps<T> = {
-  chosen: T;
-  label: string;
-  onChoose: (value: T) => void;
-  views: ReadonlyArray<CompareViewOption<T>>;
-};
 
 type PickerGroupProps = { children: ReactNode; title: string };
 

@@ -15,6 +15,7 @@ import {
   toldDateText,
 } from '#source/client/texts/birthdays-texts';
 import { senderCopy } from '#source/client/texts/forms-texts';
+import { pageCopy } from '#source/client/texts/page-texts';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { SuggestionKind, SUGGESTIONS_PATH, wireFields } from '#source/infrastructure/wire-format';
 import { openDates } from '#tests/client/family-dates/dates-page';
@@ -209,7 +210,7 @@ test('sends a date only once while the answer does not come', async () => {
 
 test('keeps an accepted date after the visitor closes its form', async () => {
   const resolve = await sendWithoutAnswer();
-  await pressAndWait(birthdaysCopy.cancel);
+  await pressAndWait(pageCopy.cancel);
   await waitFor(() => expect(openedPeople()).toStrictEqual([]));
   await answered(() => resolve(success()));
   expect(readToldDates().get('father')).toStrictEqual(toldDate);

@@ -14,6 +14,7 @@ import { Tabs } from '#source/client/design-system/tabs';
 import { WindowHeight } from '#source/client/design-system/window';
 import { findPerson } from '#source/client/family/family-store';
 import { AdminBadge } from '#source/client/features/common/admin-badge';
+import { AnswerArea } from '#source/client/features/common/answer-area';
 import { useFormWindow } from '#source/client/features/common/form-window';
 import { PageWindow } from '#source/client/features/common/page-window';
 import { EditFoot } from '#source/client/features/tree-changes/edit-foot';
@@ -23,7 +24,6 @@ import {
   MESSAGE_FIELD,
 } from '#source/client/features/tree-changes/edit-form';
 import { EditHistory } from '#source/client/features/tree-changes/edit-history';
-import { EditorBody } from '#source/client/features/tree-changes/editor-body';
 import { PersonChooser } from '#source/client/features/tree-changes/person-chooser';
 import { SuggestionNote } from '#source/client/features/tree-changes/suggestion-note';
 import { isMarkedIn, textIn } from '#source/client/forms/written-form';
@@ -91,14 +91,34 @@ export function EditWindow({ access, personId, suggestion }: EditWindowProps): R
         )
       }
     >
-      <EditorBody editor={{ access, askAgain: handleRetry }} waitingText={loadingTexts.edit}>
-        {context == null ? (
+      <EditBody
+        access={access}
+        context={context}
+        form={form}
+        onRetry={handleRetry}
+        suggestion={suggestion}
+        tab={tab}
+      />
+    </PageWindow>
+  );
+}
+
+function EditBody({ access, context, suggestion, ...props }: EditBodyProps): ReactNode {
+  return (
+    <AnswerArea
+      answer={access}
+      failure={access?.failure}
+      onRetry={props.onRetry}
+      waitingText={loadingTexts.edit}
+    >
+      {() =>
+        context == null ? (
           <PersonChooser suggestion={suggestion} />
         ) : (
-          <TabBody context={context} form={form} onRetry={handleRetry} tab={tab} />
-        )}
-      </EditorBody>
-    </PageWindow>
+          <TabBody context={context} form={props.form} onRetry={props.onRetry} tab={props.tab} />
+        )
+      }
+    </AnswerArea>
   );
 }
 
@@ -177,6 +197,15 @@ async function send(form: FormWindow, context: EditContext, read: FormReader): P
     pageAction('openPerson')(subjectOf(change) ?? person.id);
   }
 }
+
+type EditBodyProps = {
+  access: EditorAccess['access'];
+  context: EditContext | null;
+  form: FormWindow;
+  onRetry: () => void;
+  suggestion: FamilySuggestion | null;
+  tab: EditTab;
+};
 
 type EditWindowProps = {
   access: EditorAccess['access'];

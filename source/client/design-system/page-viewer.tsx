@@ -4,9 +4,10 @@ import type { ScreenArea } from '#source/client/design-system/area-map';
 import type { ShownPage, SlideWords } from '#source/client/design-system/page-slide';
 import type { ViewerFlight } from '#source/client/design-system/viewer-flight';
 import { useFirstFocus, useKeys } from '#source/client/design-system/focus';
-import { iconPaths } from '#source/client/design-system/icon-paths';
 import { noop } from '#source/client/design-system/noop';
 import { PageSlide } from '#source/client/design-system/page-slide';
+import { SceneIconButton, SceneIconButtonLook } from '#source/client/design-system/scene-button';
+import { SceneShape } from '#source/client/design-system/scene-icon';
 import { useMotionReduced } from '#source/client/design-system/use-screen';
 import { useViewerFlight } from '#source/client/design-system/viewer-flight';
 import '#source/client/design-system/page-viewer.css';
@@ -59,60 +60,36 @@ export function PageViewer(props: PageViewerProps): ReactNode {
 function CloseButton({ label, onPress }: CloseButtonProps): ReactNode {
   const button = useFirstFocus<HTMLButtonElement>();
   return (
-    <button
-      aria-label={label}
-      className="scene-button sheet-turn"
-      data-label={label}
-      data-part="viewer-close"
-      onClick={onPress}
+    <SceneIconButton
+      label={label}
+      look={SceneIconButtonLook.SHEET_TURN}
+      onPress={onPress}
+      part="viewer-close"
       ref={button}
-      type="button"
-    >
-      <SceneIcon path={iconPaths.close} />
-    </button>
-  );
-}
-
-function SceneIcon({ path }: SceneIconProps): ReactNode {
-  return (
-    <svg aria-hidden="true" className="scene-icon" viewBox="0 0 24 24">
-      <path d={path} />
-    </svg>
-  );
-}
-
-function TurnButton(props: TurnButtonProps): ReactNode {
-  return (
-    <button
-      aria-label={props.label}
-      className="scene-button sheet-turn"
-      data-label={props.label}
-      disabled={props.isDisabled}
-      onClick={props.onPress}
-      type="button"
-    >
-      <SceneIcon path={props.path} />
-    </button>
+      shape={SceneShape.CLOSE}
+    />
   );
 }
 
 function Turns({ last, onTurn, place, texts }: TurnsProps): ReactNode {
   return (
     <div className="page-viewer-turns">
-      <TurnButton
+      <SceneIconButton
         isDisabled={place === 0}
         label={texts.previous}
+        look={SceneIconButtonLook.SHEET_TURN}
         onPress={() => onTurn(-1)}
-        path={iconPaths.back}
+        shape={SceneShape.BACK}
       />
       <span className="page-viewer-place" data-part="viewer-place">
         {texts.place}
       </span>
-      <TurnButton
+      <SceneIconButton
         isDisabled={place === last}
         label={texts.next}
+        look={SceneIconButtonLook.SHEET_TURN}
         onPress={() => onTurn(1)}
-        path={iconPaths.forward}
+        shape={SceneShape.FORWARD}
       />
     </div>
   );
@@ -166,12 +143,6 @@ type PageViewerProps = {
   place: number;
   texts: ViewerTexts;
 };
-
-type SceneIconProps = { path: string };
-
-type TurnButtonParts = { isDisabled: boolean; path: string };
-
-type TurnButtonProps = CloseButtonProps & TurnButtonParts;
 
 type TurnsGear = Omit<ViewerFlight, 'night'> & TurnsViewer;
 

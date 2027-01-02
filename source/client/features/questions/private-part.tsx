@@ -6,9 +6,10 @@ import { MessageEvents } from '#source/client/design-system/message-events';
 import { Section, SectionLook } from '#source/client/design-system/section';
 import { MarkRow, PromptText, StepDots } from '#source/client/design-system/sheet-parts';
 import { AdminBadge } from '#source/client/features/common/admin-badge';
+import { RetryMessage } from '#source/client/features/common/answer-area';
 import { FileLink } from '#source/client/features/common/sent-file';
-import { RetryMessage } from '#source/client/features/questions/retry-message';
 import { agentPrompt } from '#source/client/questions/agent-prompt';
+import { retryQuestions } from '#source/client/questions/questions-flow';
 import { waitingFinds } from '#source/client/questions/waiting-finds';
 import { fullMomentText } from '#source/client/texts/moment-texts';
 import { questionsTexts } from '#source/client/texts/questions-texts';
@@ -17,7 +18,7 @@ export function PrivatePart({ promptAt, question, state }: PrivatePartProps): Re
   const { failure, finds } = state;
   return (
     <>
-      {failure == null ? null : <RetryMessage text={failure} />}
+      {failure == null ? null : <RetryMessage onRetry={retryQuestions} text={failure} />}
       <MarkRow>
         <AdminBadge />
       </MarkRow>

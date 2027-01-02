@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, RefCallback } from 'react';
 import { useMemo } from 'react';
 import type { Person } from '#source/client/family/family-types';
 import type { ShownStatus } from '#source/client/features/common/form-window';
@@ -13,10 +13,10 @@ import { WindowHeight } from '#source/client/design-system/window';
 import { WindowMessage } from '#source/client/design-system/window-message';
 import { family, findPerson, isKnownPerson } from '#source/client/family/family-store';
 import { AdminBadge } from '#source/client/features/common/admin-badge';
+import { AnswerArea } from '#source/client/features/common/answer-area';
 import { useFormWindow } from '#source/client/features/common/form-window';
 import { PageWindow } from '#source/client/features/common/page-window';
 import { useEditorAccess } from '#source/client/features/tree-changes/editor-access';
-import { EditorBody } from '#source/client/features/tree-changes/editor-body';
 import {
   REASON_FIELD,
   UNLINK_FORM,
@@ -48,9 +48,9 @@ function UnlinkFoot({ onCancel, status }: UnlinkFootProps): ReactNode {
 }
 
 function UnlinkWindow({ onClose, personId }: UnlinkWindowProps): ReactNode {
-  const editor = useEditorAccess(WindowName.UNLINK, personId);
+  const { access, askAgain: handleRetry } = useEditorAccess(WindowName.UNLINK, personId);
   const { reference, save, showProblem, status } = useFormWindow(WindowName.UNLINK);
-  const isReady = editor.access != null && editor.access.failure == null;
+  const isReady = access != null && access.failure == null;
   const subject = useMemo(() => (isReady ? subjectOf(personId) : null), [isReady, personId]);
   const send = async (form: HTMLFormElement, relativeIds: ReadonlyArray<string>): Promise<void> => {
     const reason = textIn(submittedForm(form), REASON_FIELD);
@@ -75,21 +75,36 @@ function UnlinkWindow({ onClose, personId }: UnlinkWindowProps): ReactNode {
       mark={<AdminBadge />}
       title={pageCopy.unlink}
     >
-      <EditorBody editor={editor} waitingText={loadingTexts.unlink}>
-        {subject == null ? (
-          <WindowMessage text={unlinkTexts.settled} />
-        ) : (
-          <UnlinkForm
-            choices={subject.choices}
+      <AnswerArea
+        answer={access}
+        failure={access?.failure}
+        onRetry={handleRetry}
+        waitingText={loadingTexts.unlink}
+      >
+        {() => (
+          <UnlinkBody
             onSubmit={(form, relativeIds) => {
               send(form, relativeIds).catch(ignoreFailure);
             }}
-            person={subject.person}
             reference={reference}
+            subject={subject}
           />
         )}
-      </EditorBody>
+      </AnswerArea>
     </PageWindow>
+  );
+}
+
+function UnlinkBody({ onSubmit, reference, subject }: UnlinkBodyProps): ReactNode {
+  return subject == null ? (
+    <WindowMessage text={unlinkTexts.settled} />
+  ) : (
+    <UnlinkForm
+      choices={subject.choices}
+      onSubmit={onSubmit}
+      person={subject.person}
+      reference={reference}
+    />
   );
 }
 
@@ -100,6 +115,12 @@ function subjectOf(personId: string): Subject | null {
 }
 
 type Subject = { choices: ReadonlyArray<LinkChoice>; person: Person };
+
+type UnlinkBodyProps = {
+  onSubmit: (form: HTMLFormElement, relativeIds: ReadonlyArray<string>) => void;
+  reference: RefCallback<HTMLFormElement>;
+  subject: Subject | null;
+};
 
 type UnlinkFootProps = { onCancel: () => void; status: ShownStatus };
 

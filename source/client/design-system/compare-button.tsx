@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { iconPaths } from '#source/client/design-system/icon-paths';
+import { LineDrawing } from '#source/client/design-system/line-drawing';
+import { screenIconPaths } from '#source/client/design-system/screen-icon-paths';
 
 export enum CompareShape {
   BACK = 'back',
@@ -14,7 +16,7 @@ const shapePaths = {
   [CompareShape.BACK]: iconPaths.back,
   [CompareShape.CHANGE]: 'M8 9.500l4-4 4 4M8 14.500l4 4 4-4',
   [CompareShape.CLOSE]: iconPaths.close,
-  [CompareShape.CLOSER]: 'M12 5v14M5 12h14',
+  [CompareShape.CLOSER]: screenIconPaths.plus,
   [CompareShape.FARTHER]: 'M5 12h14',
   [CompareShape.FORWARD]: iconPaths.forward,
 } satisfies Record<CompareShape, string>;
@@ -35,11 +37,7 @@ export function CompareButton(props: CompareButtonProps): ReactNode {
 }
 
 export function CompareIcon({ shape }: CompareIconProps): ReactNode {
-  return (
-    <svg aria-hidden="true" className="compare-icon" viewBox="0 0 24 24">
-      <path d={shapePaths[shape]} />
-    </svg>
-  );
+  return <LineDrawing className="compare-icon" path={shapePaths[shape]} />;
 }
 
 type CompareButtonProps = {

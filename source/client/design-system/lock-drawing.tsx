@@ -1,19 +1,21 @@
 import type { ReactNode } from 'react';
+import { LineDrawing } from '#source/client/design-system/line-drawing';
+import { LOCK_PATH } from '#source/client/design-system/lock-path';
 
-const LOCK_PATH =
-  'M7.500 10.500V7.500a4.500 4.500 0 0 1 9 0v3M7.700 10.500h8.600a2.200 2.200 0 0 1 2.200 2.200v5.100a2.200 2.200 0 0 1-2.200 2.200h-8.600a2.200 2.200 0 0 1-2.200-2.200v-5.100a2.200 2.200 0 0 1 2.200-2.200zM12 14.300v2';
+export enum LockLook {
+  CARD = 'card',
+  SHEET = 'sheet',
+  TEXT = 'text',
+}
 
-export function LockDrawing({ label }: LockDrawingProps): ReactNode {
-  return (
-    <svg
-      aria-hidden={label == null}
-      aria-label={label}
-      className="lock-drawing"
-      viewBox="0 0 24 24"
-    >
-      <path d={LOCK_PATH} />
-    </svg>
-  );
+const lookClasses = {
+  [LockLook.CARD]: 'option-lock',
+  [LockLook.SHEET]: 'sheet-lock',
+  [LockLook.TEXT]: 'lock-drawing',
+} satisfies Record<LockLook, string>;
+
+export function LockDrawing({ label, look = LockLook.TEXT }: LockDrawingProps): ReactNode {
+  return <LineDrawing className={lookClasses[look]} label={label} path={LOCK_PATH} />;
 }
 
 export function LockedSeal(): ReactNode {
@@ -24,4 +26,4 @@ export function LockedSeal(): ReactNode {
   );
 }
 
-type LockDrawingProps = { label?: string | undefined };
+type LockDrawingProps = { label?: string | undefined; look?: LockLook | undefined };

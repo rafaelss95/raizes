@@ -5,7 +5,7 @@ import { closeWindow, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { startBackups } from '#source/client/backups/backups-window';
 import { backupsTexts, restoredText } from '#source/client/texts/backups-texts';
-import { suggestionsTexts } from '#source/client/texts/suggestions-texts';
+import { loadingTexts } from '#source/client/texts/loading-texts';
 import { copy } from '#source/copy';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { answered, settled, settledAtOnce } from '#tests/client/windows/screen-page';
@@ -86,7 +86,7 @@ test('tells about each failure and tries again', async () => {
   await answered(() => pageAction('openBackups')());
   expect(windowText()).toContain(copy.text.failure);
   serveWorker(ADMINISTRATOR_EMAIL, store);
-  await pressAndWait(suggestionsTexts.retry);
+  await pressAndWait(loadingTexts.tryAgain);
   expect(buttonsNamed(OFFER_PATTERN)).toHaveLength(1);
 });
 

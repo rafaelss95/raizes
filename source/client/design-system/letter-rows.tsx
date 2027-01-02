@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import '#source/client/design-system/letter-rows.css';
-import { Pressable } from '#source/client/design-system/button';
 import { ForwardIcon } from '#source/client/design-system/icon';
-import { Words, WordsTag } from '#source/client/design-system/typography';
+import { RowList, RowLook } from '#source/client/design-system/row-list';
+import { RowTitle } from '#source/client/design-system/row-title';
 
 export enum RingLine {
   DASHED = 'dashed',
@@ -17,8 +17,10 @@ export enum RowSide {
 
 function LetterRow(props: LetterRowProps): ReactNode {
   return (
-    <li className="suggestion-item">
-      <Pressable className="letter-row suggestion-row" onPress={props.onPress} part="letter-row">
+    <RowList.Row
+      end={<ForwardIcon />}
+      look={RowLook.LETTERS}
+      mark={
         <span
           aria-hidden="true"
           className="question-letters row-letters"
@@ -27,34 +29,23 @@ function LetterRow(props: LetterRowProps): ReactNode {
         >
           {props.letters}
         </span>
-        <span>
-          <Words className="suggestion-title" tag={WordsTag.NAME}>
-            {props.title}
-          </Words>
-          <Words className="suggestion-detail" tag={WordsTag.NOTE}>
-            {props.detail}
-          </Words>
-          {props.notes.map((note) => (
-            <small className="row-note suggestion-detail" key={note}>
-              {note}
-            </small>
-          ))}
-        </span>
-        <ForwardIcon />
-      </Pressable>
-    </li>
+      }
+      onPress={props.onPress}
+      part="letter-row"
+    >
+      <RowTitle detail={props.detail} title={props.title} />
+      {props.notes.map((note) => (
+        <small className="row-note suggestion-detail" key={note}>
+          {note}
+        </small>
+      ))}
+    </RowList.Row>
   );
 }
 
-function LetterRowsRoot(props: LetterRowsProps): ReactNode {
-  return <ul className="suggestion-rows">{props.children}</ul>;
-}
-
-export const LetterRows = { Root: LetterRowsRoot, Row: LetterRow } as const;
+export const LetterRows = { Root: RowList.Root, Row: LetterRow } as const;
 
 type LetterRowProps = RowMark & RowPress & RowText;
-
-type LetterRowsProps = { children: ReactNode };
 
 type RowMark = { letters: string; line: RingLine; side: RowSide };
 

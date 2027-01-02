@@ -36,7 +36,7 @@
   "source/client/design-system/option-card.tsx": ["button"],
   "source/client/design-system/page-loading.tsx": ["button"],
   "source/client/design-system/page-tiles.tsx": ["button", "i"],
-  "source/client/design-system/page-viewer.tsx": ["button", "h3"],
+  "source/client/design-system/page-viewer.tsx": ["h3"],
   "source/client/design-system/panel-action.tsx": ["button"],
   "source/client/design-system/pick-list.tsx": ["button"],
   "source/client/design-system/question-window.tsx": ["button"],
@@ -49,7 +49,6 @@
   "source/client/design-system/review-parts.tsx": ["input", "p"],
   "source/client/design-system/review-window.tsx": ["p"],
   "source/client/design-system/ring-rows.tsx": ["small"],
-  "source/client/design-system/scene-buttons.tsx": ["button"],
   "source/client/design-system/section-heading.tsx": ["h3", "p"],
   "source/client/design-system/select-field.tsx": ["input"],
   "source/client/design-system/settings-button.tsx": ["button"],
@@ -67,7 +66,6 @@
   "source/client/design-system/text-area-field.tsx": ["textarea"],
   "source/client/design-system/text-button.tsx": ["button"],
   "source/client/design-system/text-field.tsx": ["input"],
-  "source/client/design-system/topic-chips.tsx": ["button"],
   "source/client/design-system/tree/generation-band.tsx": ["i"],
   "source/client/design-system/tree/tree-buttons.tsx": ["button"]
 }

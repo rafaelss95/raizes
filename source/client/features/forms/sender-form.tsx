@@ -3,8 +3,8 @@ import type { FormWindow } from '#source/client/features/common/form-window';
 import { ignoreFailure } from '#source/client/controls/elements';
 import { Form } from '#source/client/design-system/form';
 import { FormSize } from '#source/client/design-system/form-size';
+import { FormFoot } from '#source/client/features/common/form-foot';
 import { SenderChanger, SenderName, useSender } from '#source/client/features/common/sender-fields';
-import { FormFoot } from '#source/client/features/forms/form-foot';
 import { pageCopy } from '#source/client/texts/page-texts';
 
 export function SenderForm(props: SenderFormProps): ReactNode {
@@ -21,7 +21,12 @@ export function SenderForm(props: SenderFormProps): ReactNode {
       <SenderName example={pageCopy.nameExample} formId={formId} sender={sender} />
       {props.children}
       <SenderChanger sender={sender} />
-      <FormFoot form={form} onCancel={props.onCancel} />
+      <FormFoot
+        isSaving={form.isSaving}
+        onCancel={props.onCancel}
+        sendText={pageCopy.sendSuggestion}
+        status={form.status}
+      />
     </Form>
   );
 }

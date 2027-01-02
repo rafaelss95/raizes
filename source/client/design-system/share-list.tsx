@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import type { ShareColor } from '#source/client/design-system/share-color';
-import { Pressable } from '#source/client/design-system/button';
 import '#source/client/design-system/share.css';
 import { ForwardIcon } from '#source/client/design-system/icon';
+import { RowList, RowLook } from '#source/client/design-system/row-list';
 import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export function ShareHeading(props: ShareHeadingProps): ReactNode {
@@ -83,31 +83,38 @@ function LegendItem(props: ShareProps): ReactNode {
 
 function Row(props: RowProps): ReactNode {
   return (
-    <li className="suggestion-item">
-      <Pressable className="share-row" onPress={props.onPress}>
-        <Dot color={props.color} />
-        <span>
-          <Words className="share-row-name" tag={WordsTag.NAME}>
-            {props.name}
-          </Words>
-          {props.detail.length === 0 ? null : (
-            <Words className="share-row-detail" tag={WordsTag.NOTE}>
-              {props.detail}
-            </Words>
-          )}
-        </span>
-        <SharePercent>{props.percent}</SharePercent>
-        <Arrow />
-      </Pressable>
-    </li>
+    <RowList.Row
+      end={
+        <>
+          <SharePercent>{props.percent}</SharePercent>
+          <Arrow />
+        </>
+      }
+      look={RowLook.SHARE}
+      mark={<Dot color={props.color} />}
+      onPress={props.onPress}
+    >
+      <Words className="share-row-name" tag={WordsTag.NAME}>
+        {props.name}
+      </Words>
+      {props.detail.length === 0 ? null : (
+        <Words className="share-row-detail" tag={WordsTag.NOTE}>
+          {props.detail}
+        </Words>
+      )}
+    </RowList.Row>
   );
 }
 
-function Rows(props: SharesProps): ReactNode {
-  return <ul className="suggestion-rows">{props.children}</ul>;
-}
-
-export const ShareList = { Band, Bands, Group, Legend, LegendItem, Row, Rows } as const;
+export const ShareList = {
+  Band,
+  Bands,
+  Group,
+  Legend,
+  LegendItem,
+  Row,
+  Rows: RowList.Root,
+} as const;
 
 type BandPress = { onPress?: () => void };
 

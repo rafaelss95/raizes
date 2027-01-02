@@ -49,7 +49,7 @@ function branchStories(wanted: string): ShownStories {
     topics: {
       chosen: branchId,
       label: storiesTexts.branchesLabel,
-      list: branches.map(({ id, name }) => ({ label: name, value: id })),
+      list: branches.map(({ id, name }) => ({ text: name, value: id })),
     },
   };
 }
@@ -63,7 +63,7 @@ function discoveryStories(wanted: string): ShownStories {
       chosen: discoveriesValue(tab),
       label: discoveriesTexts.tabsLabel,
       list: shownTabs().map((each) => ({
-        label: discoveriesTexts.tabs[each],
+        text: discoveriesTexts.tabs[each],
         value: discoveriesValue(each),
       })),
     },
@@ -72,6 +72,6 @@ function discoveryStories(wanted: string): ShownStories {
 
 type ShownStories = { subject: string; tab: StoriesTab; topics: StoriesTopics | null };
 
-type StoriesTopic = { label: string; value: string };
+type StoriesTopic = { text: string; value: string };
 
 type StoriesTopics = { chosen: string; label: string; list: ReadonlyArray<StoriesTopic> };

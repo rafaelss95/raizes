@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import type { SceneShape } from '#source/client/design-system/scene-icon';
 import { SceneIcon } from '#source/client/design-system/scene-icon';
 
@@ -54,6 +54,7 @@ export function SceneIconButton(props: SceneIconButtonProps): ReactNode {
       data-part={props.part}
       disabled={props.isDisabled}
       onClick={props.onPress}
+      ref={props.ref}
       type="button"
     >
       <SceneIcon shape={props.shape} />
@@ -88,7 +89,8 @@ type SceneIconButtonProps = {
   label: string;
   look: SceneIconButtonLook;
   onPress: () => void;
-  part: string;
+  part?: string | undefined;
+  ref?: Ref<HTMLButtonElement>;
   shape: SceneShape;
 };
 

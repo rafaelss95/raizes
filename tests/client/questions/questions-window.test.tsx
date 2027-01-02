@@ -9,6 +9,7 @@ import { returnToQuestion } from '#source/client/questions/returned-hypothesis';
 import { commonTexts } from '#source/client/texts/common-texts';
 import { wrongFileKindText } from '#source/client/texts/forms-texts';
 import { journalTexts, statusTexts } from '#source/client/texts/journal-texts';
+import { loadingTexts } from '#source/client/texts/loading-texts';
 import { questionsTexts, sectionTexts } from '#source/client/texts/questions-texts';
 import { INQUIRIES_FILE, SEARCHES_FILE } from '#source/infrastructure/access-rules';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
@@ -242,16 +243,16 @@ test('offers to try again when the finds do not come', async () => {
   await openAs(ADMINISTRATOR_EMAIL);
   failRequests();
   await ask('grandfather');
-  expect(button(questionsTexts.retry)).not.toBeNull();
+  expect(button(loadingTexts.tryAgain)).not.toBeNull();
   serveWorker(ADMINISTRATOR_EMAIL);
-  await press(questionsTexts.retry);
-  expect(button(questionsTexts.retry)).toBeNull();
+  await press(loadingTexts.tryAgain);
+  expect(button(loadingTexts.tryAgain)).toBeNull();
 });
 
 test('offers to try again when the diary does not come', async () => {
   await openAs(RELATIVE_EMAIL, QuestionTab.JOURNAL, { beforeStart: failRequests });
   serveWorker(RELATIVE_EMAIL, memoryStore(), journalFiles);
-  await press(questionsTexts.retry);
+  await press(loadingTexts.tryAgain);
   expect(bodyText()).toContain('Lake parish');
 });
 

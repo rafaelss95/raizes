@@ -6,10 +6,10 @@ import { DateField, birthDateProblem } from '#source/client/birthdays/birth-date
 import { closeDateForm, saveDate } from '#source/client/birthdays/date-store';
 import { readToldDates } from '#source/client/birthdays/told-dates';
 import { ignoreFailure } from '#source/client/controls/elements';
-import { Button, ButtonKind, ButtonLook } from '#source/client/design-system/button';
 import { DigitRow } from '#source/client/design-system/digit-row';
-import { FormMessage, StatusTone } from '#source/client/design-system/form';
-import { FormActions, InlineForm } from '#source/client/design-system/inline-form';
+import { StatusTone } from '#source/client/design-system/form';
+import { InlineForm } from '#source/client/design-system/inline-form';
+import { FormFoot } from '#source/client/features/common/form-foot';
 import { SenderFields } from '#source/client/features/common/sender-fields';
 import {
   nameFieldOf,
@@ -66,13 +66,12 @@ export function DateForm({ id, name }: DateFormProps): ReactNode {
         }))}
       />
       <SenderFields formId={formId} />
-      <FormMessage text={status.text} tone={status.tone} />
-      <FormActions>
-        <Button onPress={closeDateForm}>{birthdaysCopy.cancel}</Button>
-        <Button isDisabled={isSending} kind={ButtonKind.SUBMIT} look={ButtonLook.PRIMARY}>
-          {birthdaysCopy.save}
-        </Button>
-      </FormActions>
+      <FormFoot
+        isSaving={isSending}
+        onCancel={closeDateForm}
+        sendText={birthdaysCopy.save}
+        status={status}
+      />
     </InlineForm>
   );
 }

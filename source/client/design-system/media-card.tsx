@@ -67,9 +67,7 @@ export function MediaLink(props: MediaLinkProps): ReactNode {
       target="_blank"
     >
       <span className="document-thumbnail" data-picture="broken">
-        <svg aria-hidden="true" className="missing-picture" viewBox="0 0 24 24">
-          <use className="picture-shape" href="#missing-picture-shape" />
-        </svg>
+        <MissingPicture />
       </span>
       <span>
         <b className="document-name">{props.title}</b>
@@ -116,15 +114,21 @@ function LockedPicture(): ReactNode {
   );
 }
 
+function MissingPicture(): ReactNode {
+  return (
+    <svg aria-hidden="true" className="missing-picture" viewBox="0 0 24 24">
+      <use className="picture-shape" href="#missing-picture-shape" />
+    </svg>
+  );
+}
+
 function Picture({ children, picture }: PictureProps): ReactNode {
   return (
     <span className="document-thumbnail" data-picture="loading">
       <svg aria-hidden="true" className="thumbnail-leaf" viewBox="0 -6 16 12">
         <use className="picture-shape" href="#leaf-shape" />
       </svg>
-      <svg aria-hidden="true" className="missing-picture" viewBox="0 0 24 24">
-        <use className="picture-shape" href="#missing-picture-shape" />
-      </svg>
+      <MissingPicture />
       <img
         alt=""
         className="thumbnail-picture"

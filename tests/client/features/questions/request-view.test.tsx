@@ -5,6 +5,7 @@ import { closeWindow, WindowName } from '#source/client/app/open-windows';
 import { SearchOutcome } from '#source/client/family/family-types';
 import { REQUEST_VALUE } from '#source/client/questions/question-place';
 import { requestZip } from '#source/client/questions/request-files';
+import { loadingTexts } from '#source/client/texts/loading-texts';
 import { questionsTexts } from '#source/client/texts/questions-texts';
 import { requestTexts } from '#source/client/texts/request-texts';
 import { isRecord, parsedJson } from '#source/infrastructure/json-values';
@@ -104,7 +105,7 @@ test('says when the list does not come, and tries again', async () => {
   await press(new RegExp(requestTexts.open, 'u'));
   expect(bodyText()).not.toContain(requestTexts.next);
   serveWorker(ADMINISTRATOR_EMAIL);
-  await press(questionsTexts.retry);
+  await press(loadingTexts.tryAgain);
   expect(bodyText()).toContain(requestTexts.next);
 });
 
@@ -112,6 +113,6 @@ test('says when the file cannot be put together', async () => {
   vi.mocked(requestZip).mockRejectedValueOnce(new DOMException('No room.'));
   await openAs(ADMINISTRATOR_EMAIL, REQUEST_VALUE);
   expect(bodyText()).toContain(requestTexts.failure);
-  await press(questionsTexts.retry);
+  await press(loadingTexts.tryAgain);
   expect(screen.getByRole('link', { name: requestTexts.download })).toBeVisible();
 });

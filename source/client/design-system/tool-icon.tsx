@@ -11,7 +11,7 @@ export enum ToolIconName {
 }
 
 const drawings = {
-  [ToolIconName.ADD]: <path d="M12 5v14M5 12h14" />,
+  [ToolIconName.ADD]: <path d={screenIconPaths.plus} />,
   [ToolIconName.BELL]: <path d={screenIconPaths.bell} />,
   [ToolIconName.MENU]: menuLines.map((line) => <path className="menu-line" d={line} key={line} />),
   [ToolIconName.SEARCH]: (

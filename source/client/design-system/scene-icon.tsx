@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { iconPaths } from '#source/client/design-system/icon-paths';
+import { LineDrawing } from '#source/client/design-system/line-drawing';
 
 export enum SceneShape {
   BACK = 'back',
@@ -23,11 +24,7 @@ const shapePaths = {
 } satisfies Record<SceneShape, string>;
 
 export function SceneIcon(props: SceneIconProps): ReactNode {
-  return (
-    <svg aria-hidden="true" className="scene-icon" viewBox="0 0 24 24">
-      <path d={shapePaths[props.shape]} />
-    </svg>
-  );
+  return <LineDrawing className="scene-icon" path={shapePaths[props.shape]} />;
 }
 
 type SceneIconProps = { shape: SceneShape };
