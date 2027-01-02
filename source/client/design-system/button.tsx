@@ -24,7 +24,7 @@ export enum ButtonRowLook {
   SPLIT = 'split',
 }
 
-const lookClasses = {
+export const lookClasses = {
   [ButtonLook.DANGER]: 'button danger',
   [ButtonLook.PLAIN]: 'button',
   [ButtonLook.PRIMARY]: 'button primary',

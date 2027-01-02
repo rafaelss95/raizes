@@ -1,9 +1,5 @@
 @import '#source/client/styles/breakpoints.css';
 
-.list-window.report-modal {
-  --list-box-width: min(48rem, 100%);
-}
-
 .report-body .report-link {
   background-color: transparent;
   border: 0;
@@ -36,25 +32,19 @@
   text-align: start;
 }
 
-.report-body[data-kind='descendants'] .report-section {
-  padding-top: var(--space-24);
-}
-
-.report-body[data-kind='family-sheet'] {
+.report-body[data-look='even'] {
   display: grid;
   gap: var(--space-16);
+}
+
+.report-body[data-look='spaced'] .report-section {
+  padding-top: var(--space-24);
 }
 
 .report-family {
   display: grid;
   gap: var(--space-8);
   padding-top: var(--space-4);
-}
-
-.report-field:not([hidden]) {
-  display: grid;
-  gap: var(--space-4);
-  grid-template-columns: minmax(0, 1fr);
 }
 
 .report-heading {
@@ -65,7 +55,6 @@
   padding-bottom: var(--space-4);
 }
 
-.report-label,
 .report-legend {
   color: var(--text-soft);
   font-size: var(--font-size-13-5);
@@ -141,22 +130,10 @@
   gap: var(--space-10);
 }
 
-.report-select {
-  position: relative;
-}
-
 .report-summary {
   font-family: var(--font-serif);
   font-size: var(--font-size-20);
   padding-bottom: var(--space-12);
-}
-
-.report-tools {
-  border-bottom: 0.0625rem solid var(--border-soft);
-  display: grid;
-  flex: none;
-  gap: var(--space-10);
-  padding: var(--space-10) var(--space-16) var(--space-12);
 }
 
 .report-warning {

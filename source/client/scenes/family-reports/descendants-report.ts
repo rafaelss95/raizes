@@ -21,7 +21,7 @@ import {
   descendantsTitle,
 } from '#source/client/texts/family-reports-texts';
 
-function descendantsReport(ids: ReadonlyArray<string>): DescendantsReport {
+export function descendantsReport(ids: ReadonlyArray<string>): DescendantsReport {
   const generations = descendantsOf(ids);
   const count = descendantCount(generations);
   return {
@@ -63,7 +63,7 @@ export function openedDescendants(value: string): Report {
 
 function descendantsOptions(): ReadonlyArray<ReportOption> {
   return family().people.flatMap(({ id, name }) =>
-    childIds(id).length === 0 ? [] : [{ label: name, value: id }],
+    childIds(id).length === 0 ? [] : [{ text: name, value: id }],
   );
 }
 
@@ -85,7 +85,7 @@ function unionOptions(personId: string): ReadonlyArray<ReportOption> {
   return partners.length < 2
     ? []
     : [
-        { label: descendantsTexts.allUnions, value: '' },
-        ...partners.map((id) => ({ label: personOf(id).name, value: id })),
+        { text: descendantsTexts.allUnions, value: '' },
+        ...partners.map((id) => ({ text: personOf(id).name, value: id })),
       ];
 }

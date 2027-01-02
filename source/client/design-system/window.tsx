@@ -14,6 +14,7 @@ export enum WindowHeight {
 
 export enum WindowLayer {
   ABOVE = 'above',
+  TOP = 'top',
   USUAL = 'usual',
 }
 
