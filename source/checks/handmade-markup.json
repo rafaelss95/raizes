@@ -87,8 +87,6 @@
   "source/client/photos/photo-markup.ts": 35,
   "source/client/photos/photo-window.ts": 5,
   "source/client/placeholder-page.ts": 15,
-  "source/client/progress/progress-markup.ts": 44,
-  "source/client/progress/progress-window.ts": 1,
   "source/client/proposals/proposal-markup.ts": 75,
   "source/client/proposals/proposal-picture.ts": 10,
   "source/client/proposals/proposal-reading.ts": 1,

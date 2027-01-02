@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { beforeEach, expect, test } from 'vitest';
 import type { ReactWindow } from '#tests/client/windows/react-windows';
 import { closeWindow, openWindows, showWindow, WindowName } from '#source/client/app/open-windows';
+import { viewState } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
 import { commonTexts } from '#source/client/texts/common-texts';
 import { takePlaceOf } from '#source/client/windows/register-screen';
@@ -24,6 +25,7 @@ async function open({ family, name, start, value }: ReactWindow): Promise<HTMLEl
 }
 
 beforeEach(() => {
+  viewState.rootId = 'child';
   showScreenPage();
   showAddress('/');
 });

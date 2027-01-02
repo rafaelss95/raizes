@@ -5,6 +5,7 @@ import '#source/client/design-system/typography.css';
 export enum TextSize {
   SIZE_13 = '13',
   SIZE_14 = '14',
+  SIZE_15 = '15',
   SIZE_16 = '16',
   SIZE_20 = '20',
 }

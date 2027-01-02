@@ -2,6 +2,8 @@ import type { Family } from '#source/client/family/family-types';
 import { WindowName } from '#source/client/app/open-windows';
 import { godparentKey } from '#source/client/godparents/godparent-key';
 import { startGodparent } from '#source/client/godparents/godparent-window';
+import { startProgress } from '#source/client/progress/progress-window';
+import { questionFamily } from '#tests/support/question-family';
 import { familyWithPerson } from '#tests/support/scene-family';
 
 const GODPARENT_NAME = 'Ruy de Souza';
@@ -12,6 +14,7 @@ export const reactWindows = [
     start: startGodparent,
     value: godparentKey({ baptismId: 'aunt', name: GODPARENT_NAME }),
   },
+  { family: questionFamily(), name: WindowName.PROGRESS, start: startProgress, value: '' },
 ] as const satisfies ReadonlyArray<ReactWindow>;
 
 export type ReactWindow = { family: Family; name: WindowName; start: () => void; value: string };
