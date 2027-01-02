@@ -61,9 +61,7 @@ export function SearchableSelect(props: Searchable<SelectProps>): ReactNode {
       }}
       value={chosen}
     >
-      <Combobox.Trigger aria-labelledby={props.labelId} className="select-button" id={props.id}>
-        <SelectFace>{singleText(options, value)}</SelectFace>
-      </Combobox.Trigger>
+      <SingleTrigger select={props} />
       <SearchableList
         labelId={props.labelId}
         look={SelectLook.SEARCHED_SINGLE}
@@ -131,6 +129,19 @@ function MultipleItem({ isSole, onChooseOnly, onlyText, option }: MultipleItemPr
     <Combobox.Item className="multiselect-option" data-sole={isSole} value={option}>
       <MultipleOptionFace onChooseOnly={onChooseOnly} onlyText={onlyText} option={option} />
     </Combobox.Item>
+  );
+}
+
+function SingleTrigger({ select }: SingleTriggerProps): ReactNode {
+  return (
+    <Combobox.Trigger
+      aria-description={select.description}
+      aria-labelledby={select.labelId}
+      className="select-button"
+      id={select.id}
+    >
+      <SelectFace>{singleText(select.options, select.value)}</SelectFace>
+    </Combobox.Trigger>
   );
 }
 
@@ -290,3 +301,5 @@ type SearchableListProps = {
   pointing: PointedBy;
   search: SelectSearch;
 };
+
+type SingleTriggerProps = { select: SelectProps };

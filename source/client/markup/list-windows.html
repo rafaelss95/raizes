@@ -2,25 +2,7 @@
   <div class="photo-body window-body" data-element="photo-body"></div>
   <div data-element="photo-foot"></div>
 </template>
-<div
-  aria-describedby="confirm-text"
-  aria-labelledby="confirm-title"
-  aria-modal="true"
-  class="confirm-modal confirm-window suggestion-modal"
-  data-element="confirm-modal"
-  hidden
-  role="alertdialog"
->
-  <div class="confirm-box">
-    <h2 class="confirm-title" id="confirm-title">{page.discardTitle}</h2>
-    <p class="confirm-text" id="confirm-text">{page.discardText}</p>
-    <div class="button-row">
-      <button class="button danger" data-element="confirm-discard" type="button">
-        {page.discard}</button
-      ><button class="button" data-element="confirm-keep" type="button">{page.cancel}</button>
-    </div>
-  </div>
-</div>
+<div data-element="discard"></div>
 <template class="appearance-modal" data-window="appearance" data-window-title="{page.appearance}">
   <div class="window-body">
     <div aria-labelledby="theme-title" class="appearance-setting" role="group">
@@ -261,17 +243,6 @@
   data-window-title="{page.progress}"
 >
   <div class="window-body" data-element="progress-body"></div>
-</template>
-<template
-  class="correction-modal family-window steady-modal suggestions-modal"
-  data-window="correction"
-  data-window-title="{page.correction}"
->
-  <header data-window-head>
-    <div class="edit-head" data-element="correction-head"></div>
-  </header>
-  <div aria-live="polite" class="window-body" data-element="correction-body"></div>
-  <div class="suggestions-foot" data-element="correction-foot"></div>
 </template>
 <template
   class="family-window steady-modal suggestions-modal"

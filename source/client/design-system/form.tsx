@@ -9,8 +9,14 @@ export enum StatusTone {
 
 const statusClasses = {
   [FormSize.LARGE]: { [StatusTone.ERROR]: 'form-status', [StatusTone.QUIET]: 'form-status' },
+  [FormSize.PLAIN]: { [StatusTone.ERROR]: 'hint error', [StatusTone.QUIET]: 'hint' },
+  [FormSize.SMALL]: { [StatusTone.ERROR]: 'hint error', [StatusTone.QUIET]: 'hint' },
   [FormSize.USUAL]: { [StatusTone.ERROR]: 'hint error', [StatusTone.QUIET]: 'hint' },
 } satisfies Record<FormSize, Record<StatusTone, string>>;
+const messageClasses = {
+  [StatusTone.ERROR]: 'error suggestion-message',
+  [StatusTone.QUIET]: 'suggestion-message',
+} satisfies Record<StatusTone, string>;
 
 export function Form(props: FormProps): ReactNode {
   return (
@@ -26,6 +32,14 @@ export function Form(props: FormProps): ReactNode {
     >
       {props.children}
     </form>
+  );
+}
+
+export function FormMessage(props: FormMessageProps): ReactNode {
+  return (
+    <output aria-live="polite" className={messageClasses[props.tone]}>
+      {props.text}
+    </output>
   );
 }
 
@@ -72,6 +86,8 @@ export function RowForm(props: RowFormProps): ReactNode {
     </form>
   );
 }
+
+type FormMessageProps = { text: string; tone: StatusTone };
 
 type FormProps = {
   children: ReactNode;

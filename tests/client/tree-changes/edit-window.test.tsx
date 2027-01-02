@@ -4,6 +4,7 @@ import { closeWindow, openWindows, showWindow, WindowName } from '#source/client
 import { findPerson } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { godparentTexts } from '#source/client/texts/godparent-texts';
+import { pageCopy } from '#source/client/texts/page-texts';
 import { suggestionsTexts } from '#source/client/texts/suggestions-texts';
 import {
   parentageProofNames,
@@ -23,12 +24,12 @@ import {
   openEditOf,
   openFirst,
   press,
-  pressElement,
   send,
   startEditScreen,
   write,
 } from '#tests/client/tree-changes/fakes/edit-page';
 import { treePageActions } from '#tests/client/tree-changes/fakes/tree-page';
+import { answerQuestion } from '#tests/client/windows/discard-answer';
 import { answered } from '#tests/client/windows/screen-page';
 import { memoryStore } from '#tests/support/memory-store';
 import { ADMINISTRATOR_EMAIL, RELATIVE_EMAIL } from '#tests/support/worker-calls';
@@ -168,14 +169,14 @@ test('asks before it leaves what was written', async () => {
   const relativeTab = screen.getByRole('button', { name: treeChangesTexts.tabRelative });
   relativeTab.focus();
   await press(treeChangesTexts.tabRelative);
-  await pressElement('confirm-keep');
+  await answerQuestion(pageCopy.cancel);
   expect(fieldOf('edit-name')).toHaveValue('Gil');
   await answered(() => closeWindow(WindowName.EDIT));
-  await pressElement('confirm-keep');
+  await answerQuestion(pageCopy.cancel);
   expect(openWindows().has(WindowName.EDIT)).toBe(true);
   relativeTab.focus();
   await press(treeChangesTexts.tabRelative);
-  await pressElement('confirm-discard');
+  await answerQuestion(pageCopy.discard);
   expect(fieldOf('edit-name')).toHaveValue('');
   expect(relativeTab).toHaveFocus();
   expect(relativeTab).toHaveAttribute('aria-pressed', 'true');

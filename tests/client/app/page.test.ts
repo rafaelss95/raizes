@@ -150,7 +150,6 @@ test.each([
   ['appearance', 'appearance-modal'],
   ['stories=discoveries,cases', 'stories-modal'],
   ['stories=lago', 'stories-modal'],
-  ['suggestion=aunt', 'suggestion-modal'],
   ['timeline', 'timeline'],
   ['view-as', 'start-modal'],
 ])('opens the window of ?%s and leaves it with the back button', async (parameter, id) => {
@@ -166,7 +165,7 @@ test.each([
   expect(history.address.search).toBe('?view=canopy');
 });
 
-test.each([WindowName.ARCHIVE, WindowName.GLOSSARY])(
+test.each([WindowName.ARCHIVE, WindowName.GLOSSARY, WindowName.SUGGESTION])(
   'opens the %s of the address and leaves it with the back button',
   (name) => {
     const { history } = openWholePage();

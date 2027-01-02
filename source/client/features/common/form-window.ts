@@ -5,6 +5,7 @@ import type { WrittenForm } from '#source/client/forms/written-form';
 import { closeWindow } from '#source/client/app/open-windows';
 import { StatusTone } from '#source/client/design-system/form';
 import { useCloseGuard } from '#source/client/design-system/window-frame';
+import { startDiscardQuestion } from '#source/client/features/common/discard-question';
 import { submittedForm } from '#source/client/forms/written-form';
 import { confirmDiscard, watchScreenForm } from '#source/client/windows/discard-confirmation';
 
@@ -29,9 +30,13 @@ export function useFormWindow(name: WindowName): FormWindow {
     closeWindow(name);
   }, [isOpen, name]);
   useCloseGuard(useCallback(() => !confirmDiscard(name, leave), [leave, name]));
-  useEffect(() => watchScreenForm(name, isChanged), [isChanged, name]);
-  const save = useSaving({ isOpen, leave, setStatus });
+  useEffect(() => {
+    queueMicrotask(startDiscardQuestion);
+    return watchScreenForm(name, isChanged);
+  }, [isChanged, name]);
+  const { isSaving, save } = useSaving({ form, isOpen, leave, setStatus });
   return {
+    isSaving,
     leaveForm: (onLeave) => leaveForm(name, form, onLeave),
     reference,
     save,
@@ -42,6 +47,12 @@ export function useFormWindow(name: WindowName): FormWindow {
     status,
     written: () => (form.current == null ? new Map<string, string>() : submittedForm(form.current)),
   };
+}
+
+function clearSentText(field: HTMLTextAreaElement | null, sentText: string | undefined): void {
+  if (field?.value === sentText) {
+    Object.assign(field ?? {}, { value: '' });
+  }
 }
 
 function focusField(form: HTMLFormElement | null, name: string | null): void {
@@ -62,6 +73,14 @@ function leaveForm(name: WindowName, form: FormReference, onLeave: () => void): 
   }
 }
 
+function textFieldIn(
+  form: HTMLFormElement | null,
+  name: string | null,
+): HTMLTextAreaElement | null {
+  const field = name == null ? null : form?.elements.namedItem(name);
+  return field instanceof HTMLTextAreaElement ? field : null;
+}
+
 function useOpenMark(): RefObject<boolean> {
   const isOpen = useRef(false);
   useEffect(() => {
@@ -73,17 +92,27 @@ function useOpenMark(): RefObject<boolean> {
   return isOpen;
 }
 
-function useSaving({ isOpen, leave, setStatus }: SavingWindow): FormWindow['save'] {
+function useSaving({ form, isOpen, leave, setStatus }: SavingWindow): Saving {
   const isBusy = useRef(false);
-  return async (send, savingText) => {
+  const [isSaving, setIsSaving] = useState(false);
+  const save: FormWindow['save'] = async (send, savingText, draftField = null) => {
     if (isBusy.current) {
       return false;
     }
     isBusy.current = true;
+    setIsSaving(true);
     setStatus({ text: savingText, tone: StatusTone.QUIET });
+    const sentValues = valuesOf(form.current);
+    const sentText = textFieldIn(form.current, draftField)?.value;
     const failure = await send();
     isBusy.current = false;
+    setIsSaving(false);
     if (!isOpen.current) {
+      return false;
+    }
+    if (failure == null && draftField != null && valuesOf(form.current) !== sentValues) {
+      clearSentText(textFieldIn(form.current, draftField), sentText);
+      setStatus(quietStatus);
       return false;
     }
     if (failure == null) {
@@ -93,6 +122,7 @@ function useSaving({ isOpen, leave, setStatus }: SavingWindow): FormWindow['save
     setStatus({ text: failure, tone: StatusTone.ERROR });
     return false;
   };
+  return { isSaving, save };
 }
 
 function useStartValues(form: FormReference): StartValues {
@@ -114,15 +144,23 @@ function valuesOf(form: HTMLFormElement | null): string {
 type FormReference = RefObject<HTMLFormElement | null>;
 
 export type FormWindow = {
+  isSaving: boolean;
   leaveForm: (onLeave: () => void) => void;
   reference: RefCallback<HTMLFormElement>;
-  save: (send: () => Promise<string | null>, savingText: string) => Promise<boolean>;
+  save: (
+    send: () => Promise<string | null>,
+    savingText: string,
+    draftField?: string | null,
+  ) => Promise<boolean>;
   showProblem: (text: string, fieldName: string | null) => void;
   status: ShownStatus;
   written: () => WrittenForm;
 };
 
+type Saving = { isSaving: boolean; save: FormWindow['save'] };
+
 type SavingWindow = {
+  form: FormReference;
   isOpen: RefObject<boolean>;
   leave: () => void;
   setStatus: (status: ShownStatus) => void;

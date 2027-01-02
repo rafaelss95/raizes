@@ -1,27 +1,19 @@
-import { StorageKey, storedText, storeText } from '#source/client/app/browser-storage';
-import { isViewerLinked } from '#source/client/app/start-person';
-import { currentViewerId } from '#source/client/app/viewer';
+import { StorageKey, storeText } from '#source/client/app/browser-storage';
 import { enhanceSelect, syncSelects } from '#source/client/controls/select-menu';
 import { findPerson } from '#source/client/family/family-store';
 import { peopleWithAccess } from '#source/client/family/people-list';
+import { OTHER_PERSON, storedSender, viewerName } from '#source/client/forms/sender-choice';
 import { elementOf } from '#source/client/page/dom';
 import { senderCopy } from '#source/client/texts/forms-texts';
 
 const CHANGE_NAME_SUFFIX = '-change-name';
 const LOCKED_CLASS = 'stored';
-const OTHER_PERSON = '__other__';
 
 export function chosenSenderName(form: string): string {
   const { other, select } = senderFields(form);
   return select.value === OTHER_PERSON
     ? other.value.trim()
     : (findPerson(select.value)?.name ?? '');
-}
-
-export function firstFieldOf(form: string): HTMLElement {
-  return storedSender() == null && !isViewerLinked()
-    ? nameFieldOf(form)
-    : elementOf(`${form}-message`, HTMLElement);
 }
 
 export function focusSenderName(form: string): void {
@@ -114,16 +106,6 @@ function setOrRemove(element: HTMLElement, attribute: string, isLocked: boolean)
 function showOtherName(form: string): void {
   const { otherField, select } = senderFields(form);
   otherField.hidden = select.value !== OTHER_PERSON;
-}
-
-function storedSender(): string | null {
-  const author = isViewerLinked() ? null : storedText(StorageKey.AUTHOR);
-  return author?.length === 0 ? null : author;
-}
-
-function viewerName(): string | null {
-  const viewer = findPerson(currentViewerId());
-  return viewer == null || viewer.isPlaceholder === true ? null : viewer.name;
 }
 
 type SenderFields = {

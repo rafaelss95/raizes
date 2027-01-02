@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import type { TourStep } from '#source/client/tour/tour-steps';
+import { openWindows, WindowName } from '#source/client/app/open-windows';
 import { viewState } from '#source/client/app/view-state';
 import { tourTexts } from '#source/client/texts/tour-texts';
 import { tourSteps } from '#source/client/tour/tour-steps';
@@ -27,7 +28,7 @@ test('shows the visitor, a relative, and where to suggest', () => {
   controlOf('suggest-from-panel').bounds = button;
   expect(suggest?.target()).not.toBeNull();
   suggest?.onTouch?.();
-  expect(controlOf('suggestion-modal').hidden).toBe(false);
+  expect(openWindows().has(WindowName.SUGGESTION)).toBe(true);
 });
 
 test('starts at the search when the tree is not of the visitor', () => {

@@ -6,16 +6,12 @@ const lockProperties = { left: '0', overflow: 'hidden', position: 'fixed' };
 const lockingWindowIds = [
   'book-modal',
   'calendar-modal',
-  'confirm-modal',
-  'correction-modal',
   'dates-modal',
-  'hypothesis-modal',
   'kinship-modal',
   'origins-modal',
   'photo-modal',
   'progress-modal',
   'stories-modal',
-  'suggestion-modal',
   'week-summary-modal',
 ] as const;
 const screens = { openCount: 0 };

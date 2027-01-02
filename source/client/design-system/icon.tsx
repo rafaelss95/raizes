@@ -9,6 +9,7 @@ const CLIP_SIZE_IN_PIXELS = 15;
 const BACK_SIZE_IN_PIXELS = 20;
 const LOCK_SIZE_IN_PIXELS = 13;
 const PEOPLE_SIZE_IN_PIXELS = 22;
+const REMOVE_SIZE_IN_PIXELS = 16;
 const SEARCH_SIZE_IN_PIXELS = 19;
 
 export function BackIcon(props: IconProps): ReactNode {
@@ -114,6 +115,16 @@ export function UnreadIcon(props: IconProps): ReactNode {
       path={screenIconPaths.unreadRing}
       size={props.size}
       weight={props.weight}
+    />
+  );
+}
+
+export function RemoveIcon(props: IconProps): ReactNode {
+  return (
+    <IconPath
+      path={screenIconPaths.remove}
+      size={props.size ?? REMOVE_SIZE_IN_PIXELS}
+      weight={props.weight ?? PENCIL_WEIGHT}
     />
   );
 }

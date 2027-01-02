@@ -196,6 +196,10 @@
   display: none;
 }
 
+.suggestion-message:not(:empty) {
+  display: block;
+}
+
 .suggestion-modal.keyboard-open .suggestion-box,
 .suggestion-modal[data-keyboard='open'] .suggestion-box {
   @media (--phone) {
@@ -232,6 +236,3 @@
   }
 }
 
-.window-head-bare + .hint {
-  padding-top: var(--space-6);
-}

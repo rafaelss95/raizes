@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
+import { openWindows, WindowName } from '#source/client/app/open-windows';
 import { viewState, ViewId } from '#source/client/app/view-state';
 import { selectPerson } from '#source/client/panel/person-panel';
 import { viewCopy } from '#source/client/texts/view-texts';
@@ -85,7 +86,7 @@ test('answers each kind of link of the reading views', () => {
   controlLike({ data: { focus: 'mother' }, inside: 'reading-pane' }).fire('click');
   expect(viewState.focusedId).toBe('mother');
   controlLike({ data: { suggest: 'mother' }, inside: 'reading-pane' }).fire('click');
-  expect(controlOf('suggestion-person').value).toBe('mother');
+  expect(openWindows().get(WindowName.SUGGESTION)).toBe('mother');
   controlLike({ data: { personRow: 'mother' }, inside: 'reading-pane' }).fire('click');
   expect(viewState.selectedId).toBe('mother');
   controlOf('reading-pane').click();

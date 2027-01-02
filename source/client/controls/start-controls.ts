@@ -31,7 +31,6 @@ import { startHeaderSize, startTopSearch } from '#source/client/controls/top-sea
 import { startTreeGestures, startViewResize } from '#source/client/controls/tree-gestures';
 import { elementOf } from '#source/client/page/dom';
 import { measureTextScale } from '#source/client/page/text-scale';
-import { startDiscardConfirmation } from '#source/client/windows/discard-confirmation';
 import { startFitWindows } from '#source/client/windows/fit-windows';
 import { startScrollBlocking } from '#source/client/windows/scroll-blocking';
 import { startScrollLock } from '#source/client/windows/scroll-lock';
@@ -78,7 +77,6 @@ function startSurfaces(): void {
   startTreeGestures();
   startIconTooltips();
   startVirtualKeyboard();
-  startDiscardConfirmation();
   startTopSearch();
   startHeaderSize();
   startNotice();

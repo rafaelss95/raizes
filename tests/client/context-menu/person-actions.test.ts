@@ -1,4 +1,5 @@
 import { expect, test, vi } from 'vitest';
+import { openWindows, WindowName } from '#source/client/app/open-windows';
 import { viewState } from '#source/client/app/view-state';
 import { PersonAction, runPersonAction, viewAs } from '#source/client/context-menu/person-actions';
 import { contextMenuCopy, viewingAsText } from '#source/client/texts/context-menu-texts';
@@ -10,13 +11,20 @@ const FATHER_ADDRESS = 'https://tree.example.test/?person=father';
 test.each([
   { action: PersonAction.KINSHIP, id: 'kinship-modal' },
   { action: PersonAction.PERSON, id: 'person-panel' },
-  { action: PersonAction.SUGGEST, id: 'suggestion-modal' },
   { action: PersonAction.TREE_3D, id: 'tree-3d' },
 ])('opens $id with the action $action', ({ action, id }) => {
   openWholePage();
   controlOf('dates-modal').hidden = false;
   runPersonAction(action, 'father');
   expect(controlOf(id).hidden).toBe(false);
+  expect(controlOf('dates-modal').hidden).toBe(true);
+});
+
+test('suggests something about the person', () => {
+  openWholePage();
+  controlOf('dates-modal').hidden = false;
+  runPersonAction(PersonAction.SUGGEST, 'father');
+  expect(openWindows().get(WindowName.SUGGESTION)).toBe('father');
   expect(controlOf('dates-modal').hidden).toBe(true);
 });
 

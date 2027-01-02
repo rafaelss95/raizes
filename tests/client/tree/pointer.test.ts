@@ -134,10 +134,9 @@ test('opens the siblings with a tap on their bud', () => {
 test('asks for the missing parent with a tap on the empty place', () => {
   openWholePage({ search: '?view=lines' });
   tap(controlLike({ data: { suggest: 'mother' }, inside: 'world' }));
-  expect(controlOf('suggestion-modal').hidden).toBe(true);
+  expect(openWindows().has(WindowName.SUGGESTION)).toBe(false);
   vi.advanceTimersByTime(100);
-  expect(controlOf('suggestion-modal').hidden).toBe(false);
-  expect(controlOf('suggestion-person').value).toBe('mother');
+  expect(openWindows().get(WindowName.SUGGESTION)).toBe('mother');
 });
 
 test('closes the panel with a tap on the empty tree only on a phone', () => {
@@ -180,7 +179,7 @@ test('opens a bud and an empty place with the keyboard', () => {
   controlOf('viewport').fire('keydown', { key: 'Enter' });
   openWholePage({ search: '?view=lines' });
   controlLike({ data: { suggest: 'mother' }, inside: 'world' }).fire('keydown', { key: ' ' });
-  expect(controlOf('suggestion-modal').hidden).toBe(false);
+  expect(openWindows().get(WindowName.SUGGESTION)).toBe('mother');
 });
 
 test('lights the family line of the person under the mouse', () => {

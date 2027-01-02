@@ -1,7 +1,7 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { FactDate } from '#source/client/family/fact-dates';
 import type { Family, Person } from '#source/client/family/family-types';
-import { closeWindow, WindowName } from '#source/client/app/open-windows';
+import { closeWindow, openWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
@@ -227,9 +227,9 @@ test('goes from a fact to its person', () => {
 test('goes from the end of the line to a suggestion', () => {
   openTimeline(NARROW_WIDTH_IN_PIXELS);
   controlOf('timeline-years').click();
-  expect(controlOf('suggestion-modal').hidden).toBe(true);
+  expect(openWindows().has(WindowName.SUGGESTION)).toBe(false);
   controlOf('timeline-tell').click();
-  expect(controlOf('suggestion-modal').hidden).toBe(false);
+  expect(openWindows().has(WindowName.SUGGESTION)).toBe(true);
 });
 
 test('closes with Escape and returns the focus', () => {
