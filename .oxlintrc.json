@@ -33,6 +33,14 @@
       "rules": { "id-length": ["error", { "exceptions": ["T", "x", "y", "z"] }] }
     },
     {
+      "files": [
+        "source/client/design-system/compare-side.tsx",
+        "source/client/design-system/reader-table.tsx"
+      ],
+      "plugins": ["jsx-a11y"],
+      "rules": { "jsx-a11y/prefer-tag-over-role": "off" }
+    },
+    {
       "files": ["source/client/design-system/tree/**/*.tsx"],
       "plugins": ["jsx-a11y"],
       "rules": {

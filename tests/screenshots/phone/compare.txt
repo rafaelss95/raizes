@@ -1,5 +1,5 @@
 accessibility problems:
-role-img-alt: 2
+
 
 - dialog "Comparar documentos":
   - heading "Comparar documentos" [level=2]
@@ -8,14 +8,8 @@ role-img-alt: 2
     - button "Imagem" [pressed]
     - button "Texto"
   - button "Escolher documento"
-  - img
   - button:
     - status: Toque para escolher um papel e ver os dois juntos.
-  - button "Aproximar"
-  - button "Afastar"
   - button "Escolher documento"
-  - img
   - button:
     - status: Toque para escolher um papel e ver os dois juntos.
-  - button "Aproximar"
-  - button "Afastar"

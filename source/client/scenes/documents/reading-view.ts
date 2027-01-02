@@ -19,12 +19,12 @@ const waitTexts = {
   [PictureState.WAITING]: documentTexts.opening,
 } satisfies Record<PictureState, string | null>;
 
-enum ReadingMark {
+export enum ReadingMark {
   ALOUD = 'read-aloud',
   CHOSEN = 'marked',
   POINTED = 'pointed',
   READ = 'line-read',
-  READING = 'reading',
+  READING = 'line-reading',
 }
 
 export enum ScrollGoal {
