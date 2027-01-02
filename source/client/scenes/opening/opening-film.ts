@@ -160,18 +160,22 @@ export function startOpening(): void {
       leaveOpening(() => followPath(path, () => showPaths(film.onClose ?? pageAction('showHint')))),
     );
   }
-  document.addEventListener('keydown', (event) => {
-    if (!isShown(elements.opening) || film.leaving != null || isExportOpen()) {
-      return;
-    }
-    if (event.key === 'Tab') {
-      moveFocusInside(elements.opening, event);
-    } else if (event.key === 'Escape' && isAtEnd(elements)) {
-      closeOpening();
-    } else if (event.key === 'Escape') {
-      skipFilm(elements);
-    }
-  });
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (!isShown(elements.opening) || film.leaving != null || isExportOpen()) {
+        return;
+      }
+      if (event.key === 'Tab') {
+        moveFocusInside(elements.opening, event);
+      } else if (event.key === 'Escape' && isAtEnd(elements)) {
+        closeOpening();
+      } else if (event.key === 'Escape') {
+        skipFilm(elements);
+      }
+    },
+    { capture: true },
+  );
   new ResizeObserver(() => rebuildOpening(elements)).observe(elements.opening);
 }
 
