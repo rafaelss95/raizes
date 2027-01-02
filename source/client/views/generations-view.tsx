@@ -135,11 +135,11 @@ function markGeneration(): void {
   if (level == null || level === shown.currentLevel) {
     return;
   }
-  drawGenerations(level);
   const link = pane.querySelector<HTMLElement>(`[data-generation-link="${level}"]`);
   if (link != null) {
     showLink(link);
   }
+  drawGenerations(level);
 }
 
 function showLink(link: HTMLElement): void {
