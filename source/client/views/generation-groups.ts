@@ -43,6 +43,7 @@ export function familyGroups(
 function familiesOf(ids: ReadonlyArray<string>): Families {
   const families = new Map<string, FamilyMembers>();
   const partners = new Map<string, string[]>();
+  const shownIds = new Set(ids);
   const addMember = (key: string, id: string, childId: string | null): void => {
     const family = families.get(key) ?? { childId, members: [], parents: parentIds(id) };
     family.members.push(id);
@@ -53,13 +54,15 @@ function familiesOf(ids: ReadonlyArray<string>): Families {
   }
   for (const id of ids.filter((person) => parentIds(person).length === 0)) {
     const partner = coupleIds(id).find(
-      (candidate) => ids.includes(candidate) && parentIds(candidate).length > 0,
+      (candidate) => shownIds.has(candidate) && parentIds(candidate).length > 0,
     );
     if (partner == null) {
       const [childId = null] = childIds(id);
       addMember(childId == null ? `single:${id}` : `parents:${childId}`, id, childId);
     } else {
-      partners.set(partner, [...(partners.get(partner) ?? []), id]);
+      const known = partners.get(partner) ?? [];
+      known.push(id);
+      partners.set(partner, known);
     }
   }
   return { families, partners };

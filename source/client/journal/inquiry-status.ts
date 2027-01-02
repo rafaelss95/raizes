@@ -46,3 +46,9 @@ export function isClosed(inquiry: Inquiry): boolean {
 export function isPending(inquiry: Inquiry): boolean {
   return pendingStatuses.has(inquiryStatus(inquiry));
 }
+
+export function pendingCount(journal: PendingInquiries | null): number {
+  return (journal?.inquiries ?? []).filter((inquiry) => isPending(inquiry)).length;
+}
+
+type PendingInquiries = { inquiries: ReadonlyArray<Inquiry> };

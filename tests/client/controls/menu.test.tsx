@@ -38,7 +38,7 @@ beforeEach(async () => {
 
 test('opens the menu and marks its news as seen', async () => {
   vi.setSystemTime(new Date('2026-03-04T12:00:00'));
-  await settled(() => changeMenu({ hasNews: true, todayText: '1 hoje' }));
+  await settled(() => changeMenu({ hasNews: true, todayNote: '1 hoje' }));
   expect(menuButton()).toHaveAttribute('data-news');
   expect(screen.getByTestId('menu-today')).toHaveTextContent('1 hoje');
   await openDrawnMenu();

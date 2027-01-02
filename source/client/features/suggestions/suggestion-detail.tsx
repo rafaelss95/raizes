@@ -1,12 +1,10 @@
 import type { ReactNode } from 'react';
-import type { FamilySuggestion, SentFile } from '#source/client/suggestions/suggestions-client';
+import type { FamilySuggestion } from '#source/client/suggestions/suggestions-client';
 import { pageAction } from '#source/client/app/page-actions';
 import { changedPart } from '#source/client/corrections/changed-part';
 import { Button } from '#source/client/design-system/button';
 import { DetailLine } from '#source/client/design-system/detail-line';
 import {
-  AttachedFile,
-  ClipText,
   MessageAuthor,
   MessageLook,
   MessageSection,
@@ -18,13 +16,12 @@ import { Paragraph } from '#source/client/design-system/typography';
 import { documentText } from '#source/client/family/document-text';
 import { family, findPerson } from '#source/client/family/family-store';
 import { initials } from '#source/client/family/names';
+import { FileLink, FileName } from '#source/client/features/common/sent-file';
 import { StatusLine } from '#source/client/features/suggestions/status-line';
-import { fileSizeText, isImageKind } from '#source/client/forms/attachment-rules';
 import { recordedFacts } from '#source/client/suggestions/suggestion-facts';
 import { correctionTexts } from '#source/client/texts/correction-texts';
 import { fullMomentText } from '#source/client/texts/moment-texts';
-import { eventText, openFileText, suggestionsTexts } from '#source/client/texts/suggestions-texts';
-import { ATTACHMENTS_PATH } from '#source/infrastructure/wire-format';
+import { eventText, suggestionsTexts } from '#source/client/texts/suggestions-texts';
 
 export function SuggestionDetail({
   isReviewer,
@@ -80,25 +77,6 @@ function Conversation({ suggestion: { events } }: SuggestionPartProps): ReactNod
       </MessageEvents.Root>
     </MessageSection>
   );
-}
-
-function FileLink({ file }: FileProps): ReactNode {
-  const { id, kind, name } = file;
-  const address = `${ATTACHMENTS_PATH}/${encodeURIComponent(id)}`;
-  return (
-    <AttachedFile
-      address={address}
-      label={openFileText(name)}
-      name={name}
-      picture={isImageKind(kind) ? address : null}
-    >
-      <FileName file={file} />
-    </AttachedFile>
-  );
-}
-
-function FileName({ file: { byteCount, name } }: FileProps): ReactNode {
-  return <ClipText>{byteCount === 0 ? name : `${name}, ${fileSizeText(byteCount)}`}</ClipText>;
 }
 
 function Subject({ onClose, suggestion }: SubjectProps): ReactNode {
@@ -158,8 +136,6 @@ function Comparison({ current, suggested }: ComparisonProps): ReactNode {
 }
 
 type ComparisonProps = { current: string; suggested: string };
-
-type FileProps = { file: SentFile };
 
 type SubjectProps = { onClose: () => void; suggestion: FamilySuggestion };
 

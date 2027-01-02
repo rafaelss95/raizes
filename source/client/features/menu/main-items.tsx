@@ -67,8 +67,8 @@ function ItemGroup({ children, items }: ItemGroupProps): ReactNode {
 }
 
 function TodayText(): ReactNode {
-  const { todayText } = useStore(menuState);
-  return todayText.length === 0 ? null : <DropMenu.Today>{todayText}</DropMenu.Today>;
+  const { todayNote } = useStore(menuState);
+  return todayNote.length === 0 ? null : <DropMenu.Today>{todayNote}</DropMenu.Today>;
 }
 
 type ItemGroupProps = { children?: ReactNode; items: ReadonlyArray<MainItem> };

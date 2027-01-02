@@ -5,7 +5,6 @@ const PAUSE_IN_MILLISECONDS = 300;
 const redrawnBodies = [
   { bodyId: 'dates-body', windowId: 'dates-modal' },
   { bodyId: 'kinship-body', windowId: 'kinship-modal' },
-  { bodyId: 'questions-body', windowId: 'questions-modal' },
   { bodyId: 'stories-body', windowId: 'stories-modal' },
 ] as const;
 

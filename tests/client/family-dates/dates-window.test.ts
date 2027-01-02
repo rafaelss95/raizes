@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import type { WholePageLook } from '#tests/client/app/fakes/whole-page';
 import { StorageKey } from '#source/client/app/browser-storage';
+import { openWindows, WindowName } from '#source/client/app/open-windows';
 import { viewState } from '#source/client/app/view-state';
 import { chooseMenuItem } from '#source/client/controls/menu-items';
 import { menuState } from '#source/client/controls/menu-state';
@@ -81,12 +82,12 @@ test('counts how long until a birthday this year', () => {
 
 test('announces a birthday of today once a day', () => {
   openWholePage({ family: familyWithBirthdayToday });
-  expect(menuState.current().todayText).toBe(todayCountText(1));
+  expect(menuState.current().todayNote).toBe(todayCountText(1));
   expect(menuState.current().hasNews).toBe(true);
   openWholePage({ family: familyWithBirthdayToday, stored: { [StorageKey.MENU]: TODAY } });
   expect(menuState.current().hasNews).toBe(false);
   openWholePage();
-  expect(menuState.current().todayText).toBe('');
+  expect(menuState.current().todayNote).toBe('');
 });
 
 test('writes the key of a day', () => expect(dayKey(new Date(`${TODAY}T23:59`))).toBe(TODAY));
@@ -115,7 +116,7 @@ test('opens the document that proves a date', () => {
   openDates({ family: familyWithPerson('grandfather', person) });
   controlLike({ data: { date: 'baptism-grandfather' } }).fire('click');
   controlLike({ data: { document: sampleDocument.id }, inside: 'dates-body' }).fire('click');
-  expect(controlOf('document').hidden).toBe(false);
+  expect(openWindows().has(WindowName.DOCUMENT)).toBe(true);
 });
 
 test('filters the dates and keeps the pressed filter', () => {

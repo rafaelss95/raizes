@@ -20,7 +20,7 @@ export function newMenu(): MenuState {
     hasSentSuggestions: storedText(StorageKey.ADMINISTRATOR) == null,
     isOpen: false,
     page: MenuPage.MAIN,
-    todayText: '',
+    todayNote: '',
   };
 }
 
@@ -30,5 +30,5 @@ type MenuState = {
   hasSentSuggestions: boolean;
   isOpen: boolean;
   page: MenuPage;
-  todayText: string;
+  todayNote: string;
 };

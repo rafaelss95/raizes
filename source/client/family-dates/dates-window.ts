@@ -90,7 +90,7 @@ function announceToday(now: Date): void {
   }
   changeMenu({
     hasNews: storedText(StorageKey.MENU) !== dayKey(now),
-    todayText: todayCountText(count),
+    todayNote: todayCountText(count),
   });
 }
 

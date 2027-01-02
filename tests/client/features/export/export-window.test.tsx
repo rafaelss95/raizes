@@ -7,6 +7,7 @@ import { pageAction, registerPageActions } from '#source/client/app/page-actions
 import { viewState } from '#source/client/app/view-state';
 import { ExportScreen } from '#source/client/export/export-screens';
 import { startExport } from '#source/client/export/export-window';
+import { startFileExport } from '#source/client/export/file-export';
 import { setFamily } from '#source/client/family/family-store';
 import { ReportKind } from '#source/client/scenes/family-reports/report-kind';
 import {
@@ -51,6 +52,7 @@ beforeEach(async () => {
   createAddress.mockReturnValue(FILE_ADDRESS);
   Object.assign(URL, { createObjectURL: createAddress, revokeObjectURL: vi.fn<() => void>() });
   await settled(startExport);
+  startFileExport();
   registerPageActions({ openDossier, openReport });
 });
 
