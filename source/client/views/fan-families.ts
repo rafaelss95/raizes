@@ -2,7 +2,6 @@ import { viewState } from '#source/client/app/view-state';
 import { allBranchIds, branchesOf, branchName } from '#source/client/family/branches';
 import { family, personOf } from '#source/client/family/family-store';
 import { splitName } from '#source/client/family/names';
-import { escapedHtml } from '#source/client/page/dom';
 import { viewCopy } from '#source/client/texts/view-texts';
 import { grandparentColor } from '#source/client/tree/fan/fan-colors';
 import { drawnFan } from '#source/client/views/fan-store';
@@ -30,19 +29,13 @@ export function fanFamilies(): FanFamilies {
   return { grandparents, isByBranch, litIds };
 }
 
-export function fanFamiliesHtml(grandparents: ReadonlyArray<string | null>): string {
+export function familyButtons(
+  grandparents: ReadonlyArray<string | null>,
+): ReadonlyArray<FamilyButtonLook> {
   const names = grandparents.map((id) => (id == null ? '' : familyName(id)));
-  let order = 0;
-  return grandparents
-    .map((id, index) => {
-      if (id == null) {
-        return null;
-      }
-      const button = `<button class="fan-family" type="button" data-grandparent="${id}" style="--color:${grandparentColor(index)};--order:${order}">${escapedHtml(labelOf(names, index))}<i class="fan-family-mark"></i></button>`;
-      order += 1;
-      return button;
-    })
-    .join('');
+  return grandparents.flatMap((id, index) =>
+    id == null ? [] : [{ color: grandparentColor(index), id, label: labelOf(names, index) }],
+  );
 }
 
 export function isFanFamilyChosen(): boolean {
@@ -99,6 +92,8 @@ function labelOf(names: ReadonlyArray<string>, index: number): string {
   const words = isSameSide ? viewCopy.grandparentWords : viewCopy.sidedGrandparentWords;
   return viewCopy.familyOf(name, words[index] ?? '');
 }
+
+export type FamilyButtonLook = { color: string; id: string; label: string };
 
 export type FanFamilies = {
   grandparents: ReadonlyArray<string>;

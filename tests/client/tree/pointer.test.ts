@@ -24,6 +24,10 @@ function cardOf(id: string): FakeElement {
   return controlLike({ data: { id }, inside: 'world', part: 'card' });
 }
 
+function isDimmed(id: string): boolean {
+  return cardOf(id).classList.contains('dimmed');
+}
+
 beforeEach(() => {
   openWholePage();
   tap(controlOf('world'));
@@ -94,7 +98,7 @@ test('zooms with the buttons and stops at the limits', () => {
 
 test('stays still under an open window', () => {
   const preventDefault = vi.fn<() => void>();
-  controlOf('dates-modal').hidden = false;
+  controlOf('hypothesis-modal').hidden = false;
   syncScrollLock();
   controlOf('viewport').fire('wheel', { clientX: 0, clientY: 0, deltaY: -1, preventDefault });
   controlOf('viewport').fire('pointerdown', { button: 0, cancelable: false, pointerId: 1 });
@@ -185,11 +189,11 @@ test('opens a bud and an empty place with the keyboard', () => {
 
 test('lights the family line of the person under the mouse', () => {
   cardOf('grandfather').fire('mouseover');
-  expect(cardOf('mother').style.opacity).toBe('0.45');
-  expect(cardOf('father').style.opacity).toBe('1');
+  expect(isDimmed('mother')).toBe(true);
+  expect(isDimmed('father')).toBe(false);
   controlOf('viewport').fire('mouseleave');
   controlOf('viewport').fire('mouseleave');
-  expect(cardOf('mother').style.opacity).toBe('1');
+  expect(isDimmed('mother')).toBe(false);
   expect(markedPersonIds('selected', { inside: 'world', part: 'card' })).toHaveLength(0);
 });
 
@@ -197,10 +201,10 @@ test('lights the person under the mouse right after a drag', () => {
   finger('pointerdown', 1, 200, 200);
   finger('pointermove', 1, 240, 170);
   cardOf('grandfather').fire('mouseover');
-  expect(cardOf('mother').style.opacity).toBe('1');
+  expect(isDimmed('mother')).toBe(false);
   finger('pointerup', 1, 240, 170);
   cardOf('grandfather').fire('mouseover');
-  expect(cardOf('mother').style.opacity).toBe('0.45');
+  expect(isDimmed('mother')).toBe(true);
 });
 
 test('keeps the size when one of three fingers leaves', () => {

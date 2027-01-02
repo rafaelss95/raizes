@@ -1,4 +1,4 @@
-import { isNight } from '#source/client/scenes/timeline/fireflies';
+import { isNight } from '#source/client/scenes/timeline/night';
 import { unit, valuesOf } from '#source/client/scenes/tree-3d/vectors';
 
 const twilightHours = new Set([5, 17]);

@@ -28,6 +28,7 @@ export const treeCopy = {
   shortRoot: 'Base',
   siblingCount: (count: number, isOnlyFemale: boolean): string =>
     isOnlyFemale ? countedText(count, 'irmã', 'irmãs') : countedText(count, 'irmão', 'irmãos'),
+  unionForGuest: (one: string, other: string): string => `Casal: ${one} e ${other}`,
   unionLabels: {
     [UnionKind.MARRIED]: (one: string, other: string): string => `Casados: ${one} e ${other}`,
     [UnionKind.SEPARATED]: (one: string, other: string): string => `Separados: ${one} e ${other}`,

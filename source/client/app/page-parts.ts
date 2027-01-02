@@ -10,7 +10,7 @@ import {
   searchDocuments,
   traitFields,
 } from '#source/client/app/tool-parts';
-import { map, tree3D, viewParts } from '#source/client/app/view-parts';
+import { fireflies, map, tree3D, viewDrawings, viewParts } from '#source/client/app/view-parts';
 import { isFamilyWindow, windowNamesIn } from '#source/client/app/window-address';
 
 const glossaryWords: LazyPart = {
@@ -364,6 +364,7 @@ const windowParts = [
   },
 ] as const satisfies ReadonlyArray<LazyPart>;
 export const pageParts = [
+  viewDrawings,
   menu,
   notifications,
   doubts,
@@ -375,6 +376,7 @@ export const pageParts = [
   map,
   fileExport,
   todayDates,
+  fireflies,
   traitFields,
   tree3D,
   ...windowParts,

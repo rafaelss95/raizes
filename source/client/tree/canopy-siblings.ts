@@ -60,11 +60,15 @@ export function spreadUnits({ fixed, ...sides }: CanopyBlock, side: BlockSide): 
   const isOnRight = side === BlockSide.RIGHT;
   const direction = isOnRight ? 1 : -1;
   const spots = [...fixed];
+  const anchors = Map.groupBy(
+    fixed.filter((item) => isPerson(item)),
+    ({ id }) => id,
+  );
   const units = sides[side].toSorted(
     (one, other) => one.level - other.level || one.order - other.order,
   );
   for (const unit of units) {
-    const anchor = fixed.find((item) => isPerson(item) && item.id === unit.anchorId);
+    const [anchor] = anchors.get(unit.anchorId) ?? [];
     const [first] = unit.items;
     if (anchor == null || first == null) {
       continue;

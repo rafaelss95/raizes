@@ -39,79 +39,6 @@
   </div>
 </template>
 <template
-  class="dates-modal family-window steady-modal"
-  data-window="dates"
-  data-window-title="{page.dates}"
->
-  <div class="dates-tools">
-    <button class="window-opener" data-element="timeline-opener" type="button">
-      <span aria-hidden="true" class="window-opener-icon"
-        ><svg
-          aria-hidden="true"
-          fill="none"
-          height="22"
-          stroke="currentColor"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="1.8"
-          viewBox="0 0 24 24"
-          width="22"
-        >
-          <path
-            d="M7 3.500h10M7 20.500h10M8 3.500c0 4.800 8 4.600 8 8.500s-8 3.700-8 8.500M16 3.500c0 4.800-8 4.600-8 8.500s8 3.700 8 8.500"
-          /></svg></span
-      ><span class="window-opener-text">{page.timelineOpener}</span
-      ><svg
-        aria-hidden="true"
-        class="window-opener-arrow"
-        fill="none"
-        height="18"
-        stroke="currentColor"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        stroke-width="2"
-        viewBox="0 0 24 24"
-        width="18"
-      >
-        <path d="M9 5l7 7-7 7" />
-      </svg>
-    </button>
-  </div>
-  <div class="date-filters">
-    <div data-element="dates-groups"></div>
-    <div class="filter-panel" data-element="dates-kinds"></div>
-  </div>
-  <div class="dates-body window-body" data-element="dates-body"></div>
-  <div class="dates-foot sheet-foot" data-family-only>
-    <button class="button" data-element="dates-calendar" type="button">
-      <svg
-        aria-hidden="true"
-        fill="none"
-        height="18"
-        stroke="currentColor"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        stroke-width="2"
-        viewBox="0 0 24 24"
-        width="18"
-      >
-        <path
-          d="M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 11h16M8 3v4M16 3v4"
-        />
-      </svg>
-      <span>{page.addCalendar}</span>
-    </button>
-  </div>
-</template>
-<template
-  class="family-window steady-modal stories-modal"
-  data-window="stories"
-  data-window-title="{page.stories}"
->
-  <div class="sheet-tabs stories-tabs" data-element="stories-tabs"></div>
-  <div class="window-body" data-element="stories-body"></div>
-</template>
-<template
   class="correction-modal family-window steady-modal suggestions-modal"
   data-window="correction"
   data-window-title="{page.correction}"
@@ -121,19 +48,6 @@
   </header>
   <div aria-live="polite" class="window-body" data-element="correction-body"></div>
   <div class="suggestions-foot" data-element="correction-foot"></div>
-</template>
-<template
-  class="family-window steady-modal suggestions-modal"
-  data-window="week-summary"
-  data-window-title="{page.weekSummary}"
->
-  <header data-window-head>
-    <div class="marked-head">
-      <h2 class="window-title">{page.weekSummary}</h2>
-      <span data-admin-mark="owner-badge"></span>
-    </div>
-  </header>
-  <div aria-live="polite" class="window-body" data-element="week-summary-body"></div>
 </template>
 <template class="book-modal family-window" data-window="book" data-window-title="{page.book}">
   <header data-window-head>
@@ -235,35 +149,4 @@
       </button>
     </div>
   </section>
-</template>
-<template
-  class="calendar-modal family-window steady-modal"
-  data-window="calendar"
-  data-window-title="{page.calendar}"
->
-  <div class="sheet-tabs">
-    <div
-      class="suggestion-tabs"
-      data-element="calendar-tabs"
-      data-page-aria-label="{page.calendarDevices}"
-      role="group"
-    ></div>
-  </div>
-  <div class="window-body" data-element="calendar-body"></div>
-  <div class="calendar-choice">
-    <label class="field-label switch-choice">
-      <input
-        aria-describedby="calendar-memories-hint"
-        class="switch"
-        data-element="calendar-memories"
-        disabled
-        role="switch"
-        type="checkbox"
-      />
-      <span class="switch-text">
-        <b class="switch-title">{page.calendarMemories}</b>
-        <small class="switch-hint" id="calendar-memories-hint">{page.calendarMemoriesHint}</small>
-      </span>
-    </label>
-  </div>
 </template>

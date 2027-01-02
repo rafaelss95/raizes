@@ -4,7 +4,7 @@ import { setFamily } from '#source/client/family/family-store';
 import { writeStories } from '#source/client/scenes/book/book-stories';
 import { createdWriter } from '#source/client/scenes/book/book-writer';
 import { branchStory } from '#source/client/stories/branch-story';
-import { replacedNames } from '#source/client/stories/story-names';
+import { placedNames } from '#source/client/stories/story-names';
 import { storiesTexts } from '#source/client/texts/stories-texts';
 import { pageTexts } from '#tests/client/scenes/fakes/pdf-pages';
 import { storyFamily } from '#tests/support/story-family';
@@ -20,7 +20,7 @@ function textsOf({
 }: StoryPart): ReadonlyArray<string> {
   return [title, summary, route, warnings, paragraphs]
     .flat()
-    .map((text) => replacedNames(text, (_id, name) => name));
+    .map((text) => placedNames(text).plain);
 }
 
 test('writes the same text as the window, one branch after another', async () => {

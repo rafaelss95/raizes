@@ -30,6 +30,14 @@
       "files": ["source/client/**/*.{ts,tsx}", "tests/client/scenes/**/*.{ts,tsx}"],
       "rules": { "id-length": ["error", { "exceptions": ["T", "x", "y", "z"] }] }
     },
+    {
+      "files": ["source/client/design-system/tree/**/*.tsx"],
+      "plugins": ["jsx-a11y"],
+      "rules": {
+        "jsx-a11y/prefer-tag-over-role": "off",
+        "jsx-a11y/role-supports-aria-props": "off"
+      }
+    },
     { "files": ["source/infrastructure/failure-log.ts"], "rules": { "no-console": "off" } }
   ]
 }

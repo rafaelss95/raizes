@@ -16,6 +16,22 @@ export function Flower({ moment, size, x, y }: FlowerProps): ReactNode {
   );
 }
 
+export function FlowerGroup({ children }: FlowerGroupProps): ReactNode {
+  return <span className="bloom">{children}</span>;
+}
+
+export function InlineFlower({ moment, size }: InlineFlowerProps): ReactNode {
+  const flower = useStyleProperties<HTMLElement>({
+    '--moment': `${String(moment)}ms`,
+    '--size': size,
+  });
+  return (
+    <span aria-hidden="true" className="flower inline" ref={flower}>
+      <FlowerDrawing />
+    </span>
+  );
+}
+
 function FlowerDrawing(): ReactNode {
   return (
     <svg className="flower-drawing" viewBox="-8 -8 16 16">
@@ -33,6 +49,8 @@ function FlowerDrawing(): ReactNode {
 }
 
 type FlowerDetails = { x: string; y: string };
+
+type FlowerGroupProps = { children: ReactNode };
 
 type FlowerProps = FlowerDetails & InlineFlowerProps;
 

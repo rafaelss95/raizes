@@ -19,7 +19,7 @@ export function firstVisitProblems(files: ReadonlyArray<SiteFile>): ReadonlyArra
     openingBytes += zippedSize(contents.get(address.slice(1)) ?? '');
   }
   return [
-    sizeProblems({ bytes: openingBytes, most: 156, name: 'The files of the opening film' }),
+    sizeProblems({ bytes: openingBytes, most: 90, name: 'The files of the opening film' }),
     sizeProblems({
       bytes: zippedSize(html.replace(FAMILY_DATA_PATTERN, '')),
       most: 54,
