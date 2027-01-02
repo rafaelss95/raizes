@@ -3,6 +3,7 @@ import type { PlacedPerson } from '#source/client/scenes/opening/opening-placeme
 import type { LimbChild, StageSpace } from '#source/client/scenes/opening/opening-types';
 import { clamp } from '#source/client/motion/easing';
 import { seededNoise } from '#source/client/motion/seeded-noise';
+import { greatest, least } from '#source/domain/extremes';
 
 const MOST_STRETCHED_RATIO = 4;
 const HIGH_LEVEL_HEIGHT_IN_PIXELS = 72;
@@ -16,8 +17,8 @@ export function scenePoints(
   stage: StageSpace,
 ): ReadonlyArray<LimbChild> {
   const positionsX = people.map(({ x }) => x);
-  const left = Math.min(...positionsX);
-  const right = Math.max(...positionsX);
+  const left = least(positionsX);
+  const right = greatest(positionsX);
   const sceneWidth = right - left + SIDE_MARGIN_IN_PIXELS * 2;
   const sceneHeight = heightOf(depth) + 116;
   const shape = (stage.height - stage.top - stage.footer) / (stage.width - 12);

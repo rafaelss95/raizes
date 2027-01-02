@@ -7,6 +7,7 @@ import { originPlaceId } from '#source/client/scenes/journey/journey-people';
 import { placeOf, placePoint } from '#source/client/scenes/journey/map-geometry';
 import { nightColors } from '#source/client/scenes/opening/night-colors';
 import { placeGroupText } from '#source/client/texts/journey-texts';
+import { least } from '#source/domain/extremes';
 
 const CHOSEN_COLOR = '#fff3d6';
 const GROUP_REACH_IN_PIXELS = 15;
@@ -42,7 +43,7 @@ function appearanceTime({ scene }: JourneyPainting, placeId: string): number {
     const isStart = isSource || stop.destinationId == null;
     return [isStart ? stop.startTime + 0.5 : stop.arrivalTime - 0.2];
   });
-  return times.length === 0 ? scene.pullBackTime + 0.6 : Math.min(...times);
+  return times.length === 0 ? scene.pullBackTime + 0.6 : least(times);
 }
 
 function drawGroupName(

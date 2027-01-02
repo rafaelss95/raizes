@@ -9,10 +9,9 @@ import { useFamily } from '#source/client/app/use-page-state';
 import { useStore } from '#source/client/app/use-store';
 import { ignoreFailure } from '#source/client/controls/elements';
 import { Button, ButtonLook } from '#source/client/design-system/button';
-import { WaitingArea } from '#source/client/design-system/loading';
 import { ReviewWindow } from '#source/client/design-system/review-window';
-import { WindowMessage } from '#source/client/design-system/window-message';
 import { AdminBadge } from '#source/client/features/common/admin-badge';
+import { AnswerArea } from '#source/client/features/common/answer-area';
 import { ANSWER_FIELD } from '#source/client/features/proposals/doubts-part';
 import { FileChooser } from '#source/client/features/proposals/file-chooser';
 import { ProposalPicture } from '#source/client/features/proposals/proposal-picture';
@@ -28,7 +27,6 @@ import {
 import { commonTexts } from '#source/client/texts/common-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { approveText, proposalTexts } from '#source/client/texts/proposal-texts';
-import { suggestionsTexts } from '#source/client/texts/suggestions-texts';
 import { isOwnerProfile } from '#source/infrastructure/access-profile';
 
 export function ProposalScreen({ onClose }: ScreenProps): ReactNode {
@@ -55,28 +53,21 @@ export function ProposalScreen({ onClose }: ScreenProps): ReactNode {
       status={status}
       title={pageCopy.reviewDocument}
     >
-      <ProposalBody isWaiting={isReading} onRetry={askAgain} role={role}>
-        {review == null ? (
-          <FileChooser problem={problem} />
-        ) : (
-          <ProposalReview answerForm={answerForm} key={reviewNumber} review={review} />
-        )}
-      </ProposalBody>
+      <AnswerArea
+        answer={isReading ? null : role}
+        failure={isReading ? null : role?.failure}
+        onRetry={askAgain}
+        waitingText={proposalTexts.opening}
+      >
+        {() =>
+          review == null ? (
+            <FileChooser problem={problem} />
+          ) : (
+            <ProposalReview answerForm={answerForm} key={reviewNumber} review={review} />
+          )
+        }
+      </AnswerArea>
     </ReviewWindow>
-  );
-}
-
-function ProposalBody({ children, isWaiting, onRetry, role }: ProposalBodyProps): ReactNode {
-  if (role == null || isWaiting) {
-    return <WaitingArea text={proposalTexts.opening} />;
-  }
-  return role.failure == null ? (
-    children
-  ) : (
-    <WindowMessage
-      retry={{ label: suggestionsTexts.retry, onPress: onRetry }}
-      text={role.failure}
-    />
   );
 }
 
@@ -106,13 +97,6 @@ async function loadOwnerRole(): Promise<RoleAnswer | null> {
   }
   return role;
 }
-
-type ProposalBodyProps = {
-  children: ReactNode;
-  isWaiting: boolean;
-  onRetry: () => void;
-  role: RoleAnswer | null;
-};
 
 type ProposalFootProps = { onApprove: () => void; onLater: () => void; review: Review };
 

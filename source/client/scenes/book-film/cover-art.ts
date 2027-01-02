@@ -1,4 +1,4 @@
-import type { BrandEmblem } from '#source/client/scenes/book-film/brand-tree';
+import type { BrandTree } from '#source/client/scenes/book-film/brand-tree';
 import type { Area, Sheet } from '#source/client/scenes/book-film/sheets';
 import { bookPage } from '#source/client/scenes/book-film/book-volume';
 import { fillEmblem } from '#source/client/scenes/book-film/brand-tree';
@@ -10,7 +10,7 @@ const goldColors = ['#d9a94f', '#fff0bd', '#d9a94f', '#9a6a22', '#d9a94f'];
 const lineBases = [208.59, 228.37];
 const emblemArea: Area = { height: 130, width: 130, x: 25.25, y: 39.2 };
 
-export function createdCovers(look: CoverLook, emblem: BrandEmblem): Covers {
+export function createdCovers(look: CoverLook, tree: BrandTree): Covers {
   const bare = leatherSheet(look);
   const finished = leatherSheet(look);
   const { context } = finished;
@@ -18,7 +18,7 @@ export function createdCovers(look: CoverLook, emblem: BrandEmblem): Covers {
   engrave(context, () => {
     context.translate(emblemArea.x, emblemArea.y);
     context.scale(emblemArea.width / TREE_SIDE, emblemArea.height / TREE_SIDE);
-    fillEmblem(context, emblem);
+    fillEmblem(context, tree);
   });
   return { bare, finished };
 }

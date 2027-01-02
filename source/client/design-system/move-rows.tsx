@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
-import { Pressable } from '#source/client/design-system/button';
 import { DownIcon, UpIcon } from '#source/client/design-system/icon';
 import '#source/client/design-system/move-rows.css';
+import { RowList, RowLook } from '#source/client/design-system/row-list';
 import { RowTitle } from '#source/client/design-system/row-title';
 
 export enum MoveDirection {
@@ -26,38 +26,32 @@ export function MoveArrow({ direction }: MoveArrowProps): ReactNode {
 
 function MoveRow(props: MoveRowProps): ReactNode {
   return (
-    <li className="suggestion-item">
-      <Pressable className="move-row suggestion-row" onPress={props.onPress} part="move-row">
-        <MoveArrow direction={props.direction} />
-        <span>
-          <RowTitle detail={props.detail} title={props.title} />
-          {props.steps.map((step) => (
-            <small className="move-row-step" key={step}>
-              {step}
-            </small>
-          ))}
-          {props.reasons.map((reason) => (
-            <small className="move-row-reason" key={reason}>
-              {reason}
-            </small>
-          ))}
-        </span>
-      </Pressable>
-    </li>
+    <RowList.Row
+      look={RowLook.MOVE}
+      mark={<MoveArrow direction={props.direction} />}
+      onPress={props.onPress}
+      part="move-row"
+    >
+      <RowTitle detail={props.detail} title={props.title} />
+      {props.steps.map((step) => (
+        <small className="move-row-step" key={step}>
+          {step}
+        </small>
+      ))}
+      {props.reasons.map((reason) => (
+        <small className="move-row-reason" key={reason}>
+          {reason}
+        </small>
+      ))}
+    </RowList.Row>
   );
 }
 
-function MoveRowsRoot(props: MoveRowsProps): ReactNode {
-  return <ul className="suggestion-rows">{props.children}</ul>;
-}
-
-export const MoveRows = { Root: MoveRowsRoot, Row: MoveRow } as const;
+export const MoveRows = { Root: RowList.Root, Row: MoveRow } as const;
 
 type MoveArrowProps = { direction: MoveDirection };
 
 type MoveRowProps = MoveArrowProps & RowPress & RowText;
-
-type MoveRowsProps = { children: ReactNode };
 
 type RowPress = { onPress: () => void };
 

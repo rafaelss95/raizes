@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import type { OptionSubject } from '#source/client/design-system/option-drawing';
 import { iconPaths } from '#source/client/design-system/icon-paths';
+import { LineDrawing } from '#source/client/design-system/line-drawing';
+import { LockDrawing, LockLook } from '#source/client/design-system/lock-drawing';
 import { OptionDrawing } from '#source/client/design-system/option-drawing';
 import '#source/client/design-system/option-card.css';
 import { Words, WordsTag } from '#source/client/design-system/typography';
@@ -23,26 +25,14 @@ export function OptionCard(props: OptionCardProps): ReactNode {
           {props.note}
         </Words>
       </span>
-      <span className="option-end">{props.isLocked ? <LockDrawing /> : <ArrowDrawing />}</span>
+      <span className="option-end">
+        {props.isLocked ? (
+          <LockDrawing look={LockLook.CARD} />
+        ) : (
+          <LineDrawing className="option-arrow" path={iconPaths.forward} />
+        )}
+      </span>
     </button>
-  );
-}
-
-function ArrowDrawing(): ReactNode {
-  return (
-    <svg aria-hidden="true" className="option-arrow" viewBox="0 0 24 24">
-      <path d={iconPaths.forward} />
-    </svg>
-  );
-}
-
-function LockDrawing(): ReactNode {
-  return (
-    <svg aria-hidden="true" className="option-lock" viewBox="0 0 24 24">
-      <path d="M7.500 10.500V7.500a4.500 4.500 0 0 1 9 0v3" />
-      <rect height="9.500" rx="2.200" width="13" x="5.500" y="10.500" />
-      <path d="M12 14.300v2" />
-    </svg>
   );
 }
 

@@ -3,6 +3,7 @@ import { personOf } from '#source/client/family/family-store';
 import { groupedBy } from '#source/client/family/grouped';
 import { splitName } from '#source/client/family/names';
 import { ancestorDepths } from '#source/client/family/relatives';
+import { greatest } from '#source/domain/extremes';
 
 const LONGEST_GIVEN_NAME = 11;
 export const nameTimes = [
@@ -18,7 +19,7 @@ export const nameTimes = [
 export function filmNames(rootId: string): ReadonlyArray<FilmName> {
   const depths = [...ancestorDepths(rootId)].filter(([id]) => personOf(id).isPlaceholder !== true);
   const depthGroups = groupedBy(depths, ([, depth]) => depth);
-  const deepest = Math.max(0, ...depths.map(([, depth]) => depth));
+  const deepest = Math.max(0, greatest(depths.map(([, depth]) => depth)));
   const last = nameTimes.length - 1;
   const chosen = new Map<string, number>();
   for (const timeIndex of [...nameTimes.keys()].toReversed()) {

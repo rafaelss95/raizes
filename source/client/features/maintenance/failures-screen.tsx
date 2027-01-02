@@ -9,7 +9,6 @@ import { Disclosure, DisclosureLook } from '#source/client/design-system/disclos
 import { EmptyPicture, EmptyState } from '#source/client/design-system/empty-state';
 import { Space, Stack } from '#source/client/design-system/layout';
 import { List, ListLook } from '#source/client/design-system/list';
-import { WaitingArea } from '#source/client/design-system/loading';
 import {
   Leading,
   Paragraph,
@@ -18,7 +17,7 @@ import {
   TextTone,
   TextWeight,
 } from '#source/client/design-system/typography';
-import { WindowMessage } from '#source/client/design-system/window-message';
+import { AnswerArea } from '#source/client/features/common/answer-area';
 import { MaintenanceWindow } from '#source/client/features/maintenance/maintenance-window';
 import {
   copyDetails,
@@ -35,7 +34,6 @@ import {
   screenText,
 } from '#source/client/texts/failures-texts';
 import { loadingTexts } from '#source/client/texts/loading-texts';
-import { suggestionsTexts } from '#source/client/texts/suggestions-texts';
 
 export function FailuresScreen(): ReactNode {
   useLayoutEffect(() => {
@@ -50,30 +48,26 @@ export function FailuresScreen(): ReactNode {
 
 function FailuresBody(): ReactNode {
   const { failure, failures } = useStore(failuresStore);
-  if (failure != null) {
-    return (
-      <WindowMessage
-        retry={{
-          label: suggestionsTexts.retry,
-          onPress: () => {
-            readFailures().catch(ignoreFailure);
-          },
-        }}
-        text={failure}
-      />
-    );
-  } else if (failures == null) {
-    return <WaitingArea text={loadingTexts.failures} />;
-  } else if (failures.length === 0) {
-    return (
-      <EmptyState
-        hint={failuresTexts.emptyHint}
-        picture={EmptyPicture.CHECK}
-        title={failuresTexts.empty}
-      />
-    );
-  }
   return (
+    <AnswerArea
+      answer={failures}
+      failure={failure}
+      onRetry={readFailures}
+      waitingText={loadingTexts.failures}
+    >
+      {(listed) => <FailureList failures={listed} />}
+    </AnswerArea>
+  );
+}
+
+function FailureList({ failures }: FailureListProps): ReactNode {
+  return failures.length === 0 ? (
+    <EmptyState
+      hint={failuresTexts.emptyHint}
+      picture={EmptyPicture.CHECK}
+      title={failuresTexts.empty}
+    />
+  ) : (
     <Stack gap={Space.LARGE}>
       <Paragraph leading={Leading.READING} size={TextSize.SIZE_13_5} tone={TextTone.SOFT}>
         {failuresTexts.note}
@@ -127,5 +121,7 @@ function Failure({ failure }: FailureProps): ReactNode {
     </Stack>
   );
 }
+
+type FailureListProps = { failures: ReadonlyArray<ListedFailure> };
 
 type FailureProps = { failure: ListedFailure };

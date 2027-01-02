@@ -23,6 +23,7 @@ import { PersonRole } from '#source/client/tree/canopy-types';
 import { viewTransform } from '#source/client/tree/layout-store';
 import { followView } from '#source/client/tree/view-followers';
 import { generationName } from '#source/client/views/generation-name';
+import { greatest, least } from '#source/domain/extremes';
 
 const PIXELS_UNDER_CARDS = 12;
 const columnWidths = { across: 58, upright: 32 };
@@ -34,11 +35,11 @@ const drawn = { longestWord: 0, scale: 0, shortestBand: 0 };
 export function drawGenerationBands(layout: CanopyLayout): void {
   const bands = generationBands(layout);
   const proofs = shownProof(viewState.rootId);
-  drawn.longestWord = Math.max(
-    ...bands.flatMap(({ name }) => name.far.split(' ').map((word) => word.length)),
+  drawn.longestWord = greatest(
+    bands.flatMap(({ name }) => name.far.split(' ').map((word) => word.length)),
   );
   drawn.scale = 0;
-  drawn.shortestBand = Math.min(...bands.slice(1).map((band) => band.height));
+  drawn.shortestBand = least(bands.slice(1).map((band) => band.height));
   showIn(
     elementOf('generation-stripes', HTMLElement),
     bands.flatMap(({ height, level, top }) =>
@@ -96,7 +97,7 @@ function birthYears(ids: ReadonlyArray<string>): string | null {
     const year = momentOf(person, LifeFact.BIRTH).year ?? momentOf(person, LifeFact.BAPTISM).year;
     return year == null ? [] : [numberFrom(year)];
   });
-  return years.length === 0 ? null : treeCopy.birthYears(Math.min(...years), Math.max(...years));
+  return years.length === 0 ? null : treeCopy.birthYears(least(years), greatest(years));
 }
 
 function generationBands(layout: CanopyLayout): ReadonlyArray<GenerationBand> {

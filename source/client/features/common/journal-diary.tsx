@@ -4,8 +4,8 @@ import type { JournalDay } from '#source/client/journal/journal-days';
 import { DotLine, DotLook } from '#source/client/design-system/dot-line';
 import { EmptyPicture, EmptyState } from '#source/client/design-system/empty-state';
 import { Fold } from '#source/client/design-system/fold';
-import { OutsideLink } from '#source/client/design-system/outside-link';
 import { Section, SectionLook } from '#source/client/design-system/section';
+import { JournalLink } from '#source/client/features/common/journal-link';
 import { JournalRows } from '#source/client/features/common/journal-rows';
 import { journalDays } from '#source/client/journal/journal-days';
 import { placesHint, searchRow } from '#source/client/journal/search-row';
@@ -79,9 +79,7 @@ function Notes({ notes }: NotesProps): ReactNode {
           text={text}
           title={title}
         >
-          {address.length === 0 ? null : (
-            <OutsideLink address={address}>{journalTexts.seeSource}</OutsideLink>
-          )}
+          <JournalLink address={address} />
         </DotLine.Item>
       ))}
     </DotLine.Root>

@@ -10,17 +10,15 @@ import { useStore } from '#source/client/app/use-store';
 import { ignoreFailure } from '#source/client/controls/elements';
 import { Disclosure, DisclosureLook } from '#source/client/design-system/disclosure';
 import { EmptyPicture, EmptyState } from '#source/client/design-system/empty-state';
-import { WaitingArea } from '#source/client/design-system/loading';
 import { SummaryList } from '#source/client/design-system/summary-list';
 import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
 import { WindowHeight } from '#source/client/design-system/window';
-import { WindowMessage } from '#source/client/design-system/window-message';
 import { AdminBadge } from '#source/client/features/common/admin-badge';
+import { AnswerArea } from '#source/client/features/common/answer-area';
 import { PageWindow } from '#source/client/features/common/page-window';
 import { loadingTexts } from '#source/client/texts/loading-texts';
 import { shortMomentText } from '#source/client/texts/moment-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
-import { suggestionsTexts } from '#source/client/texts/suggestions-texts';
 import { otherRowsText, weekSummaryTexts } from '#source/client/texts/week-summary-texts';
 import { readWeek, weekStore } from '#source/client/week-summary/week-store';
 
@@ -88,38 +86,32 @@ function SoftLine(props: SoftLineProps): ReactNode {
 
 function Week({ onLeave }: WeekProps): ReactNode {
   const week = useStore(weekStore);
-  if (week == null) {
-    return <WaitingArea text={loadingTexts.weekSummary} />;
-  }
-  const { failure, period, sections } = week;
-  if (sections == null) {
-    return (
-      <WindowMessage
-        retry={{
-          label: suggestionsTexts.retry,
-          onPress: () => {
-            readWeek().catch(ignoreFailure);
-          },
-        }}
-        text={failure}
-      />
-    );
-  }
   return (
-    <>
-      <SoftLine>{period}</SoftLine>
-      {sections.every(({ rows }) => rows.length === 0) ? (
-        <EmptyState
-          hint={weekSummaryTexts.emptyHint}
-          picture={EmptyPicture.CALENDAR}
-          title={weekSummaryTexts.empty}
-        />
-      ) : (
-        sections.map((section) => (
-          <Section key={section.title} onLeave={onLeave} section={section} />
-        ))
+    <AnswerArea
+      answer={week?.failure == null ? week : null}
+      failure={week?.failure}
+      onRetry={readWeek}
+      waitingText={loadingTexts.weekSummary}
+    >
+      {({ period, sections }) => (
+        <>
+          <SoftLine>{period}</SoftLine>
+          <WeekSections onLeave={onLeave} sections={sections} />
+        </>
       )}
-    </>
+    </AnswerArea>
+  );
+}
+
+function WeekSections({ onLeave, sections }: WeekSectionsProps): ReactNode {
+  return sections.every(({ rows }) => rows.length === 0) ? (
+    <EmptyState
+      hint={weekSummaryTexts.emptyHint}
+      picture={EmptyPicture.CALENDAR}
+      title={weekSummaryTexts.empty}
+    />
+  ) : (
+    sections.map((section) => <Section key={section.title} onLeave={onLeave} section={section} />)
   );
 }
 
@@ -137,6 +129,10 @@ type RowsProps = { onLeave: () => void; rows: ReadonlyArray<WeekRow> };
 
 type SectionProps = { onLeave: () => void; section: WeekSection };
 
+type ShownSections = { sections: ReadonlyArray<WeekSection> };
+
 type SoftLineProps = { children: string };
 
 type WeekProps = { onLeave: () => void };
+
+type WeekSectionsProps = ShownSections & WeekProps;

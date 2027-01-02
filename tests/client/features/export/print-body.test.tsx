@@ -23,6 +23,7 @@ vi.mock(import('#source/client/scenes/print-tree/print-file'), () => ({
   stopPrinting: vi.fn<typeof stopPrinting>(),
 }));
 
+const DEEP_LEVEL_COUNT = 20;
 const LEVEL_COUNT = 12;
 const waiting = { timeout: 5000 };
 const canvases = { actions: drawOnFakeCanvases() };
@@ -117,6 +118,26 @@ test('says how many sheets the whole family of many people takes', async () => {
   await openPrint(crowdedFamily(LEVEL_COUNT));
   await press(modelButton(PrintModel.FAMILY));
   expect(screen.getByText(/^São \d+ folhas deste papel/u)).toBeVisible();
+});
+
+test('says how many generations fit in the rings and where the others are', async () => {
+  await openPrint(crowdedFamily(DEEP_LEVEL_COUNT));
+  await press(modelButton(PrintModel.RINGS));
+  expect(screen.queryByText(/das \d+ gerações/u)).toBeNull();
+  const count = modelButton(PrintModel.RINGS).textContent;
+  const name = new RegExp(`^${paperName(PaperSize.A3)}`, 'u');
+  await press(screen.getByRole('button', { name }));
+  expect(
+    screen.getByText(/^Cabem \d+ das \d+ gerações.*papel maior.*Família toda, com os Filtros/u),
+  ).toBeVisible();
+  expect(modelButton(PrintModel.RINGS)).not.toHaveTextContent(count);
+  await settled(() => {
+    viewState.confirmations = [];
+  });
+  await press(modelButton(PrintModel.CANOPY));
+  await press(modelButton(PrintModel.RINGS));
+  await press(screen.getByRole('button', { name }));
+  expect(screen.getByText(/gerações.*Família toda\./u)).toBeVisible();
 });
 
 test('draws the family again after the filters change', async () => {

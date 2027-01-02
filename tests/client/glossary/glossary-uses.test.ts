@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import type { GlossaryUse } from '#source/client/glossary/glossary-uses';
 import { setFamily } from '#source/client/family/family-store';
 import { lockedDocument } from '#source/client/family/locked-document';
-import { glossarySteps, glossaryUses } from '#source/client/glossary/glossary-uses';
+import { glossaryUses } from '#source/client/glossary/glossary-uses';
 import { glossaryFamily } from '#tests/support/glossary-family';
 
 function useOf(id: string): GlossaryUse | undefined {
@@ -37,26 +37,4 @@ test('counts nothing from a document that is closed', () => {
   setFamily({ ...family, documents: family.documents.map((each) => lockedDocument(each)) });
   expect(glossaryUses().map(({ entry }) => entry.id)).toStrictEqual(['alferes', 'ordenancas']);
   expect(useOf('alferes')?.documents).toStrictEqual([]);
-});
-
-test('finds the same words when they were looked for before the window opens', () => {
-  setFamily(glossaryFamily());
-  const unprepared = glossaryUses();
-  setFamily(glossaryFamily());
-  for (const step of glossarySteps()) {
-    step();
-  }
-  expect(glossaryUses()).toStrictEqual(unprepared);
-});
-
-test('looks for the words again when the texts of a document change', () => {
-  const family = glossaryFamily();
-  setFamily(family);
-  glossaryUses();
-  const documents = family.documents.map(({ todayText: _todayText, ...document }) => ({
-    ...document,
-    passages: [],
-  }));
-  setFamily({ ...family, documents });
-  expect(useOf('suplicante')).toBeUndefined();
 });

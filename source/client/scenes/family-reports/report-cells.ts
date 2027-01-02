@@ -1,5 +1,6 @@
 import type { TextPlace, TextStyle } from '#source/client/scenes/book/book-types';
 import type { BookWriter } from '#source/client/scenes/book/book-writer';
+import { greatest } from '#source/domain/extremes';
 
 export function scaledStyle(style: TextStyle, scale: number): TextStyle {
   return { ...style, lineHeight: style.lineHeight * scale, size: style.size * scale };
@@ -12,7 +13,7 @@ export function writeCells(writer: BookWriter, cells: ReadonlyArray<ReportCell>)
     ),
     place,
   }));
-  const height = Math.max(...columns.map(({ lines }) => heightOf(lines)));
+  const height = greatest(columns.map(({ lines }) => heightOf(lines)));
   writer.room(height);
   const { top } = writer;
   for (const { lines, place } of columns) {

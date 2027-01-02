@@ -1,5 +1,6 @@
 import type { Box, DocumentLine, FamilyDocument } from '#source/client/family/family-types';
 import { DOUBT_PATTERN } from '#source/client/proposals/doubt-tokens';
+import { greatest, least } from '#source/domain/extremes';
 
 const JOINED_END_PATTERN = /[-~]$/u;
 const LINE_SEPARATOR = ' ';
@@ -14,10 +15,10 @@ export function placeOf({ lines, pieces }: Reading, range: TextRange): PicturePl
   }
   const sides = touched.flatMap((line) => (line.sheet === first.sheet ? [sidesOf(line)] : []));
   const box: Box = [
-    Math.min(...sides.map(({ left }) => left)),
-    Math.min(...sides.map(({ top }) => top)),
-    Math.max(...sides.map(({ right }) => right)),
-    Math.max(...sides.map(({ bottom }) => bottom)),
+    least(sides.map(({ left }) => left)),
+    least(sides.map(({ top }) => top)),
+    greatest(sides.map(({ right }) => right)),
+    greatest(sides.map(({ bottom }) => bottom)),
   ];
   return { box, sheet: first.sheet };
 }

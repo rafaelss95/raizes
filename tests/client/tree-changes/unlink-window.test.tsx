@@ -4,8 +4,8 @@ import type { MemoryStore } from '#tests/support/memory-store';
 import { closeWindow, openWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { findPerson } from '#source/client/family/family-store';
+import { loadingTexts } from '#source/client/texts/loading-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
-import { suggestionsTexts } from '#source/client/texts/suggestions-texts';
 import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
 import { unlinkTexts } from '#source/client/texts/unlink-texts';
 import { setBuiltFamily } from '#source/client/tree-changes/changes-store';
@@ -140,7 +140,7 @@ test('keeps the window and the reason when the change is not saved', async () =>
   await answered(() => pageAction('openUnlink')('father'));
   expect(screen.getByRole('dialog')).toHaveTextContent(copy.text.failure);
   serveWorker(ADMINISTRATOR_EMAIL, store);
-  await press(suggestionsTexts.retry);
+  await press(loadingTexts.tryAgain);
   await press(unlinkTexts.cancel);
   expect(openWindows().has(WindowName.UNLINK)).toBe(false);
 });

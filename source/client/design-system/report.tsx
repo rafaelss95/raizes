@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import '#source/client/design-system/report.css';
 import { Pressable } from '#source/client/design-system/button';
+import { LockDrawing, LockLook } from '#source/client/design-system/lock-drawing';
 import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export enum FactsLook {
@@ -93,11 +94,7 @@ function Link({ onOpen, text }: LinkProps): ReactNode {
 function LockedEntry({ text }: TextProps): ReactNode {
   return (
     <li className="report-person sheet-locked">
-      <svg aria-hidden="true" className="sheet-lock" viewBox="0 0 24 24">
-        <path d="M7.500 10.500V7.500a4.500 4.500 0 0 1 9 0v3" />
-        <rect height="9.500" rx="2.200" width="13" x="5.500" y="10.500" />
-        <path d="M12 14.300v2" />
-      </svg>
+      <LockDrawing look={LockLook.SHEET} />
       <span className="report-name">{text}</span>
     </li>
   );

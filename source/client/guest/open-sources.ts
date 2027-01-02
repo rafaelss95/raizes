@@ -1,10 +1,10 @@
+import type { SourcePage } from '#source/client/family/document-record';
 import type {
   Family,
   FamilyDocument,
   Godparent,
   IndexRecord,
   Person,
-  SourcePage,
 } from '#source/client/family/family-types';
 import type { TextCheck } from '#source/client/guest/private-texts';
 import { mappedSources } from '#source/client/family/fact-sources';

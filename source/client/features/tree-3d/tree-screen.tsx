@@ -2,17 +2,16 @@ import type { ReactNode } from 'react';
 import { pageAction } from '#source/client/app/page-actions';
 import { useStore } from '#source/client/app/use-store';
 import { viewState } from '#source/client/app/view-state';
-import { CrossText } from '#source/client/design-system/cross-text';
 import { SceneCaption, SceneHint, SceneLight } from '#source/client/design-system/scene-caption';
 import { SceneNames } from '#source/client/design-system/scene-names';
 import { cardYears } from '#source/client/family/card-dates';
 import { personOf } from '#source/client/family/family-store';
 import { kinshipWithName } from '#source/client/family/kinship';
 import { roleInList } from '#source/client/family/people-list';
+import { CrossText } from '#source/client/features/common/cross-text';
 import { TreeScene } from '#source/client/features/tree-3d/tree-scene';
 import { openedTree, treeLook } from '#source/client/scenes/tree-3d/open-tree';
 import { addTreeGestures, choosePerson } from '#source/client/scenes/tree-3d/tree-gestures';
-import { cardCopy } from '#source/client/texts/card-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 
 export function TreeScreen({ onFail }: TreeScreenProps): ReactNode {
@@ -37,7 +36,7 @@ function Caption({ personId }: CaptionProps): ReactNode {
   const detail = [kinship, cardYears(person)].filter((part) => part.length > 0).join(' · ');
   return (
     <SceneCaption
-      detail={<CrossText cross={cardCopy.cross} text={detail} />}
+      detail={<CrossText text={detail} />}
       primary={{ label: pageCopy.showPerson, onPress: () => pageAction('selectPerson')(personId) }}
       secondary={{ label: pageCopy.showAll, onPress: () => choosePerson(null) }}
       title={person.name}

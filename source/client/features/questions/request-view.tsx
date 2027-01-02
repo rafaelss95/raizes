@@ -7,12 +7,11 @@ import { ignoreFailure } from '#source/client/controls/elements';
 import { Button, ButtonLook } from '#source/client/design-system/button';
 import { DownloadLink } from '#source/client/design-system/download-link';
 import { EmptyPicture, EmptyState } from '#source/client/design-system/empty-state';
-import { WaitingArea } from '#source/client/design-system/loading';
 import { RingRows } from '#source/client/design-system/ring-rows';
 import { Section, SectionLook } from '#source/client/design-system/section';
 import { MarkRow, NoteLine, SheetHeading } from '#source/client/design-system/sheet-parts';
-import { WindowMessage } from '#source/client/design-system/window-message';
 import { AdminBadge } from '#source/client/features/common/admin-badge';
+import { AnswerArea, RetryMessage } from '#source/client/features/common/answer-area';
 import { openFrom } from '#source/client/questions/questions-flow';
 import {
   askAgain,
@@ -32,7 +31,7 @@ import {
 export function RequestFoot({ plan, request }: RequestFootProps): ReactNode {
   const { file, fileFailure } = request;
   if (fileFailure != null) {
-    return <RetryRequest text={fileFailure} />;
+    return <RetryMessage onRetry={startRequest} text={fileFailure} />;
   }
   return file == null ? (
     <Button isDisabled look={ButtonLook.PRIMARY}>
@@ -54,20 +53,24 @@ export function RequestFoot({ plan, request }: RequestFootProps): ReactNode {
 export function RequestView(): ReactNode {
   useLayoutEffect(startRequest, []);
   const { failure, plan } = useStore(requestStore);
-  if (failure != null) {
-    return <RetryRequest text={failure} />;
-  } else if (plan == null) {
-    return <WaitingArea text={questionsTexts.loading} />;
-  }
   return (
-    <>
-      <SheetHeading title={requestTexts.title} />
-      <MarkRow>
-        <AdminBadge isOwnerOnly />
-      </MarkRow>
-      <NextQuestions plan={plan} />
-      <WaitingQuestions waiting={plan.waiting} />
-    </>
+    <AnswerArea
+      answer={plan}
+      failure={failure}
+      onRetry={startRequest}
+      waitingText={questionsTexts.loading}
+    >
+      {(known) => (
+        <>
+          <SheetHeading title={requestTexts.title} />
+          <MarkRow>
+            <AdminBadge isOwnerOnly />
+          </MarkRow>
+          <NextQuestions plan={known} />
+          <WaitingQuestions waiting={known.waiting} />
+        </>
+      )}
+    </AnswerArea>
   );
 }
 
@@ -100,12 +103,6 @@ function NextQuestions({ plan: { laterCount, next } }: NextQuestionsProps): Reac
   );
 }
 
-function RetryRequest({ text }: RetryRequestProps): ReactNode {
-  return (
-    <WindowMessage retry={{ label: questionsTexts.retry, onPress: startRequest }} text={text} />
-  );
-}
-
 function WaitingQuestions({ waiting }: WaitingQuestionsProps): ReactNode {
   return waiting.length === 0 ? null : (
     <Section count={waiting.length} look={SectionLook.PINNED} title={requestTexts.waiting}>
@@ -133,7 +130,5 @@ function WaitingQuestions({ waiting }: WaitingQuestionsProps): ReactNode {
 type NextQuestionsProps = { plan: RequestPlan };
 
 type RequestFootProps = { plan: RequestPlan; request: RequestScreen };
-
-type RetryRequestProps = { text: string };
 
 type WaitingQuestionsProps = { waiting: ReadonlyArray<RequestItem> };

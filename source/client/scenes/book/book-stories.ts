@@ -16,10 +16,7 @@ const LEAST_ROOM_FOR_PART = 90;
 const branchStyle = { ...textStyles.heading, lineHeight: 26, size: 20 };
 const warningStyle = { ...textStyles.caption, color: bookColors.warning };
 
-export async function writeStories(
-  writer: BookWriter,
-  rest: () => Promise<void>,
-): Promise<ReadonlyArray<number>> {
+export function writeStories(writer: BookWriter): ReadonlyArray<number> {
   const branchPages: number[] = [];
   writer.write(storiesTexts.title, textStyles.heading);
   for (const [index, { id, name }] of family().branches.entries()) {
@@ -30,9 +27,7 @@ export async function writeStories(
     writer.skip(8);
     writer.write(storiesTexts.branchName(name), branchStyle);
     writer.skip(4);
-    await rest();
     for (const part of branchStory(id)) {
-      await rest();
       writePart(writer, part);
     }
   }

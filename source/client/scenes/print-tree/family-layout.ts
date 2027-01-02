@@ -12,6 +12,7 @@ import { familyPlan } from '#source/client/scenes/print-tree/family-plan';
 import { channelsOf, routesOf } from '#source/client/scenes/print-tree/family-routes';
 import { tiledBlock, tileHeight } from '#source/client/scenes/print-tree/family-tiles';
 import { spacedRows, stackedLength } from '#source/client/scenes/print-tree/row-spacing';
+import { greatest, least } from '#source/domain/extremes';
 
 const BLOCK_SPACE_IN_MILLIMETERS = 10;
 const DRAFT_ROUNDS = 60;
@@ -33,8 +34,8 @@ export function familyLayout(rootId: string, isShown: (id: string) => boolean): 
     id === rootId
       ? nameSizes.root
       : (nameSizes.ancestor[line.get(id) ?? Infinity] ?? nameSizes.other);
-  const widest = Math.max(
-    ...measuredRows(planRows, { nameSize, scale: 1 }).map((row) => rowWidth(blockItems(row, 1))),
+  const widest = greatest(
+    measuredRows(planRows, { nameSize, scale: 1 }).map((row) => rowWidth(blockItems(row, 1))),
   );
   const shortDowns = new Set<number>();
   for (const grid of familyGrids) {
@@ -83,7 +84,7 @@ function measuredRows(
   return planRows.map(({ blocks, level }) => {
     const tiled = blocks.map((block) => tiledBlock(block, sizes));
     const heights = tiled.flatMap(({ tiles }) => tiles.map(({ tile }) => tileHeight(tile)));
-    return { blocks: tiled, bottom: Math.max(...heights), level };
+    return { blocks: tiled, bottom: greatest(heights), level };
   });
 }
 
@@ -226,8 +227,8 @@ function triedLayout(
 }
 
 function widthShare(rows: ReadonlyArray<SpacedRow>): number {
-  return Math.min(
-    ...rows.map(({ high, items, low }) => {
+  return least(
+    rows.map(({ high, items, low }) => {
       const length = stackedLength(items);
       return length === 0 ? 1 : (high - low + FIT_TOLERANCE) / length;
     }),

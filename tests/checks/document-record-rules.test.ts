@@ -18,6 +18,7 @@ function problemsWith(record?: object, lastLine = 'na Souza, filha'): ReadonlyAr
   const documents = [
     {
       modernText: '',
+      ownerIds: [],
       passages: [{ lines }],
       people: [],
       record,

@@ -3,27 +3,17 @@ import { brandDrawing } from '#source/client/design-system/brand-drawing';
 import { clamp } from '#source/client/motion/easing';
 import { outlinePoints } from '#source/client/scenes/book-film/outline-points';
 import { createdSapMap, MAP_SIDE, TREE_SIDE } from '#source/client/scenes/book-film/sap-map';
+import { greatest, least } from '#source/domain/extremes';
 
 const CROWN_REACH = 1.12;
-const shared: SharedTree = { emblem: null, tree: null };
-
-export function brandEmblem(): BrandEmblem {
-  shared.emblem ??= {
-    leaves: brandDrawing.foliage.map((outline) => ({ path: new Path2D(outline) })),
-    limbs: new Path2D(brandDrawing.trunk.join('')),
-  };
-  return shared.emblem;
-}
+const shared: SharedTree = { tree: null };
 
 export function brandTree(): BrandTree {
   shared.tree ??= createdTree();
   return shared.tree;
 }
 
-export function fillEmblem(
-  context: CanvasRenderingContext2D,
-  { leaves, limbs }: BrandEmblem,
-): void {
+export function fillEmblem(context: CanvasRenderingContext2D, { leaves, limbs }: BrandTree): void {
   context.fill(limbs);
   for (const { path } of leaves) {
     context.fill(path);
@@ -57,12 +47,10 @@ function mapPixel(place: number): number {
 }
 
 function spanOf(places: ReadonlyArray<number>): Span {
-  const first = Math.min(...places);
-  const last = Math.max(...places);
+  const first = least(places);
+  const last = greatest(places);
   return { length: last - first, middle: (first + last) / 2 };
 }
-
-export type BrandEmblem = { leaves: ReadonlyArray<EmblemLeaf>; limbs: Path2D };
 
 export type BrandLeaf = {
   index: number;
@@ -75,8 +63,6 @@ export type BrandLeaf = {
 
 export type BrandTree = { leaves: ReadonlyArray<BrandLeaf>; limbs: Path2D; map: SapMap };
 
-type EmblemLeaf = { path: Path2D };
-
-type SharedTree = { emblem: BrandEmblem | null; tree: BrandTree | null };
+type SharedTree = { tree: BrandTree | null };
 
 type Span = { length: number; middle: number };

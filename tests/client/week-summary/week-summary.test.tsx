@@ -13,7 +13,7 @@ import { noop } from '#source/client/design-system/noop';
 import { family, setFamily } from '#source/client/family/family-store';
 import { SubjectKind } from '#source/client/family/family-types';
 import { adminBadgeTexts } from '#source/client/texts/access-role-texts';
-import { suggestionsTexts } from '#source/client/texts/suggestions-texts';
+import { loadingTexts } from '#source/client/texts/loading-texts';
 import {
   otherRowsText,
   waitingTitle,
@@ -160,6 +160,6 @@ test('tells about a failure and tries again', async () => {
   await open();
   expect(windowText()).toContain(copy.text.failure);
   vi.stubGlobal('fetch', serve);
-  await pressAndWait(suggestionsTexts.retry);
+  await pressAndWait(loadingTexts.tryAgain);
   expect(windowText()).toContain(weekSummaryTexts.empty);
 });

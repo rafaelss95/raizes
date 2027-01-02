@@ -10,6 +10,7 @@ import { LifeFact, Proof, RecordName } from '#source/client/family/family-types'
 import { isWeakLevel, levelOf, LinkLevel } from '#source/client/family/link-level';
 import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
 import { listedText } from '#source/client/texts/joined-text';
+import { greatest, least } from '#source/domain/extremes';
 
 const MONTH_COUNT = 12;
 const MONTH_SPAN = 40;
@@ -156,12 +157,12 @@ function lifeWarnings(lives: ReadonlyArray<Life>): ReadonlyArray<string> {
 }
 
 function longestOf(lives: ReadonlyArray<Life>): ReadonlyArray<Life> {
-  const longest = Math.max(...lives.map(({ age }) => age));
+  const longest = greatest(lives.map(({ age }) => age));
   return lives.filter(({ age }) => age === longest);
 }
 
 function oldestOf(births: ReadonlyArray<Birth>): ReadonlyArray<Birth> {
-  const limit = Math.min(...births.map(({ date }) => lastDay(date)));
+  const limit = least(births.map(({ date }) => lastDay(date)));
   return births.filter(({ date }) => firstDay(date) <= limit);
 }
 

@@ -5,6 +5,7 @@ import { bookPeople } from '#source/client/scenes/book/book-content';
 import { BookPart } from '#source/client/scenes/book/book-types';
 import { bookTexts, sampleTexts } from '#source/client/texts/book-texts';
 import { storiesTexts } from '#source/client/texts/stories-texts';
+import { least } from '#source/domain/extremes';
 
 export enum SampleName {
   COVER = 'cover',
@@ -59,7 +60,10 @@ function parentPage(
   start: number,
   { pages: written, pagesOf, rootId, starts }: SampledBook,
 ): number {
-  const end = Math.min(written.length + 1, ...[...starts.values()].filter((page) => page > start));
+  const end = Math.min(
+    written.length + 1,
+    least([...starts.values()].filter((page) => page > start)),
+  );
   const pages = pagesOf(sampleParentId(rootId));
   return pages.find((page) => page > start && page < end) ?? Math.min(start + 1, end - 1);
 }

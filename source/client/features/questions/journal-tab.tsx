@@ -1,40 +1,42 @@
 import type { ReactNode } from 'react';
 import type { Journal } from '#source/client/journal/journal-client';
 import type { QuestionsState } from '#source/client/questions/questions-flow';
-import { WaitingArea } from '#source/client/design-system/loading';
 import { RingRows } from '#source/client/design-system/ring-rows';
 import { Section, SectionLook } from '#source/client/design-system/section';
 import { AdminBadge } from '#source/client/features/common/admin-badge';
+import { AnswerArea } from '#source/client/features/common/answer-area';
 import { InquiryList } from '#source/client/features/common/inquiry-list';
 import { JournalDiary } from '#source/client/features/common/journal-diary';
 import { QuestionRow } from '#source/client/features/questions/question-row';
-import { RetryMessage } from '#source/client/features/questions/retry-message';
-import { openFrom } from '#source/client/questions/questions-flow';
+import { openFrom, retryQuestions } from '#source/client/questions/questions-flow';
 import { waitingQuestions } from '#source/client/questions/waiting-finds';
 import { journalTexts } from '#source/client/texts/journal-texts';
 import { questionsTexts } from '#source/client/texts/questions-texts';
 
 export function DiaryTab({ state: { journal, openedAt } }: JournalTabProps): ReactNode {
-  if (journal == null) {
-    return <WaitingArea text={journalTexts.loading} />;
-  }
-  return journal.failure == null ? (
-    <JournalDiary journal={journal} now={openedAt} onOpenInquiry={openFrom} />
-  ) : (
-    <RetryMessage text={journal.failure} />
+  return (
+    <AnswerArea
+      answer={journal}
+      failure={journal?.failure}
+      onRetry={retryQuestions}
+      waitingText={journalTexts.loading}
+    >
+      {(loaded) => <JournalDiary journal={loaded} now={openedAt} onOpenInquiry={openFrom} />}
+    </AnswerArea>
   );
 }
 
 export function InquiriesTab({ state }: JournalTabProps): ReactNode {
   const { failure, journal } = state;
-  if (journal == null) {
-    return <WaitingArea text={journalTexts.loading} />;
-  }
-  const refusal = journal.failure ?? failure;
-  return refusal == null ? (
-    <Inquiries journal={journal} state={state} />
-  ) : (
-    <RetryMessage text={refusal} />
+  return (
+    <AnswerArea
+      answer={journal}
+      failure={journal == null ? null : (journal.failure ?? failure)}
+      onRetry={retryQuestions}
+      waitingText={journalTexts.loading}
+    >
+      {(loaded) => <Inquiries journal={loaded} state={state} />}
+    </AnswerArea>
   );
 }
 

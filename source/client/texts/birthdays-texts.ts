@@ -6,7 +6,6 @@ const TOLD_BIRTHDAY_PATTERN =
   /^Aniversário: (?<date>\d{2}\/\d{2}(?:\/\d{4})?)(?: \(ano não informado\))?\.$/u;
 export const birthdaysCopy = {
   add: 'Adicionar',
-  cancel: 'Cancelar',
   changeName: 'Trocar nome',
   connectionFailure: 'Sem conexão. Tente de novo.',
   correct: 'Corrigir',

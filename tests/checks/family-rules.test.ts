@@ -45,6 +45,18 @@ test('refuses a stronger parent who is no parent or is not stronger', () => {
   );
 });
 
+test('takes a parent in a document as stronger, but never as the weaker kind', () => {
+  const notes = ['Os pais são muito prováveis. Um indício.'];
+  const strongerParent = { evidence: Evidence.DOCUMENT, id: 'mother' };
+  const parents = { notes, parentageProof: Proof.PROBABLE };
+  expect(
+    problemsWith({ ...parents, parentageEvidence: Evidence.MATCH, strongerParent }),
+  ).toStrictEqual([]);
+  expect(problemsWith({ ...parents, parentageEvidence: Evidence.DOCUMENT })).toStrictEqual([
+    'Person 1 of the family data has probable parents without the kind of evidence',
+  ]);
+});
+
 test('refuses a text that names a person or a document that does not exist', () => {
   expect(problemsWith({ sources: ['{person:nobody}'] })).toStrictEqual([
     'The family data names a person or a document that does not exist',

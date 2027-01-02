@@ -152,9 +152,7 @@ function deceasedPerson(
         !isPrivateStory(text),
     ),
     isDeceased: true,
-    links: person.links.filter(
-      ({ isInDocuments, title }) => isInDocuments !== true && !isPrivate(title),
-    ),
+    links: person.links.filter(({ title }) => !isPrivate(title)),
     mentions: openMentions(person, isPrivateStory),
     notes: notes.filter((note) => !isPrivateStory(note)),
     places: places.flatMap(({ reason, ...shown }) => {

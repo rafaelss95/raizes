@@ -4,7 +4,8 @@ import type { PrintSheet } from '#source/client/scenes/print-tree/print-types';
 import { setFamily } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { ancestorDepths } from '#source/client/family/relatives';
-import { printSheet } from '#source/client/scenes/print-tree/print-sheets';
+import { suggestedPaper } from '#source/client/scenes/print-tree/print-paper';
+import { printSheets } from '#source/client/scenes/print-tree/print-sheets';
 import { PrintModel } from '#source/client/scenes/print-tree/print-types';
 import { FakePage } from '#tests/client/scenes/fakes/fake-brand-page';
 import { familyWith } from '#tests/support/linked-family';
@@ -36,7 +37,9 @@ const families = [
 
 function drawn(model: PrintModel, family: Family, rootId = family.startPersonId): PrintSheet {
   setFamily(family);
-  return printSheet(model, rootId);
+  const sheet = printSheets(model, rootId).get(suggestedPaper(model));
+  expect.assert(sheet != null);
+  return sheet;
 }
 
 function ringCount({ shapes }: PrintSheet): number {

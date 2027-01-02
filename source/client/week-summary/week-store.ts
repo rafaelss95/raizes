@@ -26,8 +26,8 @@ export async function readWeek(): Promise<void> {
   const [{ failure, week }, history] = await Promise.all([loadWeekSummary(), loadTreeHistory()]);
   weekStore.change(
     week == null || history.entries == null
-      ? { failure: failure ?? history.failure ?? '', period: '', sections: null }
-      : { failure: '', period: periodOf(week), sections: sectionsOf(week, history.entries) },
+      ? { failure: failure ?? history.failure ?? '' }
+      : { failure: null, period: periodOf(week), sections: sectionsOf(week, history.entries) },
   );
 }
 
@@ -50,6 +50,10 @@ function sectionsOf(
   ];
 }
 
-type LoadedWeek = { failure: string; period: string; sections: ReadonlyArray<WeekSection> | null };
+type FailedWeek = { failure: string };
+
+type LoadedWeek = FailedWeek | ReadWeek;
+
+type ReadWeek = { failure: null; period: string; sections: ReadonlyArray<WeekSection> };
 
 export type WeekSection = { absence: string; rows: ReadonlyArray<WeekRow>; title: string };

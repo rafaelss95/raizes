@@ -2,6 +2,7 @@ import type { Box, FamilyDocument, TextPlace } from '#source/client/family/famil
 import type { CanvasBrush } from '#source/client/scenes/camera/canvas-frame';
 import { clamp, smoothStep } from '#source/client/motion/easing';
 import { boxOnSheet, lineBounds, sheetAt } from '#source/client/scenes/documents/sheet-geometry';
+import { greatest, least } from '#source/domain/extremes';
 
 const HALO_COLOR = 'rgba(20,12,2,0.55)';
 const HALO_WIDTH_IN_PIXELS = 7;
@@ -63,10 +64,10 @@ export function placeBox(
   if (passage == null || bounds.length === 0) {
     return null;
   }
-  const startX = Math.min(...bounds.map((line) => line.startX));
-  const startY = Math.min(...bounds.map((line) => line.startY));
-  const endX = Math.max(...bounds.map((line) => line.endX));
-  const endY = Math.max(...bounds.map((line) => line.endY));
+  const startX = least(bounds.map((line) => line.startX));
+  const startY = least(bounds.map((line) => line.startY));
+  const endX = greatest(bounds.map((line) => line.endX));
+  const endY = greatest(bounds.map((line) => line.endY));
   const margin = ((endY - startY) / bounds.length) * 0.16;
   const around = [startX - margin, startY - margin, endX + margin, endY + margin] as const;
   return boxOnSheet(sheetAt(sheets, passage.sheet), around);

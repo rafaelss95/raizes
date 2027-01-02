@@ -27,6 +27,7 @@ jobs:
       - secrets
       - static
       - test
+      - test-part
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -77,11 +78,34 @@ jobs:
 
   test:
     if: github.event_name == 'push' || github.event.pull_request.draft == false
+    needs: test-part
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@v4
         with:
-          git-crypt-key: ${{ secrets.GIT_CRYPT_KEY }}
-      - run: pnpm run test
+          merge-multiple: true
+          path: node_modules/.cache/test-parts
+          pattern: test-part-*
+      - run: pnpm run test --merge-reports node_modules/.cache/test-parts
+
+  test-part:
+    if: github.event_name == 'push' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      - run: pnpm run test --shard ${{ matrix.part }}/4 --reporter default --reporter blob --outputFile.blob node_modules/.cache/test-parts/${{ matrix.part }}.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-part-${{ matrix.part }}
+          path: node_modules/.cache/test-parts
+          retention-days: 1

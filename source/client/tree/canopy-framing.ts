@@ -6,6 +6,7 @@ import { textScale } from '#source/client/page/text-scale';
 import { isDirectRole } from '#source/client/tree/canopy-items';
 import { cardSize, isLinesView } from '#source/client/tree/canopy-measures';
 import { PersonRole } from '#source/client/tree/canopy-types';
+import { greatest, least } from '#source/domain/extremes';
 
 const EDGE_MARGIN_IN_PIXELS = 8;
 const FOOTER_HEIGHT_IN_PIXELS = 64;
@@ -89,10 +90,10 @@ function adjusted({ current, end, preferred, scale, size, start }: Span): number
 
 function boundsOf(items: ReadonlyArray<CanopyItem>): ItemBounds {
   return {
-    bottom: Math.max(...items.map((item) => item.y + item.height)),
-    left: Math.min(...items.map((item) => item.x - item.width / 2)),
-    right: Math.max(...items.map((item) => item.x + item.width / 2)),
-    top: Math.min(...items.map((item) => item.y)) - 36,
+    bottom: greatest(items.map((item) => item.y + item.height)),
+    left: least(items.map((item) => item.x - item.width / 2)),
+    right: greatest(items.map((item) => item.x + item.width / 2)),
+    top: least(items.map((item) => item.y)) - 36,
   };
 }
 

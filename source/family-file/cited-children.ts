@@ -5,6 +5,7 @@ import { DiscoveryTopic } from '#source/client/family/family-types';
 import { groupedBy } from '#source/client/family/grouped';
 import { listedText } from '#source/client/texts/joined-text';
 import { recordedTexts } from '#source/client/texts/recorded-texts';
+import { greatest } from '#source/domain/extremes';
 import { namesOf, parentsOf, treeIdsOf } from '#source/family-file/recorded-family';
 import { firstNameOf } from '#source/family-file/written-names';
 
@@ -20,7 +21,7 @@ export function childrenDiscoveries(recorded: RecordedFamily): ReadonlyArray<Dis
   const couples = [...groupedBy([known, cited].flat(), ({ parents }) => parents)].map(
     ([parents, ofCouple]) => ({ children: distinctChildren(ofCouple), ofCouple, parents }),
   );
-  const most = Math.max(...couples.map((couple) => couple.children.length));
+  const most = greatest(couples.map((couple) => couple.children.length));
   return couples.flatMap((couple) =>
     couple.children.length === most ? [coupleDiscovery(couple, recorded)] : [],
   );

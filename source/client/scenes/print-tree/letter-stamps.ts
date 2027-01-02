@@ -12,6 +12,7 @@ import {
 } from '@cantoo/pdf-lib';
 import type { DrawnCommand, WrittenLetter } from '#source/client/scenes/print-tree/letter-outlines';
 import { UNITS_PER_EM } from '#source/client/scenes/print-tree/letter-outlines';
+import { greatest, least } from '#source/domain/extremes';
 
 const PRECISION = 1000;
 
@@ -47,7 +48,7 @@ export class LetterStamps {
     const places = points.map(([place]) => place);
     const heights = points.map(([, height]) => height);
     const form = context.formXObject([...commands.map((command) => operatorOf(command)), fill()], {
-      BBox: [Math.min(...places), Math.min(...heights), Math.max(...places), Math.max(...heights)],
+      BBox: [least(places), least(heights), greatest(places), greatest(heights)],
       Matrix: [1 / UNITS_PER_EM, 0, 0, 1 / UNITS_PER_EM, 0, 0],
     });
     return this.#page.node.newXObject('Letter', context.register(form));

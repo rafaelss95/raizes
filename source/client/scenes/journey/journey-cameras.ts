@@ -17,6 +17,7 @@ import {
   placePoint,
   pointOnCurve,
 } from '#source/client/scenes/journey/map-geometry';
+import { greatest, least } from '#source/domain/extremes';
 
 const AREA_RADIUS_IN_DEGREES = 2.6;
 const MAP_BOTTOM_IN_PIXELS = 236;
@@ -98,12 +99,7 @@ function pointsCamera(points: ReadonlyArray<Point>, usable: ScreenSize, gap: num
   const positionsX = points.map(({ x }) => x);
   const positionsY = points.map(({ y }) => y);
   return fitToScreen(
-    [
-      Math.min(...positionsX),
-      Math.min(...positionsY),
-      Math.max(...positionsX),
-      Math.max(...positionsY),
-    ],
+    [least(positionsX), least(positionsY), greatest(positionsX), greatest(positionsY)],
     usable,
     gap,
   );
@@ -154,7 +150,7 @@ function travelCamera(
   );
   const points = curves.map((curve) => pointOnCurve(curve, progress));
   const following = pointsCamera([end, ...points], usable, 1.5);
-  const longest = Math.max(...curves.map((curve) => curve.distance));
+  const longest = greatest(curves.map((curve) => curve.distance));
   const width = Math.max(following.width, arrival.width, longest * 0.34);
   return interpolateCamera(
     interpolateCamera(

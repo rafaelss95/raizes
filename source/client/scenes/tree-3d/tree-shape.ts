@@ -7,6 +7,7 @@ import { leavesAround } from '#source/client/scenes/tree-3d/tree-leaves';
 import { addLimb, addPerson, upward } from '#source/client/scenes/tree-3d/tree-limbs';
 import { TreeSide } from '#source/client/scenes/tree-3d/tree-types';
 import { added, distanceBetween, rotated, scaled } from '#source/client/scenes/tree-3d/vectors';
+import { greatest } from '#source/domain/extremes';
 
 const CANOPY_CLOSING = 0.8;
 const GROUND_ROOT_COUNT = 9;
@@ -17,13 +18,13 @@ export function buildTree3D(rootId: string): Tree3D {
   const growth = grownFrom(rootId);
   closeCanopy(growth);
   const { limbs, people, clusters } = growth;
-  const topEdge = Math.max(...clusters.map(({ position }) => position.y));
+  const topEdge = greatest(clusters.map(({ position }) => position.y));
   const middle = { x: 0, y: trunkTop.y + (topEdge - trunkTop.y) * 0.45, z: 0 };
-  const radius = Math.max(...clusters.map(({ position }) => distanceBetween(position, middle)));
+  const radius = greatest(clusters.map(({ position }) => distanceBetween(position, middle)));
   return {
     canopyRadius: radius,
-    canopyWidth: Math.max(...clusters.map(({ position }) => Math.hypot(position.x, position.z))),
-    growthEnd: Math.max(...clusters.map(({ time }) => time)) + 1.5,
+    canopyWidth: greatest(clusters.map(({ position }) => Math.hypot(position.x, position.z))),
+    growthEnd: greatest(clusters.map(({ time }) => time)) + 1.5,
     leaves: leavesAround(clusters, { middle, people, radius }),
     limbs,
     people,

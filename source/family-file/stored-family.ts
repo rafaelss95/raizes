@@ -9,6 +9,22 @@ import type {
 import type { KnownLevels } from '#source/client/family/level-moves';
 import { isRecord, parsedJson } from '#source/infrastructure/json-values';
 
+export enum MatchClue {
+  CHILD_NAME = 'child-name',
+  DATE = 'date',
+  DESCENDANT_NAME = 'descendant-name',
+  GODPARENT = 'godparent',
+  HOUSEHOLD = 'household',
+  OCCUPATION = 'occupation',
+  PARENT_NAME = 'parent-name',
+  PLACE = 'place',
+  RELATIVE = 'relative',
+  SHARED_NAME = 'shared-name',
+  SIBLING = 'sibling',
+  SPOUSE = 'spouse',
+  TESTIMONY = 'testimony',
+}
+
 export const computedFamilyFields = [
   'brandLabel',
   'description',
@@ -45,6 +61,8 @@ type ComputedHypothesisField = (typeof computedHypothesisFields)[number];
 
 type ComputedPersonField = (typeof computedPersonFields)[number];
 
+type ParentSources = { id: string; sources: ReadonlyArray<string> };
+
 type StoredBranch = Omit<Branch, 'explanation'>;
 
 export type StoredDocument = Omit<FamilyDocument, 'thumbnail'> & WrittenThumbnail;
@@ -62,12 +80,17 @@ type StoredLists = {
   places: Readonly<Record<string, StoredPlace>>;
 };
 
-export type StoredPerson = Omit<Person, ComputedPersonField>;
+export type StoredPerson = Omit<Person, ComputedPersonField> & WrittenProof;
 
 export type StoredPlace = Omit<Place, keyof WrittenPlaceTexts> & WrittenPlaceTexts;
 
 type WrittenBranch = { branch?: string };
 
 type WrittenPlaceTexts = { fromText?: string; inText?: string };
+
+type WrittenProof = {
+  matchClues?: ReadonlyArray<MatchClue>;
+  parentSources?: ReadonlyArray<ParentSources>;
+};
 
 type WrittenThumbnail = { thumbnail?: string };

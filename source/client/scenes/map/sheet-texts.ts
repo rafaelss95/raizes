@@ -7,6 +7,7 @@ import { placeName, placeRegion } from '#source/client/scenes/map/map-groups';
 import { byName } from '#source/client/scenes/map/map-people';
 import { mapCopy } from '#source/client/texts/map-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
+import { least } from '#source/domain/extremes';
 
 const PART_SEPARATOR = ' · ';
 
@@ -66,7 +67,7 @@ export function visitsByYear(placeId: string, places: ShownPlaces): ReadonlyArra
 }
 
 function firstYear(events: ReadonlyArray<LifeEvent>): number {
-  return Math.min(...events.map(({ year }) => year ?? Number.MAX_SAFE_INTEGER));
+  return least(events.map(({ year }) => year ?? Number.MAX_SAFE_INTEGER));
 }
 
 function yearsText(events: ReadonlyArray<LifeEvent>): string {

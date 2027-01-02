@@ -11,8 +11,8 @@ import { newPeople } from '#source/client/family/new-items';
 import { firmestFirst } from '#source/client/family/path-level';
 import { TraitKind } from '#source/client/family/person-traits';
 import {
-  choiceCounts,
-  CountedKey,
+  countMatching,
+  everyone,
   listedPeople,
   MissingPart,
 } from '#source/client/people/people-filter';
@@ -41,7 +41,7 @@ export function peopleFields(
   const news = traitLook(TraitKind.NEWS);
   const branches = family().branches.map(({ id, name }) => ({ text: name, value: id }));
   return [
-    fieldOf('branches', simpleLook(peopleTexts.branches, counted(CountedKey.BRANCHES, branches))),
+    fieldOf('branches', simpleLook(peopleTexts.branches, counted('branches', branches))),
     fieldOf('eras', traitLook(TraitKind.ERAS)),
     fieldOf('lives', traitLook(TraitKind.LIVES)),
     fieldOf('news', { ...news, options: isGuest() ? [] : news.options }),
@@ -51,7 +51,7 @@ export function peopleFields(
       'levels',
       simpleLook(
         peopleTexts.levels,
-        countedTexts(CountedKey.LEVELS, firmestFirst, confidenceTexts.shortLevels),
+        countedTexts('levels', firmestFirst, confidenceTexts.shortLevels),
       ),
     ),
     fieldOf('kin', { hasSearch: true, label: peopleTexts.kin, options: kinOptions() }),
@@ -60,22 +60,24 @@ export function peopleFields(
       'missing',
       simpleLook(
         peopleTexts.missing,
-        isGuest() ? [] : countedTexts(CountedKey.MISSING, missingParts, missingTexts),
+        isGuest() ? [] : countedTexts('missing', missingParts, missingTexts),
       ),
     ),
   ];
 }
 
 function counted(
-  key: CountedKey,
+  key: keyof PeopleFilter,
   options: ReadonlyArray<ListedOption>,
 ): ReadonlyArray<ListedOption> {
-  const counts = choiceCounts(key);
-  return options.map((option) => ({ ...option, count: counts.get(option.value) ?? 0 }));
+  return options.map((option) => ({
+    ...option,
+    count: countMatching({ ...everyone, [key]: [option.value] }),
+  }));
 }
 
 function countedTexts<T extends string>(
-  key: CountedKey,
+  key: keyof PeopleFilter,
   kinds: ReadonlyArray<T>,
   texts: Readonly<Record<T, string>>,
 ): ReadonlyArray<ListedOption> {

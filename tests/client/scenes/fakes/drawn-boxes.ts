@@ -1,26 +1,61 @@
 import type { Point } from '#source/client/motion/curves';
-import type { PrintShape } from '#source/client/scenes/print-tree/print-types';
+import type { WrittenLetter } from '#source/client/scenes/print-tree/letter-outlines';
+import type { PrintPlace, PrintShape } from '#source/client/scenes/print-tree/print-types';
+import { UNITS_PER_EM } from '#source/client/scenes/print-tree/letter-outlines';
 import { shapePath } from '#source/client/scenes/print-tree/shape-path';
 
 const AXIS_COUNT = 2;
 const COMMAND_PATTERN = /(?<command>[A-Za-z])(?<numbers>[^A-Za-z]*)/gu;
 const STRIP_IN_MILLIMETERS = 6;
 const knownBoxes = new WeakMap<PrintShape, DrawnBox>();
+const knownOutlines = new WeakMap<WrittenLetter['commands'], DrawnBox>();
+const plainPlace: PrintPlace = { scale: 1, x: 0, y: 0 };
 
 export function boxOf(shape: PrintShape): DrawnBox {
   const known = knownBoxes.get(shape);
   if (known != null) {
     return known;
   }
+  const { letters = [], place = plainPlace } = shape;
+  const isStraight = letters.length > 0 && letters.every(({ turn }) => turn === 0);
+  const box = isStraight
+    ? boxAround(
+        [
+          pointsOf({ ...shape, letters: [] }),
+          letters.flatMap((letter) => cornersOf(letter, place)),
+        ].flat(),
+      )
+    : boxAround(pointsOf(shape));
+  knownBoxes.set(shape, box);
+  return box;
+}
+
+function boxAround(points: ReadonlyArray<Point>): DrawnBox {
   const box = { bottom: -Infinity, left: Infinity, right: -Infinity, top: Infinity };
-  for (const { x, y } of pointsOf(shape)) {
+  for (const { x, y } of points) {
     box.bottom = Math.max(box.bottom, y);
     box.left = Math.min(box.left, x);
     box.right = Math.max(box.right, x);
     box.top = Math.min(box.top, y);
   }
-  knownBoxes.set(shape, box);
   return box;
+}
+
+function cornersOf(
+  { commands, size, x, y }: WrittenLetter,
+  { scale, x: left, y: top }: PrintPlace,
+): ReadonlyArray<Point> {
+  const outline = outlineOf(commands);
+  const unit = size / UNITS_PER_EM;
+  return outline.right < outline.left
+    ? []
+    : [
+        {
+          x: left + (x + outline.left * unit) * scale,
+          y: top + (y - outline.bottom * unit) * scale,
+        },
+        { x: left + (x + outline.right * unit) * scale, y: top + (y - outline.top * unit) * scale },
+      ];
 }
 
 function isTouching(one: DrawnBox, other: DrawnBox, room: number): boolean {
@@ -32,9 +67,19 @@ function isTouching(one: DrawnBox, other: DrawnBox, room: number): boolean {
   );
 }
 
+function outlineOf(commands: WrittenLetter['commands']): DrawnBox {
+  const known = knownOutlines.get(commands);
+  if (known != null) {
+    return known;
+  }
+  const outline = boxAround(commands.flatMap(({ points }) => points.map(([x, y]) => ({ x, y }))));
+  knownOutlines.set(commands, outline);
+  return outline;
+}
+
 export function pointsOf(shape: PrintShape): ReadonlyArray<Point> {
   const { place } = shape;
-  const { scale, x: left, y: top } = place ?? { scale: 1, x: 0, y: 0 };
+  const { scale, x: left, y: top } = place ?? plainPlace;
   let at = { x: 0, y: 0 };
   return [...shapePath(shape).matchAll(COMMAND_PATTERN)].flatMap(({ groups }) => {
     const { command = '', numbers: text = '' } = groups ?? {};
@@ -78,17 +123,17 @@ function placesOf(
   at: Point,
 ): ReadonlyArray<Point> {
   const [first = 0] = numbers;
-  const places = new Map([
-    ['H', { x: first, y: at.y }],
-    ['V', { x: at.x, y: first }],
-    ['h', { x: at.x + first, y: at.y }],
-  ]);
-  const place = places.get(command);
-  return place == null
-    ? numbers.flatMap((x, index) =>
-        index % AXIS_COUNT === 0 ? [{ x, y: numbers[index + 1] ?? 0 }] : [],
-      )
-    : [place];
+  switch (command) {
+    case 'H':
+      return [{ x: first, y: at.y }];
+    case 'V':
+      return [{ x: at.x, y: first }];
+    case 'h':
+      return [{ x: at.x + first, y: at.y }];
+  }
+  return numbers.flatMap((x, index) =>
+    index % AXIS_COUNT === 0 ? [{ x, y: numbers[index + 1] ?? 0 }] : [],
+  );
 }
 
 export type DrawnBox = { bottom: number; left: number; right: number; top: number };

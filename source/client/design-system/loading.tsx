@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { LineDrawing } from '#source/client/design-system/line-drawing';
 import { loadingLeaves, loadingTones } from '#source/client/design-system/loading-leaves';
 
 export enum LoadingPicture {
@@ -92,11 +93,7 @@ export function PaperLeaf(): ReactNode {
 }
 
 export function RetryDrawing(): ReactNode {
-  return (
-    <svg aria-hidden="true" className="loading-retry" viewBox="0 0 24 24">
-      <path d={RETRY_PATH} />
-    </svg>
-  );
+  return <LineDrawing className="loading-retry" path={RETRY_PATH} />;
 }
 
 type BranchProps = { look?: BranchLook };

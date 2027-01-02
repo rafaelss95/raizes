@@ -14,9 +14,10 @@ export enum LinkLevel {
 const evidenceLevels = {
   [Evidence.BOOK]: LinkLevel.PROBABLE,
   [Evidence.COPY]: LinkLevel.VERY_PROBABLE,
+  [Evidence.DOCUMENT]: LinkLevel.DOCUMENT,
   [Evidence.MATCH]: LinkLevel.VERY_PROBABLE,
   [Evidence.PAPERS]: LinkLevel.PROBABLE,
-} satisfies Record<Evidence, WeakLevel>;
+} satisfies Record<Evidence, LinkLevel>;
 export const parentageLevel = rememberedByPerson((id): LinkLevel | null => {
   const person = findPerson(id);
   const isClosed = isGuest() && person?.isDeceased !== true;
@@ -84,7 +85,7 @@ export function weakestLevel(levels: ReadonlyArray<WeakLevel>): WeakLevel | null
   return levels.find((level) => level === LinkLevel.PROBABLE) ?? levels.at(0) ?? null;
 }
 
-export function evidenceLevel(evidence: Evidence): WeakLevel {
+export function evidenceLevel(evidence: Evidence): LinkLevel {
   return evidenceLevels[evidence];
 }
 

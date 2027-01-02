@@ -6,11 +6,10 @@ import type { ScreenProps } from '#source/client/windows/window-screens';
 import { pageAction } from '#source/client/app/page-actions';
 import { useStore } from '#source/client/app/use-store';
 import { Button, ButtonLook } from '#source/client/design-system/button';
-import { WaitingArea } from '#source/client/design-system/loading';
 import { Tabs } from '#source/client/design-system/tabs';
 import { WindowHeight } from '#source/client/design-system/window';
-import { WindowMessage } from '#source/client/design-system/window-message';
 import { AdminBadge } from '#source/client/features/common/admin-badge';
+import { AnswerArea } from '#source/client/features/common/answer-area';
 import { PageWindow } from '#source/client/features/common/page-window';
 import { SuggestionDetail } from '#source/client/features/suggestions/suggestion-detail';
 import { SuggestionFoot } from '#source/client/features/suggestions/suggestion-foot';
@@ -69,25 +68,25 @@ function footOf(
 
 function ReviewBody({ onClose, opened, openId, review }: ReviewBodyProps): ReactNode {
   const { failure, isLoading, isReviewer, loadedAt, suggestions, tab } = review;
-  if (isLoading) {
-    return <WaitingArea text={suggestionsTexts.loading} />;
-  }
-  if (failure != null) {
-    return (
-      <WindowMessage
-        retry={{ label: suggestionsTexts.retry, onPress: () => openSuggestions(openId) }}
-        text={failure}
-      />
-    );
-  }
-  return opened == null ? (
-    <SuggestionList
-      now={loadedAt}
-      reviewedTab={isReviewer ? tab : null}
-      suggestions={suggestions}
-    />
-  ) : (
-    <SuggestionDetail isReviewer={isReviewer} onClose={onClose} suggestion={opened} />
+  return (
+    <AnswerArea
+      answer={isLoading ? null : suggestions}
+      failure={isLoading ? null : failure}
+      onRetry={() => openSuggestions(openId)}
+      waitingText={suggestionsTexts.loading}
+    >
+      {(loaded) =>
+        opened == null ? (
+          <SuggestionList
+            now={loadedAt}
+            reviewedTab={isReviewer ? tab : null}
+            suggestions={loaded}
+          />
+        ) : (
+          <SuggestionDetail isReviewer={isReviewer} onClose={onClose} suggestion={opened} />
+        )
+      }
+    </AnswerArea>
   );
 }
 

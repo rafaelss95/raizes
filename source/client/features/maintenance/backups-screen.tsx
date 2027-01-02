@@ -17,7 +17,6 @@ import { Button, ButtonLook, ButtonSize } from '#source/client/design-system/but
 import { EmptyPicture, EmptyState } from '#source/client/design-system/empty-state';
 import { Band, EndRow } from '#source/client/design-system/layout';
 import { List, ListLook } from '#source/client/design-system/list';
-import { WaitingArea } from '#source/client/design-system/loading';
 import {
   Leading,
   Paragraph,
@@ -27,6 +26,7 @@ import {
   TextWeight,
 } from '#source/client/design-system/typography';
 import { WindowMessage } from '#source/client/design-system/window-message';
+import { AnswerArea } from '#source/client/features/common/answer-area';
 import { MaintenanceWindow } from '#source/client/features/maintenance/maintenance-window';
 import {
   backupsNoteText,
@@ -35,7 +35,6 @@ import {
   restoreQuestion,
 } from '#source/client/texts/backups-texts';
 import { loadingTexts } from '#source/client/texts/loading-texts';
-import { suggestionsTexts } from '#source/client/texts/suggestions-texts';
 import { KEPT_MONTH_COUNT } from '#source/infrastructure/backups/copy-names';
 
 const restoringTexts = {
@@ -64,20 +63,17 @@ function BackupsBody(): ReactNode {
         </Button>
       </WindowMessage>
     );
-  } else if (failure != null) {
-    return (
-      <WindowMessage
-        retry={{
-          label: suggestionsTexts.retry,
-          onPress: () => {
-            readCopies().catch(ignoreFailure);
-          },
-        }}
-        text={failure}
-      />
-    );
   }
-  return copies == null ? <WaitingArea text={loadingTexts.backups} /> : <Copies copies={copies} />;
+  return (
+    <AnswerArea
+      answer={copies}
+      failure={failure}
+      onRetry={readCopies}
+      waitingText={loadingTexts.backups}
+    >
+      {(found) => <Copies copies={found} />}
+    </AnswerArea>
+  );
 }
 
 function Copies({ copies }: CopiesProps): ReactNode {

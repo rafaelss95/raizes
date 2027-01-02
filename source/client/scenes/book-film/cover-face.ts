@@ -1,4 +1,4 @@
-import type { BrandEmblem } from '#source/client/scenes/book-film/brand-tree';
+import type { BrandTree } from '#source/client/scenes/book-film/brand-tree';
 import type { CoverLook, Covers } from '#source/client/scenes/book-film/cover-art';
 import { clamp } from '#source/client/motion/easing';
 import { bookPage } from '#source/client/scenes/book-film/book-volume';
@@ -12,9 +12,9 @@ export class CoverFace {
   readonly sheet;
   readonly #covers: Covers;
 
-  constructor(look: CoverLook, emblem: BrandEmblem) {
+  constructor(look: CoverLook, tree: BrandTree) {
     this.sheet = blankSheet(bookPage, look.scale);
-    this.#covers = createdCovers(look, emblem);
+    this.#covers = createdCovers(look, tree);
   }
 
   draw(ending: number): void {

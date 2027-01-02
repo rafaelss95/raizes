@@ -21,6 +21,7 @@ import {
   OriginVerb,
   viewerHomeSentence,
 } from '#source/client/texts/journey-texts';
+import { greatest } from '#source/domain/extremes';
 
 const LONG_MOVE_IN_KILOMETERS = 300;
 const START_IN_SECONDS = 0.9;
@@ -168,7 +169,7 @@ function travelSeconds({ destinationId, sourceIds }: PlannedStop): number {
   if (destinationId == null) {
     return 0;
   }
-  const farthest = Math.max(...sourceIds.map((id) => kilometersOfMove(id, destinationId)));
+  const farthest = greatest(sourceIds.map((id) => kilometersOfMove(id, destinationId)));
   return 1 + Math.min(2, farthest / 3200);
 }
 

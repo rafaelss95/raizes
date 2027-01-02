@@ -1,7 +1,12 @@
 import type { ReactNode } from 'react';
 import { useMemo, useState } from 'react';
 import type { Draw } from '#source/client/design-system/drawing';
-import type { PaperSize, PrintSheet } from '#source/client/scenes/print-tree/print-types';
+import type {
+  GenerationLimit,
+  PaperSheets,
+  PaperSize,
+  PrintSheet,
+} from '#source/client/scenes/print-tree/print-types';
 import { useStore } from '#source/client/app/use-store';
 import { isTreeFiltered } from '#source/client/controls/tree-matches';
 import { DeskShape, PrintDesk } from '#source/client/design-system/print-desk';
@@ -15,12 +20,14 @@ import {
 import {
   closeView,
   CUT_MILLIMETERS,
+  hasRoomInLargerPaper,
   isLegible,
   isWide,
   paperCentimeters,
   printModels,
   printPapers,
   sheetCount,
+  suggestedPaper,
 } from '#source/client/scenes/print-tree/print-paper';
 import { PrintModel } from '#source/client/scenes/print-tree/print-types';
 import { drawSheet } from '#source/client/scenes/print-tree/sheet-canvas';
@@ -34,7 +41,7 @@ const THUMBNAIL_WIDTH_IN_PIXELS = 260;
 export function PrintBody(): ReactNode {
   const { attempt, model, paper, sheets } = useStore(printDesk);
   const [isClose, setIsClose] = useState(false);
-  const sheet = sheets.get(model) ?? null;
+  const sheet = sheetOf(sheets.get(model), paper);
   const draw = useMemo(
     () => (sheet == null ? null : drawingOf(sheet, previewWidth(sheet))),
     [sheet],
@@ -60,7 +67,7 @@ export function PrintBody(): ReactNode {
               choosePrintModel(choice);
               setIsClose(false);
             }}
-            sheet={sheets.get(choice) ?? null}
+            sheet={sheetOf(sheets.get(choice), choice === model ? paper : suggestedPaper(choice))}
           />
         ))}
       </PrintDesk.Choices>
@@ -71,7 +78,11 @@ export function PrintBody(): ReactNode {
         onChoose={choosePrintPaper}
         tabs={sheet == null ? [] : printPapers.map((size) => paperTab(sheet, size))}
       />
-      <PrintDesk.Note>{sheet == null ? printTexts.drawing : note(sheet, paper)}</PrintDesk.Note>
+      <PrintDesk.Note>
+        {sheet == null
+          ? printTexts.drawing
+          : note(sheet, paper, hasRoomInLargerPaper(sheets.get(model), sheet))}
+      </PrintDesk.Note>
     </PrintDesk.Root>
   );
 }
@@ -113,8 +124,17 @@ function explanation(model: PrintModel): string {
     : about;
 }
 
-function note(sheet: PrintSheet, paper: PaperSize): string {
+function limitNotes(limit: GenerationLimit, hasRoomInLarger: boolean): ReadonlyArray<string> {
   return [
+    printTexts.fewerGenerations(limit, hasRoomInLarger),
+    isTreeFiltered() ? printTexts.otherGenerationsFiltered : printTexts.otherGenerations,
+  ];
+}
+
+function note(sheet: PrintSheet, paper: PaperSize, hasRoomInLarger: boolean): string {
+  const { limit } = sheet;
+  return [
+    limit == null ? [] : limitNotes(limit, hasRoomInLarger),
     sheetCount(sheet) === 1 ? [] : printTexts.severalSheets(sheet.grid),
     isLegible(sheet, paper) ? printTexts.trim(CUT_MILLIMETERS) : printTexts.smallLetters,
   ]
@@ -129,6 +149,10 @@ function paperTab(sheet: PrintSheet, paper: PaperSize): PaperTab {
 
 function previewWidth({ height, width }: PrintSheet): number {
   return Math.sqrt((PREVIEW_AREA_IN_PIXELS * width) / height);
+}
+
+function sheetOf(sheets: PaperSheets | undefined, paper: PaperSize): PrintSheet | null {
+  return sheets?.get(paper) ?? null;
 }
 
 type ModelChoiceProps = {

@@ -7,6 +7,7 @@ import { LifeFact } from '#source/client/family/family-types';
 import { firstCitation } from '#source/client/family/known-year';
 import { lifeEvents, momentOf } from '#source/client/family/life-events';
 import { newPeople } from '#source/client/family/new-items';
+import { greatest, least } from '#source/domain/extremes';
 
 const YEARS_PER_CENTURY = 100;
 const SPACES_PATTERN = /\s+/u;
@@ -114,8 +115,8 @@ function centuriesOf(person: Person): ReadonlyArray<string> {
   if (centuries.length === 0) {
     return [UnknownTrait.DATE];
   }
-  const first = Math.min(...centuries);
-  const count = Math.max(...centuries) - first + 1;
+  const first = least(centuries);
+  const count = greatest(centuries) - first + 1;
   return Array.from({ length: count }, (_value, index) => String(first + index));
 }
 

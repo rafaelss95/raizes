@@ -6,8 +6,8 @@ import { pageAction } from '#source/client/app/page-actions';
 import { startBackups } from '#source/client/backups/backups-window';
 import { startFailures } from '#source/client/site-failures/failures-window';
 import { failuresTexts } from '#source/client/texts/failures-texts';
+import { loadingTexts } from '#source/client/texts/loading-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
-import { suggestionsTexts } from '#source/client/texts/suggestions-texts';
 import { copy } from '#source/copy';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { answered, settled, settledAtOnce } from '#tests/client/windows/screen-page';
@@ -104,7 +104,7 @@ test('keeps the list when the answer fails, and tries again', async () => {
   await answered(() => pageAction('openFailures')());
   expect(windowText()).toContain(copy.text.failure);
   serveWorker(ADMINISTRATOR_EMAIL, store);
-  await pressAndWait(suggestionsTexts.retry);
+  await pressAndWait(loadingTexts.tryAgain);
   expect(buttonsNamed(REMOVE_PATTERN)).toHaveLength(1);
 });
 

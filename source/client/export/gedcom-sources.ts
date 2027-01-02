@@ -63,6 +63,11 @@ export class SourceList {
         }
         return idsAbout.has(document.id) ? [] : [this.documentCitation(document)];
       }),
+      family().indexRecords.flatMap((record) =>
+        [record.ownerIds, record.people].flat().includes(person.id) && !cited.has(record.address)
+          ? [this.#citation(record.address, linkNodes(record))]
+          : [],
+      ),
       person.links.flatMap((link) =>
         isProfile(link) || this.#addresses.has(link.address) || cited.has(link.address)
           ? []

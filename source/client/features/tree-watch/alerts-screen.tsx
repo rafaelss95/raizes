@@ -13,7 +13,6 @@ import { FactTile, FactTiles } from '#source/client/design-system/fact-tile';
 import { GrowingList } from '#source/client/design-system/growing-list';
 import { Space, Stack } from '#source/client/design-system/layout';
 import { List, ListLook } from '#source/client/design-system/list';
-import { WaitingArea } from '#source/client/design-system/loading';
 import {
   Heading,
   HeadingLevel,
@@ -25,14 +24,13 @@ import {
   Time,
 } from '#source/client/design-system/typography';
 import { WindowHeight } from '#source/client/design-system/window';
-import { WindowMessage } from '#source/client/design-system/window-message';
 import { SubjectKind } from '#source/client/family/family-types';
 import { AdminBadge } from '#source/client/features/common/admin-badge';
+import { AnswerArea } from '#source/client/features/common/answer-area';
 import { PageWindow } from '#source/client/features/common/page-window';
 import { loadingTexts } from '#source/client/texts/loading-texts';
 import { shortMomentText } from '#source/client/texts/moment-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
-import { suggestionsTexts } from '#source/client/texts/suggestions-texts';
 import { treeWatchTexts } from '#source/client/texts/tree-watch-texts';
 import { shownSide } from '#source/client/tree-watch/alert-side';
 import {
@@ -60,22 +58,19 @@ export function AlertsScreen({ onClose }: ScreenProps): ReactNode {
 
 function AlertsBody({ onLeave }: AlertsBodyProps): ReactNode {
   const loaded = useStore(alertsStore);
-  if (loaded == null) {
-    return <WaitingArea text={loadingTexts.alerts} />;
-  } else if (loaded.alerts == null) {
-    return (
-      <WindowMessage
-        retry={{
-          label: suggestionsTexts.retry,
-          onPress: () => {
-            readAlerts().catch(ignoreFailure);
-          },
-        }}
-        text={loaded.failure}
-      />
-    );
-  }
-  const { open, settled } = splitAlerts(loaded.alerts);
+  return (
+    <AnswerArea
+      answer={loaded?.alerts}
+      failure={loaded?.failure}
+      onRetry={readAlerts}
+      waitingText={loadingTexts.alerts}
+    >
+      {(alerts) => <AlertGroups groups={splitAlerts(alerts)} onLeave={onLeave} />}
+    </AnswerArea>
+  );
+}
+
+function AlertGroups({ groups: { open, settled }, onLeave }: AlertGroupsProps): ReactNode {
   return (
     <>
       {open.length === 0 ? (
@@ -192,6 +187,8 @@ function openSubject({ subject: { id, kind } }: AlertSide, onLeave: () => void):
 type AlertCardProps = { alert: ShownAlert; onLeave: () => void };
 
 type AlertCardsProps = { alerts: ReadonlyArray<ShownAlert>; onLeave: () => void };
+
+type AlertGroupsProps = { groups: ReturnType<typeof splitAlerts>; onLeave: () => void };
 
 type AlertsBodyProps = { onLeave: () => void };
 

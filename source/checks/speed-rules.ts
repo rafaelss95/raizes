@@ -1,3 +1,5 @@
+import { least } from '#source/domain/extremes';
+
 enum SpeedPart {
   DRAG = 'drag',
   OPEN = 'open',
@@ -18,7 +20,7 @@ export function speedReport(rounds: ReadonlyArray<SpeedRound>): SpeedReport {
   const lines: string[] = [];
   const problems: string[] = [];
   for (const { id, most, name, unit } of speedLimits) {
-    const best = Math.round(Math.min(...rounds.map((round) => round[id])));
+    const best = Math.round(least(rounds.map((round) => round[id])));
     const line = `${name}: ${best}${unit}, limit ${most}${unit}`;
     lines.push(line);
     if (best > most) {

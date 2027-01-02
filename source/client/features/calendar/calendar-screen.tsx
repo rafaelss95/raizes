@@ -16,11 +16,10 @@ import { ignoreFailure } from '#source/client/controls/elements';
 import { Button, ButtonLook, ButtonRow, ButtonSize } from '#source/client/design-system/button';
 import { Guide } from '#source/client/design-system/guide';
 import { LinkButton, LinkTarget } from '#source/client/design-system/link-button';
-import { WaitingArea } from '#source/client/design-system/loading';
 import { Switch, SwitchPlace } from '#source/client/design-system/switch';
 import { Tabs } from '#source/client/design-system/tabs';
 import { WindowHeight } from '#source/client/design-system/window';
-import { WindowMessage } from '#source/client/design-system/window-message';
+import { AnswerArea } from '#source/client/features/common/answer-area';
 import { PageWindow } from '#source/client/features/common/page-window';
 import {
   calendarDeviceTexts,
@@ -107,29 +106,23 @@ function Actions({ device, link }: ActionsProps): ReactNode {
 
 function CalendarBody({ device }: CalendarBodyProps): ReactNode {
   const { failure, link } = useStore(calendarStore);
-  if (link != null) {
-    return (
-      <Guide.Root>
-        <Guide.Steps texts={calendarSteps[device]} />
-        <ButtonRow>
-          <Actions device={device} link={link} />
-        </ButtonRow>
-        <Guide.Notes texts={calendarTexts.notes} />
-      </Guide.Root>
-    );
-  }
-  return failure == null ? (
-    <WaitingArea text={calendarTexts.loading} />
-  ) : (
-    <WindowMessage
-      retry={{
-        label: calendarTexts.retry,
-        onPress: () => {
-          readCalendarLink().catch(ignoreFailure);
-        },
-      }}
-      text={failure}
-    />
+  return (
+    <AnswerArea
+      answer={link}
+      failure={link == null ? failure : null}
+      onRetry={readCalendarLink}
+      waitingText={calendarTexts.loading}
+    >
+      {(known) => (
+        <Guide.Root>
+          <Guide.Steps texts={calendarSteps[device]} />
+          <ButtonRow>
+            <Actions device={device} link={known} />
+          </ButtonRow>
+          <Guide.Notes texts={calendarTexts.notes} />
+        </Guide.Root>
+      )}
+    </AnswerArea>
   );
 }
 

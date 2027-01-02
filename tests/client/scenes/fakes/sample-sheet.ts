@@ -5,6 +5,7 @@ export const sampleSheet: PrintSheet = {
   background: '#ffffff',
   grid: { across: 1, down: 1 },
   height: 297,
+  limit: null,
   personCount: 2,
   shapes: [
     { fill: '#102030', path: 'M0 0L10 0L10 10Z' },

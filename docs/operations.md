@@ -530,7 +530,7 @@ The last two levels have no proof yet. Each one has its own line, from long dash
 - `papers`: papers of the time point to the parents without saying so
 - `book`: only a book, a later study, or the tree of someone else says so
 
-`parentageEvidence` holds for both parents. When one of them has stronger evidence, `strongerParent` names that parent and its evidence, which is `copy` or `match`. The sheet then shows a level for each parent, and each link gets its own line. Where one level has to stand for both, the weakest decides. The build refuses a link whose proof is `probable` without one of these. A link where only the name matches does not enter the tree: it stays as a clue in the questions.
+`parentageEvidence` holds for both parents. When one of them has stronger evidence, `strongerParent` names that parent and the evidence: `copy`, `document`, or `match`. With `document`, a paper names only that parent, and the link is confirmed. Where one level has to stand for both, the weakest decides. The build refuses a link without the [proof of its level](link-proofs.md). A link where only the name matches does not enter the tree: it stays as a clue in the questions.
 
 The note about the parents opens with the same words as the level, as in `Os pais são muito prováveis.` The field stays when the link gets a document, without effect. The `?` beside the level in the sheet explains the whole scale, with the level of that person marked and the reason. The legend explains the lines.
 
@@ -821,7 +821,7 @@ On the screen the kinship speaks to who is seeing it, by `source/client/family/k
 
 The whole family has only who the filters of the tree keep. Where the names do not fit in one sheet with letters that can be read, the drawing grows over several sheets that are put together, the window says how many, and the PDF has one page for each. A line that crosses a generation has its own place between the names, and no name enters the corner of the title and the legend.
 
-- `source/client/scenes/print-tree/` turns each model into plain shapes. The canvas of the preview and the PDF draw the same shapes, so they never differ.
+- `source/client/scenes/print-tree/` turns each model into plain shapes. The canvas of the preview and the PDF draw the same shapes, so they never differ. `ring-papers.ts` gives each paper as many rings as keep the names legible. The window and the sheet say what is left out.
 - Letters are outlines from `letters.json`, taken from EB Garamond, which has the Open Font License. The PDF stores the outline of each letter once and stamps it wherever it is written, in `letter-stamps.ts`. The print shop needs no font, and the PDF has no text to search: the EB Garamond of Fontsource has other widths, so embedding it would move every name. The models and the letters load only when the person asks for them, and `print-worker.ts` writes the PDF away from the page.
 
 ### File for other programs

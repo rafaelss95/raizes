@@ -6,8 +6,6 @@ import { LinkLevel } from '#source/client/family/link-level';
 import { LifeState } from '#source/client/family/person-traits';
 import { PortraitKind } from '#source/client/family/portrait';
 import {
-  choiceCounts,
-  CountedKey,
   everyone,
   filterFrom,
   filterValue,
@@ -87,17 +85,4 @@ test('reads its own address again', () => {
 test('tells a guest nothing about what is missing', () => {
   setFamily({ ...sampleFamily, isGuest: true });
   expect(filterFrom('no-photo')).toStrictEqual(everyone);
-});
-
-test.each([
-  { key: CountedKey.BRANCHES, values: ['lago', 'bosque'] },
-  { key: CountedKey.LEVELS, values: [LinkLevel.DOCUMENT, LinkLevel.FAMILY] },
-  { key: CountedKey.MISSING, values: Object.values(MissingPart) },
-])('counts in "$key" the people that each choice lists', ({ key, values }) => {
-  viewState.rootId = 'child';
-  const listed = values.flatMap((value) => {
-    const people = idsWith({ [key]: [value] });
-    return people.slice(0, 1).map(() => [value, people.length] as const);
-  });
-  expect(choiceCounts(key)).toStrictEqual(new Map(listed));
 });

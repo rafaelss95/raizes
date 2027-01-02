@@ -1,7 +1,11 @@
 import type { Point } from '#source/client/motion/curves';
 import type { WrittenLetter } from '#source/client/scenes/print-tree/letter-outlines';
 import type { Noise } from '#source/client/scenes/print-tree/print-shapes';
-import type { PrintShape, PrintSheet } from '#source/client/scenes/print-tree/print-types';
+import type {
+  GenerationLimit,
+  PrintShape,
+  PrintSheet,
+} from '#source/client/scenes/print-tree/print-types';
 import type { RingPlate, RingPlates } from '#source/client/scenes/print-tree/ring-plates';
 import { FamilySide } from '#source/client/family/family-types';
 import { isWeakLinkBetween } from '#source/client/family/link-level';
@@ -37,13 +41,14 @@ import {
   textHeight,
 } from '#source/client/scenes/print-tree/ring-plates';
 import { printTexts, ringSentence } from '#source/client/texts/print-texts';
+import { least } from '#source/domain/extremes';
 
 const BARK_STROKES = 1500;
 const FULL_TURN = Math.PI * 2;
 const GLOW_STEPS = 24;
 const LEGEND_SPACE = 32;
 const middle = { x: 297, y: 311 };
-const paper = { height: 841, width: 594 };
+export const ringPaper = { height: 841, width: 594 };
 const barkColors = ['#8b6a3a', '#6d5230', '#b08a4c', '#52402a', '#3c3022'] as const;
 const sideInks = {
   [FamilySide.FATHER]: { date: '#c5e4cb', edge: '#b9dcc2', fill: '#2c6a48', weak: '#1c3d2d' },
@@ -58,16 +63,17 @@ const woodColors = [
   { color: [29, 42, 30], share: 1 },
 ] as const;
 
-export function ringSheet(rootId: string): PrintSheet {
-  const rings = ringPlates(rootId);
+export function ringSheet(rootId: string, limit: GenerationLimit): PrintSheet {
+  const rings = ringPlates(rootId, limit.shown);
   const noise = noiseFrom(rootId);
   const weakIds = new Set(
     rings.plates.flatMap(({ id }) => (isWeakParent(id, rings.plates, rootId) ? [id] : [])),
   );
   return {
-    ...paper,
+    ...ringPaper,
     background: '#0f1d17',
     grid: singleSheet,
+    limit: limit.shown < limit.known ? limit : null,
     personCount: new Set(rings.plates.map(({ id }) => id)).size + 1,
     shapes: [
       barkShapes(noise),
@@ -78,10 +84,10 @@ export function ringSheet(rootId: string): PrintSheet {
       heartShapes(rootId),
       rings.plates.flatMap((plate) => plateTexts(plate, rings.band)),
       unknownShapes(rings),
-      titleShapes(rootId, rings),
+      titleShapes(rootId, rings, limit.known - limit.shown),
       legendShapes(rings, weakIds.size > 0 || rings.veins.some(({ isWeak }) => isWeak)),
     ].flat(),
-    smallestText: Math.min(8, ...rings.plates.map(({ size }) => size)),
+    smallestText: Math.min(8, least(rings.plates.map(({ size }) => size))),
   };
 }
 
@@ -284,7 +290,11 @@ function ringPath(radius: number, sway: number): string {
   return `${linePath(points)}Z`;
 }
 
-function titleShapes(rootId: string, { ringCount }: RingPlates): ReadonlyArray<PrintShape> {
+function titleShapes(
+  rootId: string,
+  { ringCount }: RingPlates,
+  left: number,
+): ReadonlyArray<PrintShape> {
   const name = firstName(rootId);
   const line = printTexts.branchLine(branchNames(rootId), name);
   return [
@@ -301,7 +311,7 @@ function titleShapes(rootId: string, { ringCount }: RingPlates): ReadonlyArray<P
     },
     {
       fill: '#d9c79d',
-      letters: straightText(ringSentence(name, ringCount - 1), {
+      letters: straightText(ringSentence(name, ringCount - 1, left), {
         size: 7.8,
         style: LetterStyle.ITALIC,
         x: middle.x,

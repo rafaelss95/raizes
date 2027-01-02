@@ -10,8 +10,6 @@ import type { PageSize, TextPlace, TextStyle } from '#source/client/scenes/book/
 import { bookColors, TextAlign, textStyles } from '#source/client/scenes/book/book-types';
 import { createdPdfPress } from '#source/client/scenes/book/pdf-press';
 
-const ROUNDING_IN_POINTS = 0.001;
-
 export class BookWriter {
   readonly #mentions = new Map<string, Set<number>>();
   readonly #origins = new Set<string>();
@@ -144,20 +142,15 @@ export class BookWriter {
     return text.split('\n').flatMap((paragraph) => {
       const lines: string[] = [];
       let line = '';
-      let lineWidth = 0;
       const words = paragraph.split(' ').flatMap((word) => this.#pieces(word, style, width));
       for (const word of words) {
-        const longerWidth = this.#longerWidth({ text: line, width: lineWidth }, word, {
-          style,
-          width,
-        });
-        const isNewLine = line.length > 0 && longerWidth > width;
-        if (isNewLine) {
+        const longer = line.length === 0 ? word : `${line} ${word}`;
+        if (line.length > 0 && this.widthOf(longer, style) > width) {
           lines.push(line);
+          line = word;
+        } else {
+          line = longer;
         }
-        const isFirst = isNewLine || line.length === 0;
-        line = isFirst ? word : `${line} ${word}`;
-        lineWidth = isFirst ? this.widthOf(word, style) : longerWidth;
       }
       lines.push(line);
       return lines;
@@ -185,14 +178,6 @@ export class BookWriter {
   #lineOn(page: BookSurface, { place, style, text, y }: PlacedLine): void {
     const free = place.width - this.widthOf(text, style);
     this.#draw(page, text, { style, x: place.x + free * shareBefore(place.align), y });
-  }
-
-  #longerWidth(line: MeasuredLine, word: string, { style, width }: LineFit): number {
-    const last = line.text.slice(-1);
-    const added = this.widthOf(`${last} ${word}`, style) - this.widthOf(last, style);
-    const longer = line.width + added;
-    const isNearLimit = Math.abs(longer - width) < ROUNDING_IN_POINTS;
-    return isNearLimit ? this.widthOf(`${line.text} ${word}`, style) : longer;
   }
 
   #page(): BookSurface {
@@ -237,10 +222,6 @@ function shareBefore(align = TextAlign.START): number {
 type BookPage = { footer: string | null; page: BookSurface };
 
 type DrawnText = { style: TextStyle; x: number; y: number };
-
-type LineFit = { style: TextStyle; width: number };
-
-type MeasuredLine = { text: string; width: number };
 
 type PlacedLine = { place: TextPlace; style: TextStyle; text: string; y: number };
 

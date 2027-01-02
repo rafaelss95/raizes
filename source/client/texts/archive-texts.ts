@@ -40,10 +40,13 @@ const groupOfKind = new Map([
   ['Carta do governo', PaperGroup.LETTERS],
   ['Carta do rei', PaperGroup.LETTERS],
   ['Casamento', PaperGroup.MARRIAGES],
+  ['Certidão', PaperGroup.OTHERS],
   ['Codicilo', PaperGroup.INHERITANCES],
   ['Decisão judicial', PaperGroup.LAWSUITS],
   ['Depoimento', PaperGroup.LAWSUITS],
+  ['Documento pessoal', PaperGroup.OTHERS],
   ['Escritura', PaperGroup.LANDS],
+  ['Estudo', PaperGroup.OTHERS],
   ['Habilitação de genere', PaperGroup.LAWSUITS],
   ['Inventário', PaperGroup.INHERITANCES],
   ['Lista de eleitores', PaperGroup.LISTS],
@@ -51,6 +54,8 @@ const groupOfKind = new Map([
   ['Lista de passageiros', PaperGroup.LISTS],
   ['Lista de proprietários', PaperGroup.LISTS],
   ['Lista nominativa', PaperGroup.LISTS],
+  ['Livro de família', PaperGroup.OTHERS],
+  ['Livro de genealogia', PaperGroup.OTHERS],
   ['Nascimento', PaperGroup.BIRTHS],
   ['Nota de falecimento', PaperGroup.DEATHS],
   ['Petição', PaperGroup.LAWSUITS],
@@ -85,9 +90,19 @@ export const archiveTexts = {
   recordNote: 'Sem imagem aqui. Abre no FamilySearch ↗',
   search: 'Buscar no acervo',
 };
+export const laterKinds: ReadonlySet<string> = new Set([
+  'Estudo',
+  'Livro de família',
+  'Livro de genealogia',
+  'Índice de processo',
+]);
 
 export function documentCountText(count: number): string {
   return `${String(count)}\u00A0${count === 1 ? 'imagem' : 'imagens'}`;
+}
+
+export function isKnownKind(kind: string): boolean {
+  return groupOfKind.has(kind);
 }
 
 export function kindTitle(kind: string): string {

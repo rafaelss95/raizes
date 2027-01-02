@@ -10,6 +10,7 @@ import { TextPart } from '#source/client/family/document-text';
 import { family } from '#source/client/family/family-store';
 import { startSuggestions } from '#source/client/suggestions/suggestions-window';
 import { correctionTexts } from '#source/client/texts/correction-texts';
+import { loadingTexts } from '#source/client/texts/loading-texts';
 import {
   doneText,
   eventText,
@@ -302,7 +303,7 @@ test('offers to load again after a failure', async () => {
   vi.stubGlobal('fetch', () => Promise.reject(new TypeError('The network is down.')));
   await ask();
   serveWorker(ADMINISTRATOR_EMAIL, store);
-  await press(suggestionsTexts.retry);
+  await press(loadingTexts.tryAgain);
   expect(shown()).toHaveTextContent(MESSAGE);
 });
 

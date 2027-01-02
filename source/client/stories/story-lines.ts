@@ -1,11 +1,12 @@
 import { family } from '#source/client/family/family-store';
 import { isWeakLink } from '#source/client/family/link-level';
 import { ancestorDepths, parentIds, partnerIds } from '#source/client/family/relatives';
+import { greatest } from '#source/domain/extremes';
 
 const DEPTH_OF_OWN_LINE = 2;
 
 export function hasOwnLine(id: string): boolean {
-  return Math.max(...ancestorDepths(id).values()) >= DEPTH_OF_OWN_LINE;
+  return greatest([...ancestorDepths(id).values()]) >= DEPTH_OF_OWN_LINE;
 }
 
 export function linesOf(

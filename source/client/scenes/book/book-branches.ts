@@ -17,28 +17,22 @@ import { branchTitle } from '#source/client/texts/book-texts';
 const branch = { gap: 14, step: 110 };
 const titleStyle = { ...textStyles.section, size: 16 };
 
-export async function writeBranches(
-  { rest, writer }: BranchPress,
+export function writeBranches(
+  writer: BookWriter,
   summits: ReadonlyArray<TreeSummit>,
   pages = new Map<string, number>(),
-): Promise<void> {
+): void {
   for (const summit of summits) {
     const page = pages.get(summit.id);
     if (page == null) {
-      await rest();
-      await writeBranch({ rest, writer }, summit, pages);
+      writeBranch(writer, summit, pages);
     } else {
       writeSummitPage(writer, summit, page);
     }
   }
 }
 
-async function writeBranch(
-  press: BranchPress,
-  summit: TreeSummit,
-  pages: Map<string, number>,
-): Promise<void> {
-  const { writer } = press;
+function writeBranch(writer: BookWriter, summit: TreeSummit, pages: Map<string, number>): void {
   const { color, id } = summit;
   const title = branchTitle(personOf(id).name);
   const lines = writer.wrapped(title, titleStyle, CONTENT_WIDTH_IN_POINTS);
@@ -53,7 +47,5 @@ async function writeBranch(
   const tree = { color, rootId: id, step: branch.step, top: top + heading };
   const older = writeBookTree(writer, tree);
   writer.moveTo(top + height);
-  await writeBranches(press, older, pages);
+  writeBranches(writer, older, pages);
 }
-
-type BranchPress = { rest: () => Promise<void>; writer: BookWriter };

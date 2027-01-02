@@ -20,6 +20,7 @@ import {
   generationTitle,
   nameWithYears,
 } from '#source/client/texts/family-reports-texts';
+import { greatest } from '#source/domain/extremes';
 
 const FAMILY_ROOM = 110;
 const GENERATION_ROOM = 150;
@@ -79,7 +80,7 @@ function writeFamily(
   writer.skip(gaps.parents);
   const widths = children.map((child) => writer.widthOf(child.number, styles.number));
   for (const child of children) {
-    writePersonRow(writer, child, Math.max(...widths) + numberColumn.gap);
+    writePersonRow(writer, child, greatest(widths) + numberColumn.gap);
   }
 }
 

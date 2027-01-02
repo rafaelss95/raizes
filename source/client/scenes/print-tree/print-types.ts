@@ -14,21 +14,19 @@ export enum PaperSize {
 
 export const singleSheet: SheetGrid = { across: 1, down: 1 };
 
+export type GenerationLimit = { known: number; shown: number };
+
+export type PaperSheets = ReadonlyMap<PaperSize, PrintSheet>;
+
 export type PrintPaper = { paperWidth: number; title: string };
 
 export type PrintPlace = { scale: number; x: number; y: number };
 
 export type PrintShape = ShapeLook & ShapePath;
 
-export type PrintSheet = {
-  background: string;
-  grid: SheetGrid;
-  height: number;
-  personCount: number;
-  shapes: ReadonlyArray<PrintShape>;
-  smallestText: number;
-  width: number;
-};
+export type PrintSheet = PrintSize & SheetDrawing;
+
+export type PrintSize = { grid: SheetGrid; height: number; smallestText: number; width: number };
 
 export type ShapeLook = {
   dash?: readonly [number, number];
@@ -39,5 +37,12 @@ export type ShapeLook = {
 };
 
 type ShapePath = { letters?: ReadonlyArray<WrittenLetter>; path?: string; place?: PrintPlace };
+
+type SheetDrawing = {
+  background: string;
+  limit: GenerationLimit | null;
+  personCount: number;
+  shapes: ReadonlyArray<PrintShape>;
+};
 
 export type SheetGrid = { across: number; down: number };

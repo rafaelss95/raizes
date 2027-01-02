@@ -7,10 +7,9 @@ import { useAnswer } from '#source/client/app/use-answer';
 import { useStore } from '#source/client/app/use-store';
 import { Button, ButtonLook, ButtonRow, ButtonSize } from '#source/client/design-system/button';
 import { EmptyPicture, EmptyState } from '#source/client/design-system/empty-state';
-import { WaitingArea } from '#source/client/design-system/loading';
 import { Outcome } from '#source/client/design-system/outcome';
 import { QuoteBox } from '#source/client/design-system/quote-box';
-import { WindowMessage } from '#source/client/design-system/window-message';
+import { AnswerArea } from '#source/client/features/common/answer-area';
 import { PageWindow } from '#source/client/features/common/page-window';
 import { LargeHint } from '#source/client/features/recollections/answer-fields';
 import { QuestionView, StoryTitle } from '#source/client/features/recollections/question-view';
@@ -22,7 +21,6 @@ import {
   recollectionStore,
 } from '#source/client/recollections/recollection-flow';
 import { recollectionTexts } from '#source/client/texts/recollection-texts';
-import { suggestionsTexts } from '#source/client/texts/suggestions-texts';
 
 const OUTCOME_VIEW = 'outcome';
 
@@ -34,21 +32,21 @@ export function RecollectionScreen({ onClose }: ScreenProps): ReactNode {
   const view = outcome == null ? question?.id : OUTCOME_VIEW;
   return (
     <PageWindow isLive listKey={view} title={recollectionTexts.title}>
-      {answer == null ? <WaitingArea text={recollectionTexts.loading} /> : null}
-      {answer?.failure == null ? null : (
-        <WindowMessage
-          retry={{ label: suggestionsTexts.retry, onPress: askAgain }}
-          text={answer.failure}
-        />
-      )}
-      {answer != null && answer.failure == null ? (
-        <RecollectionView
-          onClose={onClose}
-          onOutcome={setOutcome}
-          outcome={outcome}
-          question={question}
-        />
-      ) : null}
+      <AnswerArea
+        answer={answer}
+        failure={answer?.failure}
+        onRetry={askAgain}
+        waitingText={recollectionTexts.loading}
+      >
+        {() => (
+          <RecollectionView
+            onClose={onClose}
+            onOutcome={setOutcome}
+            outcome={outcome}
+            question={question}
+          />
+        )}
+      </AnswerArea>
     </PageWindow>
   );
 }

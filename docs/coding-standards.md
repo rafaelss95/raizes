@@ -51,6 +51,7 @@ The site is moving to React and Motion, as in knockdown. New screens follow thes
 - A part of the page that loads later enters through `fillSlot` of `source/client/app/page-slots.ts`. `source/client/index.html` holds only the head and the scripts.
 - Inside the design system, a native button, field, or text tag stays in the components that `source/checks/native-tag-rules.ts` lists. Every other component composes them. `source/checks/native-tags.json` lists the ones that still do not, and it only shrinks.
 - A class has its styles in one file, so one screen can never restyle another. `source/checks/shared-classes.json` lists the older classes that two files share, and it only shrinks.
+- A drawing has its path in one file. Two places that show it use the same component, with an enum for the look.
 - The tree needs React in the first load. Base UI and the windows never enter it: `source/checks/lazy-screen-rules.ts` follows the imports of `main.ts` and refuses them, so each window loads with `import()` from a page part.
 
 A test fails when a file of the site writes markup in text or creates elements by hand, and no file is an exception. A canvas that never enters the page is left out.
@@ -79,4 +80,4 @@ A property of a type has no `readonly`. What is read only is the collection: a l
 
 `toolkit source` fails when a text file outside the encrypted paths has an em dash or a curly quote, and when a file looks like a key or an environment file. The build fails when the site stops telling search engines to stay away.
 
-CI runs the same checks in parallel jobs, scans the Git history with gitleaks, builds the site, and checks that the title of the pull request is a Conventional Commit. The `all-checks` job fails when any other job fails or is canceled, and it is the one the `main` branch requires before a merge.
+CI runs the same checks in parallel jobs, scans the Git history with gitleaks, builds the site, and checks that the title of the pull request is a Conventional Commit. The `all-checks` job fails when any other job fails or is canceled, and it is the one the `main` branch requires before a merge. The `test-part` jobs run the tests in parts, without a minimum of coverage, and the `test` job joins their results and applies the minimum to the whole.

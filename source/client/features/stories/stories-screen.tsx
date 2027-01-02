@@ -3,10 +3,10 @@ import { useMemo } from 'react';
 import type { GrowingSection } from '#source/client/design-system/growing-list';
 import type { ScreenProps } from '#source/client/windows/window-screens';
 import { useFamily } from '#source/client/app/use-page-state';
+import { ChoicePills, ChoicePillsLook } from '#source/client/design-system/choice-pills';
 import { GrowingList } from '#source/client/design-system/growing-list';
 import { TabLevels } from '#source/client/design-system/tab-levels';
 import { Tabs } from '#source/client/design-system/tabs';
-import { TopicChips } from '#source/client/design-system/topic-chips';
 import { WindowHeight } from '#source/client/design-system/window';
 import { PageWindow } from '#source/client/features/common/page-window';
 import { bestList, discoveryList } from '#source/client/features/stories/discovery-list';
@@ -47,11 +47,12 @@ export function StoriesScreen({ value }: ScreenProps): ReactNode {
             }))}
           />
           {topics == null ? null : (
-            <TopicChips
+            <ChoicePills
               chosen={topics.chosen}
               label={topics.label}
+              look={ChoicePillsLook.TOPIC}
               onChoose={openStories}
-              topics={topics.list}
+              options={topics.list}
             />
           )}
         </TabLevels>

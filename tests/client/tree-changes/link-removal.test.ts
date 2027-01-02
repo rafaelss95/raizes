@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import type { Family, Person } from '#source/client/family/family-types';
 import type { LinkEnds } from '#source/client/tree-changes/change-types';
-import { Proof } from '#source/client/family/family-types';
+import { Evidence, Proof } from '#source/client/family/family-types';
 import { guestFamily } from '#source/client/guest/guest-family';
 import {
   RelativeKind,
@@ -105,6 +105,17 @@ test('keeps the child of a known parent with everyone below', () => {
   const after = withLinkRemoval(family, removal);
   expect(after.people).toHaveLength(family.people.length);
   expect(find(after, 'nephew')).toMatchObject({ father: 'brother', notes: ['Another note'] });
+});
+
+test('offers only the parent no document names', () => {
+  const strongerParent = { evidence: Evidence.DOCUMENT, id: 'brother' };
+  const family = familyOfLines(lines, {
+    nephew: { ...marriedTo('niece'), ...probableParents, strongerParent },
+    'sister-in-law': marriedTo('brother'),
+  });
+  expect(removableRelatives(family, 'nephew')).toStrictEqual([
+    { id: 'sister-in-law', kind: RelativeKind.MOTHER },
+  ]);
 });
 
 test('removes a probable link between siblings from both of them', () => {

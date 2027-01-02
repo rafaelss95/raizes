@@ -12,12 +12,6 @@ import { comparePeople, isPersonMatch } from '#source/client/family/people-list'
 import { hasTraits, traitCounts, TraitKind } from '#source/client/family/person-traits';
 import { hasPicture } from '#source/client/photos/person-photos';
 
-export enum CountedKey {
-  BRANCHES = 'branches',
-  LEVELS = 'levels',
-  MISSING = 'missing',
-}
-
 export enum MissingPart {
   DATE = 'no-date',
   DOCUMENT = 'no-document',
@@ -39,9 +33,6 @@ export const everyone: PeopleFilter = {
 };
 
 export function filterFrom(value: string): PeopleFilter {
-  if (value.length === 0) {
-    return everyone;
-  }
   const parts = value.split(VALUE_SEPARATOR);
   return {
     branches: choicesIn(parts, allBranchIds()),
@@ -72,40 +63,14 @@ export function listedPeople(): ReadonlyArray<Person> {
   return realPeople().toSorted(comparePeople);
 }
 
-export function choiceCounts(key: CountedKey): ReadonlyMap<string, number> {
-  const documented = documentedIds();
-  const counts = new Map<string, number>();
-  for (const person of realPeople()) {
-    for (const value of countedValues(key, person, documented)) {
-      counts.set(value, (counts.get(value) ?? 0) + 1);
-    }
-  }
-  return counts;
+export function countMatching(filter: PeopleFilter): number {
+  return unsortedMatches(filter).length;
 }
 
 export function peopleMatching(filter: PeopleFilter, searchText = ''): ReadonlyArray<Person> {
   return unsortedMatches(filter)
     .filter(({ id }) => isPersonMatch(id, searchText))
     .toSorted(comparePeople);
-}
-
-function countedValues(
-  key: CountedKey,
-  person: Person,
-  documented: ReadonlySet<string>,
-): ReadonlyArray<string> {
-  switch (key) {
-    case CountedKey.BRANCHES:
-      return branchesOf(person.id) ?? [];
-    case CountedKey.LEVELS:
-      return [pathLevel(person.id) ?? ''];
-    case CountedKey.MISSING:
-      return missingParts(person, documented);
-  }
-}
-
-function documentedIds(): ReadonlySet<string> {
-  return new Set(family().documents.flatMap(({ people }) => people));
 }
 
 function kinValueOf(id: string): string {
@@ -158,7 +123,7 @@ function realPeople(): ReadonlyArray<Person> {
 }
 
 function unsortedMatches(filter: PeopleFilter): ReadonlyArray<Person> {
-  const documented = documentedIds();
+  const documented = new Set(family().documents.flatMap(({ people }) => people));
   return realPeople().filter((person) => isInFilter(person, filter, documented));
 }
 

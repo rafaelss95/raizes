@@ -20,6 +20,7 @@ import { birthTimeAt, descentPace, growthPace } from '#source/client/scenes/open
 import { placedAncestors, shortName } from '#source/client/scenes/opening/opening-placement';
 import { openingRows } from '#source/client/scenes/opening/opening-rows';
 import { scenePoints, SIDE_MARGIN_IN_PIXELS } from '#source/client/scenes/opening/opening-shape';
+import { greatest, least } from '#source/domain/extremes';
 
 const FACE_DELAY_IN_SECONDS = 0.085;
 const FULL_TURN = 6.28;
@@ -30,7 +31,7 @@ const POLLEN_SEED = 'polen';
 
 export function buildOpeningScene(id: string, stage: StageSpace): OpeningScene {
   const people = placedAncestors(id);
-  const depth = Math.max(...people.map(({ level }) => level));
+  const depth = greatest(people.map(({ level }) => level));
   const grownAt = grownTime(depth);
   const light = grownAt + 0.25;
   const arrival = depth === 0 ? grownAt : light + depth * descentPace(depth);
@@ -65,9 +66,9 @@ function levelBox(nodes: ReadonlyArray<OpeningNode>, level: number): SceneBox {
   const positionsX = visible.map(({ x }) => x);
   return {
     bottom: 60,
-    left: Math.min(...positionsX) - SIDE_MARGIN_IN_PIXELS,
-    right: Math.max(...positionsX) + SIDE_MARGIN_IN_PIXELS,
-    top: Math.min(...visible.map(({ y }) => y)) - 52,
+    left: least(positionsX) - SIDE_MARGIN_IN_PIXELS,
+    right: greatest(positionsX) + SIDE_MARGIN_IN_PIXELS,
+    top: least(visible.map(({ y }) => y)) - 52,
   };
 }
 

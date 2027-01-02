@@ -41,7 +41,6 @@ export const questionsTexts = {
   partner: 'Casamento com',
   placeStartPattern: /^(?:natural )?(?:d[aeo]|em|n[ao]) /iu,
   portugal: 'Portugal',
-  retry: 'Tentar de novo',
   saved: 'Guardado',
   send: 'Enviar',
   sending: 'Enviando…',

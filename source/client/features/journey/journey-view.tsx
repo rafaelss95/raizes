@@ -15,7 +15,9 @@ import {
   JourneyTell,
   JourneyText,
 } from '#source/client/design-system/journey-text';
-import { SceneClose, SceneSkip } from '#source/client/design-system/scene-buttons';
+import { SceneIconButton, SceneIconButtonLook } from '#source/client/design-system/scene-button';
+import { SceneSkip } from '#source/client/design-system/scene-buttons';
+import { SceneShape } from '#source/client/design-system/scene-icon';
 import { firstName } from '#source/client/family/names';
 import { FamilyMonogram } from '#source/client/features/common/family-monogram';
 import { useJourneyFilm } from '#source/client/features/journey/use-journey-film';
@@ -35,7 +37,12 @@ export function JourneyView({ journey }: JourneyViewProps): ReactNode {
       reference={reference}
     >
       <JourneyFilmed journey={journey} />
-      <SceneClose label={pageCopy.close} onPress={onClose} />
+      <SceneIconButton
+        label={pageCopy.close}
+        look={SceneIconButtonLook.ROUND}
+        onPress={onClose}
+        shape={SceneShape.CLOSE}
+      />
     </FilmWindow>
   );
 }

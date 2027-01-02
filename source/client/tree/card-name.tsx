@@ -9,6 +9,7 @@ import {
 import { hasOnlyFirstName, splitName } from '#source/client/family/names';
 import { widthInLetters } from '#source/client/page/text-width';
 import { cardCopy } from '#source/client/texts/card-texts';
+import { greatest, least } from '#source/domain/extremes';
 
 export function FullName({ person }: PersonProps): ReactNode {
   const { givenName } = splitName(person);
@@ -20,10 +21,10 @@ export function FullName({ person }: PersonProps): ReactNode {
       rest.length > 0 ? widthInLetters(rest.join(' ')) : 0,
     );
   });
-  const textWidth = Math.max(...words.map((word) => widthInLetters(word)));
+  const textWidth = greatest(words.map((word) => widthInLetters(word)));
   return (
     <>
-      <GivenName twoLineWidth={Math.min(...lineWidths).toFixed(2)} width={textWidth.toFixed(2)}>
+      <GivenName twoLineWidth={least(lineWidths).toFixed(2)} width={textWidth.toFixed(2)}>
         {givenName}
       </GivenName>
       <PersonSurname person={person} />

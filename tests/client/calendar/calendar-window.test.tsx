@@ -11,6 +11,7 @@ import {
   calendarSteps,
   calendarTexts,
 } from '#source/client/texts/calendar-texts';
+import { loadingTexts } from '#source/client/texts/loading-texts';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
 import {
   answered,
@@ -144,9 +145,9 @@ test('says that the link did not come, and tries again', async () => {
   settledAtOnce(() => pageAction('openCalendar')());
   expect(windowText()).toContain(calendarTexts.loading);
   await answered(noop);
-  expect(buttonNamed(calendarTexts.retry)).toBeVisible();
+  expect(buttonNamed(loadingTexts.tryAgain)).toBeVisible();
   expect(memories()).toBeDisabled();
-  await pressAndWait(calendarTexts.retry);
+  await pressAndWait(loadingTexts.tryAgain);
   expect(memories()).toBeEnabled();
 });
 

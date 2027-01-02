@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import type { JournalRow } from '#source/client/journal/journal-row';
 import { Fold } from '#source/client/design-system/fold';
-import { OutsideLink } from '#source/client/design-system/outside-link';
 import { RecordRow } from '#source/client/design-system/record-row';
 import { ToneChip } from '#source/client/design-system/tone-chip';
-import { journalTexts, moreText } from '#source/client/texts/journal-texts';
+import { JournalLink } from '#source/client/features/common/journal-link';
+import { moreText } from '#source/client/texts/journal-texts';
 
 export function JournalRows(props: JournalRowsProps): ReactNode {
   const { onOpenInquiry, rows, shownCount = rows.length } = props;
@@ -33,9 +33,7 @@ function RowList({ onOpenInquiry, rows }: RowListProps): ReactNode {
           text={text}
           title={title}
         >
-          {address.length === 0 ? null : (
-            <OutsideLink address={address}>{journalTexts.seeSource}</OutsideLink>
-          )}
+          <JournalLink address={address} />
         </RecordRow.Item>
       ))}
     </RecordRow.Root>

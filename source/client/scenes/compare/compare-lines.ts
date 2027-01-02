@@ -6,6 +6,7 @@ import { joinedText } from '#source/client/scenes/documents/line-joins';
 import { lineBounds } from '#source/client/scenes/documents/sheet-geometry';
 import { tellsAge } from '#source/client/texts/age-words';
 import { disagreementTexts } from '#source/client/texts/disagreements-texts';
+import { greatest, least } from '#source/domain/extremes';
 
 const PERSON_PATTERN = /\[([^|\]]+)\|\w+\]/gu;
 
@@ -14,10 +15,10 @@ export function boxAround(lines: ReadonlyArray<MarkedLine>): Box | null {
   return bounds.length === 0
     ? null
     : [
-        Math.min(...bounds.map(({ startX }) => startX)),
-        Math.min(...bounds.map(({ startY }) => startY)),
-        Math.max(...bounds.map(({ endX }) => endX)),
-        Math.max(...bounds.map(({ endY }) => endY)),
+        least(bounds.map(({ startX }) => startX)),
+        least(bounds.map(({ startY }) => startY)),
+        greatest(bounds.map(({ endX }) => endX)),
+        greatest(bounds.map(({ endY }) => endY)),
       ];
 }
 

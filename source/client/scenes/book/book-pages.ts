@@ -78,7 +78,6 @@ export async function createdBook(
 ): Promise<CreatedBook> {
   const { bytes, missingSheets } = await writtenBook(await createdPdfPress(), {
     choice,
-    rest: restNever,
     rootId,
     showPages: ignorePages,
     showProgress,
@@ -94,7 +93,6 @@ export async function sampledBook(
   const press = await createdSamplePress();
   const book = await writtenBook(press, {
     choice,
-    rest,
     rootId,
     showPages: (written) => showPages(sampleOf(written, press.pages)),
     showProgress: rest,
@@ -103,10 +101,6 @@ export async function sampledBook(
 }
 
 function ignorePages(): void {}
-
-function restNever(): Promise<void> {
-  return Promise.resolve();
-}
 
 function sampleOf(
   { branchPages, contents, documentPages, rootId, starts, writer }: Book,
@@ -126,7 +120,7 @@ function sampleOf(
 
 async function writtenBook(
   press: BookPress,
-  { choice, rest, rootId, showPages, showProgress }: BookOrder,
+  { choice, rootId, showPages, showProgress }: BookOrder,
 ): Promise<WrittenBook> {
   const writer = new BookWriter(press);
   const contents: BookSection[] = [];
@@ -140,7 +134,6 @@ async function writtenBook(
     contents,
     documentPages: new Map(),
     missingSheets,
-    rest,
     rootId,
     showPages: () => showPages(book),
     starts,
@@ -172,16 +165,16 @@ async function writePart(book: Book, part: BookPart, showProgress: ShowProgress)
       break;
     case BookPart.PEOPLE:
       await showProgress(shares.people, bookTexts.preparingPeople);
-      await writePeople(book);
+      writePeople(book);
       break;
     case BookPart.STORIES:
       await showProgress(shares.stories, bookTexts.preparingStories);
       startSection(book, storiesTexts.title);
-      book.branchPages.push(...(await writeStories(book.writer, book.rest)));
+      book.branchPages.push(...writeStories(book.writer));
       break;
     case BookPart.TREE:
       await showProgress(shares.tree, bookTexts.preparingTree);
-      await writeTreePages(book);
+      writeTreePages(book);
       break;
   }
 }
@@ -314,20 +307,19 @@ function writeIntroduction({ writer }: Book): number {
   return writer.top + 14;
 }
 
-async function writePeople(book: Book): Promise<void> {
+function writePeople(book: Book): void {
   const { choice, rootId } = book;
   const people = sortedPeople(rootId).filter(({ id }) => choice.personIds.has(id));
   for (const [index, person] of people.entries()) {
     if (index === 0) {
       startSection(book, bookTexts.people);
     }
-    await book.rest();
     writePerson(book.writer, rootId, person);
   }
 }
 
-async function writeTreePages(book: Book): Promise<void> {
-  const { rest, rootId, writer } = book;
+function writeTreePages(book: Book): void {
+  const { rootId, writer } = book;
   startSection(book, treeTitle(firstName(rootId)));
   const centered = { align: TextAlign.CENTER, width: CONTENT_WIDTH_IN_POINTS, x: pageSize.side };
   writer.write(treeTitle(firstName(rootId)), textStyles.heading, centered);
@@ -335,9 +327,8 @@ async function writeTreePages(book: Book): Promise<void> {
   writer.line(bookTexts.treeSides, 636, textStyles.caption, centered);
   if (summits.length > 0) {
     startSection(book, bookTexts.branches);
-    await writeBranches({ rest, writer }, summits);
+    writeBranches(writer, summits);
   }
-  await rest();
   startSection(book, bookTexts.generationsTitle);
   writer.write(bookTexts.generationsTitle, textStyles.heading);
   writer.moveTo(writeBookFan(writer, rootId) + 18);
@@ -350,7 +341,6 @@ type Book = {
   contents: BookSection[];
   documentPages: Map<string, number>;
   missingSheets: string[];
-  rest: () => Promise<void>;
   rootId: string;
   showPages: () => void;
   starts: ReadonlyMap<BookPart, number>;
@@ -359,7 +349,6 @@ type Book = {
 
 type BookOrder = {
   choice: BookChoice;
-  rest: () => Promise<void>;
   rootId: string;
   showPages: (book: Book) => void;
   showProgress: ShowProgress;
