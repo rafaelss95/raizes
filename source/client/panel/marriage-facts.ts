@@ -11,9 +11,10 @@ import { marriageListTexts } from '#source/client/texts/marriage-list-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
 
 export function marriageFacts(marriages: ReadonlyArray<Marriage>): ReadonlyArray<Fact> {
+  const shownIds = new Set(shownDocuments().map(({ id }) => id));
   return marriages.map((marriage) => {
     const fact = weddingFact(marriage);
-    return { ...fact, origins: [fact.origins, documentOrigins(marriage)].flat() };
+    return { ...fact, origins: [fact.origins, documentOrigins(marriage, shownIds)].flat() };
   });
 }
 
@@ -31,10 +32,12 @@ export function weddingFact({ label, places, proof, text }: Wedding): Fact {
   return factWithOrigin(fact, proof ?? told);
 }
 
-function documentOrigins({ documentIds }: Marriage): ReadonlyArray<FactOrigin> {
-  const documents = shownDocuments();
+function documentOrigins(
+  { documentIds }: Marriage,
+  shownIds: ReadonlySet<string>,
+): ReadonlyArray<FactOrigin> {
   return documentIds.flatMap((documentId) =>
-    documents.some(({ id }) => id === documentId)
+    shownIds.has(documentId)
       ? [{ layout: OriginLayout.PLAIN, proof: null, source: factSourceLink(documentId) }]
       : [],
   );

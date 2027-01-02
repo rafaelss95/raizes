@@ -1,5 +1,6 @@
 import type { SplitName } from '#source/client/family/names';
 import { personOf } from '#source/client/family/family-store';
+import { groupedBy } from '#source/client/family/grouped';
 import { splitName } from '#source/client/family/names';
 import { ancestorDepths } from '#source/client/family/relatives';
 
@@ -16,12 +17,13 @@ export const nameTimes = [
 
 export function filmNames(rootId: string): ReadonlyArray<FilmName> {
   const depths = [...ancestorDepths(rootId)].filter(([id]) => personOf(id).isPlaceholder !== true);
+  const depthGroups = groupedBy(depths, ([, depth]) => depth);
   const deepest = Math.max(0, ...depths.map(([, depth]) => depth));
   const last = nameTimes.length - 1;
   const chosen = new Map<string, number>();
   for (const timeIndex of [...nameTimes.keys()].toReversed()) {
     const wanted = Math.round((1 - timeIndex / last) * deepest);
-    const free = depths.filter(([id, depth]) => depth === wanted && !chosen.has(id));
+    const free = (depthGroups.get(wanted) ?? []).filter(([id]) => !chosen.has(id));
     const [id] = free[Math.floor(Math.random() * free.length)] ?? [];
     if (id != null) {
       chosen.set(id, timeIndex);
