@@ -5,6 +5,7 @@ const FOCUS_DELAY_IN_MILLISECONDS = 50;
 const MINIMUM_KEYBOARD_HEIGHT_IN_PIXELS = 60;
 const OPENING_TIME_IN_MILLISECONDS = 350;
 const OPEN_CLASS = 'keyboard-open';
+const SCREEN_SELECTOR = '[data-screen]';
 const formWindowIds = [
   'correction-modal',
   'dates-modal',
@@ -29,6 +30,9 @@ function followKeyboard(screen: VisualViewport): void {
   const liftWindows = (): void => {
     for (const id of formWindowIds) {
       liftWindow(elementOf(id, HTMLElement), screen);
+    }
+    for (const element of document.querySelectorAll<HTMLElement>(SCREEN_SELECTOR)) {
+      liftWindow(element, screen);
     }
   };
   const observer = new MutationObserver(() => {
