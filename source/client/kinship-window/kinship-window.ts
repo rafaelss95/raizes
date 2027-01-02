@@ -3,6 +3,7 @@ import { pageAction, registerPageActions } from '#source/client/app/page-actions
 import { currentStartPersonId } from '#source/client/app/start-person';
 import { ViewId, viewState } from '#source/client/app/view-state';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
+import { pressedButton } from '#source/client/controls/elements';
 import { pathBetween } from '#source/client/family/kinship-path';
 import {
   Slot,
@@ -188,8 +189,8 @@ function kinshipBody(): HTMLElement {
   return elementOf('kinship-body', HTMLElement);
 }
 
-function onBodyClick({ target }: Event): void {
-  const button = target instanceof Element ? target.closest('button') : null;
+function onBodyClick(event: Event): void {
+  const button = pressedButton(event);
   const slot = Object.values(Slot).find((name) => name === button?.dataset.choose);
   const { person } = button?.dataset ?? {};
   if (slot != null) {

@@ -1,7 +1,7 @@
 import { loadRole } from '#source/client/access/access-client';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
-import { ignoreFailure } from '#source/client/controls/elements';
+import { ignoreFailure, pressedButton } from '#source/client/controls/elements';
 import { findPerson } from '#source/client/family/family-store';
 import { elementOf } from '#source/client/page/dom';
 import {
@@ -32,8 +32,8 @@ export function startPhoto(): void {
   const windowElement = elementOf(sheet.element, HTMLElement);
   registerPageActions({ changePhoto, openPhoto });
   startSheet(sheet, openPhoto);
-  windowElement.addEventListener('click', ({ target }) => {
-    const button = target instanceof Element ? target.closest('button') : null;
+  windowElement.addEventListener('click', (event) => {
+    const button = pressedButton(event);
     if (button != null) {
       pressButton(button);
     }

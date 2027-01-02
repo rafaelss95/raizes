@@ -1,6 +1,6 @@
 import type { WindowName } from '#source/client/app/open-windows';
 import { closedWindow, openedWindow, registerWindow } from '#source/client/app/open-windows';
-import { ignoreFailure, isHidden } from '#source/client/controls/elements';
+import { ignoreFailure, isHidden, pressedButton } from '#source/client/controls/elements';
 import { elementOf } from '#source/client/page/dom';
 import { syncScrollLock } from '#source/client/windows/scroll-lock';
 import { startDismissal } from '#source/client/windows/window-dismissal';
@@ -32,8 +32,8 @@ export function listenToSheet(
   onSubmit: () => Promise<void>,
 ): void {
   const windowElement = elementOf(element, HTMLElement);
-  windowElement.addEventListener('click', ({ target }) => {
-    const button = target instanceof Element ? target.closest('button') : null;
+  windowElement.addEventListener('click', (event) => {
+    const button = pressedButton(event);
     if (button != null && !button.matches('[data-dismiss]')) {
       onPress?.(button);
     }

@@ -1,5 +1,6 @@
 import type { DossierChoice, DossierReach } from '#source/client/scenes/dossier/dossier-people';
 import { family } from '#source/client/family/family-store';
+import { iconHtml } from '#source/client/icons/icon';
 import { escapedHtml } from '#source/client/page/dom';
 import { DossierFormat } from '#source/client/scenes/dossier/dossier-files';
 import { dossierCountText, dossierTexts } from '#source/client/texts/dossier-texts';
@@ -9,8 +10,6 @@ const buttonClasses = {
   [DossierFormat.PDF]: 'button primary',
   [DossierFormat.ZIP]: 'button',
 } satisfies Record<DossierFormat, string>;
-const CLOSE_SHAPE =
-  '<svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24" width="18"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const SITE_LANGUAGE = 'pt-BR';
 
 export function choicesHtml(choices: ReadonlyArray<DossierChoice>, chosen: DossierReach): string {
@@ -33,7 +32,7 @@ export function dossierHtml(personId: string): string {
       return `<option${mark} value="${id}">${escapedHtml(name)}</option>`;
     });
   const formats = Object.values(DossierFormat).map((format) => formatHtml(format));
-  return `<div class="dossier-box list-box suggestion-box"><div class="window-head"><h2 class="window-title" id="${DOSSIER_TITLE_ID}">${title}</h2><button aria-label="${close}" class="button button-icon window-close" data-dismiss data-part="close" type="button">${CLOSE_SHAPE}</button></div><div class="window-body" data-scroll-area><div class="dossier-person"><span class="dossier-label" id="dossier-person-label">${person}</span><div class="dossier-select"><select class="ui-select" aria-labelledby="dossier-person-label" data-element="dossier-person" id="dossier-person">${options.join('')}</select></div></div><div class="dossier-reaches"><span class="dossier-label" id="dossier-reach-label">${reach}</span><div aria-labelledby="dossier-reach-label" data-element="dossier-choices" role="radiogroup"></div></div><div class="dossier-formats">${formats.join('')}</div></div></div>`;
+  return `<div class="dossier-box list-box suggestion-box"><div class="window-head"><h2 class="window-title" id="${DOSSIER_TITLE_ID}">${title}</h2><button aria-label="${close}" class="button button-icon window-close" data-dismiss data-part="close" type="button">${iconHtml('close')}</button></div><div class="window-body" data-scroll-area><div class="dossier-person"><span class="dossier-label" id="dossier-person-label">${person}</span><div class="dossier-select"><select class="ui-select" aria-labelledby="dossier-person-label" data-element="dossier-person" id="dossier-person">${options.join('')}</select></div></div><div class="dossier-reaches"><span class="dossier-label" id="dossier-reach-label">${reach}</span><div aria-labelledby="dossier-reach-label" data-element="dossier-choices" role="radiogroup"></div></div><div class="dossier-formats">${formats.join('')}</div></div></div>`;
 }
 
 function formatHtml(format: DossierFormat): string {

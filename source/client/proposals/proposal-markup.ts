@@ -7,6 +7,7 @@ import type { Proposal, ProposalDoubt } from '#source/client/proposals/read-prop
 import type { HistoryLine } from '#source/client/tree-changes/history-rows';
 import { isReservedDocument } from '#source/client/family/document-access';
 import { initials } from '#source/client/family/names';
+import { iconHtml } from '#source/client/icons/icon';
 import { escapedHtml } from '#source/client/page/dom';
 import { ChangeState } from '#source/client/proposals/change-state';
 import { answeredText, answerOf, DOUBT_PATTERN } from '#source/client/proposals/doubt-tokens';
@@ -20,8 +21,7 @@ import {
 import { EmptyDrawing, emptyListHtml } from '#source/client/windows/empty-list';
 
 const ANSWER_LENGTH = 120;
-const CHEVRON =
-  '<svg aria-hidden="true" class="proposal-chevron" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16"><path d="M9 5l7 7-7 7"/></svg>';
+const CHEVRON = iconHtml('forward', { className: 'proposal-chevron', size: 16 });
 export const PARTS_HTML = `${partHtml('title')}${partHtml('written')}${partHtml('doubts')}${partHtml('people')}${partHtml('changes')}${partHtml('note')}`;
 
 enum PersonState {

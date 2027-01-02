@@ -9,7 +9,7 @@ import {
   momentOf,
   restoredHtml,
 } from '#source/client/backups/backups-markup';
-import { ignoreFailure } from '#source/client/controls/elements';
+import { ignoreFailure, pressedButton } from '#source/client/controls/elements';
 import { elementOf } from '#source/client/page/dom';
 import { retryHtml } from '#source/client/suggestions/suggestions-markup';
 import { backupsTexts, restoredText } from '#source/client/texts/backups-texts';
@@ -28,8 +28,8 @@ const screen: BackupsScreen = { askedName: null, copies: [], work: null };
 export function startBackups(): void {
   registerPageActions({ openBackups });
   startMaintenance(WindowName.BACKUPS, openBackups);
-  elementOf('backups-body', HTMLElement).addEventListener('click', ({ target }) => {
-    const button = target instanceof Element ? target.closest('button') : null;
+  elementOf('backups-body', HTMLElement).addEventListener('click', (event) => {
+    const button = pressedButton(event);
     if (button != null && screen.work == null) {
       pressButton(button.dataset);
     }

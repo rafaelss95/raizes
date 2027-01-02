@@ -1,7 +1,7 @@
 import { loadRole } from '#source/client/access/access-client';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
-import { ignoreFailure } from '#source/client/controls/elements';
+import { ignoreFailure, pressedButton } from '#source/client/controls/elements';
 import { elementOf } from '#source/client/page/dom';
 import { retryHtml } from '#source/client/suggestions/suggestions-markup';
 import { loadingTexts } from '#source/client/texts/loading-texts';
@@ -15,8 +15,8 @@ const sheet = { element: 'history-modal', name: WindowName.HISTORY };
 export function startHistory(): void {
   registerPageActions({ openHistory });
   startSheet(sheet, openHistory);
-  elementOf(sheet.element, HTMLElement).addEventListener('click', ({ target }) => {
-    const button = target instanceof Element ? target.closest('button') : null;
+  elementOf(sheet.element, HTMLElement).addEventListener('click', (event) => {
+    const button = pressedButton(event);
     if (button != null) {
       pressButton(button.dataset);
     }

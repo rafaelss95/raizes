@@ -57,6 +57,15 @@ test('stands the fan upright on a tall screen', () => {
   expect(layout.worldHeight).toBeGreaterThan(layout.worldWidth);
 });
 
+test('tells apart two families with the same name by the grandparent', () => {
+  const bothSides = fanFamiliesHtml(['grandfather', null, 'grandmother']);
+  expect(bothSides).toContain('--order:0">Lago (avô paterno)<');
+  expect(bothSides).toContain('--order:1">Lago (avô materno)<');
+  const oneSide = fanFamiliesHtml([null, null, 'grandfather', 'grandmother']);
+  expect(oneSide).toContain('--order:0">Lago (avô)<');
+  expect(oneSide).toContain('--order:1">Lago (avó)<');
+});
+
 test('draws a slice for each ancestor and asks for the unknown ones', () => {
   const layout = fanLayout('child');
   const svg = fanSvg(layout);
@@ -77,8 +86,7 @@ test('lights one family of the grandparents at a time', () => {
 });
 
 test('names each family by its branch or by its surname', () => {
-  const html = fanFamiliesHtml(['grandfather', null, 'grandmother']);
+  const html = fanFamiliesHtml(['grandfather', null]);
   expect(html).toContain('--order:0">Lago<');
-  expect(html).toContain('--order:1">Lago<');
   expect(fanLayout('child').grandparents).toHaveLength(GRANDPARENT_COUNT);
 });

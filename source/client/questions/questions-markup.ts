@@ -8,11 +8,12 @@ import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { familySideColor } from '#source/client/family/family-side';
 import { findPerson, isGuest } from '#source/client/family/family-store';
 import { initials } from '#source/client/family/names';
+import { iconHtml } from '#source/client/icons/icon';
 import { escapedHtml } from '#source/client/page/dom';
 import { agentPrompt, documentsAbout, documentStem } from '#source/client/questions/agent-prompt';
 import { QuestionSection, questionSections } from '#source/client/questions/question-section';
 import { gapText, knownFacts, routeText } from '#source/client/questions/question-title';
-import { BACK_ICON, CLIP_ICON, fileHtml } from '#source/client/suggestions/suggestions-markup';
+import { fileHtml } from '#source/client/suggestions/suggestions-markup';
 import { journalTexts } from '#source/client/texts/journal-texts';
 import { fullMomentText } from '#source/client/texts/moment-texts';
 import {
@@ -41,7 +42,7 @@ const MAXIMUM_NOTE_LENGTH = 500;
 const ROWS_START = '<ul class="suggestion-rows" data-rows>';
 
 export function backButtonHtml(title: string): string {
-  return `<button class="suggestions-back" data-back type="button">${BACK_ICON}${title}</button>`;
+  return `<button class="suggestions-back" data-back type="button">${iconHtml('back')}${title}</button>`;
 }
 
 export function copyButtonHtml(): string {
@@ -49,7 +50,7 @@ export function copyButtonHtml(): string {
 }
 
 export function findFormHtml(): string {
-  return `<form class="sheet-foot" data-element="find-form" novalidate><label class="field-label file-choice">${CLIP_ICON}<span data-element="find-file-names">${questionsTexts.attach}</span><input accept="image/*,application/pdf" class="file-choice-input" data-element="find-files" multiple type="file" /></label><label class="field-label sheet-label" for="find-note">${questionsTexts.noteLabel}</label><textarea aria-describedby="find-hint" class="ui-textarea" data-element="find-note" id="find-note" maxlength="${String(MAXIMUM_NOTE_LENGTH)}" placeholder="${questionsTexts.noteExample(EXAMPLE_BOOK, EXAMPLE_SHEET)}"></textarea><p aria-live="polite" class="hint" data-element="find-hint" id="find-hint">${questionsTexts.findHint}</p><button class="button" data-cancel type="button">${questionsTexts.cancel}</button><button class="button primary" data-element="find-send" type="submit">${questionsTexts.send}</button></form>`;
+  return `<form class="sheet-foot" data-element="find-form" novalidate><label class="field-label file-choice">${iconHtml('clip', { className: 'clip-icon' })}<span data-element="find-file-names">${questionsTexts.attach}</span><input accept="image/*,application/pdf" class="file-choice-input" data-element="find-files" multiple type="file" /></label><label class="field-label sheet-label" for="find-note">${questionsTexts.noteLabel}</label><textarea aria-describedby="find-hint" class="ui-textarea" data-element="find-note" id="find-note" maxlength="${String(MAXIMUM_NOTE_LENGTH)}" placeholder="${questionsTexts.noteExample(EXAMPLE_BOOK, EXAMPLE_SHEET)}"></textarea><p aria-live="polite" class="hint" data-element="find-hint" id="find-hint">${questionsTexts.findHint}</p><button class="button" data-cancel type="button">${questionsTexts.cancel}</button><button class="button primary" data-element="find-send" type="submit">${questionsTexts.send}</button></form>`;
 }
 
 export function listTitleHtml(): string {

@@ -19,8 +19,8 @@ import { isGuest, personOf } from '#source/client/family/family-store';
 import { monogramHtml } from '#source/client/family/monogram';
 import { firstName } from '#source/client/family/names';
 import { byGender } from '#source/client/family/relatives';
+import { iconHtml } from '#source/client/icons/icon';
 import { escapedHtml } from '#source/client/page/dom';
-import { BACK_ICON } from '#source/client/suggestions/suggestions-markup';
 import { ancestorOriginTexts } from '#source/client/texts/ancestor-origin-texts';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { Country } from '#source/client/texts/origin-texts';
@@ -29,8 +29,7 @@ import { progressTexts } from '#source/client/texts/progress-texts';
 import { windowTitles } from '#source/client/texts/window-titles';
 import { plainSection } from '#source/client/windows/growing-list';
 
-const ARROW_ICON =
-  '<svg aria-hidden="true" class="origin-arrow" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="18"><path d="m9 5 7 7-7 7"/></svg>';
+const ARROW_ICON = iconHtml('forward', { className: 'origin-arrow' });
 const CIRCLE_LENGTH = 100;
 const GRANDPARENT_GENERATION_COUNT = 2;
 const GREAT_GRANDPARENT_GENERATION_COUNT = 3;
@@ -49,7 +48,7 @@ const countryClasses = new Map<string, string>([
 export function originsHeadHtml(place: OriginPlace | null): string {
   return place == null
     ? `<h2 class="window-title">${windowTitles.origins}</h2>`
-    : `<button class="suggestions-back" data-back type="button">${BACK_ICON}${windowTitles.origins}</button>`;
+    : `<button class="suggestions-back" data-back type="button">${iconHtml('back')}${windowTitles.origins}</button>`;
 }
 
 export function originsHtml(origins: AncestorOrigins): string {

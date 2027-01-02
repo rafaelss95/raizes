@@ -1,5 +1,6 @@
 import { WindowName, closedWindow, registerWindow } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
+import { pressedButton } from '#source/client/controls/elements';
 import { elementOf } from '#source/client/page/dom';
 import { closeSheet, isSheetOpen, showSheet } from '#source/client/windows/sheet';
 import { startDismissal } from '#source/client/windows/window-dismissal';
@@ -41,8 +42,8 @@ export function startMaintenance(tab: MaintenanceTab, open: () => void): void {
     open,
   });
   startDismissal(elementOf(ELEMENT, HTMLElement), closeMaintenance);
-  tabsElement().addEventListener('click', ({ target }) => {
-    const button = target instanceof Element ? target.closest('button') : null;
+  tabsElement().addEventListener('click', (event) => {
+    const button = pressedButton(event);
     const pressed = tabs.find((name) => name === button?.dataset.maintenance);
     if (pressed != null && pressed !== tab && tab === screen.tab) {
       openOther(pressed);

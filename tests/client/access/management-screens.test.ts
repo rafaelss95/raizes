@@ -46,7 +46,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
-  for (const button of controlsLike({ data: { accessClose: anyValue } })) {
+  for (const button of controlsLike({ inside: { role: 'dialog' }, part: 'close' })) {
     button.fire('click');
   }
 });

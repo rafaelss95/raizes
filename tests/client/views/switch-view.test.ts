@@ -8,6 +8,8 @@ import { openWholePage, personIdsIn } from '#tests/client/app/fakes/whole-page';
 import { controlLike, controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
 import { anyValue } from '#tests/client/scenes/fakes/element-look';
 
+const OPENED_VIEW_COUNT = 2;
+
 function pressedView(): ReadonlyArray<string | undefined> {
   return controlsLike({ attributes: { 'aria-pressed': 'true' }, inside: 'views' }).map(
     ({ dataset }) => dataset.view,
@@ -28,7 +30,7 @@ test.each([
   expect(storedText(StorageKey.VIEW)).toBe(view);
   expect(storedView()).toBe(view);
   expect(history.address.search).toBe(`?view=${view}`);
-  expect(history).toHaveLength(1);
+  expect(history).toHaveLength(OPENED_VIEW_COUNT);
 });
 
 test('puts the marker on the chosen view', () => {

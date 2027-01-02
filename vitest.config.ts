@@ -1,3 +1,4 @@
+import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
@@ -13,10 +14,9 @@ const importAliases = [
 ];
 
 export default defineConfig({
-  resolve: { alias: importAliases },
   test: {
     coverage: {
-      include: ['source/**/*.ts'],
+      include: ['source/**/*.{ts,tsx}'],
       provider: 'v8',
       reporter: ['text'],
       thresholds: {
@@ -26,9 +26,29 @@ export default defineConfig({
         statements: COVERAGE_MINIMUM_IN_PERCENT,
       },
     },
-    environment: 'node',
-    include: ['tests/**/*.test.ts'],
+    projects: [
+      {
+        plugins: [react()],
+        resolve: { alias: importAliases },
+        test: {
+          environment: 'node',
+          include: ['tests/**/*.test.ts'],
+          name: 'site',
+          testTimeout: TIMEOUT_IN_MILLISECONDS,
+        },
+      },
+      {
+        plugins: [react()],
+        resolve: { alias: importAliases },
+        test: {
+          environment: 'jsdom',
+          include: ['tests/client/**/*.test.tsx'],
+          name: 'screens',
+          setupFiles: ['@testing-library/jest-dom/vitest', 'tests/client/setup.ts'],
+          testTimeout: TIMEOUT_IN_MILLISECONDS,
+        },
+      },
+    ],
     sequence: { shuffle: true },
-    testTimeout: TIMEOUT_IN_MILLISECONDS,
   },
 });
