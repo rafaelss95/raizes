@@ -1,4 +1,4 @@
-import { MatterKind } from '#source/client/family/document-record';
+import { MatterKind, MistakeKind } from '#source/client/family/document-record';
 import { listedText } from '#source/client/texts/joined-text';
 
 export enum FeastDay {
@@ -74,6 +74,16 @@ const matterLabels = {
   [MatterKind.SLAVERY]: 'Escravidão',
   [MatterKind.STOPPED_CASE]: 'Processo parado pelo rei',
 } satisfies Record<MatterKind, string>;
+const mistakeLabels = {
+  [MistakeKind.INDEX]: 'Engano no índice',
+  [MistakeKind.PAPER]: 'Engano no papel',
+  [MistakeKind.PRINT]: 'Engano na cópia impressa',
+} satisfies Record<MistakeKind, string>;
+const mistakeSources = {
+  [MistakeKind.INDEX]: 'O índice do FamilySearch',
+  [MistakeKind.PAPER]: 'O papel',
+  [MistakeKind.PRINT]: 'A cópia impressa',
+} satisfies Record<MistakeKind, string>;
 export const recordedTexts = {
   african:
     /^(?:african[oa]|ang+ol+a|bang[ue]+la|bus[as]a?|cabinda|congo|guin[eé]|mina|mo[cç]ambique|na[cçs]+[aã][oõ]|rebolo)$/iu,
@@ -139,6 +149,16 @@ export const recordedTexts = {
     warning: 'O nome e a idade combinam, mas nenhum documento diz que é a mesma pessoa',
   },
   matterLabels,
+  mistakes: {
+    age: {
+      label: (year: string): string => `Engano na idade, ${year}`,
+      text: (told: AgeMistakeText): string =>
+        `${told.count === 1 ? 'O papel traz' : 'Os papéis trazem'} "${told.written}". O certo é ${told.years} ${told.years === 1 ? 'ano' : 'anos'}, porque nasceu em ${told.birth}.`,
+    },
+    labels: mistakeLabels,
+    text: (kind: MistakeKind, { proof, right, written }: MistakeText): string =>
+      `${mistakeSources[kind]} traz ${written}. O certo é ${right}. ${proof}`,
+  },
   priest: {
     childOf: (parents: string): string => `Era filho de ${parents}.`,
     pattern: /^(?:padre|vig)/iu,
@@ -161,8 +181,12 @@ export function agedText(groups: ReadonlyArray<AgedNames>): string {
   return told.length <= 1 ? last : `${told.slice(0, -1).join(', ')}, e ${last}`;
 }
 
+type AgeMistakeText = { birth: string; count: number; written: string; years: number };
+
 export type AgedNames = { age: string; names: string };
 
 export type FeastText = { name: string; note?: string; words: RegExp };
+
+type MistakeText = { proof: string; right: string; written: string };
 
 type YearCount = { count: number; year: string };

@@ -32,6 +32,7 @@ export function discoveryList(wanted: string): ReadonlyArray<GrowingSection> {
   const tab = shownTab(wanted);
   switch (tab) {
     case DiscoveryTab.CASES:
+    case DiscoveryTab.MISTAKES:
     case DiscoveryTab.RECORDS:
       return titledList(tab);
     case DiscoveryTab.SLAVERY:

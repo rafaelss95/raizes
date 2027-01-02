@@ -12,6 +12,7 @@ accessibility problems:
     - button "Recordes" [pressed]
     - button "Casos"
     - button "Trabalho"
+    - button "Enganos"
   - heading "Vidas" [level=3]
   - article:
     - paragraph: Vida mais longa

@@ -10,12 +10,14 @@ const topics = {
   [DiscoveryTopic.DISPUTE]: 'Brigas na Justiça',
   [DiscoveryTopic.KIN]: 'Irmãos e casais',
   [DiscoveryTopic.LIFE]: 'Vidas',
+  [DiscoveryTopic.MISTAKE]: 'Enganos nos papéis',
   [DiscoveryTopic.NICKNAME]: 'Apelidos',
   [DiscoveryTopic.SLAVERY]: 'Escravidão',
   [DiscoveryTopic.WORK]: 'Trabalho',
 } satisfies Record<DiscoveryTopic, string>;
 const tabs = {
   [DiscoveryTab.CASES]: 'Casos',
+  [DiscoveryTab.MISTAKES]: 'Enganos',
   [DiscoveryTab.RECORDS]: 'Recordes',
   [DiscoveryTab.SLAVERY]: 'Escravidão',
   [DiscoveryTab.WORK]: 'Trabalho',

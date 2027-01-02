@@ -195,6 +195,7 @@ export const windowScenes = [
   { address: '?stories=lago' },
   { address: '?stories=discoveries' },
   { address: '?stories=discoveries,cases' },
+  { address: '?stories=discoveries,mistakes' },
   { address: '?suggestion' },
   { address: '?suggestion', name: 'suggestion-person', steps: [pressing(/^Sobre quem é/u)] },
   { address: '?suggestion', name: 'suggestion-empty', steps: [pressing('Enviar')] },

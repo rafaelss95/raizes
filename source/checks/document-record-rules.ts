@@ -7,6 +7,8 @@ import type {
   WrittenPlace,
 } from '#source/client/family/document-record';
 import type { DocumentPassage, Family } from '#source/client/family/family-types';
+import { mistakeProblems } from '#source/checks/mistake-rules';
+import { plainText } from '#source/checks/plain-transcription';
 import {
   DocumentFactKind,
   DocumentRole,
@@ -15,8 +17,6 @@ import {
   UnreadField,
 } from '#source/client/family/document-record';
 
-const SEPARATOR_PATTERN = /[^\p{L}\p{N}]+/gu;
-const PERSON_PATTERN = /\[([^|\]]+)\|\w+\]/gu;
 const factKinds = new Set<string>(Object.values(DocumentFactKind));
 const filiationPatterns = {
   [Filiation.ILLEGITIMATE]: /il+eg/u,
@@ -106,15 +106,14 @@ function personProblems(person: CitedPerson, sources: RecordSources): ReadonlyAr
   ].flat();
 }
 
-function plainText(text: string): string {
-  return text.replaceAll(PERSON_PATTERN, '$1').replaceAll(SEPARATOR_PATTERN, '').toLowerCase();
-}
-
 function recordProblems(
-  { facts, matters = [], people }: DocumentRecord,
+  { facts, matters = [], mistakes = [], people }: DocumentRecord,
   sources: RecordSources,
 ): ReadonlyArray<string> {
+  const { passages, personIds } = sources;
   const citedIds = new Set(people.map(({ id }) => id));
+  const lines = passages.flatMap((passage) => passage.lines.map(({ text }) => text));
+  const transcription = plainText(lines.join(''));
   return [
     citedIds.size === people.length ? [] : 'two cited people with the same id',
     [facts, people].flat().every(({ of }) => of == null || citedIds.has(of))
@@ -122,6 +121,7 @@ function recordProblems(
       : 'a role about someone it does not cite',
     facts.flatMap((fact) => factProblems(fact, sources)),
     matters.flatMap((matter) => matterProblems(matter, sources)),
+    mistakes.flatMap((mistake) => mistakeProblems(mistake, { personIds, transcription })),
     people.flatMap((person) => personProblems(person, sources)),
   ].flat();
 }

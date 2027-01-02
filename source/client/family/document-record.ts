@@ -60,6 +60,12 @@ export enum MatterKind {
   STOPPED_CASE = 'stopped-case',
 }
 
+export enum MistakeKind {
+  INDEX = 'index',
+  PAPER = 'paper',
+  PRINT = 'print',
+}
+
 export enum UnreadField {
   AGE = 'age',
   BIRTHPLACE = 'birthplace',
@@ -96,9 +102,18 @@ export type DocumentFact = {
 
 export type DocumentMatter = { kind: MatterKind; placeId?: string; text: string; year?: string };
 
+export type DocumentMistake = {
+  kind: MistakeKind;
+  personIds: ReadonlyArray<string>;
+  proof: string;
+  right: string;
+  written: string;
+};
+
 export type DocumentRecord = {
   facts: ReadonlyArray<DocumentFact>;
   matters?: ReadonlyArray<DocumentMatter>;
+  mistakes?: ReadonlyArray<DocumentMistake>;
   people: ReadonlyArray<CitedPerson>;
 };
 

@@ -1,7 +1,11 @@
 import type { Discovery, Family } from '#source/client/family/family-types';
 import { DiscoveryTopic } from '#source/client/family/family-types';
 
-const documentedTopics = new Set<DiscoveryTopic>([DiscoveryTopic.CRIME, DiscoveryTopic.SLAVERY]);
+const documentedTopics = new Set<DiscoveryTopic>([
+  DiscoveryTopic.CRIME,
+  DiscoveryTopic.MISTAKE,
+  DiscoveryTopic.SLAVERY,
+]);
 
 export function discoveryProblems({
   discoveries = [],

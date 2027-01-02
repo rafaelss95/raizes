@@ -148,3 +148,11 @@ test('writes the discoveries again for another viewer', () => {
   setViewer('founder');
   expect(discoverySections(DiscoveryTab.RECORDS)).not.toBe(ofNobody);
 });
+
+test('shows the mistakes of the papers in a topic of their own', () => {
+  const discoveries = [discoveryOf(DiscoveryTopic.MISTAKE, { documentIds: ['list'] })];
+  expect(cardsIn(DiscoveryTab.MISTAKES, { discoveries })).toMatchObject([
+    { documentIds: ['list'], title: 'Title of mistake' },
+  ]);
+  expect(cardsIn(DiscoveryTab.MISTAKES)).toStrictEqual([]);
+});

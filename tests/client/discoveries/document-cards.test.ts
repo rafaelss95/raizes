@@ -32,4 +32,6 @@ test.each([
   expect(documentsUnder(topic, title)).toStrictEqual([documentId]);
   const told = discoveryOf(topic, { documentIds: [documentId] });
   expect(documentsUnder(topic, title, [told])).toBeUndefined();
+  const mistake = discoveryOf(DiscoveryTopic.MISTAKE, { documentIds: [documentId] });
+  expect(documentsUnder(topic, title, [mistake])).toStrictEqual([documentId]);
 });

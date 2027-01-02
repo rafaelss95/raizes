@@ -98,3 +98,16 @@ test('refuses an unread field that a person does not have', () =>
   expect(problemsWith({ facts: [], people: [{ ...child, unread: ['shoe'] }] })).toContain(
     'an unread field that a cited person does not have',
   ));
+
+test('refuses a mistake that the transcription does not have', () => {
+  const mistake = { kind: 'paper', personIds: [], proof: 'The index.', right: 'Lima' };
+  const mistakes = [
+    { ...mistake, written: '"Marina Souza"' },
+    { ...mistake, written: '"Marina Costa"' },
+  ];
+  expect(problemsWith({ facts: [], mistakes, people: [] })).toStrictEqual([
+    'a mistake about nobody of the tree',
+    'a mistake about nobody of the tree',
+    'a mistake that its transcription does not have',
+  ]);
+});

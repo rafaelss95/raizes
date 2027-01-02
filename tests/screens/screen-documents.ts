@@ -2,7 +2,7 @@ import type { CitedPerson } from '#source/client/family/document-record';
 import type { DocumentLine } from '#source/client/family/family-types';
 import type { StoredDocument } from '#source/family-file/stored-family';
 import { DocumentAccess } from '#source/client/family/document-access';
-import { DocumentFactKind, DocumentRole } from '#source/client/family/document-record';
+import { DocumentFactKind, DocumentRole, MistakeKind } from '#source/client/family/document-record';
 
 const LINE_END = 920;
 const LINE_GAP_IN_PIXELS = 10;
@@ -115,6 +115,15 @@ export const screenDocuments = [
           kind: DocumentFactKind.MARRIAGE,
           place: { name: 'Lagoa Mansa', placeId: 'mansa' },
           places: [{ firstLine: 0, lastLine: 2, passage: 0 }],
+        },
+      ],
+      mistakes: [
+        {
+          kind: MistakeKind.PAPER,
+          personIds: ['line8'],
+          proof: 'É o que dizem os outros papéis dele.',
+          right: 'ferreiro',
+          written: 'a profissão dele como "lavrador"',
         },
       ],
       people: [

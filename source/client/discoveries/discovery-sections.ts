@@ -59,6 +59,10 @@ function writtenSections(tab: DiscoveryTab): ReadonlyArray<DiscoverySection> {
       return withCards(
         caseTopics.map((topic) => ({ cards: caseCards(topic), title: topics[topic] })),
       );
+    case DiscoveryTab.MISTAKES:
+      return withCards([
+        { cards: toldCards(DiscoveryTopic.MISTAKE), title: topics[DiscoveryTopic.MISTAKE] },
+      ]);
     case DiscoveryTab.RECORDS:
       return recordSections();
     case DiscoveryTab.SLAVERY:
