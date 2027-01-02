@@ -4,8 +4,8 @@ import type { CloseGuard } from '#source/client/design-system/window-frame';
 import { Store } from '#source/client/app/store';
 
 const guards = new Map<WindowName, () => boolean>();
-export const sceneNames = new Set<WindowName>();
 export const instantWindows = new Store<ReadonlySet<WindowName>>(new Set());
+export const sceneNames = new Set<WindowName>();
 export const screens = new Store<ReadonlyMap<WindowName, WindowScreen>>(new Map());
 
 export function guardWindow(name: WindowName, canClose: CloseGuard): void {

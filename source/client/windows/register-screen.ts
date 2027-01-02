@@ -22,7 +22,7 @@ export function registerScene({ close, name, open, screen }: RegisteredScene): v
   startWindowLayer();
 }
 
-export function registerScreen({ canOpen, name, screen }: RegisteredScreen): void {
+export function registerScreen({ canOpen, name, screen, shownValue }: RegisteredScreen): void {
   screens.change(new Map(screens.current()).set(name, screen));
   registerWindow(name, {
     close: () => {
@@ -33,7 +33,7 @@ export function registerScreen({ canOpen, name, screen }: RegisteredScreen): voi
     },
     open: (value) => {
       if (canOpen?.(value) !== false) {
-        openedWindow(name, value);
+        openedWindow(name, shownValue?.(value) ?? value);
       }
     },
   });
@@ -48,7 +48,7 @@ export function takePlaceOf(name: WindowName, other: WindowName): void {
 type RegisteredScene = {
   close: () => void;
   name: WindowName;
-  open: () => void;
+  open: (value: string) => void;
   screen: WindowScreen;
 };
 
@@ -56,4 +56,5 @@ type RegisteredScreen = {
   canOpen?: (value: string) => boolean;
   name: WindowName;
   screen: WindowScreen;
+  shownValue?: (value: string) => string;
 };

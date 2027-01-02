@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useLayoutEffect, useMemo } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import type { WindowName } from '#source/client/app/open-windows';
 import type { CloseGuard } from '#source/client/design-system/window-frame';
 import type { WindowScreen } from '#source/client/windows/window-screens';
@@ -11,6 +11,7 @@ import { MotionScope } from '#source/client/design-system/motion-scope';
 import { WindowFrameProvider } from '#source/client/design-system/window-frame';
 import { elementOf } from '#source/client/page/dom';
 import { coverPage } from '#source/client/windows/scroll-lock';
+import { rememberScreenOpener } from '#source/client/windows/window-focus';
 import {
   guardWindow,
   instantWindows,
@@ -43,6 +44,8 @@ function WindowLayer(): ReactNode {
 }
 
 function ScreenFrame({ name, order, screen: Screen, value }: ScreenFrameProps): ReactNode {
+  const opener = useRef(document.activeElement);
+  useLayoutEffect(() => rememberScreenOpener(`${name}-modal`, opener.current), [name]);
   const isInstant = useStoreValue(instantWindows, (names) => names.has(name));
   const frame = useMemo(
     () => ({
