@@ -1,5 +1,4 @@
 import type { ArchiveFilter } from '#source/client/archive/archive-filter';
-import type { FoundSection } from '#source/client/archive/archive-html';
 import type { ArchiveSection } from '#source/client/archive/archive-items';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
@@ -7,21 +6,15 @@ import { archiveFields } from '#source/client/archive/archive-fields';
 import {
   archiveFilterFrom,
   archiveFilterValue,
-  isInArchiveFilter,
   wholeArchive,
 } from '#source/client/archive/archive-filter';
 import { archiveList, emptyArchiveHtml } from '#source/client/archive/archive-html';
-import {
-  archiveItems,
-  archiveSections,
-  isItemMatch,
-  itemHits,
-} from '#source/client/archive/archive-items';
+import { archiveItems, archiveSections } from '#source/client/archive/archive-items';
+import { foundSections } from '#source/client/archive/found-sections';
 import { closestElement } from '#source/client/controls/elements';
 import { FilterPanel } from '#source/client/controls/filter-panel';
 import { newDocuments } from '#source/client/family/new-items';
 import { elementOf } from '#source/client/page/dom';
-import { searchedWords } from '#source/client/search/found-words';
 import { sourceCountText } from '#source/client/texts/archive-texts';
 import { GrowingList, plainSection } from '#source/client/windows/growing-list';
 import { showSheet, startSheet } from '#source/client/windows/sheet';
@@ -84,25 +77,10 @@ function showFilter(filter: ArchiveFilter): void {
   filterArchive();
 }
 
-function foundSections(query: string): ReadonlyArray<FoundSection> {
-  const { filter, sections } = shown;
-  const searched = searchedWords(query);
-  return sections.flatMap(({ items, title }) => {
-    const found = items.flatMap((item) => {
-      if (!isInArchiveFilter(item, filter)) {
-        return [];
-      }
-      const hits = itemHits(item, searched);
-      return hits.length > 0 || isItemMatch(item, query) ? [{ hits, item }] : [];
-    });
-    return found.length === 0 ? [] : [{ items: found, title }];
-  });
-}
-
 function showMatches(): void {
   const { filter, sections } = shown;
   const query = searchField().value.trim();
-  const found = foundSections(query);
+  const found = foundSections(sections, filter, query);
   const isWhole = query.length === 0 && archiveFilterValue(filter).length === 0;
   const total = found.flatMap(({ items }) => items).length;
   list.draw(
@@ -114,4 +92,7 @@ function showMatches(): void {
   elementOf('archive-count', HTMLElement).textContent = sourceCountText(total);
 }
 
-type ShownArchive = { filter: ArchiveFilter; sections: ReadonlyArray<ArchiveSection> };
+type ShownArchive = {
+  filter: ArchiveFilter;
+  sections: ReadonlyArray<ArchiveSection>;
+};

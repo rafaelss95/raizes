@@ -1,4 +1,5 @@
 import type { ArchiveItem, ItemHits } from '#source/client/archive/archive-items';
+import type { FoundSection } from '#source/client/archive/found-sections';
 import type { FamilyDocument, IndexRecord } from '#source/client/family/family-types';
 import type { ListSection } from '#source/client/windows/growing-list';
 import { newDocuments } from '#source/client/family/new-items';
@@ -57,7 +58,3 @@ function setHtml(first: FamilyDocument, documents: ReadonlyArray<FamilyDocument>
   const isNew = documents.some(({ id }) => newDocuments.has(id));
   return documentCardHtml({ ...first, title }, { badge: isNew ? newcomerTexts.badge : null, note });
 }
-
-type FoundItem = { hits: ItemHits; item: ArchiveItem };
-
-export type FoundSection = { items: ReadonlyArray<FoundItem>; title: string };

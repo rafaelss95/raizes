@@ -1,3 +1,5 @@
+import type { TextPlace } from '#source/client/family/family-types';
+
 const ANSWER_LIMIT_IN_MILLISECONDS = 6000;
 const APPLE_VENDOR = 'Apple Computer, Inc.';
 const BRAZILIAN_PATTERN = /^pt[-_]BR/iu;
@@ -109,7 +111,11 @@ export class ReadingVoice {
     const start = this.#spokenLength ?? 0;
     const turn = this.#turn;
     const utterance = new SpeechSynthesisUtterance(phrase.text.slice(start));
-    Object.assign(utterance, { lang: LANGUAGE, rate: this.#rate, voice: deviceVoice() });
+    Object.assign(utterance, {
+      lang: LANGUAGE,
+      rate: this.#rate,
+      voice: deviceVoice(),
+    });
     const answerLimit = setTimeout(() => {
       if (turn === this.#turn) {
         this.#end(VoiceState.MISSING);
@@ -170,6 +176,11 @@ function deviceVoice(): SpeechSynthesisVoice | null {
   return voices.find(({ lang }) => BRAZILIAN_PATTERN.test(lang)) ?? first;
 }
 
-export type SpokenPhrase = { elements: ReadonlyArray<HTMLElement>; text: string };
+export type SpokenPhrase = {
+  firstItem: number;
+  itemCount: number;
+  places: ReadonlyArray<TextPlace>;
+  text: string;
+};
 
 type VoiceListeners = { onChange: () => void; onWord: () => void };

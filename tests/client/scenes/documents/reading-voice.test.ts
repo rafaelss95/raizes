@@ -3,7 +3,12 @@ import { canSpeak, ReadingVoice, VoiceState } from '#source/client/scenes/docume
 import { FakeSpeech } from '#tests/client/scenes/fakes/fake-speech';
 
 const LONG_TIME = 10_000;
-const phrases = ['One.', 'Two.'].map((text) => ({ elements: [], text }));
+const phrases = ['One.', 'Two.'].map((text) => ({
+  firstItem: 0,
+  itemCount: 1,
+  places: [],
+  text,
+}));
 const onChange = vi.fn<() => void>();
 const onWord = vi.fn<() => void>();
 
@@ -17,16 +22,25 @@ afterEach(() => {
 });
 
 function startVoice(): StartedVoice {
-  return { speech: new FakeSpeech(), voice: new ReadingVoice({ onChange, onWord }) };
+  return {
+    speech: new FakeSpeech(),
+    voice: new ReadingVoice({ onChange, onWord }),
+  };
 }
 
 test('prefers a voice of Brazil that lives in the device', () => {
   const { speech, voice } = startVoice();
   voice.start(phrases);
-  expect(speech.spoken.at(-1)?.voice).toStrictEqual({ lang: 'pt-BR', localService: true });
+  expect(speech.spoken.at(-1)?.voice).toStrictEqual({
+    lang: 'pt-BR',
+    localService: true,
+  });
   speech.voices = [{ lang: 'pt-PT', localService: true }];
   voice.start(phrases);
-  expect(speech.spoken.at(-1)?.voice).toStrictEqual({ lang: 'pt-PT', localService: true });
+  expect(speech.spoken.at(-1)?.voice).toStrictEqual({
+    lang: 'pt-PT',
+    localService: true,
+  });
   speech.voices = [{ lang: 'pt-BR', localService: false }];
   expect(canSpeak()).toBe(false);
   vi.unstubAllGlobals();
@@ -97,7 +111,7 @@ test('stops when the device fails or the voice leaves', () => {
 
 test('goes on from the word it reached, at the chosen speed', () => {
   const { speech, voice } = startVoice();
-  voice.start([{ elements: [], text: 'One two.' }]);
+  voice.start([{ firstItem: 0, itemCount: 1, places: [], text: 'One two.' }]);
   expect(voice.spokenShare).toBeNull();
   speech.fireLast('boundary', { charIndex: 4 });
   expect(onWord).toHaveBeenCalledOnce();

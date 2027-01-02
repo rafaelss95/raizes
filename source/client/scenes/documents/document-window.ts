@@ -30,7 +30,12 @@ import {
   showDocumentLevel,
   startDocumentLevel,
 } from '#source/client/scenes/documents/document-level';
-import { documentElements, writeDocument } from '#source/client/scenes/documents/document-page';
+import {
+  documentElements,
+  followText,
+  showSheetPlace,
+  writeDocument,
+} from '#source/client/scenes/documents/document-page';
 import { DocumentReader } from '#source/client/scenes/documents/document-reader';
 import { goOnReading } from '#source/client/scenes/documents/go-on-reading';
 import {
@@ -62,7 +67,12 @@ import { documentTexts, lockedAsText, lockedTexts } from '#source/client/texts/d
 export function startDocuments(): void {
   startPictureDecoder();
   const elements = documentElements();
-  const reader = new DocumentReader(elements);
+  const reader = new DocumentReader(elements.canvas, (progress) => {
+    followText(elements, progress);
+    if (reader.familyDocument != null) {
+      showSheetPlace(elements, reader.familyDocument, progress.sheetIndex);
+    }
+  });
   const tools = new TextTools(elements.text, reader);
   const windowElement: DocumentWindow = {
     elements,
@@ -258,7 +268,11 @@ async function showSheets(
 ): Promise<void> {
   const { elements, images, reader } = windowElement;
   const { searchText } = windowElement;
-  const start = readingStart(familyDocument, { isFromEnd, passageIndex, searchText });
+  const start = readingStart(familyDocument, {
+    isFromEnd,
+    passageIndex,
+    searchText,
+  });
   for (const [index, { file }] of familyDocument.sheets.entries()) {
     const sheetImages = await loadedPicture(file);
     if (!isStillOpen(windowElement, openingNumber)) {
@@ -346,4 +360,8 @@ type Opening = DocumentOpening & OwnView;
 
 type OwnView = { isAsYourself?: boolean; isFromEnd?: boolean };
 
-type SheetsOpening = { isFromEnd: boolean; openingNumber: number; passageIndex: number };
+type SheetsOpening = {
+  isFromEnd: boolean;
+  openingNumber: number;
+  passageIndex: number;
+};

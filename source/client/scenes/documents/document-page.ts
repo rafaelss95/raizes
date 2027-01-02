@@ -1,13 +1,12 @@
-import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { DocumentLine, FamilyDocument } from '#source/client/family/family-types';
-import type { LinePlace, ReadingScript } from '#source/client/scenes/documents/reading-script';
+import type { ReadingProgress } from '#source/client/scenes/documents/reading-progress';
+import type { LinePlace } from '#source/client/scenes/documents/reading-script';
 import { personAddress } from '#source/client/app/page-address';
 import { elementOf, escapedHtml, isMotionReduced } from '#source/client/page/dom';
 import { canvasOf } from '#source/client/scenes/camera/canvas-frame';
 import { ownerAndYear } from '#source/client/scenes/documents/document-owner';
 import { setPlaceOf } from '#source/client/scenes/documents/document-sets';
 import { isJoinedToNext, joinedText } from '#source/client/scenes/documents/line-joins';
-import { lineProgress } from '#source/client/scenes/documents/reading-script';
 import { placesAttribute } from '#source/client/scenes/documents/text-places';
 import {
   documentTexts,
@@ -36,25 +35,27 @@ export function documentElements(): DocumentElements {
 
 export function followText(
   { end, skip, text, viewer }: DocumentElements,
-  script: ReadingScript,
-  time: number,
+  { isFinished, readCount, readingIndex }: ReadingProgress,
 ): void {
   const behavior = isMotionReduced() ? 'auto' : 'smooth';
-  for (const element of text.querySelectorAll<HTMLElement>('.old-line')) {
-    const progress = lineProgress(script, linePlaceOf(element), time);
-    const isReading = progress > 0 && progress < 1;
+  for (const [index, element] of [...text.querySelectorAll<HTMLElement>('.old-line')].entries()) {
+    const isReading = index === readingIndex;
     if (isReading && !element.classList.contains('reading')) {
-      text.scrollTo({ behavior, top: element.offsetTop - text.clientHeight * 0.4 });
+      text.scrollTo({
+        behavior,
+        top: element.offsetTop - text.clientHeight * 0.4,
+      });
     }
-    element.classList.toggle('line-read', progress > 0);
+    element.classList.toggle('line-read', index < readCount);
     element.classList.toggle('reading', isReading);
   }
-  const isFinished = time >= script.total;
   if (isFinished === viewer.classList.contains('finished')) {
     return;
   }
   viewer.classList.toggle('finished', isFinished);
-  Object.assign(skip, { textContent: isFinished ? documentTexts.readAgain : documentTexts.skip });
+  Object.assign(skip, {
+    textContent: isFinished ? documentTexts.readAgain : documentTexts.skip,
+  });
   if (isFinished && !isBeingUsed(text)) {
     text.scrollTo({ behavior, top: end.offsetTop - 12 });
   }
@@ -83,8 +84,12 @@ export function showSheetPlace(
     return;
   }
   Object.assign(sheetPlace, { textContent: place });
-  Object.assign(nextSheet, { disabled: nextId == null && sheetIndex === ownCount - 1 });
-  Object.assign(previousSheet, { disabled: previousId == null && sheetIndex === 0 });
+  Object.assign(nextSheet, {
+    disabled: nextId == null && sheetIndex === ownCount - 1,
+  });
+  Object.assign(previousSheet, {
+    disabled: previousId == null && sheetIndex === 0,
+  });
   showLink(familyDocument, sheetIndex);
 }
 
@@ -119,10 +124,6 @@ function lineHtml(
   );
   const place = `data-line="${String(lineIndex)}" data-passage="${String(passageIndex)}" ${placesAttribute([{ firstLine: lineIndex, lastLine: lineIndex, passage: passageIndex }])}`;
   return `${lineBreak}<span class="old-line" ${place}>${content}</span>${gap}`;
-}
-
-function linePlaceOf({ dataset }: HTMLElement): LinePlace {
-  return { lineIndex: numberFrom(dataset.line), passageIndex: numberFrom(dataset.passage) };
 }
 
 function showLink({ address, sheetAddresses = [] }: FamilyDocument, sheetIndex: number): void {
