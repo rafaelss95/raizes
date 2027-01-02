@@ -1,5 +1,7 @@
 import { getConfig } from '@testing-library/react';
-import { vi } from 'vitest';
+import { onTestFinished, vi } from 'vitest';
+import { leaveRoot } from '#source/client/app/react-root';
+import { elementOf } from '#source/client/page/dom';
 import { SAMPLE_MARKUP } from '#tests/client/controls/fakes/sample-markup';
 import { FakeAppearanceObserver } from '#tests/client/scenes/fakes/fake-appearance-observer';
 
@@ -16,6 +18,8 @@ export function settledAtOnce(action: () => void): void {
 
 export function showScreenPage({ isSmallScreen = false }: ScreenPage = {}): void {
   document.body.innerHTML = SAMPLE_MARKUP;
+  const layer = elementOf('windows', HTMLElement);
+  onTestFinished(() => settled(() => leaveRoot(layer)));
   vi.stubGlobal('IntersectionObserver', FakeAppearanceObserver);
   vi.stubGlobal('matchMedia', (query: string) => ({
     addEventListener: vi.fn<() => void>(),
