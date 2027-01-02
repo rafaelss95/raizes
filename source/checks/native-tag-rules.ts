@@ -19,6 +19,7 @@ const nativeTagGroups = [
       'filter-group.tsx',
       'loading.tsx',
       'media-card.tsx',
+      'page-header.tsx',
       'result-bar.tsx',
       'scene-button.tsx',
       'select-parts.tsx',
@@ -26,6 +27,8 @@ const nativeTagGroups = [
       'side-sheet.tsx',
       'tabs.tsx',
       'term-list.tsx',
+      'tree-controls.tsx',
+      'view-switch.tsx',
       'window-head.tsx',
     ],
     tags: ['button'],
@@ -38,6 +41,7 @@ const nativeTagGroups = [
   {
     advice: 'use the typography of the design system',
     files: [
+      'bare-page.tsx',
       'card-grid.tsx',
       'compare-choices.tsx',
       'compare-side.tsx',
@@ -48,6 +52,7 @@ const nativeTagGroups = [
       'letter-section.tsx',
       'loading.tsx',
       'media-card.tsx',
+      'page-layout.tsx',
       'reader-text.tsx',
       'result-bar.tsx',
       'select-parts.tsx',

@@ -11,6 +11,7 @@ import { showWindows } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { addressOf, addressState, shownAddress } from '#source/client/app/page-address';
 import { pageParts } from '#source/client/app/page-parts';
+import { startPageShell } from '#source/client/app/page-shell';
 import { highlightView, render } from '#source/client/app/render';
 import { hasChosenStart, loadStartPerson } from '#source/client/app/start-person';
 import { viewState } from '#source/client/app/view-state';
@@ -41,7 +42,7 @@ import { clearFanFamily, isFanFamilyChosen } from '#source/client/views/fan-fami
 import { highlightFanFamilies, startFanView } from '#source/client/views/fan-view';
 import { startGenerationsView } from '#source/client/views/generations-view';
 import { isFamilyView, isFocusView, isMapView } from '#source/client/views/shown-view';
-import { applyViewLayout, startViewSwitch, switchView } from '#source/client/views/switch-view';
+import { applyViewLayout, startReadingClicks, switchView } from '#source/client/views/switch-view';
 import { enterView, redrawWithMotion } from '#source/client/views/view-motion';
 import { isScrollLocked } from '#source/client/windows/scroll-lock';
 import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
@@ -163,11 +164,6 @@ function showPlace(): void {
 
 function startFamilyWindows(): void {
   startPersonPanel();
-  if (!isGuest()) {
-    elementOf('notifications-button', HTMLElement).addEventListener('click', () =>
-      pageAction('toggleNotifications')(),
-    );
-  }
 }
 
 export function startPage(answers: Partial<StartAnswers> = {}): void {
@@ -185,7 +181,8 @@ export function startPage(answers: Partial<StartAnswers> = {}): void {
   startFamilyView();
   startGenerationsView();
   startFanView();
-  startViewSwitch();
+  startReadingClicks();
+  startPageShell();
   startPointer({ isScrollLocked });
   startFamilyWindows();
   startThumbnails();

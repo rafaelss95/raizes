@@ -7,6 +7,7 @@ import { leaveFilters } from '#source/client/controls/filters-drawer';
 import { filtersState } from '#source/client/controls/filters-state';
 import { SideDrawer } from '#source/client/design-system/side-drawer';
 import { DrawerFields } from '#source/client/features/filters/drawer-fields';
+import { controlsCopy } from '#source/client/texts/controls-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 
 export function FiltersScreen(): ReactNode {
@@ -25,7 +26,7 @@ export function FiltersScreen(): ReactNode {
         closeRef: closeButton,
         closeText: pageCopy.close,
         isResetShown: !isAsOpened,
-        label: pageCopy.filters,
+        label: controlsCopy.filters,
         onClose: leaveFilters,
         onReset: () => {
           resetFilters();

@@ -51,7 +51,9 @@ async function pressPerson(id: string): Promise<void> {
 }
 
 function pressedTabs(): ReadonlyArray<string> {
-  return screen.getAllByRole('button', { pressed: true }).map(({ textContent }) => textContent);
+  return within(screen.getByRole('dialog'))
+    .getAllByRole('button', { pressed: true })
+    .map(({ textContent }) => textContent);
 }
 
 function shownValue(): string | undefined {

@@ -6,10 +6,12 @@ import { pageAction } from '#source/client/app/page-actions';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { currentViewerId } from '#source/client/app/viewer';
 import { isDrawerOpen } from '#source/client/controls/drawer-space';
+import { filtersState } from '#source/client/controls/filters-state';
 import { messageState } from '#source/client/controls/message-state';
 import { LifeState, anyTrait, TraitKind } from '#source/client/family/person-traits';
 import { openPersonOf } from '#source/client/scenes/documents/read-person';
 import { openingPersonId } from '#source/client/scenes/opening/opening-film';
+import { switchView } from '#source/client/views/switch-view';
 import { choosePerson, StartQuestion } from '#source/client/windows/start-choice';
 import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
 import { openWholePage, personIdsIn } from '#tests/client/app/fakes/whole-page';
@@ -18,6 +20,7 @@ import { anyValue, holderLike } from '#tests/client/scenes/fakes/element-look';
 import { sceneFamily } from '#tests/support/scene-family';
 
 const ENTRY_COUNT = 4;
+const FILTER_COUNT = 3;
 const FRAME_IN_MILLISECONDS = 16;
 const OPENING_END_IN_MILLISECONDS = 2000;
 const PUBLISHED_HOST = 'tree.example.test';
@@ -49,16 +52,14 @@ test('opens on the person and the filters of the address', () => {
     traits: { ...anyTrait, [TraitKind.LIVES]: [LifeState.LIVING] },
   });
   expect(controlOf('person-panel').getAttribute('aria-label')).toContain('Eva do Bosque');
-  expect(controlOf('filters-badge').hidden).toBe(false);
-  expect(controlOf('filters-badge').textContent).toBe('4');
+  expect(filtersState.current().filterCount).toBe(FILTER_COUNT + 1);
   expect(history.address.search).toBe(search);
   expect(history).toHaveLength(1);
 });
 
 test('counts the filters of an address without a person', () => {
   openWholePage({ search: '?view=canopy&reach=complete&branches=bosque' });
-  expect(controlOf('filters-badge').hidden).toBe(false);
-  expect(controlOf('filters-badge').textContent).toBe('3');
+  expect(filtersState.current().filterCount).toBe(FILTER_COUNT);
 });
 
 test('opens the details of a person in the family view again', () => {
@@ -71,17 +72,12 @@ test('opens the details of a person in the family view again', () => {
   expect(history.address.search).toBe('?view=family&person=aunt');
 });
 
-test('hides the filters in the family view, which has none, and brings them back', () => {
+test('closes the filters in the family view, which has none', () => {
   const { history } = openWholePage({ search: '?view=canopy&filters' });
-  const button = controlOf('filters-button');
-  expect(button.hidden).toBe(false);
   expect(isDrawerOpen()).toBe(true);
-  controlLike({ data: { view: 'family' }, inside: 'views' }).fire('click');
-  expect(button.hidden).toBe(true);
+  switchView(ViewId.FAMILY);
   expect(isDrawerOpen()).toBe(false);
   expect(history.address.search).not.toContain('filters');
-  controlLike({ data: { view: 'fan' }, inside: 'views' }).fire('click');
-  expect(button.hidden).toBe(false);
 });
 
 test('opens no filters from an address of the family view', () => {
@@ -125,7 +121,7 @@ test('keeps the linked view after the visitor says who they are', async () => {
 
 test('follows the back button to the person and the view before', () => {
   const { history } = openWholePage();
-  controlLike({ data: { view: 'family' }, inside: 'views' }).fire('click');
+  switchView(ViewId.FAMILY);
   expect(viewState.view).toBe(ViewId.FAMILY);
   controlLike({ data: { focus: 'father' }, inside: 'reading-pane' }).fire('click');
   expect(history.address.search).toBe('?view=family&person=father');

@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { toggleLegend } from '#source/client/controls/legend-popup';
 import { legendState } from '#source/client/controls/legend-state';
 import { controlOf, pressPageKey } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
@@ -6,13 +7,13 @@ import { startSampleControls } from '#tests/client/controls/fakes/started-contro
 test('opens the legend and closes it with Escape or a press outside', () => {
   startSampleControls();
   const button = controlOf('legend-button');
-  button.click();
+  toggleLegend();
   controlOf('legend-place').fire('pointerdown');
   button.fire('pointerdown');
   expect(legendState.current().isOpen).toBe(true);
   controlOf('world').fire('pointerdown');
   expect(legendState.current().isOpen).toBe(false);
-  button.click();
+  toggleLegend();
   pressPageKey('Escape');
-  expect(button.getAttribute('aria-expanded')).toBe('false');
+  expect(legendState.current().isOpen).toBe(false);
 });

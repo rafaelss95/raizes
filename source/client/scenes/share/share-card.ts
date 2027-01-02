@@ -1,5 +1,5 @@
-import { numberOrNull } from '@rafaelss95/toolkit/parsed-number';
 import { isViewer } from '#source/client/app/viewer';
+import { brandDrawing } from '#source/client/design-system/brand-drawing';
 import { firstName } from '#source/client/family/names';
 import { newCanvas } from '#source/client/scenes/camera/canvas-frame';
 import { drawOpeningFrame } from '#source/client/scenes/opening/opening-drawing';
@@ -7,16 +7,11 @@ import { distinctPersonCount } from '#source/client/scenes/opening/opening-place
 import { buildOpeningScene } from '#source/client/scenes/opening/opening-scene';
 import { ancestorCountText, ancestorsSentence, shareCopy } from '#source/client/texts/share-texts';
 
-const LOGO_SCALE = 0.25;
 const LOGO_WIDTH_IN_PIXELS = 122;
 const SETTLED_TIME = 3;
 const SERIF_FONT = '"Iowan Old Style", "Palatino Linotype", Palatino, "Noto Serif", Georgia, serif';
-const VARIABLE_PATTERN = /var\((--[\w-]+)\)/gu;
 const card = { footer: 158, height: 540, margin: 44, scale: 2.5, top: 24, width: 432 };
-const logoColors = new Map([
-  ['--foliage', '#94bf89'],
-  ['--trunk', '#f2c86e'],
-]);
+const logoColors = { foliage: '#94bf89', trunk: '#f2c86e' };
 const nightColors = [
   [0, '#0c1714'],
   [0.7, '#172a23'],
@@ -28,7 +23,7 @@ const glowColors = [
   [1, 'rgba(255,176,92,0)'],
 ] as const;
 
-export async function drawnShareCard(id: string): Promise<ShareCard> {
+export function drawnShareCard(id: string): ShareCard {
   const { height, scale, width } = card;
   const canvas = newCanvas({ height: height * scale, width: width * scale });
   const { ancestorCount, picture } = openingPicture(id);
@@ -36,13 +31,12 @@ export async function drawnShareCard(id: string): Promise<ShareCard> {
   const count = ancestorCountText(ancestorCount);
   const sentence = ancestorsSentence(ancestorCount, who);
   const context = canvas.getContext('2d');
-  const logo = await loadedLogo();
   if (context != null) {
     context.scale(scale, scale);
     paintBackground(context);
     context.drawImage(picture, 0, 0, width, height);
     paintTexts(context, count, sentence);
-    paintLogo(context, logo);
+    paintLogo(context);
   }
   return { canvas, sentence: count == null ? sentence : `${count} ${sentence}` };
 }
@@ -57,27 +51,6 @@ function fillGradient(
   }
   Object.assign(context, { fillStyle: gradient });
   context.fillRect(0, 0, card.width, card.height);
-}
-
-function loadedLogo(): Promise<HTMLImageElement | null> {
-  const logo = document.querySelector<SVGSVGElement>('.header-logo');
-  if (logo == null) {
-    return Promise.resolve(null);
-  }
-  const viewBox = logo.getAttribute('viewBox') ?? '';
-  const sizes = viewBox.split(' ').map((size) => numberOrNull(size) ?? 0);
-  const [width = 0, height = 0] = sizes.slice(2);
-  const drawing = logo.innerHTML.replaceAll(
-    VARIABLE_PATTERN,
-    (_variable, name: string) => logoColors.get(name) ?? '',
-  );
-  const source = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" width="${width * LOGO_SCALE}" height="${height * LOGO_SCALE}">${drawing}</svg>`;
-  return new Promise((resolve) => {
-    const image = new Image();
-    image.addEventListener('load', () => resolve(image));
-    image.addEventListener('error', () => resolve(null));
-    image.src = `data:image/svg+xml,${encodeURIComponent(source)}`;
-  });
 }
 
 function openingPicture(id: string): OpeningPicture {
@@ -99,12 +72,23 @@ function paintBackground(context: CanvasRenderingContext2D): void {
   );
 }
 
-function paintLogo(context: CanvasRenderingContext2D, logo: HTMLImageElement | null): void {
-  if (logo != null) {
-    const height = (LOGO_WIDTH_IN_PIXELS * logo.height) / logo.width;
-    const left = (card.width - LOGO_WIDTH_IN_PIXELS) / 2;
-    context.drawImage(logo, left, card.height - 8 - height, LOGO_WIDTH_IN_PIXELS, height);
+function paintLogo(context: CanvasRenderingContext2D): void {
+  const { area, foliage, trunk, wordmark } = brandDrawing;
+  const scale = LOGO_WIDTH_IN_PIXELS / area.width;
+  context.save();
+  context.translate((card.width - LOGO_WIDTH_IN_PIXELS) / 2, card.height - 8 - area.height * scale);
+  context.scale(scale, scale);
+  context.translate(-area.left, -area.top);
+  for (const [color, paths] of [
+    [logoColors.trunk, [...trunk, wordmark]],
+    [logoColors.foliage, foliage],
+  ] as const) {
+    Object.assign(context, { fillStyle: color });
+    for (const path of paths.map((outline) => new Path2D(outline))) {
+      context.fill(path);
+    }
   }
+  context.restore();
 }
 
 function paintTexts(

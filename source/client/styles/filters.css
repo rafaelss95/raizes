@@ -25,7 +25,7 @@
   color: var(--accent);
 }
 
-.page-header > .filters-button {
+.page-header .filters-button {
   align-self: center;
   flex: none;
   order: 1;
@@ -50,7 +50,7 @@
   padding-left: var(--filters-width);
 }
 
-.with-filters .tab-tree > .views {
+.with-filters .tab-tree .views {
   @media (--desktop) {
     left: min(0rem, calc((38.75rem - 100%) / 2));
   }

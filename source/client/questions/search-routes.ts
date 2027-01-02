@@ -1,8 +1,10 @@
 import type { Gap } from '#source/client/questions/gaps';
 import type { Period } from '#source/client/questions/period';
 import { placeIn } from '#source/client/family/fact-dates';
+import { rememberedByFamily, rememberedByPerson } from '#source/client/family/family-memory';
 import { family, personOf } from '#source/client/family/family-store';
 import { LifeFact, Proof } from '#source/client/family/family-types';
+import { groupedBy } from '#source/client/family/grouped';
 import { childIds, partnerIds } from '#source/client/family/relatives';
 import { GapKind } from '#source/client/questions/gap-kind';
 import { deceasedIds } from '#source/client/questions/gaps';
@@ -33,6 +35,16 @@ const recordsOfGap = {
   [GapKind.PARENTS]: parentRecords,
 } satisfies Record<GapKind, ReadonlyArray<RecordKind>>;
 const seenProofs: ReadonlySet<Proof | undefined> = new Set([Proof.CERTIFICATE, Proof.ORIGINAL]);
+const birthPlace = rememberedByPerson(readBirthPlace);
+const ownedKinds = rememberedByFamily((): ReadonlyMap<string, ReadonlySet<string>> => {
+  const papers = family().documents.flatMap(({ kind, ownerIds }) =>
+    ownerIds.map((ownerId) => ({ kind, ownerId })),
+  );
+  const owned = groupedBy(papers, ({ ownerId }) => ownerId);
+  return new Map(
+    [...owned].map(([ownerId, own]) => [ownerId, new Set(own.map(({ kind }) => kind))]),
+  );
+});
 
 export function collectionsAt(place: string): string {
   return (
@@ -55,12 +67,6 @@ export function searchRoutes(id: string, gaps: ReadonlyArray<Gap>): ReadonlyArra
     .slice(0, MAXIMUM_ROUTE_COUNT);
 }
 
-function birthPlace(id: string): string {
-  const { baptism = '', birth = '', place = '', places = [] } = personOf(id);
-  const known = places.find(({ fact }) => fact === LifeFact.BIRTH)?.place ?? '';
-  return firstPlace([plainPlace(birth), shortPlaceText(known), plainPlace(baptism), place]);
-}
-
 function childPlace(id: string): string {
   const children = childIds(id);
   const grandchildren = children.flatMap((child) => childIds(child));
@@ -68,13 +74,10 @@ function childPlace(id: string): string {
 }
 
 function childRoutes(id: string): ReadonlyArray<SearchRoute> {
-  const { documents } = family();
   return deceasedIds(childIds(id)).flatMap((child) => {
     const route = routeOf(child, RecordKind.CHILD_BIRTH);
-    const readKinds: ReadonlyArray<string> = documentKinds[route.office];
-    const isRead = documents.some(
-      ({ kind, ownerIds }) => ownerIds.includes(child) && readKinds.includes(kind),
-    );
+    const kinds = ownedKinds().get(child);
+    const isRead = documentKinds[route.office].some((kind) => kinds?.has(kind) === true);
     const isUseful = !isRead && hasExactPeriod(route) && route.place.length > 0;
     return isUseful ? [route] : [];
   });
@@ -114,6 +117,12 @@ function firstPlace(places: ReadonlyArray<string>): string {
 
 function plainPlace(text: string): string {
   return placeIn(text).replace(questionsTexts.placeStartPattern, '');
+}
+
+function readBirthPlace(id: string): string {
+  const { baptism = '', birth = '', place = '', places = [] } = personOf(id);
+  const known = places.find(({ fact }) => fact === LifeFact.BIRTH)?.place ?? '';
+  return firstPlace([plainPlace(birth), shortPlaceText(known), plainPlace(baptism), place]);
 }
 
 function recordOf(id: string, kind: RecordKind): RecordTrace {

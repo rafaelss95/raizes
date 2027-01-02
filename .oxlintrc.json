@@ -41,6 +41,14 @@
       "rules": { "jsx-a11y/prefer-tag-over-role": "off" }
     },
     {
+      "files": ["source/client/design-system/page-layout.tsx"],
+      "plugins": ["jsx-a11y"],
+      "rules": {
+        "jsx-a11y/no-noninteractive-tabindex": "off",
+        "jsx-a11y/prefer-tag-over-role": "off"
+      }
+    },
+    {
       "files": ["source/client/design-system/tree/**/*.tsx"],
       "plugins": ["jsx-a11y"],
       "rules": {

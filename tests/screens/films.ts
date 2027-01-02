@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import type { Step } from '#tests/screens/scene-steps';
 import type { ScreenVisit } from '#tests/screens/screen-visit';
 import { StorageKey } from '#source/client/app/browser-storage';
+import { pageShellTexts } from '#source/client/texts/page-shell-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { tourTexts } from '#source/client/texts/tour-texts';
 import { holding, pressing, typing } from '#tests/screens/scene-steps';
@@ -9,6 +10,7 @@ import { holding, pressing, typing } from '#tests/screens/scene-steps';
 const DRAG_DOWN_IN_PIXELS = 120;
 const DRAG_LEFT_IN_PIXELS = -90;
 const HALF = 0.5;
+const GROWTH_IN_MILLISECONDS = 4000;
 const ROLL_IN_PIXELS = 600;
 const TURN_DOWN_IN_PIXELS = 20;
 const ZOOM_IN_PIXELS = -240;
@@ -51,11 +53,12 @@ export const films = [
   {
     ...slow,
     address: '?view=3d',
+    movesFromStart: true,
     name: 'turned-3d',
-    steps: [dragging(DRAG_LEFT_IN_PIXELS, TURN_DOWN_IN_PIXELS)],
+    steps: [waiting(GROWTH_IN_MILLISECONDS), dragging(DRAG_LEFT_IN_PIXELS, TURN_DOWN_IN_PIXELS)],
   },
   { ...steady, address: '?', name: 'tree-closer', steps: [rolling(ZOOM_IN_PIXELS)] },
-  { ...steady, address: '?', name: 'tree-framed', steps: [pressing(pageCopy.frameTree)] },
+  { ...steady, address: '?', name: 'tree-framed', steps: [pressing(pageShellTexts.frameTree)] },
   { ...steady, address: '?timeline', name: 'timeline-rolls', steps: [rolling(ROLL_IN_PIXELS)] },
   { ...steady, address: '?tour', name: 'tour-moves', steps: [pressing(tourTexts.next)] },
   {
@@ -119,6 +122,10 @@ function rolling(distance: number): Step {
   };
 }
 
+function waiting(time: number): Step {
+  return (page) => page.clock.runFor(time);
+}
+
 function screenCenter(page: Page): ScreenPoint {
   const { height = 0, width = 0 } = page.viewportSize() ?? {};
   return { left: width * HALF + centerShift.across, top: height * HALF + centerShift.down };
@@ -130,6 +137,7 @@ type FilmDescription = {
   address: string;
   frameCount: number;
   hasTrueAges?: boolean;
+  movesFromStart?: boolean;
   name: string;
   pace: number;
   steps: ReadonlyArray<Step>;

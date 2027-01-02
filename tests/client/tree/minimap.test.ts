@@ -1,6 +1,7 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import { currentCanopy } from '#source/client/tree/canopy-store';
 import { viewTransform } from '#source/client/tree/layout-store';
+import { zoomIn, zoomOut } from '#source/client/tree/pointer';
 import { fitAll, showView } from '#source/client/tree/viewport';
 import { openWholePage, personIdsIn } from '#tests/client/app/fakes/whole-page';
 import { controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
@@ -56,9 +57,9 @@ test('goes to the place that is pressed and follows the finger', () => {
 test('stays for a moment after the tree moves', () => {
   const { classList } = controlOf('minimap');
   expect(classList.contains('in-use')).toBe(false);
-  controlOf('zoom-in').click();
+  zoomIn();
   vi.advanceTimersByTime(LINGER_IN_MILLISECONDS - 1);
-  controlOf('zoom-out').click();
+  zoomOut();
   vi.advanceTimersByTime(LINGER_IN_MILLISECONDS - 1);
   expect(classList.contains('in-use')).toBe(true);
   vi.advanceTimersByTime(1);

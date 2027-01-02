@@ -2,6 +2,7 @@ import type { FamilyDocument } from '#source/client/family/family-types';
 import { documentsAgainst } from '#source/client/family/disagreements';
 import { isLockedDocument } from '#source/client/family/document-access';
 import { findPerson } from '#source/client/family/family-store';
+import { groupedBy } from '#source/client/family/grouped';
 import { normalizedText } from '#source/client/family/names';
 import { shownDocuments } from '#source/client/scenes/documents/shown-documents';
 import { compareTexts } from '#source/client/texts/compare-texts';
@@ -29,10 +30,11 @@ export function pickerGroups(otherId: string | null): ReadonlyArray<PickerGroup>
     }
     return isRelated(each) ? compareTexts.samePeople : compareTexts.otherDocuments;
   };
+  const groups = groupedBy(documents, groupOf);
   return [compareTexts.disagreeing, compareTexts.samePeople, compareTexts.otherDocuments].flatMap(
     (title) => {
-      const own = documents.filter((each) => groupOf(each) === title);
-      return own.length === 0 ? [] : [{ documents: own, title }];
+      const own = groups.get(title);
+      return own == null ? [] : [{ documents: own, title }];
     },
   );
 }

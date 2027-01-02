@@ -39,9 +39,7 @@ const viewOrder = [
 
 export function applyViewLayout(): void {
   const { view } = viewState;
-  const views = elementOf('views', HTMLElement);
   elementOf('tab-tree', HTMLElement).dataset.view = view;
-  elementOf('filters-button', HTMLElement).hidden = isFamilyView();
   if (isFamilyView()) {
     closeWindow(WindowName.FILTERS);
   }
@@ -50,26 +48,10 @@ export function applyViewLayout(): void {
   elementOf('family-map', HTMLElement).hidden = !isMapView();
   elementOf('tree-3d', HTMLElement).hidden = !isTree3DView();
   pageAction('updateFiltersBadge')();
-  for (const button of views.querySelectorAll<HTMLElement>('.view-button')) {
-    button.setAttribute('aria-pressed', String(button.dataset.view === view));
-  }
-  placeViewMarker();
 }
 
-export function startViewSwitch(): void {
-  const views = elementOf('views', HTMLElement);
-  const observer = new ResizeObserver(placeViewMarker);
-  for (const button of views.querySelectorAll('.view-button')) {
-    observer.observe(button);
-  }
+export function startReadingClicks(): void {
   readingPane().addEventListener('click', followReadingClick);
-  views.addEventListener('click', ({ target }) => {
-    const button = target instanceof Element ? target.closest<HTMLElement>('.view-button') : null;
-    const view = viewOrder.find((id) => id === button?.dataset.view);
-    if (view != null) {
-      switchView(view);
-    }
-  });
 }
 
 export function storedView(): ViewId {
@@ -150,17 +132,4 @@ function personInFocus(): string | null {
     return chosenPersonId();
   }
   return isFocusView() && focusedId !== rootId ? focusedId : null;
-}
-
-function placeViewMarker(): void {
-  const views = elementOf('views', HTMLElement);
-  const chosen = views.querySelector<HTMLElement>('.view-button[aria-pressed="true"]');
-  if (chosen == null) {
-    return;
-  }
-  const { offsetHeight, offsetLeft, offsetTop, offsetWidth } = chosen;
-  views.style.setProperty('--marker-height', `${String(offsetHeight)}px`);
-  views.style.setProperty('--marker-left', `${String(offsetLeft)}px`);
-  views.style.setProperty('--marker-top', `${String(offsetTop)}px`);
-  views.style.setProperty('--marker-width', `${String(offsetWidth)}px`);
 }

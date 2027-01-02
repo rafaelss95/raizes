@@ -7,7 +7,7 @@ import { LegendColors } from '#source/client/features/legend/legend-colors';
 import { LegendDates } from '#source/client/features/legend/legend-dates';
 import { LegendExample } from '#source/client/features/legend/legend-example';
 import { LegendKinship } from '#source/client/features/legend/legend-kinship';
-import { pageCopy } from '#source/client/texts/page-texts';
+import { pageShellTexts } from '#source/client/texts/page-shell-texts';
 
 const POPUP_ID = 'legend-popup';
 
@@ -15,7 +15,7 @@ export function LegendScreen(): ReactNode {
   const { isOpen } = useStore(legendState);
   const family = useFamily();
   return (
-    <Legend.Popup id={POPUP_ID} isOpen={isOpen} label={pageCopy.legend}>
+    <Legend.Popup id={POPUP_ID} isOpen={isOpen} label={pageShellTexts.legend}>
       <LegendExample />
       <LegendKinship isGuest={family.isGuest === true} />
       <LegendDates />

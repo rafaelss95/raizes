@@ -1,11 +1,14 @@
 import type { FactDate } from '#source/client/family/fact-dates';
 import { readFactDate } from '#source/client/family/fact-dates';
+import { rememberedByPerson } from '#source/client/family/family-memory';
 import { personOf } from '#source/client/family/family-store';
 import { partnerIds } from '#source/client/family/relatives';
 import { citationsOf, isDeadIn, isPresentIn } from '#source/client/questions/document-citations';
 import { limitTexts } from '#source/client/texts/limit-texts';
 
-export function lifeLimits(id: string): LifeLimits {
+export const lifeLimits = rememberedByPerson(readLifeLimits);
+
+function readLifeLimits(id: string): LifeLimits {
   const { baptism, birth, death = '', marriage, name, notes, sources = [] } = personOf(id);
   const citations = citationsOf(id);
   const sentences = sentencesOf([death, ...notes]);

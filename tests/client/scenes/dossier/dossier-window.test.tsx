@@ -82,7 +82,7 @@ test('keeps the file ready to save and forgets it with another choice', async ()
   expect(within(zipCard()).getByRole('button')).toBeDisabled();
   await waitForStage(FileStage.READY);
   const save = within(zipCard()).getByRole('link', { name: dossierTexts.zip.save });
-  expect(save).toHaveFocus();
+  await waitFor(() => expect(save).toHaveFocus());
   expect(save).toHaveAttribute('href', FILE_ADDRESS);
   expect(save).toHaveAttribute(
     'download',

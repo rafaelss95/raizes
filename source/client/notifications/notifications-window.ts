@@ -15,7 +15,6 @@ import {
   toggleNews,
 } from '#source/client/notifications/bell-store';
 import { ItemList, newIds } from '#source/client/notifications/known-items';
-import { elementOf } from '#source/client/page/dom';
 import { listenToMeetings } from '#source/client/tree/newcomers';
 
 const REFRESH_TIME_IN_MILLISECONDS = 900_000;
@@ -35,7 +34,7 @@ export function startNotifications(): void {
     }
   });
   listenToMeetings((id) => readItem(ItemList.PEOPLE, id));
-  showBell(elementOf('bell', HTMLElement));
+  showBell();
   document.addEventListener('visibilitychange', () => {
     if (isPageShown() && Date.now() - lastRefresh.time >= RETURN_TIME_IN_MILLISECONDS) {
       refresh();

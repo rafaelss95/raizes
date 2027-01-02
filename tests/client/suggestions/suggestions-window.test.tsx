@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { MemoryStore } from '#tests/support/memory-store';
 import { setAccessRole } from '#source/client/access/access-role';
@@ -91,7 +91,7 @@ async function openDiscard(): Promise<void> {
 }
 
 async function press(name: RegExp | string): Promise<void> {
-  await answered(() => screen.getByRole('button', { name }).click());
+  await answered(() => within(shown()).getByRole('button', { name }).click());
 }
 
 async function send(text: string, button: string): Promise<void> {
@@ -377,7 +377,7 @@ test('offers to suggest to who sends, with or without suggestions', async () => 
     expect(actions.openSuggestion).toHaveBeenLastCalledWith(null);
   }
   await openAs(ADMINISTRATOR_EMAIL, memoryStore());
-  expect(screen.queryByRole('button', { name: suggestionsTexts.suggest })).toBeNull();
+  expect(within(shown()).queryByRole('button', { name: suggestionsTexts.suggest })).toBeNull();
 });
 
 type OpenWith = (value: string, suggestion?: unknown) => void;

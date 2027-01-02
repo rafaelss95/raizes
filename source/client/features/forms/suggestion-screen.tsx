@@ -19,6 +19,7 @@ import { sendSuggestion, suggestionStore } from '#source/client/forms/suggestion
 import { textIn } from '#source/client/forms/written-form';
 import { commonTexts } from '#source/client/texts/common-texts';
 import { attachedFilesText, formCopy, suggestionCopy } from '#source/client/texts/forms-texts';
+import { pageShellTexts } from '#source/client/texts/page-shell-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 
 const MESSAGE_FIELD = 'message';
@@ -38,7 +39,11 @@ function SuggestionWindow({ onClose, personId }: SuggestionWindowProps): ReactNo
     [],
   );
   return (
-    <FormBoxWindow closeLabel={commonTexts.close} firstFieldId={firstId} title={pageCopy.suggest}>
+    <FormBoxWindow
+      closeLabel={commonTexts.close}
+      firstFieldId={firstId}
+      title={pageShellTexts.suggest}
+    >
       <Hint>{pageCopy.suggestionHint}</Hint>
       <SenderForm form={form} formId={formId} onCancel={onClose} onSend={() => send(form, formId)}>
         <SelectField

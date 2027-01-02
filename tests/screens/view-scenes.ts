@@ -1,5 +1,5 @@
 import type { Scene } from '#tests/screens/scenes';
-import { pageCopy } from '#source/client/texts/page-texts';
+import { pageShellTexts } from '#source/client/texts/page-shell-texts';
 import { recollectionTexts } from '#source/client/texts/recollection-texts';
 import { treeCopy } from '#source/client/texts/tree-texts';
 import { holding, pressing } from '#tests/screens/scene-steps';
@@ -42,7 +42,7 @@ export const viewScenes = [
   {
     address: '?',
     name: 'open-parents',
-    steps: [puttingOff, pressing(pageCopy.frameTree), pressing('Abrir pais de Fausto')],
+    steps: [puttingOff, pressing(pageShellTexts.frameTree), pressing('Abrir pais de Fausto')],
     tag: PHONE_TAG,
   },
   { address: '?', name: 'open-siblings', steps: [pressing('Abrir 2 irmãos de Davi')] },
@@ -53,11 +53,11 @@ export const viewScenes = [
     name: 'couple',
     steps: [
       puttingOff,
-      pressing(pageCopy.frameTree),
+      pressing(pageShellTexts.frameTree),
       pressing('Casados: Fausto Lago e Celina da Serra'),
     ],
   },
-  { address: '?', name: 'whole-tree', steps: [puttingOff, pressing(pageCopy.frameTree)] },
+  { address: '?', name: 'whole-tree', steps: [puttingOff, pressing(pageShellTexts.frameTree)] },
   { address: '?person=line4', name: 'person-more', steps: [pressing('Mais')] },
   { address: '?person=line4', name: 'person-help', steps: [pressing('Ajuda: Número')] },
   { address: '?view=map', name: 'map-era', steps: [pressing(/^Época/u)] },

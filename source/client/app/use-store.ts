@@ -10,5 +10,9 @@ export function useStoreValue<T, Selected>(
   select: (value: T) => Selected,
 ): Selected {
   const subscribe = useCallback((listener: () => void) => store.subscribe(listener), [store]);
-  return useSyncExternalStore(subscribe, () => select(store.current()));
+  return useSyncExternalStore(
+    subscribe,
+    () => select(store.current()),
+    () => select(store.first()),
+  );
 }

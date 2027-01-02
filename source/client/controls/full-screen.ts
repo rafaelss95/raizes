@@ -1,19 +1,18 @@
+import { Store } from '#source/client/app/store';
 import { ignoreFailure, isHidden } from '#source/client/controls/elements';
 import { SMOOTH_EASING } from '#source/client/motion/easing';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
-import { fullScreenCopy } from '#source/client/texts/controls-texts';
 
 const ENTER_SCALE = 0.94;
 const FULL_SCREEN_CLASS = 'full-screen';
 const LEAVE_SCALE = 1.05;
 const OPEN_WINDOW_SELECTOR =
   '.suggestion-modal:not([hidden]), [data-element="notifications-panel"]:not([hidden]), [data-element="opening"]:not([hidden]), [data-element="document"]:not([hidden]), [data-element="journey"]:not([hidden])';
+export const fullScreenState = new Store(false);
 const request = { isPending: false };
 
 export function startFullScreen(): void {
-  for (const button of fullScreenButtons()) {
-    button.addEventListener('click', () => setFullScreen(!isFullScreen()));
-  }
+  fullScreenState.change(false);
   document.addEventListener('fullscreenchange', () => {
     if (document.fullscreenElement == null && !request.isPending) {
       setFullScreen(false);
@@ -24,6 +23,10 @@ export function startFullScreen(): void {
       setFullScreen(false);
     }
   });
+}
+
+export function toggleFullScreen(): void {
+  setFullScreen(!isFullScreen());
 }
 
 async function askBrowser(): Promise<void> {
@@ -51,12 +54,8 @@ async function askBrowser(): Promise<void> {
   }
 }
 
-function fullScreenButtons(): ReadonlyArray<HTMLElement> {
-  return [...document.querySelectorAll<HTMLElement>('[data-full-screen]')];
-}
-
 function isFullScreen(): boolean {
-  return document.documentElement.classList.contains(FULL_SCREEN_CLASS);
+  return fullScreenState.current();
 }
 
 function isTreeAlone(): boolean {
@@ -70,13 +69,8 @@ function setFullScreen(isEntering: boolean): void {
   if (isEntering === isFullScreen()) {
     return;
   }
-  const label = isEntering ? fullScreenCopy.leave : fullScreenCopy.enter;
+  fullScreenState.change(isEntering);
   document.documentElement.classList.toggle(FULL_SCREEN_CLASS, isEntering);
-  for (const button of fullScreenButtons()) {
-    button.dataset.label = label;
-    button.setAttribute('aria-label', label);
-    button.setAttribute('aria-pressed', String(isEntering));
-  }
   if (!isMotionReduced()) {
     const scale = isEntering ? ENTER_SCALE : LEAVE_SCALE;
     document.querySelector('.stage')?.animate(

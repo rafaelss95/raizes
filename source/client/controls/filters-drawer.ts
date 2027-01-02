@@ -24,12 +24,10 @@ export function leaveFilters(): void {
 
 export function startFiltersDrawer(): void {
   changeFilters(newFilters());
-  const button = elementOf('filters-button', HTMLElement);
   registerWindow(WindowName.FILTERS, {
     close: () => setDrawerOpen(false),
     open: () => setDrawerOpen(!isFamilyView()),
   });
-  button.addEventListener('click', () => setDrawerOpen(!isDrawerOpen()));
   document.addEventListener(
     'keydown',
     () => {
@@ -44,6 +42,10 @@ export function startFiltersDrawer(): void {
   });
 }
 
+export function toggleFilters(): void {
+  setDrawerOpen(!isDrawerOpen());
+}
+
 function canCloseWithEscape(): boolean {
   return isDrawerOpen() && isHidden(elementOf('person-panel', HTMLElement)) && !lastKey.hadOpenList;
 }
@@ -56,7 +58,6 @@ function setDrawerOpen(isOpen: boolean): void {
     newPeople.refresh();
   }
   changeFilters({ isOpen, wasOpened: isOpen || filtersState.current().wasOpened });
-  elementOf('filters-button', HTMLElement).setAttribute('aria-expanded', String(isOpen));
   if (isOpen) {
     openedWindow(WindowName.FILTERS);
     pageAction('showFilters')();

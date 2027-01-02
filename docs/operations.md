@@ -31,13 +31,13 @@ In CI, the setup action runs `toolkit unlock` with the same secret. A pull reque
 
 ## Build
 
-`pnpm run build` runs Vite, which writes into `dist`, the folder that Wrangler publishes. Vite fills `source/client/index.html` with the markup in `source/client/markup`, the texts in `source/client/texts`, and the family in `data/family.json`, and it copies `source/client/public`. Its `prebuild` step runs `toolkit open`, which opens the encrypted files in a build outside GitHub Actions, such as Workers Builds.
+`pnpm run build` runs Vite, which writes into `dist`, the folder that Wrangler publishes. Vite fills `source/client/index.html` with the body that `source/client/features/page-shell` draws in React, the texts in `source/client/texts`, and the family in `data/family.json`, and it copies `source/client/public`. Its `prebuild` step runs `toolkit open`, which opens the encrypted files in a build outside GitHub Actions, such as Workers Builds.
 
 The build fails, and leaves no `dist` behind, in these cases. `scripts/build.ts` checks the family and then runs `toolkit built-assets`, which checks the rest with the settings of `toolkit.config.json`. A placeholder page skips that second part:
 
 - A file of the site is still encrypted, so no unreadable page is published.
 - `_headers`, `robots.txt`, or the page stops telling search engines to stay away.
-- `data/family.json` is missing or still encrypted. The build can then write a placeholder page from `source/client/placeholder-page.ts`, and that page must never replace the live site. So the build writes it only with `PLACEHOLDER_PAGE=allowed`, which `scripts/dev.ts` and the build job of CI set, and a deploy never does.
+- `data/family.json` is missing or still encrypted. The build can then write a placeholder page from `source/client/page/placeholder-page.tsx`, and that page must never replace the live site. So the build writes it only with `PLACEHOLDER_PAGE=allowed`, which `scripts/dev.ts` and the build job of CI set, and a deploy never does.
 - `data/family.json` writes a field that the site computes, or has someone with no link to the rest of the tree.
 - `data/family.json` writes a date, an hour, a sheet, or the end of a sentence out of the standard. `source/checks/format-rules.ts` names the place and shows how to write it.
 - The card, the panel, the family sheet, and the book do not say the same about someone. `source/checks/same-data-rules.ts` reads every person, so a new reader of a date or a place must use `source/client/family/written-moment.ts` and `source/client/panel/facts.ts`.
@@ -680,7 +680,7 @@ A guest receives only the items whose texts name nobody alive, without the docum
 
 Each ancestor has a number that the page computes: the person at the base of the tree is 1, a father has twice the number of the child, and a mother has one more than that. This is the Sosa-Stradonitz system. The numbers start again when the base of the tree changes, as the kinship words do. The sheet and the book show them, and the cards do not.
 
-In the sheet, the number, the lines, and what the papers call a child show only the data. The `?` beside each label opens the explanation, whose text is in `markup/tree.html`, outside the sheet, because the fade at the end of the sheet would cut it.
+In the sheet, the number, the lines, and what the papers call a child show only the data. The `?` beside each label opens the explanation, whose text is outside the sheet, because the fade at the end of the sheet would cut it.
 
 Someone who is an ancestor by more than one line has one number for each line. `source/client/family/ancestor-numbers.ts` lists the lines, with the smallest number first. The sheet shows each line from the last person that all of them share, and tells which ones pass a probable link. On the tree, only the ancestor where the lines meet has the sign with the count, because everyone above them repeats for the same reason.
 

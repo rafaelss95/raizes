@@ -56,9 +56,3 @@ test('frames the tree when its size changes, except while the filters move', asy
   await passTime(SETTLE_TIME);
   expect(frameView).toHaveBeenCalledOnce();
 });
-
-test('goes back to the base person', () => {
-  const { focusRoot } = startSampleControls();
-  controlOf('focus-root-button').click();
-  expect(focusRoot).toHaveBeenCalledOnce();
-});

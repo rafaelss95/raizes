@@ -6,7 +6,7 @@ import { startDrawnMessages } from '#source/client/controls/drawn-messages';
 import { startIconTooltips } from '#source/client/controls/icon-tooltips';
 import { showHint, showNotice, showToast, startMessages } from '#source/client/controls/messages';
 import { elementOf } from '#source/client/page/dom';
-import { noticeTexts } from '#source/client/texts/controls-texts';
+import { fullScreenCopy, noticeTexts } from '#source/client/texts/controls-texts';
 import { viewCopy } from '#source/client/texts/view-texts';
 import { settled, showScreenPage } from '#tests/client/windows/screen-page';
 
@@ -58,10 +58,10 @@ test('names an icon while the pointer is over it, and lets Escape reach the page
   const listener = (event: KeyboardEvent): void => onKey(event.defaultPrevented);
   document.addEventListener('keydown', listener);
   onTestFinished(() => document.removeEventListener('keydown', listener));
-  const button = elementOf('full-screen-button', HTMLElement);
+  const button = elementOf('reading-full-screen', HTMLElement);
   fireEvent.pointerOver(button, { pointerType: 'mouse' });
   const tooltip = await screen.findByRole('tooltip');
-  expect(tooltip).toHaveTextContent('Expand');
+  expect(tooltip).toHaveTextContent(fullScreenCopy.enter);
   fireEvent.keyDown(button, { key: 'Escape' });
   expect(onKey).toHaveBeenCalledExactlyOnceWith(false);
   expect(tooltip).toBeInTheDocument();
@@ -75,7 +75,7 @@ test.each([
 ])('names an icon $where', async ({ buttonRight, side }) => {
   await showMessages();
   await settled(startIconTooltips);
-  const button = elementOf('full-screen-button', HTMLElement);
+  const button = elementOf('reading-full-screen', HTMLElement);
   button.classList.add('place');
   vi.spyOn(button, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, buttonRight, 0));
   fireEvent.pointerOver(button, { pointerType: 'mouse' });

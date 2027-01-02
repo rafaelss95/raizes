@@ -1,5 +1,6 @@
+import { useSyncExternalStore } from 'react';
 import type { OpenWindows } from '#source/client/app/open-windows';
-import type { ViewState } from '#source/client/app/view-state';
+import type { ViewId, ViewState } from '#source/client/app/view-state';
 import type { Family } from '#source/client/family/family-types';
 import { openWindowsStore } from '#source/client/app/open-windows';
 import { useStore, useStoreValue } from '#source/client/app/use-store';
@@ -13,6 +14,14 @@ export function useFamily(): Family {
 
 export function useOpenWindows(): OpenWindows {
   return useStore(openWindowsStore);
+}
+
+export function useShownView(): ViewId | null {
+  return useSyncExternalStore(
+    (listener) => viewChanges.subscribe(listener),
+    () => viewState.view,
+    () => null,
+  );
 }
 
 export function useViewState<T>(select: (state: ViewState) => T): T {

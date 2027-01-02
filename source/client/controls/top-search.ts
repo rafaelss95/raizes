@@ -1,4 +1,5 @@
 import { openWindows, showWindow, WindowName } from '#source/client/app/open-windows';
+import { Store } from '#source/client/app/store';
 import { elementOf } from '#source/client/page/dom';
 import { controlsCopy } from '#source/client/texts/controls-texts';
 
@@ -6,6 +7,11 @@ const APPLE_PATTERN = /Mac|iPad|iPhone/u;
 const EDITABLE_SELECTOR = 'input, select, textarea, [contenteditable]';
 const SHORTCUT_LETTER = 'k';
 const SHORTCUT_SLASH = '/';
+export const searchShortcut = new Store('');
+
+export function openSearch(): void {
+  showWindow(WindowName.SEARCH, '');
+}
 
 export function startHeaderSize(): void {
   publishHeaderBottom();
@@ -13,12 +19,7 @@ export function startHeaderSize(): void {
 }
 
 export function startTopSearch(): void {
-  for (const name of ['search-button', 'search-trigger']) {
-    elementOf(name, HTMLElement).addEventListener('click', openSearch);
-  }
-  elementOf('search-shortcut', HTMLElement).textContent = controlsCopy.searchShortcut(
-    APPLE_PATTERN.test(navigator.userAgent),
-  );
+  searchShortcut.change(controlsCopy.searchShortcut(APPLE_PATTERN.test(navigator.userAgent)));
   document.addEventListener('keydown', answerShortcut);
 }
 
@@ -30,10 +31,6 @@ function answerShortcut(event: KeyboardEvent): void {
     event.preventDefault();
     openSearch();
   }
-}
-
-function openSearch(): void {
-  showWindow(WindowName.SEARCH, '');
 }
 
 function publishHeaderBottom(): void {

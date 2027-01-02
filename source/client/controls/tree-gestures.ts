@@ -19,9 +19,6 @@ export function isDoubleTap({ distance, elapsedTime }: TapPair): boolean {
 
 export function startTreeGestures(): void {
   const viewport = elementOf('viewport', HTMLElement);
-  elementOf('focus-root-button', HTMLElement).addEventListener('click', () =>
-    pageAction('focusRoot')(),
-  );
   viewport.addEventListener('dblclick', (event) => {
     if (closestElement(event, CONTROL_SELECTOR) == null && !isScrollLocked()) {
       event.preventDefault();

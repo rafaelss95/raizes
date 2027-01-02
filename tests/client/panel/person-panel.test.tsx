@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { Place } from '#source/client/context-menu/menu-place';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
@@ -35,7 +35,7 @@ function panel(): HTMLElement {
 }
 
 function press(name: string): void {
-  settledAtOnce(() => buttonNamed(name).click());
+  settledAtOnce(() => within(panel()).getByRole('button', { name }).click());
 }
 
 beforeEach(() => {
