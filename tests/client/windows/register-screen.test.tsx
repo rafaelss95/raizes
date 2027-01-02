@@ -1,0 +1,94 @@
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { beforeEach, expect, test } from 'vitest';
+import type { ReactWindow } from '#tests/client/windows/react-windows';
+import { closeWindow, openWindows, showWindow, WindowName } from '#source/client/app/open-windows';
+import { setFamily } from '#source/client/family/family-store';
+import { commonTexts } from '#source/client/texts/common-texts';
+import { takePlaceOf } from '#source/client/windows/register-screen';
+import { isScrollLocked } from '#source/client/windows/scroll-lock';
+import { showAddress } from '#tests/client/app/fakes/fake-history';
+import { reactWindows } from '#tests/client/windows/react-windows';
+import { settled, showScreenPage } from '#tests/client/windows/screen-page';
+
+const CLIENT_FOLDER = join(import.meta.dirname, '../../../source/client');
+const LEAST_TEXT_LENGTH = 30;
+const REGISTRATION = 'registerScreen({';
+
+async function open({ family, name, start, value }: ReactWindow): Promise<HTMLElement> {
+  setFamily(family);
+  await settled(start);
+  await settled(() => showWindow(name, value));
+  return screen.getByRole('dialog');
+}
+
+beforeEach(() => {
+  showScreenPage();
+  showAddress('/');
+});
+
+test('covers every window that React draws', () => {
+  const files = readdirSync(CLIENT_FOLDER, { encoding: 'utf8', recursive: true }).filter((file) =>
+    file.endsWith('.ts'),
+  );
+  const registrationCount = files.flatMap((file) =>
+    readFileSync(join(CLIENT_FOLDER, file), 'utf8').split(REGISTRATION).slice(1),
+  ).length;
+  const definitionCount = 1;
+  expect(registrationCount - definitionCount).toBe(reactWindows.length);
+});
+
+test.each(reactWindows)(
+  'opens the $name window with a name and something to read',
+  async (shown) => {
+    const element = await open(shown);
+    expect(element).toHaveAccessibleName();
+    await waitFor(() => expect(element).toHaveFocus());
+    expect(element.textContent.length).toBeGreaterThan(LEAST_TEXT_LENGTH);
+    expect(isScrollLocked()).toBe(true);
+    await settled(() => closeWindow(shown.name));
+    expect(isScrollLocked()).toBe(false);
+  },
+);
+
+test.each([
+  {
+    close: (): void => screen.getByRole('button', { name: commonTexts.close }).click(),
+    way: 'its button',
+  },
+  {
+    close: (): void => {
+      fireEvent.keyDown(document.body, { key: 'Escape' });
+    },
+    way: 'Escape',
+  },
+  { close: (): void => screen.getByRole('dialog').click(), way: 'a press outside' },
+])('closes every window with $way', async ({ close }) => {
+  for (const shown of reactWindows) {
+    await open(shown);
+    await settled(close);
+    expect(openWindows().has(shown.name)).toBe(false);
+  }
+});
+
+test('keeps a window open when another part answered Escape', async () => {
+  for (const shown of reactWindows) {
+    await open(shown);
+    const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Escape' });
+    event.preventDefault();
+    await settled(() => {
+      document.body.dispatchEvent(event);
+    });
+    expect(openWindows().has(shown.name)).toBe(true);
+    await settled(() => closeWindow(shown.name));
+  }
+});
+
+test('gives the place of a window to another one', async () => {
+  for (const shown of reactWindows) {
+    await open(shown);
+    await settled(() => takePlaceOf(WindowName.PEOPLE, shown.name));
+    expect(openWindows().has(shown.name)).toBe(false);
+  }
+});

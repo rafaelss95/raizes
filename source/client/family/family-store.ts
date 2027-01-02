@@ -1,6 +1,8 @@
 import type { Family, Person } from '#source/client/family/family-types';
+import { Store } from '#source/client/app/store';
 import { MissingFamilyError } from '#source/errors/missing-family-error';
 
+export const familyChanges = new Store(0);
 let loadedFamily: Family | null = null;
 let peopleById: ReadonlyMap<string, Person> | null = null;
 
@@ -34,4 +36,5 @@ export function personOf(id: string): Person {
 export function setFamily(loaded: Family): void {
   loadedFamily = loaded;
   peopleById = new Map(loaded.people.map((person) => [person.id, person]));
+  familyChanges.change(familyChanges.current() + 1);
 }

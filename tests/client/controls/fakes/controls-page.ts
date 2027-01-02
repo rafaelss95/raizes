@@ -126,8 +126,8 @@ export function showControlsPage(look: ControlsPageLook = {}): void {
     }),
     scrollTo: vi.fn<() => void>(),
     scrollY: 40,
-    window: globalThis,
     visualViewport: look.hasVisualViewport === false ? null : page.screen,
+    window: globalThis,
     ...fieldKinds(),
   };
   for (const [name, value] of Object.entries(globals)) {

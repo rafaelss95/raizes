@@ -1,0 +1,129 @@
+import type { MouseEvent, ReactNode } from 'react';
+import { Dialog } from '@base-ui/react/dialog';
+import { useIsPresent } from 'motion/react';
+import { div as Moving } from 'motion/react-m';
+import { useRef } from 'react';
+import type { WindowFrame } from '#source/client/design-system/window-frame';
+import { IconButton } from '#source/client/design-system/button';
+import { gentleEasing, smoothEasing } from '#source/client/design-system/easing';
+import { BackIcon, CloseIcon } from '#source/client/design-system/icon';
+import { useMotionReduced, useSmallScreen } from '#source/client/design-system/use-screen';
+import { WindowBody, WindowPlace } from '#source/client/design-system/window-body';
+import { useWindowFrame } from '#source/client/design-system/window-frame';
+import '#source/client/design-system/window.css';
+
+export enum WindowHeight {
+  CONTENT = 'content',
+  STEADY = 'steady',
+}
+
+const ESCAPE_REASON = 'escape-key';
+const LARGE_SCREEN_START = 'translateY(1.125rem) scale(0.96)';
+const SMALL_SCREEN_START = 'translateY(100%)';
+const stillMove = { duration: 0 };
+const fade = { duration: 0.24, ease: gentleEasing } as const;
+const rise = { duration: 0.32, ease: smoothEasing } as const;
+
+export function Window(props: WindowProps): ReactNode {
+  const frame = useWindowFrame();
+  return (
+    <Dialog.Root
+      disablePointerDismissal
+      modal={false}
+      onOpenChange={(_isOpen, { event, reason }) => {
+        if (reason !== ESCAPE_REASON || !event.defaultPrevented) {
+          frame.onClose();
+        }
+      }}
+      open={useIsPresent()}
+    >
+      <WindowPlace>
+        <WindowPopup frame={frame} window={props} />
+      </WindowPlace>
+    </Dialog.Root>
+  );
+}
+
+function WindowPopup({ frame, window }: FramedWindowProps): ReactNode {
+  const popup = useRef<HTMLDivElement>(null);
+  const isStill = useMotionReduced() || frame.isInstant;
+  const start = { transform: useSmallScreen() ? SMALL_SCREEN_START : LARGE_SCREEN_START };
+  return (
+    <Dialog.Popup
+      aria-modal="true"
+      className="family-window list-window suggestion-modal"
+      data-element={`${frame.name}-modal`}
+      data-height={window.height ?? WindowHeight.CONTENT}
+      data-screen
+      initialFocus={popup}
+      onClick={(event: MouseEvent) => {
+        if (event.target === event.currentTarget) {
+          frame.onClose();
+        }
+      }}
+      ref={popup}
+      render={
+        <Moving
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          initial={isStill ? false : { opacity: 0 }}
+          transition={isStill ? stillMove : fade}
+        />
+      }
+    >
+      <Moving
+        animate={{ transform: 'none' }}
+        className="list-box suggestion-box"
+        exit={start}
+        initial={isStill ? false : start}
+        transition={isStill ? stillMove : rise}
+      >
+        <WindowHead frame={frame} window={window} />
+        {window.top == null ? null : <div className="sheet-tabs">{window.top}</div>}
+        <WindowBody value={frame.value}>{window.children}</WindowBody>
+        {window.foot == null ? null : <div className="sheet-foot">{window.foot}</div>}
+      </Moving>
+    </Dialog.Popup>
+  );
+}
+
+function WindowHead({ frame, window }: FramedWindowProps): ReactNode {
+  return (
+    <div className="window-head">
+      {window.back == null ? null : (
+        <button
+          aria-label={window.back.label}
+          className="suggestions-back"
+          data-part="back"
+          onClick={() => window.back?.onPress()}
+          type="button"
+        >
+          <BackIcon />
+        </button>
+      )}
+      <Dialog.Title className="window-title">{window.title}</Dialog.Title>
+      {window.aside}
+      <IconButton
+        icon={CloseIcon}
+        label={window.closeLabel}
+        onPress={() => frame.onClose()}
+        part="close"
+      />
+    </div>
+  );
+}
+
+type FramedWindowProps = { frame: WindowFrame; window: WindowProps };
+
+type WindowBack = { label: string; onPress: () => void };
+
+export type WindowProps = {
+  aside?: ReactNode;
+  back?: WindowBack | undefined;
+  children: ReactNode;
+  closeLabel: string;
+  foot?: ReactNode;
+  height?: WindowHeight | undefined;
+  title: string;
+  top?: ReactNode;
+};

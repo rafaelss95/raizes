@@ -16,14 +16,17 @@ test('lets every window of the page take the focus, say its name and close', () 
   const windowElements = controlsLike({ role: 'dialog' }).filter(({ classList }) =>
     classList.contains('list-window'),
   );
-  const incomplete = windowElements.filter(
-    (element) =>
-      element.getAttribute('tabindex') !== '-1' ||
-      (element.getAttribute('aria-label') ?? element.getAttribute('aria-labelledby')) == null ||
-      controlsLike({ inside: element, part: 'close' }).length === 0,
+  const closeButtons = windowElements.map(
+    (inside) => controlsLike({ inside, part: 'close' }).length,
   );
+  const names = windowElements.map((element) =>
+    ['aria-label', 'aria-labelledby'].map((name) => element.getAttribute(name)).join(''),
+  );
+  const tabIndexes = windowElements.map((element) => element.getAttribute('tabindex'));
   expect(windowElements.length).toBeGreaterThan(LEAST_WINDOW_COUNT);
-  expect(incomplete.map(({ dataset }) => dataset.element)).toStrictEqual([]);
+  expect(closeButtons).not.toContain(0);
+  expect(names).not.toContain('');
+  expect(new Set(tabIndexes)).toStrictEqual(new Set(['-1']));
 });
 
 test('names a window by its text when its head has no title of its own', () => {

@@ -1,3 +1,4 @@
+import { loadingLeaves, loadingTones } from '#source/client/design-system/loading-leaves';
 import { escapedHtml } from '#source/client/page/dom';
 import { loadingTexts } from '#source/client/texts/loading-texts';
 import { MissingElementError } from '#source/errors/missing-element-error';
@@ -14,21 +15,8 @@ export enum LoadingState {
 }
 
 const LEAF = '<use href="#leaf-shape"/>';
-const leaves = [
-  { place: 'translate(41 124)', shape: 'rotate(-72) scale(1.92)' },
-  { place: 'translate(56 116)', shape: 'rotate(19) scale(2)' },
-  { place: 'translate(72 107)', shape: 'rotate(-76) scale(2.06)' },
-  { place: 'translate(89 97)', shape: 'rotate(14) scale(2.09)' },
-  { place: 'translate(106 87)', shape: 'rotate(-73) scale(2.1)' },
-  { place: 'translate(124 77)', shape: 'rotate(17) scale(2.07)' },
-  { place: 'translate(144 68)', shape: 'rotate(-64) scale(2.02)' },
-  { place: 'translate(165 61)', shape: 'rotate(24) scale(1.95)' },
-  { place: 'translate(188 55)', shape: 'rotate(-51) scale(1.85)' },
-  { place: 'translate(214 52)', shape: 'rotate(-4) scale(1.75)' },
-];
 const RETRY_HTML =
   '<svg aria-hidden="true" class="loading-retry" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v4.500h-4.500"/></svg>';
-const tones = ['', 'light', 'deep'];
 
 export function loadingHtml({ drawing, failure = '', text = '' }: Loading): string {
   const words = [
@@ -58,9 +46,9 @@ export function waitingHtml(text: string): string {
 }
 
 function branchHtml(): string {
-  const drawn = leaves.map(
+  const drawn = loadingLeaves.map(
     ({ place, shape }, index) =>
-      `<g transform="${place}"><g class="branch-leaf" data-tone="${tones[index % tones.length] ?? ''}" data-turn="${String(index + 1)}"><g transform="${shape}">${LEAF}</g></g></g>`,
+      `<g transform="${place}"><g class="branch-leaf" data-tone="${loadingTones[index % loadingTones.length] ?? ''}" data-turn="${String(index + 1)}"><g transform="${shape}">${LEAF}</g></g></g>`,
   );
   return `<svg aria-hidden="true" class="loading-drawing" viewBox="0 0 240 180"><path class="branch-stem" d="M14 132C70 122 120 58 214 52" pathLength="1"/>${drawn.join('')}</svg>`;
 }
