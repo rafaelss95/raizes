@@ -22,8 +22,16 @@
   z-index: var(--layer-correction);
 }
 
+.suggestion-modal[data-layer='top'] {
+  z-index: var(--layer-export-modal);
+}
+
 .suggestion-modal[data-width='wide'] {
   --list-box-width: min(48rem, 100%);
+}
+
+.suggestions-back + .window-title {
+  flex: 1;
 }
 
 .window-choices {

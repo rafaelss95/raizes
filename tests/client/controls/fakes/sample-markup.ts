@@ -1,4 +1,6 @@
 export const SAMPLE_MARKUP = `
+<div data-element="opening" hidden></div>
+<button data-element="opening-share"></button>
 <header data-element="page-header">
   <button data-element="search-trigger"><kbd data-element="search-shortcut"></kbd></button>
   <button data-element="search-button"></button>
@@ -97,7 +99,6 @@ export const SAMPLE_MARKUP = `
 <div data-element="kinship-modal" hidden></div>
 <div data-element="stories-modal" hidden></div>
 <div data-element="calendar-modal" hidden></div>
-<div data-element="export-modal" hidden></div>
 <div data-element="suggestion-modal" class="suggestion-modal" hidden>
   <div data-element="suggestion-box" class="suggestion-box">
     <form data-element="suggestion-form">

@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
 import { useMemo } from 'react';
 import type { Family } from '#source/client/family/family-types';
+import type { FileSource } from '#source/client/features/common/use-written-file';
 import type { ReportActions } from '#source/client/features/family-reports/report-actions';
 import type { Report } from '#source/client/scenes/family-reports/report-types';
 import type { ScreenProps } from '#source/client/windows/window-screens';
 import { showWindow, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { useFamily } from '#source/client/app/use-page-state';
+import { neededFile } from '#source/client/app/lazy-parts';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { DownloadButton, DownloadStage } from '#source/client/design-system/download-button';
 import { Field } from '#source/client/design-system/field';
@@ -16,20 +18,22 @@ import { Paragraph } from '#source/client/design-system/typography';
 import { WindowHeight, WindowTop, WindowWidth } from '#source/client/design-system/window';
 import { PageWindow } from '#source/client/features/common/page-window';
 import { personOptions, personSearch } from '#source/client/features/common/person-choices';
+import { useWrittenFile } from '#source/client/features/common/use-written-file';
 import { DescendantsBody } from '#source/client/features/family-reports/descendants-body';
 import { FamilySheetBody } from '#source/client/features/family-reports/family-sheet-body';
 import { useTrail } from '#source/client/features/family-reports/use-trail';
-import { useWrittenFile } from '#source/client/features/family-reports/use-written-file';
 import { openedReport } from '#source/client/scenes/family-reports/opened-report';
 import { ReportKind } from '#source/client/scenes/family-reports/report-kind';
 import {
   descendantsTexts,
   familySheetTexts,
+  reportFileName,
   reportTexts,
 } from '#source/client/texts/family-reports-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
 
+const PDF_TYPE = 'application/pdf';
 const downloadTexts = {
   [DownloadStage.FAILED]: reportTexts.failure,
   [DownloadStage.READY]: reportTexts.save,
@@ -44,7 +48,7 @@ export function ReportScreen({ onClose, value }: ScreenProps): ReactNode {
   const known = useFamily();
   const report = useMemo(() => reportOf(known, value), [known, value]);
   const { back, follow } = useTrail(value);
-  const { file, onRetry } = useWrittenFile(report);
+  const { file, onRetry } = useWrittenFile(useMemo(() => fileOf(report), [report]));
   const actions: ReportActions = {
     onOpenDocument: (id) => pageAction('openDocument')(id),
     onOpenPerson: (id) => {
@@ -123,6 +127,14 @@ function ReportChoices({ report }: ReportChoicesProps): ReactNode {
       )}
     </>
   );
+}
+
+function fileOf({ title, write }: Report): FileSource {
+  return {
+    name: reportFileName(title),
+    type: PDF_TYPE,
+    write: async () => new Uint8Array(await neededFile(write)),
+  };
 }
 
 function reportOf(_family: Family, address: string): Report {

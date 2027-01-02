@@ -1,3 +1,4 @@
+import type { DialogRootProps } from '@base-ui/react/dialog';
 import type { MouseEvent, ReactNode } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { useIsPresent } from 'motion/react';
@@ -20,6 +21,7 @@ export enum WindowHeight {
 
 export enum WindowLayer {
   ABOVE = 'above',
+  TOP = 'top',
   USUAL = 'usual',
 }
 
@@ -39,6 +41,12 @@ const topClasses = {
   [WindowTop.TOOLS]: 'people-tools',
 } satisfies Record<WindowTop, string>;
 const ESCAPE_REASON = 'escape-key';
+const focusModes = {
+  [WindowLayer.ABOVE]: false,
+  [WindowLayer.TOP]: 'trap-focus',
+  [WindowLayer.USUAL]: false,
+} as const satisfies Record<WindowLayer, DialogRootProps['modal']>;
+const WINDOW_SELECTOR = '[data-screen]';
 const stillMove = { duration: 0 };
 const fade = { duration: 0.24, ease: gentleEasing } as const;
 const rise = { duration: 0.32, ease: smoothEasing } as const;
@@ -48,7 +56,7 @@ export function Window(props: WindowProps): ReactNode {
   return (
     <Dialog.Root
       disablePointerDismissal
-      modal={false}
+      modal={focusModes[props.layer ?? WindowLayer.USUAL]}
       onOpenChange={(_isOpen, { event, reason }) => {
         if (reason !== ESCAPE_REASON || !event.defaultPrevented) {
           frame.onClose();
@@ -127,7 +135,10 @@ function WindowHead({ frame, window }: FramedWindowProps): ReactNode {
           aria-label={window.back.label}
           className="suggestions-back"
           data-part="back"
-          onClick={() => window.back?.onPress()}
+          onClick={({ currentTarget }) => {
+            window.back?.onPress();
+            currentTarget.closest<HTMLElement>(WINDOW_SELECTOR)?.focus({ preventScroll: true });
+          }}
           type="button"
         >
           <BackIcon />

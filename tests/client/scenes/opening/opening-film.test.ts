@@ -1,3 +1,4 @@
+import { closedWindow, openedWindow, WindowName } from '#source/client/app/open-windows';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { FakePageLook } from '#tests/client/scenes/fakes/fake-page';
 import { registerPageActions } from '#source/client/app/page-actions';
@@ -94,6 +95,17 @@ test('stops at the paths with the key and closes once', async () => {
   pressKey('Escape');
   await passTime(1000);
   expect(onClose).toHaveBeenCalledOnce();
+});
+
+test('leaves the keys to the window above it', async () => {
+  openPage();
+  openedWindow(WindowName.EXPORT);
+  pressKey('Escape');
+  expect(pageElement('opening-end').classList.contains('ready')).toBe(false);
+  closedWindow(WindowName.EXPORT);
+  pressKey('Escape');
+  expect(pageElement('opening-end').classList.contains('ready')).toBe(true);
+  await passTime(1000);
 });
 
 test.each([300, 4000, 9000])('skips the film to its end after %i ms', async (time) => {

@@ -12,7 +12,7 @@ export enum ButtonKind {
   SUBMIT = 'submit',
 }
 
-const lookClasses = {
+export const lookClasses = {
   [ButtonLook.DANGER]: 'button danger',
   [ButtonLook.PLAIN]: 'button',
   [ButtonLook.PRIMARY]: 'button primary',

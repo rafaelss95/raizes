@@ -5,6 +5,7 @@ import { StorageKey, storeText } from '#source/client/app/browser-storage';
 import {
   closedWindow,
   openedWindow,
+  openWindows,
   registerWindow,
   WindowName,
 } from '#source/client/app/open-windows';
@@ -160,7 +161,7 @@ export function startOpening(): void {
     );
   }
   document.addEventListener('keydown', (event) => {
-    if (!isShown(elements.opening) || film.leaving != null) {
+    if (!isShown(elements.opening) || film.leaving != null || isExportOpen()) {
       return;
     }
     if (event.key === 'Tab') {
@@ -172,6 +173,10 @@ export function startOpening(): void {
     }
   });
   new ResizeObserver(() => rebuildOpening(elements)).observe(elements.opening);
+}
+
+function isExportOpen(): boolean {
+  return openWindows().has(WindowName.EXPORT);
 }
 
 function enterTree(view: ViewId | null): void {
