@@ -29,7 +29,7 @@ export function foundOptions(
   ];
 }
 
-export function optionsHtml(options: ReadonlyArray<ListedOption>): string {
+function optionsHtml(options: ReadonlyArray<ListedOption>): string {
   return options.map((option) => optionHtml(option, { isChosen: true, isSole: false })).join('');
 }
 

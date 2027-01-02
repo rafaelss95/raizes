@@ -1,4 +1,7 @@
+import { Store } from '#source/client/app/store';
+
 export class NewItems {
+  readonly changes = new Store(0);
   #current: ReadonlySet<string> = new Set();
   #shown: ReadonlySet<string> = new Set();
 
@@ -10,15 +13,21 @@ export class NewItems {
     const hasMore = [...ids].some((id) => !this.#shown.has(id));
     this.#current = ids;
     this.#shown = new Set([[...this.#shown], [...ids]].flat());
+    this.#tell();
     return hasMore;
   }
 
   refresh(): void {
     this.#shown = this.#current;
+    this.#tell();
   }
 
   shown(): ReadonlyArray<string> {
     return [...this.#shown];
+  }
+
+  #tell(): void {
+    this.changes.change(this.changes.current() + 1);
   }
 }
 

@@ -3,13 +3,8 @@ import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { WindowName } from '#source/client/app/open-windows';
 import { viewInAddress } from '#source/client/app/page-address';
 import { doubts, levelMoves, levelNote } from '#source/client/app/panel-parts';
-import { menu, messages, todayDates } from '#source/client/app/surface-parts';
-import {
-  contextMenu,
-  fileExport,
-  searchDocuments,
-  traitFields,
-} from '#source/client/app/tool-parts';
+import { filters, menu, messages, todayDates } from '#source/client/app/surface-parts';
+import { contextMenu, fileExport, searchDocuments } from '#source/client/app/tool-parts';
 import { map, tree3D, viewParts } from '#source/client/app/view-parts';
 import { isFamilyWindow, windowNamesIn } from '#source/client/app/window-address';
 
@@ -364,6 +359,7 @@ const windowParts = [
   },
 ] as const satisfies ReadonlyArray<LazyPart>;
 export const pageParts = [
+  filters,
   menu,
   messages,
   notifications,
@@ -376,7 +372,6 @@ export const pageParts = [
   map,
   fileExport,
   todayDates,
-  traitFields,
   tree3D,
   ...windowParts,
 ] as const;

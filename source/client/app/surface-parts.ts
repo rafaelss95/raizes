@@ -1,5 +1,13 @@
 import type { LazyPart, StartPart } from '#source/client/app/lazy-parts';
 
+export const filters: LazyPart = {
+  actions: ['showFilters'],
+  load: async (): Promise<StartPart> => {
+    const { startDrawnFilters } = await import('#source/client/controls/drawn-filters');
+    return startDrawnFilters;
+  },
+  windowName: null,
+};
 export const menu: LazyPart = {
   actions: ['showMenu'],
   load: async (): Promise<StartPart> => {

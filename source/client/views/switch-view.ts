@@ -41,7 +41,6 @@ export function applyViewLayout(): void {
   const { view } = viewState;
   const views = elementOf('views', HTMLElement);
   elementOf('tab-tree', HTMLElement).dataset.view = view;
-  elementOf('filters-drawer', HTMLElement).dataset.view = view;
   elementOf('filters-button', HTMLElement).hidden = isFamilyView();
   if (isFamilyView()) {
     closeWindow(WindowName.FILTERS);

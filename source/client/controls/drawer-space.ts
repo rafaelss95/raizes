@@ -1,5 +1,6 @@
 import { pageAction } from '#source/client/app/page-actions';
 import { ViewId, viewState } from '#source/client/app/view-state';
+import { filtersState } from '#source/client/controls/filters-state';
 import { SMOOTH_EASING } from '#source/client/motion/easing';
 import { isDrawingView } from '#source/client/page/areas';
 import { elementOf, isMotionReduced, isPhone } from '#source/client/page/dom';
@@ -19,7 +20,7 @@ export function freeTreeHeight(treeHeight: number, coveredHeight: number): numbe
 }
 
 export function isDrawerOpen(): boolean {
-  return drawerElement().classList.contains('open');
+  return filtersState.current().isOpen;
 }
 
 export function makeRoomForDrawer(): void {
@@ -61,9 +62,7 @@ export function treeArea(): TreeArea {
     HTMLElement,
   ).getBoundingClientRect();
   const isCoverable = isPhone() && isDrawerOpen();
-  const coveredHeight = isCoverable
-    ? Math.max(0, bottom - innerHeight + drawerElement().offsetHeight)
-    : 0;
+  const coveredHeight = isCoverable ? Math.max(0, bottom - innerHeight + drawerSize().height) : 0;
   return {
     height: freeTreeHeight(height, coveredHeight),
     isCovered: coveredHeight > 0,
@@ -73,8 +72,9 @@ export function treeArea(): TreeArea {
   };
 }
 
-function drawerElement(): HTMLElement {
-  return elementOf('filters-drawer', HTMLElement);
+function drawerSize(): DrawerSize {
+  const drawer = document.querySelector<HTMLElement>('[data-element="filters-drawer"]');
+  return { height: drawer?.offsetHeight ?? 0, width: drawer?.offsetWidth ?? 0 };
 }
 
 function keepView(): void {
@@ -82,14 +82,14 @@ function keepView(): void {
 }
 
 function reserveDrawerSpace(): void {
-  const drawer = drawerElement();
+  const drawer = drawerSize();
   const isOpen = isDrawerOpen();
   const { classList, style } = document.documentElement;
   classList.toggle('with-filters', isOpen);
-  const height = isOpen && isPhone() ? drawer.offsetHeight : 0;
+  const height = isOpen && isPhone() ? drawer.height : 0;
   const treeLeft = elementOf('tab-tree', HTMLElement).getBoundingClientRect().left;
   const width =
-    isOpen && !isPhone() ? Math.max(0, drawer.offsetWidth + DRAWER_GAP_IN_PIXELS - treeLeft) : 0;
+    isOpen && !isPhone() ? Math.max(0, drawer.width + DRAWER_GAP_IN_PIXELS - treeLeft) : 0;
   style.setProperty('--filters-height', `${String(height)}px`);
   style.setProperty('--filters-width', `${String(width)}px`);
 }
@@ -105,6 +105,8 @@ function slideFrom(distance: number): void {
     );
   }
 }
+
+type DrawerSize = { height: number; width: number };
 
 export type TreeArea = {
   height: number;

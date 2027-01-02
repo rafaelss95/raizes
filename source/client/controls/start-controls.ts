@@ -1,11 +1,9 @@
 import { watchSession } from '#source/client/app/api-client';
 import { startFileLinks } from '#source/client/app/file-links';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
-import { viewState } from '#source/client/app/view-state';
 import { startDrawerSpace } from '#source/client/controls/drawer-space';
-import { startFilterSelects, syncFilterSelects } from '#source/client/controls/filter-selects';
 import { updateFiltersBadge } from '#source/client/controls/filters-badge';
-import { startFilterFields, startFiltersDrawer } from '#source/client/controls/filters-drawer';
+import { startFiltersDrawer } from '#source/client/controls/filters-drawer';
 import { startFullScreen } from '#source/client/controls/full-screen';
 import { startHelpNote } from '#source/client/controls/help-note';
 import { startIconTooltips } from '#source/client/controls/icon-tooltips';
@@ -18,12 +16,8 @@ import {
   showToast,
   startMessages,
 } from '#source/client/controls/messages';
-import {
-  closeSelects,
-  enhanceSelect,
-  startSelects,
-  syncSelects,
-} from '#source/client/controls/select-menu';
+import { startMultiselects } from '#source/client/controls/multiselect';
+import { closeSelects, startSelects, syncSelects } from '#source/client/controls/select-menu';
 import { startTheme } from '#source/client/controls/theme';
 import { startHeaderSize, startTopSearch } from '#source/client/controls/top-search';
 import { startTreeGestures, startViewResize } from '#source/client/controls/tree-gestures';
@@ -53,14 +47,12 @@ function registerControlActions(): void {
 }
 
 function startFilters(): void {
-  startFilterFields();
   startTheme();
   measureTextScale();
   addEventListener('resize', measureTextScale);
   startViewResize();
-  startFilterSelects();
+  startMultiselects();
   startHelpNote();
-  enhanceSelect(elementOf('reach-select', HTMLSelectElement), false);
   startSelects();
 }
 
@@ -88,7 +80,5 @@ function startSurfaces(): void {
 }
 
 function syncControls(): void {
-  elementOf('reach-select', HTMLSelectElement).value = viewState.reach;
-  syncFilterSelects();
   syncSelects();
 }

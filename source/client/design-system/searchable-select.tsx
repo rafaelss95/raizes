@@ -1,7 +1,8 @@
 import type { ComboboxPopupProps } from '@base-ui/react/combobox';
-import type { ReactNode, UIEvent } from 'react';
+import type { BaseUIEvent } from '@base-ui/react/types';
+import type { KeyboardEvent, ReactNode, RefObject, UIEvent } from 'react';
 import { Combobox } from '@base-ui/react/combobox';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type {
   MultipleSelectProps,
   SelectOption,
@@ -19,9 +20,10 @@ import {
   SelectLook,
   singleText,
 } from '#source/client/design-system/select-values';
+import { isTypedKey, keepTyped } from '#source/client/design-system/typed-key';
+import { useSmallScreen } from '#source/client/design-system/use-screen';
 import '#source/client/design-system/select.css';
 
-const initialFocuses: InitialFocuses = { [SelectLook.SEARCHED_MULTIPLE]: isKeyboard };
 const HALF = 0.5;
 const listStarts: ListStarts = { [SelectLook.SEARCHED_SINGLE]: showChosen };
 const PAGE_LENGTH = 40;
@@ -35,13 +37,10 @@ enum PointedBy {
 export function SearchableSelect(props: Searchable<SelectProps>): ReactNode {
   const { onChange, options, search, value } = props;
   const chosen = options.find((option) => option.value === value) ?? null;
+  const isSmall = useSmallScreen();
+  const trigger = useTrigger();
   const pointing = usePointing();
-  const growth = useGrowth(
-    Math.max(
-      0,
-      options.findIndex((option) => option.value === value),
-    ),
-  );
+  const growth = useGrowth(chosenIndex(options, value));
   return (
     <Combobox.Root
       disabled={props.isDisabled === true}
@@ -53,18 +52,20 @@ export function SearchableSelect(props: Searchable<SelectProps>): ReactNode {
       limit={growth.length}
       onInputValueChange={growth.handleRestart}
       onItemHighlighted={pointing.handleHighlight}
-      onOpenChange={growth.handleRestart}
+      onOpenChange={trigger.handleOpenChange}
+      onOpenChangeComplete={growth.handleRestart}
       onValueChange={(option) => {
         if (option != null) {
           onChange(option.value);
         }
       }}
+      open={trigger.isOpen}
       value={chosen}
     >
-      <Combobox.Trigger aria-labelledby={props.labelId} className="select-button" id={props.id}>
-        <SelectFace>{singleText(options, value)}</SelectFace>
-      </Combobox.Trigger>
+      <SingleTrigger select={props} trigger={trigger} />
       <SearchableList
+        field={trigger.field}
+        initialFocus={!isSmall}
         labelId={props.labelId}
         look={SelectLook.SEARCHED_SINGLE}
         onScroll={growth.handleScroll}
@@ -83,7 +84,7 @@ export function SearchableSelect(props: Searchable<SelectProps>): ReactNode {
 
 export function SearchableMultipleSelect(props: Searchable<MultipleSelectProps>): ReactNode {
   const { options, search, values } = props;
-  const [isOpen, setIsOpen] = useState(false);
+  const trigger = useTrigger();
   const growth = useGrowth(0);
   const pointing = usePointing();
   const chosenValues = new Set(values ?? options.map(({ value }) => value));
@@ -98,14 +99,16 @@ export function SearchableMultipleSelect(props: Searchable<MultipleSelectProps>)
       multiple
       onInputValueChange={growth.handleRestart}
       onItemHighlighted={pointing.handleHighlight}
-      onOpenChange={setIsOpen}
+      onOpenChange={trigger.handleOpenChange}
       onOpenChangeComplete={growth.handleRestart}
       onValueChange={(next) => chooseAmong(props, next)}
-      open={isOpen}
+      open={trigger.isOpen}
       value={options.filter(({ value }) => chosenValues.has(value))}
     >
-      <MultipleTrigger isOpen={isOpen} onClose={() => setIsOpen(false)} select={props} />
+      <MultipleTrigger select={props} trigger={trigger} />
       <SearchableList
+        field={trigger.field}
+        initialFocus={isKeyboard}
         labelId={props.labelId}
         look={SelectLook.SEARCHED_MULTIPLE}
         onScroll={growth.handleScroll}
@@ -134,6 +137,20 @@ function MultipleItem({ isSole, onChooseOnly, onlyText, option }: MultipleItemPr
   );
 }
 
+function SingleTrigger(props: SingleTriggerProps): ReactNode {
+  const { id, labelId, options, value } = props.select;
+  return (
+    <Combobox.Trigger
+      aria-labelledby={labelId}
+      className="select-button"
+      id={id}
+      onKeyDown={(event) => answerKey(event, props.trigger)}
+    >
+      <SelectFace>{singleText(options, value)}</SelectFace>
+    </Combobox.Trigger>
+  );
+}
+
 function MultipleTrigger(props: MultipleTriggerProps): ReactNode {
   return (
     <Combobox.Trigger
@@ -141,12 +158,7 @@ function MultipleTrigger(props: MultipleTriggerProps): ReactNode {
       className="multiselect-button"
       data-filtered={props.select.values != null}
       id={props.select.id}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape' && props.isOpen) {
-          event.stopPropagation();
-          props.onClose();
-        }
-      }}
+      onKeyDown={(event) => answerKey(event, props.trigger)}
     >
       <SelectFace>{props.select.chosenText}</SelectFace>
     </Combobox.Trigger>
@@ -171,12 +183,13 @@ function SearchableList(props: SearchableListProps): ReactNode {
           data-look={props.look}
           data-pointing={props.pointing}
           data-scroll-area=""
-          initialFocus={initialFocuses[props.look]}
+          initialFocus={props.initialFocus}
         >
           <Combobox.Input
             aria-label={search.label}
             className="select-query"
             placeholder={search.placeholder}
+            ref={props.field}
             type="search"
           />
           <Combobox.Empty className="select-empty">{search.emptyText}</Combobox.Empty>
@@ -193,6 +206,22 @@ function SearchableList(props: SearchableListProps): ReactNode {
   );
 }
 
+function answerKey(
+  event: BaseUIEvent<KeyboardEvent>,
+  { field, handleOpenChange, isOpen }: TriggerState,
+): void {
+  keepTyped(event);
+  if (!isOpen) {
+    return;
+  }
+  if (event.key === 'Escape') {
+    event.stopPropagation();
+    handleOpenChange(false);
+  } else if (isTypedKey(event)) {
+    field.current?.focus();
+  }
+}
+
 function chooseAmong(
   { onChange, options }: MultipleSelectProps,
   chosenOptions: ReadonlyArray<SelectOption>,
@@ -202,6 +231,13 @@ function chooseAmong(
       options,
       chosenOptions.map((option) => valueOf(option)),
     ),
+  );
+}
+
+function chosenIndex(options: ReadonlyArray<SelectOption>, value: string): number {
+  return Math.max(
+    0,
+    options.findIndex((option) => option.value === value),
   );
 }
 
@@ -252,15 +288,21 @@ function usePointing(): Pointing {
   };
 }
 
+function useTrigger(): TriggerState {
+  const field = useRef<HTMLInputElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  return { field, handleOpenChange: setIsOpen, isOpen };
+}
+
 type Growth = {
   handleRestart: () => void;
   handleScroll: (event: UIEvent<HTMLElement>) => void;
   length: number;
 };
 
-type InitialFocuses = Partial<Record<SelectLook, ComboboxPopupProps['initialFocus']>>;
-
 type ListStarts = Partial<Record<SelectLook, (list: HTMLElement | null) => void>>;
+
+type MultipleGiven = { select: MultipleSelectProps };
 
 type MultipleItemProps = {
   isSole: boolean;
@@ -269,7 +311,7 @@ type MultipleItemProps = {
   option: SelectOption;
 };
 
-type MultipleTriggerProps = { isOpen: boolean; onClose: () => void; select: MultipleSelectProps };
+type MultipleTriggerProps = MultipleGiven & TriggerGiven;
 
 type Pointing = {
   by: PointedBy;
@@ -284,9 +326,23 @@ type Searchable<T> = Omit<T, 'search'> & SearchGiven;
 
 type SearchableListProps = {
   children: (option: SelectOption) => ReactNode;
+  field: RefObject<HTMLInputElement | null>;
+  initialFocus: ComboboxPopupProps['initialFocus'];
   labelId: string;
   look: SelectLook;
   onScroll: (event: UIEvent<HTMLElement>) => void;
   pointing: PointedBy;
   search: SelectSearch;
+};
+
+type SingleGiven = { select: SelectProps };
+
+type SingleTriggerProps = SingleGiven & TriggerGiven;
+
+type TriggerGiven = { trigger: TriggerState };
+
+type TriggerState = {
+  field: RefObject<HTMLInputElement | null>;
+  handleOpenChange: (isOpen: boolean) => void;
+  isOpen: boolean;
 };

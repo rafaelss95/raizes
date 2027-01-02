@@ -5,7 +5,6 @@ import {
   floatingWidth,
   maximumFloatingWidth,
 } from '#source/client/controls/popup-placement';
-import { elementOf } from '#source/client/page/dom';
 
 const FLOATING_CLASS = 'floating-popup';
 const floatingProperties = [
@@ -57,11 +56,7 @@ export function returnPopup(popup: HTMLElement): void {
 }
 
 function isInsideOpenSurface(button: HTMLElement): boolean {
-  if (button.closest('dialog, .suggestion-modal:not([hidden])') != null) {
-    return true;
-  }
-  const drawer = elementOf('filters-drawer', HTMLElement);
-  return drawer.classList.contains('open') && drawer.contains(button);
+  return button.closest('dialog, .suggestion-modal:not([hidden])') != null;
 }
 
 function limitHeight(popup: HTMLElement, maximumHeight: number | null): void {

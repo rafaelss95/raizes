@@ -5,6 +5,7 @@ import {
   isOpeningConfirmation,
 } from '#source/client/controls/confirmation-filter';
 import { activeFilterCount } from '#source/client/controls/filter-count';
+import { changeFilters } from '#source/client/controls/filters-state';
 import { family } from '#source/client/family/family-store';
 import { elementOf } from '#source/client/page/dom';
 import { activeFiltersText } from '#source/client/texts/controls-texts';
@@ -26,7 +27,7 @@ export function updateFiltersBadge(): void {
   const badge = elementOf('filters-badge', HTMLElement);
   badge.hidden = filterCount === 0;
   badge.textContent = String(filterCount);
-  elementOf('filters-reset', HTMLElement).classList.toggle('unused', isAsOpened);
+  changeFilters({ isAsOpened });
   elementOf('filters-button', HTMLElement).setAttribute(
     'aria-label',
     activeFiltersText(filterCount),

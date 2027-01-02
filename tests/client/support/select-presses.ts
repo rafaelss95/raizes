@@ -10,10 +10,12 @@ export function listedOptions(): ReadonlyArray<HTMLElement> {
   return screen.getAllByRole('option');
 }
 
-export function pressOption(name: RegExp): void {
+export function pressOption(name: OptionName): void {
   const option = screen.getByRole('option', { name });
   fireEvent.pointerDown(option, { isPrimary: true });
   fireEvent.mouseDown(option);
   fireEvent.mouseUp(option);
   fireEvent.click(option);
 }
+
+type OptionName = RegExp | ((name: string) => boolean);

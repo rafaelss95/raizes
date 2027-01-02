@@ -5,6 +5,7 @@ import { closeWindow, openWindows, WindowName } from '#source/client/app/open-wi
 import { pageAction } from '#source/client/app/page-actions';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { currentViewerId } from '#source/client/app/viewer';
+import { isDrawerOpen } from '#source/client/controls/drawer-space';
 import { messageState } from '#source/client/controls/message-state';
 import { LifeState, anyTrait, TraitKind } from '#source/client/family/person-traits';
 import { openPersonOf } from '#source/client/scenes/documents/read-person';
@@ -72,12 +73,11 @@ test('opens the details of a person in the family view again', () => {
 test('hides the filters in the family view, which has none, and brings them back', () => {
   const { history } = openWholePage({ search: '?view=canopy&filters' });
   const button = controlOf('filters-button');
-  const drawer = controlOf('filters-drawer');
   expect(button.hidden).toBe(false);
-  expect(drawer.classList.contains('open')).toBe(true);
+  expect(isDrawerOpen()).toBe(true);
   controlLike({ data: { view: 'family' }, inside: 'views' }).fire('click');
   expect(button.hidden).toBe(true);
-  expect(drawer.classList.contains('open')).toBe(false);
+  expect(isDrawerOpen()).toBe(false);
   expect(history.address.search).not.toContain('filters');
   controlLike({ data: { view: 'fan' }, inside: 'views' }).fire('click');
   expect(button.hidden).toBe(false);
@@ -85,7 +85,7 @@ test('hides the filters in the family view, which has none, and brings them back
 
 test('opens no filters from an address of the family view', () => {
   const { history } = openWholePage({ search: '?view=family&filters' });
-  expect(controlOf('filters-drawer').classList.contains('open')).toBe(false);
+  expect(isDrawerOpen()).toBe(false);
   expect(history.address.search).not.toContain('filters');
 });
 
