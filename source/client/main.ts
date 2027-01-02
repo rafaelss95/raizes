@@ -2,6 +2,7 @@ import '#source/client/styles/main.css';
 import { loadVisitor } from '#source/client/access/access-client';
 import { startPresence } from '#source/client/access/presence';
 import { backgroundParts } from '#source/client/app/background-parts';
+import { repeatEarlyPress } from '#source/client/app/early-press';
 import { isGuestPage } from '#source/client/app/guest-page';
 import { loadParts, loadPartsInTurn } from '#source/client/app/lazy-parts';
 import { startPage } from '#source/client/app/page';
@@ -28,6 +29,7 @@ watchFailures();
 try {
   await openPage();
   markPageStarted();
+  repeatEarlyPress();
 } catch (error) {
   tellStartFailure(error);
 }

@@ -15,6 +15,7 @@ import { memberFamily } from '#source/client/family/reserved-documents';
 import { guestFamily } from '#source/client/guest/guest-family';
 import { treeNewsFile } from '#source/client/guest/tree-news-file';
 import { APP_START } from '#source/client/page/app-start';
+import { EARLY_PRESS_START } from '#source/client/page/early-press-start';
 import { FAILURE_START } from '#source/client/page/failure-start';
 import { openingFiles } from '#source/client/page/opening-files';
 import { openingStart } from '#source/client/page/opening-start';
@@ -265,6 +266,7 @@ async function filledPage(
       { children: THEME_START, injectTo: 'head', tag: 'script' },
       { children: TEXT_SIZE_START, injectTo: 'head', tag: 'script' },
       { children: APP_START, injectTo: 'head', tag: 'script' },
+      { children: EARLY_PRESS_START, injectTo: 'head', tag: 'script' },
       { children: FAILURE_START, injectTo: 'head', tag: 'script' },
     ],
   };

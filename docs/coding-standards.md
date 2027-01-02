@@ -47,6 +47,7 @@ The site is moving to React and Motion, as in knockdown. New screens follow thes
 - The page reads its state through the hooks of `source/client/app/use-page-state.ts`.
 - A window is a screen that `registerScreen` of `source/client/windows/register-screen.ts` registers. It gets a row in `tests/client/windows/react-windows.ts`, which checks its name, its focus, and every way to close it.
 - The build writes the page with React too, so the header and the buttons of the tree show before any script. Each group of buttons is an island in `source/client/features/page-shell/page-islands.tsx`. `startPageShell` wakes them in place, so their first drawing may not depend on the browser, the address, or the visitor: a store gives its first value there.
+- A button of the page answers even when it is pressed before the scripts arrive: `source/client/page/early-press-start.ts` keeps the last press, and `repeatEarlyPress` repeats it.
 - A part of the page that loads later enters through `fillSlot` of `source/client/app/page-slots.ts`. `source/client/index.html` holds only the head and the scripts.
 - Inside the design system, a native button, field, or text tag stays in the components that `source/checks/native-tag-rules.ts` lists. Every other component composes them. `source/checks/native-tags.json` lists the ones that still do not, and it only shrinks.
 - A class has its styles in one file, so one screen can never restyle another. `source/checks/shared-classes.json` lists the older classes that two files share, and it only shrinks.
