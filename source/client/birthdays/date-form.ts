@@ -1,23 +1,18 @@
-import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { TypedDate } from '#source/client/birthdays/birth-date';
-import type { ToldDate } from '#source/client/birthdays/told-dates';
 import { StorageKey, storeText } from '#source/client/app/browser-storage';
-import { DateField, birthDateProblem, writtenDate } from '#source/client/birthdays/birth-date';
+import { DateField, birthDateProblem } from '#source/client/birthdays/birth-date';
 import { missingDateButtonHtml } from '#source/client/birthdays/birthday-rows';
+import { sentDate, toldDateFrom } from '#source/client/birthdays/date-delivery';
 import { readToldDates, rememberToldDate } from '#source/client/birthdays/told-dates';
-import { personOf } from '#source/client/family/family-store';
 import {
   chosenSenderName,
   focusSenderName,
   rememberSender,
   setUpSender,
 } from '#source/client/forms/sender';
-import { postSuggestion } from '#source/client/forms/submission';
 import { SMOOTH_EASING } from '#source/client/motion/easing';
 import { isMotionReduced } from '#source/client/page/dom';
-import { birthdayMessageText, birthdaysCopy } from '#source/client/texts/birthdays-texts';
-import { parsedJson, valueAt } from '#source/infrastructure/json-values';
-import { SuggestionKind, wireFields } from '#source/infrastructure/wire-format';
+import { birthdaysCopy } from '#source/client/texts/birthdays-texts';
 
 const LETTERS_PATTERN = /\D/gu;
 const SENDER_FORM = 'birthday';
@@ -182,27 +177,6 @@ async function saveDate(form: HTMLFormElement, author: string, date: TypedDate):
   }
 }
 
-async function sentDate(id: string, author: string, date: TypedDate): Promise<SuggestionAnswer> {
-  const message = birthdayMessageText(writtenDate(date), date.year.length > 0);
-  const response = await postSuggestion({
-    [wireFields.author]: author,
-    [wireFields.kind]: SuggestionKind.PERSON,
-    [wireFields.message]: message,
-    [wireFields.personId]: id,
-    [wireFields.personName]: personOf(id).name,
-  });
-  return answerFrom(await response.text());
-}
-
-function answerFrom(text: string): SuggestionAnswer {
-  const answer = parsedJson(text);
-  const problem = valueAt(answer, wireFields.failure);
-  return {
-    isAccepted: valueAt(answer, wireFields.isSuccessful) === true,
-    problem: typeof problem === 'string' ? problem : null,
-  };
-}
-
 function showProblem(form: HTMLFormElement, text: string): void {
   showStatus(form, text, `${STATUS_CLASS} error`);
 }
@@ -213,14 +187,6 @@ function showStatus(form: HTMLFormElement, text: string, className: string): voi
     status.textContent = text;
     status.className = className;
   }
-}
-
-function toldDateFrom({ day, month, year }: TypedDate): ToldDate {
-  return {
-    day: numberFrom(day),
-    month: numberFrom(month),
-    year: year.length === 0 ? null : numberFrom(year),
-  };
 }
 
 function typedDate(form: HTMLFormElement): TypedDate {
@@ -247,5 +213,3 @@ function unfold(form: HTMLFormElement): void {
       form.closest('.by-date')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
 }
-
-type SuggestionAnswer = { isAccepted: boolean; problem: string | null };

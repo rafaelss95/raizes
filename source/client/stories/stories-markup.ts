@@ -6,7 +6,7 @@ import { family } from '#source/client/family/family-store';
 import { escapedHtml } from '#source/client/page/dom';
 import { branchStory } from '#source/client/stories/branch-story';
 import { discoveriesValue, StoriesTab } from '#source/client/stories/stories-tabs';
-import { replacedNames } from '#source/client/stories/story-names';
+import { storyTextParts } from '#source/client/stories/story-names';
 import { topicsHtml } from '#source/client/stories/topics';
 import { storiesTexts } from '#source/client/texts/stories-texts';
 
@@ -42,14 +42,15 @@ export function storyList(branchId: string): ReadonlyArray<ListSection> {
 }
 
 function linkedHtml(text: string): string {
-  const linked = new Set<string>();
-  return replacedNames(escapedHtml(text), (id, name) => {
-    if (linked.has(id)) {
-      return name;
-    }
-    linked.add(id);
-    return `<a href="${escapedHtml(personAddress(id))}" data-go-to-person="${id}">${name}</a>`;
-  });
+  return storyTextParts(text)
+    .map((part) => {
+      const { personId } = part;
+      const shownText = escapedHtml(part.text);
+      return personId == null
+        ? shownText
+        : `<a href="${escapedHtml(personAddress(personId))}" data-go-to-person="${personId}">${shownText}</a>`;
+    })
+    .join('');
 }
 
 function partSection({ paragraphs, route, summary, title, warnings }: StoryPart): ListSection {

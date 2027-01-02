@@ -1,42 +1,20 @@
 import type { UpcomingBirthday } from '#source/client/birthdays/upcoming-birthdays';
-import type { DateRow } from '#source/client/family-dates/date-rows';
-import type { DateFilter, FamilyDates, Memory } from '#source/client/family-dates/family-dates';
+import type { DateMonth, DateRow } from '#source/client/family-dates/date-rows';
+import type { DateFilter } from '#source/client/family-dates/family-dates';
+import type { MemoryCard } from '#source/client/family-dates/shown-dates';
 import type { ListSection } from '#source/client/windows/growing-list';
 import { withoutBirthday } from '#source/client/birthdays/birthday-rows';
-import {
-  dateRows,
-  monthList,
-  openedDateHtml,
-  trustHtml,
-} from '#source/client/family-dates/date-rows';
-import {
-  birthdaySentence,
-  fullNames,
-  memoryDateText,
-  memorySentence,
-} from '#source/client/family-dates/date-sentences';
-import {
-  birthdayKey,
-  DateGroup,
-  datesOf,
-  DateTrust,
-  isOfToday,
-  memoryKey,
-} from '#source/client/family-dates/family-dates';
+import { birthdaySentence } from '#source/client/family-dates/date-sentences';
+import { birthdayKey, DateGroup, DateTrust } from '#source/client/family-dates/family-dates';
+import { shownDates } from '#source/client/family-dates/shown-dates';
 import { monogramHtml } from '#source/client/family/monogram';
+import { firstName } from '#source/client/family/names';
 import { escapedHtml } from '#source/client/page/dom';
 import { todayTitleText } from '#source/client/texts/birthdays-texts';
-import {
-  absenceText,
-  datesCopy,
-  groupNames,
-  memoryLeadText,
-  upcomingDayText,
-} from '#source/client/texts/dates-texts';
+import { absenceText, datesCopy, groupNames, trustText } from '#source/client/texts/dates-texts';
 import { emptyListHtml, EmptyDrawing } from '#source/client/windows/empty-list';
 import { plainSection } from '#source/client/windows/growing-list';
 
-const LINE_BREAK = '\n';
 const groupOrder = [DateGroup.ALL, DateGroup.BIRTHDAYS, DateGroup.ANCESTORS];
 
 export function dateGroupsHtml(chosen: DateGroup): string {
@@ -48,16 +26,13 @@ export function dateGroupsHtml(chosen: DateGroup): string {
 }
 
 export function dateList(now: Date, filter: DateFilter): ReadonlyArray<ListSection> {
-  const dates = datesOf(now, filter);
-  const rows = dateRows(dates, now);
-  const later = rows.filter((row) => !isOfToday(row));
-  const isQuiet = later.length === rows.length;
-  const [next = null, ...afterNext] = later;
-  const hasBirthdays = filter.group !== DateGroup.ANCESTORS;
+  const { birthdays, hasMissingDates, isQuiet, memories, months, next } = shownDates(now, filter);
   return [
-    plainSection(isQuiet ? quietTodayHtml(now, filter, next) : todayHtml(now, dates)),
-    monthList(isQuiet ? afterNext : later, now),
-    hasBirthdays ? withoutBirthday() : [],
+    plainSection(
+      isQuiet ? quietTodayHtml(now, filter, next) : todayHtml(now, { birthdays, memories }),
+    ),
+    months.map((month) => monthSection(month)),
+    hasMissingDates ? withoutBirthday() : [],
   ].flat();
 }
 
@@ -79,58 +54,65 @@ function figureHtml(birthday: UpcomingBirthday): string {
   });
 }
 
-function memoryHtml(memory: Memory): string {
-  const { kind, people, trust } = memory;
-  const [personId = ''] = people;
-  return cardHtml({
-    detail: [fullNames(people), memoryDateText(memory)].join(LINE_BREAK),
-    key: memoryKey(memory),
-    lead: memoryLeadText(kind),
-    personId,
-    title: memorySentence(memory),
-    trust,
-  });
+function monthSection({ rows, title }: DateMonth): ListSection {
+  return {
+    closing: '</section>',
+    opening: `<section class="month" data-rows><h3 class="month-title">${title}</h3>`,
+    rows: rows.map((row) => (): string => rowHtml(row)),
+  };
 }
 
-function nextHtml({ date, key, name, note, personId, timeTexts, trust }: DateRow): string {
-  return cardHtml({
-    detail: note,
-    key,
-    lead: upcomingDayText(date.getDate(), date.getMonth() + 1, timeTexts.join(' ')),
-    personId,
-    title: name,
-    trust,
-  });
+function openedDateHtml({ className, content, key, personId, trust }: OpenedDate): string {
+  return `<div class="date-item"><button class="${className}" data-part="${className}" type="button" data-date="${escapedHtml(key)}" data-date-person="${personId}" data-trust="${trust}" aria-expanded="false">${content}</button><div class="date-details" hidden></div></div>`;
 }
 
-function quietTodayHtml(now: Date, { group, kinds }: DateFilter, next: DateRow | null): string {
-  const absence = absenceText(group, kinds);
+function peopleMonogramHtml(people: ReadonlyArray<string>): string {
+  const [personId = '', partnerId] = people;
+  const letters = people.map((id) => firstName(id).charAt(0)).join(' ');
+  return partnerId == null ? monogramHtml(personId) : monogramHtml(personId, 'couple', letters);
+}
+
+function quietTodayHtml(now: Date, { group, kinds }: DateFilter, next: MemoryCard | null): string {
   const empty = emptyListHtml({
     drawing: EmptyDrawing.CALENDAR,
     hint: next == null ? datesCopy.noneRecorded : datesCopy.nextOne,
-    title: absence,
+    title: absenceText(group, kinds),
   });
-  return `<section class="quiet today">${todayHeadingHtml(now)}${empty}${next == null ? '' : `<article class="memories">${nextHtml(next)}</article>`}</section>`;
+  return `<section class="quiet today">${todayHeadingHtml(now)}${empty}${next == null ? '' : `<article class="memories">${cardHtml(next)}</article>`}</section>`;
+}
+
+function rowHtml({ date, key, name, note, people, timeTexts, trust }: DateRow): string {
+  const [personId = ''] = people;
+  const times = timeTexts.map((part) => `<span class="remaining-part">${part}</span>`).join(' ');
+  const content = `<span class="day">${date.getDate()}</span>${peopleMonogramHtml(people)}<span class="who"><b class="who-name">${escapedHtml(name)}</b><small class="who-detail">${escapedHtml(note)}</small>${trustHtml(trust)}</span><span class="remaining-time" data-part="remaining-time">${times}</span>`;
+  return openedDateHtml({ className: 'birthday', content, key, personId, trust });
 }
 
 function todayHeadingHtml(now: Date): string {
   return `<h3 class="today-title">${todayTitleText(now.getDate(), now.getMonth() + 1)}</h3>`;
 }
 
-function todayHtml(now: Date, { birthdays, memories }: FamilyDates): string {
-  const figures = birthdays.flatMap((birthday) =>
-    isOfToday(birthday) ? [figureHtml(birthday)] : [],
-  );
-  const cards = memories.flatMap((memory) => (isOfToday(memory) ? [memoryHtml(memory)] : []));
-  const figuresHtml = figures.length === 0 ? '' : `<div class="figures">${figures.join('')}</div>`;
-  return `<section class="today">${todayHeadingHtml(now)}${figuresHtml}<article class="memories">${cards.join('')}</article></section>`;
+function todayHtml(now: Date, { birthdays, memories }: TodayDates): string {
+  const figures = birthdays.map((birthday) => figureHtml(birthday)).join('');
+  const figuresHtml = figures.length === 0 ? '' : `<div class="figures">${figures}</div>`;
+  const cards = memories.map((memory) => cardHtml(memory)).join('');
+  return `<section class="today">${todayHeadingHtml(now)}${figuresHtml}<article class="memories">${cards}</article></section>`;
 }
 
-type MemoryCard = {
-  detail: string;
+function trustHtml(trust: DateTrust): string {
+  const text = trustText(trust);
+  return text.length === 0 ? '' : `<span class="date-trust">${text}</span>`;
+}
+
+type OpenedDate = {
+  className: string;
+  content: string;
   key: string;
-  lead: string;
   personId: string;
-  title: string;
   trust: DateTrust;
+};
+
+type TodayDates = {
+  birthdays: ReadonlyArray<UpcomingBirthday>;
+  memories: ReadonlyArray<MemoryCard>;
 };

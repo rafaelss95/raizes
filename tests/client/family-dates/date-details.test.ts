@@ -1,7 +1,8 @@
 import { beforeEach, expect, test } from 'vitest';
 import type { Person } from '#source/client/family/family-types';
 import { setViewer } from '#source/client/app/viewer';
-import { dateDetailsHtml, lifeLength } from '#source/client/family-dates/date-details';
+import { lifeLength } from '#source/client/family-dates/date-details';
+import { dateDetailsHtml } from '#source/client/family-dates/date-details-html';
 import { readFactDate } from '#source/client/family/fact-dates';
 import { setFamily } from '#source/client/family/family-store';
 import { LifeFact } from '#source/client/family/family-types';
@@ -52,7 +53,7 @@ test('leaves out of a date of today what its card already says', () => {
   const html = dateDetailsHtml('marriage-grandfather-grandmother', NOW);
   expect(html).not.toContain('Vale/VL');
   expect(html).toContain('Gil, 25 anos');
-  expect(html.match(/data-go-to-person/gu)).toHaveLength(SPOUSE_COUNT);
+  expect(html?.match(/data-go-to-person/gu)).toHaveLength(SPOUSE_COUNT);
 });
 
 test('tells the kinship that does not fit in the sentence', () => {
@@ -75,7 +76,7 @@ test('tells a birthday without its year', () => {
   const html = dateDetailsHtml('birthday-mother', NOW);
   expect(html).toContain('Sua mãe faz aniversário em 6 de abril.');
   expect(html).toContain('Em 1 mês e 2 dias');
-  expect(dateDetailsHtml('birthday-stranger', NOW)).toBe('');
+  expect(dateDetailsHtml('birthday-stranger', NOW)).toBeNull();
 });
 
 test('counts an age in years, months, or days, and never guesses it', () => {

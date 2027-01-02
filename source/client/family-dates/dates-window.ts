@@ -15,7 +15,7 @@ import {
 } from '#source/client/birthdays/date-form';
 import { isHidden } from '#source/client/controls/elements';
 import { brazilianDay } from '#source/client/family-dates/brazilian-day';
-import { dateDetailsHtml } from '#source/client/family-dates/date-details';
+import { dateDetailsHtml } from '#source/client/family-dates/date-details-html';
 import { dateKindFilter } from '#source/client/family-dates/date-kind-filter';
 import { dateGroupsHtml, dateList } from '#source/client/family-dates/dates-html';
 import {
@@ -189,7 +189,8 @@ function toggleDetails(button: HTMLElement, key: string): void {
     return;
   }
   const isOpening = isHidden(details);
-  details.innerHTML = isOpening ? dateDetailsHtml(key, brazilianDay(new Date())) : '';
+  const html = isOpening ? dateDetailsHtml(key, brazilianDay(new Date())) : null;
+  details.innerHTML = html ?? '';
   details.hidden = !isOpening;
   button.setAttribute('aria-expanded', String(isOpening));
   if (isOpening) {
