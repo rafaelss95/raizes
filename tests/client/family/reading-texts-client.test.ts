@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { afterEach, expect, test, vi } from 'vitest';
 import type { LazyPart, StartPart } from '#source/client/app/lazy-parts';
 import type { PageActions } from '#source/client/app/page-actions';
-import type { controlOf as ControlOf } from '#tests/client/controls/fakes/controls-page';
+import type { messageState as MessageState } from '#source/client/controls/message-state';
 import { readingTexts, withoutReadingTexts } from '#source/client/family/reading-texts';
 import { lazyPartsTexts } from '#source/client/texts/lazy-parts-texts';
 import { HttpStatus } from '#source/infrastructure/http-status';
@@ -10,7 +10,7 @@ import { showAddress } from '#tests/client/app/fakes/fake-history';
 import { passTime } from '#tests/client/scenes/fakes/fake-page';
 import { sampleDocument, sceneFamily } from '#tests/support/scene-family';
 
-const partFiles = ['header-parts', 'page-parts', 'panel-parts', 'tool-parts', 'view-parts'].map(
+const partFiles = ['page-parts', 'panel-parts', 'surface-parts', 'tool-parts', 'view-parts'].map(
   (name) => `client/app/${name}`,
 );
 const PART_PATTERN = /import\('#source\/(?<file>[^']+)'\)(?<rest>.*?)windowName:/gsu;
@@ -61,9 +61,9 @@ async function pressOnNewPage(name: TextPart): Promise<PressedPage> {
   const { startParts } = await import('#source/client/app/lazy-parts');
   const { pageAction, registerPageActions } = await import('#source/client/app/page-actions');
   const { pageParts } = await import('#source/client/app/page-parts');
+  const { messageState } = await import('#source/client/controls/message-state');
   const { family } = await import('#source/client/family/family-store');
   const { setBuiltFamily } = await import('#source/client/tree-changes/changes-store');
-  const { controlOf } = await import('#tests/client/controls/fakes/controls-page');
   const { startSampleControls } = await import('#tests/client/controls/fakes/started-controls');
   startSampleControls();
   showAddress('');
@@ -82,7 +82,7 @@ async function pressOnNewPage(name: TextPart): Promise<PressedPage> {
     vi.fn<() => void>(),
   );
   Reflect.apply(pageAction(name), undefined, []);
-  return { controlOf, seen };
+  return { messageState, seen };
 }
 
 function hastyParts(): ReadonlyArray<string> {
@@ -130,22 +130,22 @@ test.each(textParts)('%s waits for the texts of the documents', async (name) => 
     await promise;
     return answers.texts();
   });
-  const { controlOf, seen } = await pressOnNewPage(name);
+  const { messageState, seen } = await pressOnNewPage(name);
   await passTime(SLOW_TIME);
   expect(seen).toStrictEqual([]);
-  expect(controlOf('notice-text').textContent).toBe(lazyPartsTexts.opening);
+  expect(messageState.current().notice.text).toBe(lazyPartsTexts.opening);
   resolve(null);
   await vi.waitFor(() => expect(seen).toStrictEqual([sampleDocument.modernText]));
 });
 
 test.each(textParts)('%s opens after the network comes back', async (name) => {
   vi.stubGlobal('fetch', () => Promise.reject(new TypeError('The network is down.')));
-  const { controlOf, seen } = await pressOnNewPage(name);
+  const { messageState, seen } = await pressOnNewPage(name);
   await passTime(0);
   expect(seen).toStrictEqual([]);
-  expect(controlOf('notice-text').textContent).toBe(lazyPartsTexts.failure);
+  expect(messageState.current().notice.text).toBe(lazyPartsTexts.failure);
   vi.stubGlobal('fetch', () => Promise.resolve(answers.texts()));
-  controlOf('notice-undo').click();
+  messageState.current().notice.undo?.();
   await passTime(0);
   expect(seen).toStrictEqual([sampleDocument.modernText]);
 });
@@ -154,10 +154,10 @@ test('leaves the explanation to the notice of a session that ended', async () =>
   vi.stubGlobal('fetch', () =>
     Promise.resolve(Response.json({}, { status: HttpStatus.UNAUTHORIZED })),
   );
-  const { controlOf, seen } = await pressOnNewPage('openArchive');
+  const { messageState, seen } = await pressOnNewPage('openArchive');
   await passTime(0);
   expect(seen).toStrictEqual([]);
-  expect(controlOf('notice-text').textContent).not.toBe(lazyPartsTexts.failure);
+  expect(messageState.current().notice.text).not.toBe(lazyPartsTexts.failure);
 });
 
 test('makes every part that reads a document wait for the texts', () => {
@@ -167,6 +167,6 @@ test('makes every part that reads a document wait for the texts', () => {
 
 type ListedPart = { file: string; isWaiting: boolean };
 
-type PressedPage = { controlOf: typeof ControlOf; seen: ReadonlyArray<string> };
+type PressedPage = { messageState: typeof MessageState; seen: ReadonlyArray<string> };
 
 type TextPart = (typeof textParts)[number];

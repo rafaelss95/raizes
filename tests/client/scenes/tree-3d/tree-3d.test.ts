@@ -3,6 +3,7 @@ import { setRootPerson } from '#source/client/app/open-person';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState, ViewId } from '#source/client/app/view-state';
 import { changeFilter } from '#source/client/controls/filter-changes';
+import { messageState } from '#source/client/controls/message-state';
 import { setFamily } from '#source/client/family/family-store';
 import {
   cameraBetween,
@@ -215,7 +216,7 @@ test('goes to the canopy and says so when the device cannot draw the tree', () =
   giveUpTree();
   expect(currentTree()).toBeNull();
   expect(viewState.view).toBe(ViewId.CANOPY);
-  expect(controlOf('notice-text').textContent).toBe(deviceLimitText(DIMENSION_COUNT));
+  expect(messageState.current().notice.text).toBe(deviceLimitText(DIMENSION_COUNT));
 });
 
 type GrownScene = Parameters<typeof personSpots>[0];

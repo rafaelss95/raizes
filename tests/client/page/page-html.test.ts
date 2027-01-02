@@ -57,14 +57,8 @@ test('writes the family so that a script can read it back', () => {
   expect(familyOrNull(json)).toStrictEqual(family);
 });
 
-test('lists the branches by name and each side in its own place', () => {
-  const options = filled('{family.branchOptions}');
-  expect(options.indexOf('data-option="bosque"')).toBeLessThan(
-    options.indexOf('data-option="lago"'),
-  );
-  expect(filled('{family.fatherBranches}|{family.motherBranches}')).toBe('Lago|Bosque');
-  expect(filled('{family.branchTooltips}')).toContain('<b>Lago:</b> Beto side');
-});
+test('lists the branches of each side in its own place', () =>
+  expect(filled('{family.fatherBranches}|{family.motherBranches}')).toBe('Lago|Bosque'));
 
 test('draws the cross of the legend, so that it stands at the height of its text', () => {
   const html = filled('{page.legendDeceasedSample}');

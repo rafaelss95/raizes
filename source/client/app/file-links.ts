@@ -2,7 +2,6 @@ import { tellSessionEnded } from '#source/client/app/api-client';
 import { isInstalledApp } from '#source/client/app/installed-app';
 import { pageAction } from '#source/client/app/page-actions';
 import { canSendFile, sendFile } from '#source/client/app/sent-file';
-import { elementOf } from '#source/client/page/dom';
 import { apiTexts } from '#source/client/texts/api-texts';
 import { UnreadableFileError } from '#source/errors/unreadable-file-error';
 
@@ -40,10 +39,13 @@ async function offerFile({ dataset, download, href }: HTMLAnchorElement): Promis
     if (!isTooLate(error)) {
       throw error;
     }
-    pageAction('showNotice')(apiTexts.fileReady, () => {
-      sendFile(file).catch(tellFailure);
-    });
-    elementOf('notice-undo', HTMLElement).textContent = apiTexts.openFile;
+    pageAction('showNotice')(
+      apiTexts.fileReady,
+      () => {
+        sendFile(file).catch(tellFailure);
+      },
+      apiTexts.openFile,
+    );
   }
 }
 

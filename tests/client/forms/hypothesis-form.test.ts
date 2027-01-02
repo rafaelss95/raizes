@@ -1,6 +1,7 @@
 import { beforeEach, expect, test } from 'vitest';
 import { closeWindow, openWindows, showWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
+import { messageState } from '#source/client/controls/message-state';
 import { formCopy, hypothesisCopy } from '#source/client/texts/forms-texts';
 import { controlOf, pressPageKey } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
@@ -68,7 +69,7 @@ test('sends an approval without details', async () => {
   });
   expect(controlOf('hypothesis-modal').hidden).toBe(true);
   expect(isListOpen()).toBe(true);
-  expect(controlOf('toast').textContent).toBe(hypothesisCopy.sent);
+  expect(messageState.current().toast.text).toBe(hypothesisCopy.sent);
 });
 
 test('asks for the name and the details of a correction', async () => {

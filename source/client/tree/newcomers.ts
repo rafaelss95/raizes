@@ -1,6 +1,5 @@
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
-import { isDrawerOpen } from '#source/client/controls/drawer-space';
 import { isOutsideFilters } from '#source/client/controls/person-filters';
 import { newPeople } from '#source/client/family/new-items';
 import { TraitKind } from '#source/client/family/person-traits';
@@ -48,9 +47,6 @@ function filterNewcomers(ids: ReadonlySet<string>): void {
   const hasMore = newPeople.keep(ids);
   if (!hasMore) {
     return;
-  }
-  if (isDrawerOpen()) {
-    pageAction('drawTraitFields')();
   }
   if (viewState.traits[TraitKind.NEWS] != null) {
     pageAction('render')(true);

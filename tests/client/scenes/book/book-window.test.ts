@@ -2,6 +2,8 @@ import { expect, test, vi } from 'vitest';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
+import { messageState } from '#source/client/controls/message-state';
+import { undoFromNotice } from '#source/client/controls/messages';
 import { createdBook, sampledBook } from '#source/client/scenes/book/book-pages';
 import { bookOrder } from '#source/client/scenes/book/book-types';
 import {
@@ -200,8 +202,8 @@ test('says that the pages did not load and measures them again', async () => {
   open();
   vi.stubGlobal('fetch', () => Promise.reject(new TypeError('The network is down.')));
   await vi.waitFor(() => expect(noteText()).toBe(bookTexts.pagesFailure));
-  await vi.waitFor(() => expect(controlOf('notice-text').textContent).toBe(lazyPartsTexts.failure));
-  controlOf('notice-undo').click();
+  await vi.waitFor(() => expect(messageState.current().notice.text).toBe(lazyPartsTexts.failure));
+  undoFromNotice();
   await vi.waitFor(() => expect(controlOf('book-count-index').textContent).not.toBe(''));
   expect(noteText()).toBe(bookTexts.enlarge);
 });
@@ -212,9 +214,9 @@ test('creates again the book that did not load', async () => {
   vi.mocked(createdBook).mockRejectedValueOnce(missing);
   vi.stubGlobal('fetch', () => Promise.reject(new TypeError('The network is down.')));
   controlOf('book-create').click();
-  await vi.waitFor(() => expect(controlOf('notice-text').textContent).toBe(lazyPartsTexts.failure));
+  await vi.waitFor(() => expect(messageState.current().notice.text).toBe(lazyPartsTexts.failure));
   const { length } = vi.mocked(createdBook).mock.calls;
-  controlOf('notice-undo').click();
+  undoFromNotice();
   await vi.waitFor(() => expect(createdBook).toHaveBeenCalledTimes(length + 1));
 });
 
