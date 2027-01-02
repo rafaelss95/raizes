@@ -4,11 +4,9 @@ import { isDrawerOpen } from '#source/client/controls/drawer-space';
 import { isOutsideFilters } from '#source/client/controls/person-filters';
 import { newPeople } from '#source/client/family/new-items';
 import { TraitKind } from '#source/client/family/person-traits';
-import { worldElement } from '#source/client/page/areas';
-import { newcomerTexts } from '#source/client/texts/newcomer-texts';
 import { currentCanopy } from '#source/client/tree/canopy-store';
+import { changeMarks } from '#source/client/tree/canopy-world';
 
-const DESCRIPTION = 'aria-description';
 const state: NewcomersState = { ids: new Set(), onMeet: null };
 
 export function listenToMeetings(onMeet: MeetPerson): void {
@@ -32,25 +30,7 @@ export function setNewcomers(ids: ReadonlySet<string>): void {
 }
 
 export function showNewcomers(): void {
-  const world = worldElement();
-  for (const mark of world.querySelectorAll('.newcomer-badge, .newcomer-dot')) {
-    mark.parentElement?.removeAttribute(DESCRIPTION);
-    mark.remove();
-  }
-  if (state.ids.size === 0) {
-    return;
-  }
-  const cards = [...world.querySelectorAll<HTMLElement>('.card')];
-  for (const card of cards.filter(({ dataset }) => state.ids.has(dataset.id ?? ''))) {
-    card.append(newcomerMark('newcomer-badge', newcomerTexts.badge));
-    card.setAttribute(DESCRIPTION, newcomerTexts.spoken);
-  }
-  const keys = budsToNewcomers();
-  const buds = [...world.querySelectorAll<HTMLElement>('.bud')];
-  for (const bud of buds.filter(({ dataset }) => keys.has(dataset.bud ?? ''))) {
-    bud.append(newcomerMark('newcomer-dot', ''));
-    bud.setAttribute(DESCRIPTION, newcomerTexts.spokenLimb);
-  }
+  changeMarks({ newBudKeys: budsToNewcomers(), newcomerIds: state.ids });
 }
 
 function budsToNewcomers(): ReadonlySet<string> {
@@ -75,15 +55,6 @@ function filterNewcomers(ids: ReadonlySet<string>): void {
   if (viewState.traits[TraitKind.NEWS] != null) {
     pageAction('render')(true);
   }
-}
-
-function newcomerMark(name: string, text: string): HTMLElement {
-  const mark = document.createElement('span');
-  mark.className = name;
-  mark.dataset.part = name;
-  mark.setAttribute('aria-hidden', 'true');
-  mark.textContent = text;
-  return mark;
 }
 
 type MeetPerson = (id: string) => void;

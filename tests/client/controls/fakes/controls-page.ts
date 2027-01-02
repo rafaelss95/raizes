@@ -123,6 +123,7 @@ export function showControlsPage(look: ControlsPageLook = {}): void {
       addEventListener: (type: string, listener: () => void): void =>
         page.surface.addEventListener(`${type} ${query}`, listener),
       matches: isQueryMatch(query, look),
+      removeEventListener: (): void => {},
     }),
     scrollTo: vi.fn<() => void>(),
     scrollY: 40,

@@ -1,11 +1,14 @@
 import type { CanopyLayout, Limb, PlacedPerson } from '#source/client/tree/canopy-types';
+import type { LeafTileLook } from '#source/client/tree/leaf-merging';
+import type { SprayShape } from '#source/client/tree/leaf-spray';
+import type { ScenePart } from '#source/client/tree/scene-part';
 import type { InkPalette } from '#source/client/tree/tree-ink';
 import { isGrouped } from '#source/client/tree/canopy-items';
 import { cardSize } from '#source/client/tree/canopy-measures';
 import { CanopySide, CardSetting, LimbPart, PersonRole } from '#source/client/tree/canopy-types';
-import { mergedLeavesHtml } from '#source/client/tree/leaf-merging';
-import { leafSprayHtml, seededRandom } from '#source/client/tree/leaf-spray';
-import { areaAttribute } from '#source/client/tree/world-area';
+import { leafTiles } from '#source/client/tree/leaf-merging';
+import { seededRandom } from '#source/client/tree/leaf-spray';
+import { scenePart, withUniqueKeys } from '#source/client/tree/scene-part';
 
 export const MOST_GROWING_SPRAYS = 260;
 const SPRAY_SPACING = 34;
@@ -15,11 +18,11 @@ export function drawnSprays(): ReadonlySet<string> {
   return drawn.seeds;
 }
 
-export function foliageHtml(
+export function foliage(
   layout: CanopyLayout,
   placedById: ReadonlyMap<string, PlacedPerson>,
   inks: InkPalette,
-): string {
+): Foliage {
   const alongLimbs = layout.limbs.flatMap((limb) => limbSprays(limb, placedById));
   const withParents = new Set(layout.edges.map((edge) => edge.child));
   const crowns = layout.placedPeople.flatMap((placed) =>
@@ -34,9 +37,14 @@ export function foliageHtml(
   const still = sprays.flatMap((spray) =>
     separate.has(spray) ? [] : [{ ...spray, inks: inksOf(spray.side, inks) }],
   );
-  return [mergedLeavesHtml(still, inks.limb), [...separate].map((spray) => sprayHtml(spray, inks))]
-    .flat()
-    .join('');
+  return {
+    sprays: withUniqueKeys(
+      [...separate].map((spray) =>
+        scenePart(`spray ${spray.seed}`, [spray], { ...spray, inks: inksOf(spray.side, inks) }),
+      ),
+    ),
+    tiles: leafTiles(still),
+  };
 }
 
 function inksOf(side: CanopySide, inks: InkPalette): ReadonlyArray<string> {
@@ -104,11 +112,6 @@ function limbSprays(
   return sprays;
 }
 
-function sprayHtml({ level, side, ...spray }: Spray, inks: InkPalette): string {
-  const html = leafSprayHtml({ ...spray, color: inks.limb, inks: inksOf(side, inks) });
-  return `<g class="spray" ${areaAttribute([spray])} data-tree-level="${level}" data-origin="${spray.x.toFixed(1)} ${spray.y.toFixed(1)}" data-seed="${spray.seed}">${html}</g>`;
-}
-
 function crownAngles(isCrown: boolean, hasBud: boolean): ReadonlyArray<number> {
   if (!isCrown) {
     return [];
@@ -155,6 +158,11 @@ function crownSprays(
 
 type DrawnFoliage = { seeds: ReadonlySet<string> };
 
+export type Foliage = {
+  sprays: ReadonlyArray<ScenePart<SprayLook>>;
+  tiles: ReadonlyArray<ScenePart<LeafTileLook>>;
+};
+
 type Spray = {
   angle: number;
   length: number;
@@ -164,3 +172,7 @@ type Spray = {
   x: number;
   y: number;
 };
+
+type SprayLevel = { level: number };
+
+export type SprayLook = SprayLevel & SprayShape;

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { g as MovingGroup } from 'motion/react-m';
 import { springEasing } from '#source/client/design-system/easing';
 import { useStyleProperties } from '#source/client/design-system/style-properties';
+import { LeafFigure } from '#source/client/design-system/tree/leaf-drawing';
 import { useMotionReduced } from '#source/client/design-system/use-screen';
 
 const DEGREES_PER_RADIAN = 57.2958;
@@ -72,8 +73,7 @@ function LeafShape(): ReactNode {
   return (
     <defs>
       <g id={LEAF_ID}>
-        <path d="M0 0 C 3.500 -4.600 10 -5.200 16 0 C 10 5.200 3.500 4.600 0 0 Z" />
-        <path d="M1 0 H 13.500" fill="none" opacity=".7" stroke="var(--paper)" strokeWidth=".7" />
+        <LeafFigure />
       </g>
     </defs>
   );

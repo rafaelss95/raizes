@@ -17,29 +17,31 @@ export function Avatar(props: AvatarProps): ReactNode {
     <span
       aria-hidden="true"
       className={sizeClasses[props.size ?? AvatarSize.USUAL]}
+      data-monogram={props.name}
       data-part="avatar"
       ref={ring}
     >
       {props.letters}
-      {props.photo == null ? null : <Photo address={props.photo} />}
+      {props.photo == null ? null : <AvatarPhoto address={props.photo} />}
       {props.children}
     </span>
   );
 }
 
-function Photo(props: PhotoProps): ReactNode {
+export function AvatarPhoto(props: AvatarPhotoProps): ReactNode {
   const photo = useStyleProperties<HTMLSpanElement>({
     'background-image': `url('${props.address}')`,
   });
   return <span className="person-photo" data-part="person-photo" ref={photo} />;
 }
 
+type AvatarPhotoProps = { address: string };
+
 type AvatarProps = {
   children?: ReactNode;
   color: string;
   letters: string;
+  name?: string | undefined;
   photo?: string | null | undefined;
   size?: AvatarSize | undefined;
 };
-
-type PhotoProps = { address: string };

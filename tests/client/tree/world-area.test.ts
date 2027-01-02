@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { areaAttribute, isInArea } from '#source/client/tree/world-area';
+import { areaOf, isInArea } from '#source/client/tree/world-area';
 import { placeAt } from '#tests/client/scenes/fakes/place';
 
 const area = { bottom: 100, left: 0, right: 100, top: 0 };
@@ -16,5 +16,10 @@ test.each([
   expect(isInArea(area, points)).toBe(isInside),
 );
 
-test('writes the sides of what is drawn in whole pixels', () =>
-  expect(areaAttribute([placeAt(10.4, 90), placeAt(-5, 20.6)])).toBe('data-area="-5 21 10 90"'));
+test('gives the sides of what is drawn in whole pixels', () =>
+  expect(areaOf([placeAt(10.4, 90), placeAt(-5, 20.6)])).toStrictEqual({
+    bottom: 90,
+    left: -5,
+    right: 10,
+    top: 21,
+  }));

@@ -73,6 +73,6 @@ test('draws the cross of the legend, so that it stands at the height of its text
 });
 
 test('draws a flag with its state on the example card of the legend', () => {
-  expect(filled('{family.exampleFlag}')).toContain('data:image/svg+xml');
+  expect(filled('{family.exampleFlag}')).toBe('/tree/flags/minas-gerais.svg');
   expect(filled('{family.exampleState}')).toBe('MG');
 });
