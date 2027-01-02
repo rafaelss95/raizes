@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, onTestFinished, test, vi } from 'vitest';
 import type { Person } from '#source/client/family/family-types';
 import { closeWindow, watchWindows, WindowName } from '#source/client/app/open-windows';
@@ -178,4 +178,17 @@ test('opens the question of the card, and the card leaves', async () => {
   await press(recollectionTexts.later);
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(showToast).toHaveBeenCalledWith(recollectionTexts.laterDone);
+});
+
+test('puts the birthday flower on the face in the card and in the window', async () => {
+  vi.useFakeTimers({ now: new Date('2027-05-10T12:00'), toFake: ['Date'] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  await start({ mother: { place: '', shortBirth: 'n. 10/05/1960' } });
+  await offer();
+  expect(within(screen.getByTestId('avatar')).getByTestId('flower')).toBeInTheDocument();
+  await press(recollectionTexts.answer);
+  expect(card()).toBeNull();
+  expect(within(screen.getByTestId('avatar')).getByTestId('flower')).toBeInTheDocument();
 });
