@@ -3,7 +3,9 @@ import type {
   OriginPerson,
   OriginPlace,
 } from '#source/client/family/ancestor-origins';
-import { totalShare, UNKNOWN_KEY } from '#source/client/family/ancestor-origins';
+import { OriginClue, totalShare, UNKNOWN_KEY } from '#source/client/family/ancestor-origins';
+import { firstName } from '#source/client/family/names';
+import { byGender } from '#source/client/family/relatives';
 import { ancestorOriginTexts } from '#source/client/texts/ancestor-origin-texts';
 import { Country } from '#source/client/texts/origin-texts';
 
@@ -30,6 +32,22 @@ const countryColors = new Map<string, OriginColor>([
   [Country.PORTUGAL, OriginColor.PORTUGAL],
   [Country.SPAIN, OriginColor.SPAIN],
 ]);
+
+export function clueText({ childId, clue, id }: OriginPerson): string {
+  switch (clue) {
+    case OriginClue.BAPTISM:
+    case OriginClue.BIRTH:
+      return ancestorOriginTexts.clue(clue);
+    case OriginClue.CHILD:
+      return ancestorOriginTexts.childClue(
+        byGender(childId ?? id, ancestorOriginTexts.childWords),
+        firstName(childId ?? id),
+      );
+    case OriginClue.NONE:
+    case OriginClue.RESERVED:
+      return ancestorOriginTexts.clue(clue);
+  }
+}
 
 export function countryColor({ path }: OriginPlace): OriginColor {
   return countryColors.get(path.at(0) ?? '') ?? OriginColor.OTHER;

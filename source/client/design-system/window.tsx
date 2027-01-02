@@ -20,6 +20,7 @@ export enum WindowHeight {
 
 const ESCAPE_REASON = 'escape-key';
 const stillMove = { duration: 0 };
+const pressedTitle = <span />;
 const fade = { duration: 0.24, ease: gentleEasing } as const;
 const rise = { duration: 0.32, ease: smoothEasing } as const;
 
@@ -101,7 +102,7 @@ function WindowHead({ frame, window }: FramedWindowProps): ReactNode {
           <BackIcon />
         </button>
       )}
-      <Dialog.Title className="window-title">{window.title}</Dialog.Title>
+      <WindowTitle window={window} />
       {window.aside}
       <IconButton
         icon={CloseIcon}
@@ -110,6 +111,17 @@ function WindowHead({ frame, window }: FramedWindowProps): ReactNode {
         part="close"
       />
     </div>
+  );
+}
+
+function WindowTitle({ window: { onTitlePress, title } }: WindowTitleProps): ReactNode {
+  return onTitlePress == null ? (
+    <Dialog.Title className="window-title">{title}</Dialog.Title>
+  ) : (
+    <button className="suggestions-back" data-part="back" onClick={onTitlePress} type="button">
+      <BackIcon />
+      <Dialog.Title render={pressedTitle}>{title}</Dialog.Title>
+    </button>
   );
 }
 
@@ -124,6 +136,9 @@ export type WindowProps = {
   closeLabel: string;
   foot?: ReactNode;
   height?: WindowHeight | undefined;
+  onTitlePress?: (() => void) | undefined;
   title: string;
   top?: ReactNode;
 };
+
+type WindowTitleProps = { window: WindowProps };

@@ -2,6 +2,18 @@
   padding-top: var(--space-24);
 }
 
+.section-hint .help-button {
+  flex: none;
+}
+
+.section-hint[data-space='above'] {
+  padding-top: var(--space-16);
+}
+
+.section-hint[data-space='below'] {
+  padding-bottom: var(--space-16);
+}
+
 .section-hint[data-space='wide'] {
   padding-bottom: var(--space-12);
 }

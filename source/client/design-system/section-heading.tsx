@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import '#source/client/design-system/section-heading.css';
 
 export enum HeadingSpace {
+  ABOVE = 'above',
+  BELOW = 'below',
   NONE = 'none',
   WIDE = 'wide',
 }

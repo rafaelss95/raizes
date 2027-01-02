@@ -57,8 +57,6 @@
   "source/client/motion/falling-leaves.ts": 9,
   "source/client/notifications/notifications-markup.ts": 26,
   "source/client/notifications/notifications-window.ts": 1,
-  "source/client/origins/origins-markup.ts": 65,
-  "source/client/origins/origins-window.ts": 1,
   "source/client/page/cross-icon.ts": 3,
   "source/client/page/modal-window.ts": 2,
   "source/client/page/page-html.ts": 3,

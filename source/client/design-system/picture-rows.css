@@ -1,0 +1,10 @@
+.picture-row {
+  --monogram-font-size: var(--font-size-15);
+  --monogram-size: 2.75rem;
+  align-items: center;
+  color: var(--text);
+}
+
+.picture-row-text {
+  min-width: 0;
+}
