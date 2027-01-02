@@ -4,6 +4,11 @@ import type { TouchPoint } from '#tests/screens/touch';
 import { openScreen } from '#tests/screens/screen-visit';
 import { hold, pinch, swipe } from '#tests/screens/touch';
 
+const CLOSER = 1.2;
+const CORNER_IN_PIXELS = 8;
+const HALF = 0.5;
+const SHORTEST_DRAG_IN_PIXELS = 50;
+const SHORTEST_SCROLL_IN_PIXELS = 100;
 const treePoint = { x: 200, y: 420 } as const;
 
 test.skip(
@@ -21,7 +26,7 @@ test('moves the tree with one finger and opens nobody', async ({ page }) => {
   await openScreen(page, '');
   const before = await topOf(card(page));
   await swipe(page, treePoint, { x: 260, y: 520 });
-  await expect.poll(() => topOf(card(page))).toBeGreaterThan(before + 50);
+  await expect.poll(() => topOf(card(page))).toBeGreaterThan(before + SHORTEST_DRAG_IN_PIXELS);
   await expect(page).not.toHaveURL(/person=/u);
 });
 
@@ -29,15 +34,15 @@ test('brings the tree closer and farther with two fingers', async ({ page }) => 
   await openScreen(page, '');
   const width = await widthOf(card(page));
   await pinch(page, treePoint, { from: 40, to: 90 });
-  await expect.poll(() => widthOf(card(page))).toBeGreaterThan(width * 1.2);
+  await expect.poll(() => widthOf(card(page))).toBeGreaterThan(width * CLOSER);
   await pinch(page, treePoint, { from: 90, to: 30 });
-  await expect.poll(() => widthOf(card(page))).toBeLessThan(width * 1.2);
+  await expect.poll(() => widthOf(card(page))).toBeLessThan(width * CLOSER);
 });
 
 test('opens the menu of a card after a long press', async ({ page }) => {
   await openScreen(page, '');
   const { height, width, x, y } = await boxOf(card(page));
-  const release = await hold(page, { x: x + width / 2, y: y + height / 2 });
+  const release = await hold(page, { x: x + width * HALF, y: y + height * HALF });
   await expect(page.getByRole('menu', { name: 'Davi Lago' })).toBeVisible({ timeout: 2000 });
   await release();
   await expect(page.getByRole('menu', { name: 'Davi Lago' })).toBeVisible();
@@ -48,7 +53,7 @@ test('opens the photo under the finger and changes it only on the camera', async
   const photo = page.getByRole('button', { name: /^Ver a foto de/u });
   const { height, width, x, y } = await boxOf(photo);
   const chooser = page.waitForEvent('filechooser');
-  await page.touchscreen.tap(x + width - 8, y + height - 8);
+  await page.touchscreen.tap(x + width - CORNER_IN_PIXELS, y + height - CORNER_IN_PIXELS);
   await chooser;
   await expect(page).not.toHaveURL(/photo/u);
   await photo.tap();
@@ -67,7 +72,7 @@ for (const [address, label] of [
     const item = page.getByRole('dialog').getByRole('button', { name: label }).first();
     const before = await topOf(item);
     await swipe(page, { x: 195, y: 640 }, { x: 195, y: 440 });
-    await expect.poll(() => topOf(item)).toBeLessThan(before - 100);
+    await expect.poll(() => topOf(item)).toBeLessThan(before - SHORTEST_SCROLL_IN_PIXELS);
   });
 }
 

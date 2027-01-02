@@ -3,6 +3,9 @@ import { escapeWindows } from '#tests/screens/escape-windows';
 import { pressable } from '#tests/screens/scene-steps';
 import { openScreen } from '#tests/screens/screen-visit';
 
+const FOUND_COUNT = 4;
+const PRESS_COUNT = 12;
+
 test.skip(({ isMobile }) => isMobile, 'The phone has no keyboard');
 
 for (const name of escapeWindows) {
@@ -19,7 +22,7 @@ test('searches and opens a person without the mouse', async ({ page }) => {
   await openScreen(page, '');
   await page.keyboard.press('Control+k');
   await page.keyboard.type('heitor');
-  await expect(page.getByRole('option')).toHaveCount(4);
+  await expect(page.getByRole('option')).toHaveCount(FOUND_COUNT);
   await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('option', { selected: true })).toHaveText(/Heitor do Vale/u);
   await page.keyboard.press('ArrowUp');
@@ -29,7 +32,7 @@ test('searches and opens a person without the mouse', async ({ page }) => {
 
 test('keeps the focus inside an open window', async ({ page }) => {
   await openScreen(page, '?appearance');
-  for (let press = 0; press < 12; press += 1) {
+  for (let press = 0; press < PRESS_COUNT; press += 1) {
     await page.keyboard.press('Tab');
     await expect(page.getByRole('dialog')).toBeVisible();
     await expect(page.getByRole('main').locator(':focus')).toHaveCount(0);

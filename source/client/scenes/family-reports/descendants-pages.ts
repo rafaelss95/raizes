@@ -23,7 +23,8 @@ import {
 
 const FAMILY_ROOM = 110;
 const GENERATION_ROOM = 150;
-const CONTENT_WIDTH_IN_POINTS = printedPageSize.width - printedPageSize.side * 2;
+const CONTENT_WIDTH_IN_POINTS = printedPageSize.width - printedPageSize.side - printedPageSize.side;
+const gaps = { family: 6, generation: 12, parents: 2, people: 10, person: 5, summary: 6, title: 4 };
 const numberColumn = { gap: 8, root: 18 };
 const styles = {
   detail: { ...textStyles.label, lineHeight: 12, size: 9.5 },
@@ -39,14 +40,14 @@ export async function descendantsPdf(report: DescendantsReport): Promise<Uint8Ar
   const writer = await createdWriter(printedPageSize);
   writer.startPage();
   writer.write(title, { ...textStyles.heading, lineHeight: 26, size: 21 });
-  writer.skip(4);
+  writer.skip(gaps.title);
   writer.write(summary, textStyles.body);
-  writer.skip(6);
+  writer.skip(gaps.summary);
   writer.write(descendantsTexts.numbers(SAMPLE_NUMBER), textStyles.caption);
   if (hasProbable) {
     writer.write(descendantsTexts.probable, styles.warning);
   }
-  writer.skip(10);
+  writer.skip(gaps.people);
   for (const id of ids) {
     writePersonRow(
       writer,
@@ -55,11 +56,11 @@ export async function descendantsPdf(report: DescendantsReport): Promise<Uint8Ar
     );
   }
   for (const [index, { families }] of generations.entries()) {
-    writer.skip(12);
+    writer.skip(gaps.generation);
     writer.room(GENERATION_ROOM);
     writer.write(generationTitle(index + 1), { ...textStyles.section, lineHeight: 20, size: 15 });
     writer.rule();
-    writer.skip(4);
+    writer.skip(gaps.title);
     for (const family of families) {
       writeFamily(writer, family);
     }
@@ -72,10 +73,10 @@ function writeFamily(
   { children, number, otherId, parentId }: DescendantFamily,
 ): void {
   const names = [parentId, otherId ?? []].flat().map((id) => personOf(id).name);
-  writer.skip(6);
+  writer.skip(gaps.family);
   writer.room(FAMILY_ROOM);
   writer.write(childrenOfText(number, names), styles.family);
-  writer.skip(2);
+  writer.skip(gaps.parents);
   const widths = children.map((child) => writer.widthOf(child.number, styles.number));
   for (const child of children) {
     writePersonRow(writer, child, Math.max(...widths) + numberColumn.gap);
@@ -102,5 +103,5 @@ function writePersonRow(writer: BookWriter, descendant: Descendant, numberWidth:
       place: { width: CONTENT_WIDTH_IN_POINTS - numberWidth, x: side + numberWidth },
     },
   ]);
-  writer.skip(5);
+  writer.skip(gaps.person);
 }

@@ -24,6 +24,7 @@ import {
 
 const DOCUMENTS_START = 0.1;
 const SITE_LANGUAGE = 'pt-BR';
+const gaps = { line: 4, link: 8, person: 12 };
 
 export async function createdDossier(
   choice: DossierChoice,
@@ -80,11 +81,11 @@ function writeOpening(writer: BookWriter, choice: DossierChoice, name: string): 
   const { documents, people, title } = choice;
   writer.startPage();
   writer.write(dossierTitle(name), textStyles.heading);
-  writer.skip(4);
+  writer.skip(gaps.line);
   writer.write(title, textStyles.body);
   writer.write(dossierCountText(people.length, documents.length), textStyles.body);
   const today = new Date().toLocaleDateString(SITE_LANGUAGE, { dateStyle: 'long' });
-  writer.skip(4);
+  writer.skip(gaps.line);
   writer.write(dossierCreatedText(today), textStyles.caption);
   writeLegend(writer);
   writeList(
@@ -102,10 +103,10 @@ function writeOpening(writer: BookWriter, choice: DossierChoice, name: string): 
 function writePath(writer: BookWriter, links: ReadonlyArray<PathLink>): void {
   writer.startPage();
   writer.write(dossierTexts.path, textStyles.heading);
-  writer.skip(8);
+  writer.skip(gaps.link);
   for (const link of links) {
     writer.write(linkText(link), textStyles.body);
-    writer.skip(8);
+    writer.skip(gaps.link);
   }
 }
 
@@ -113,7 +114,7 @@ function writePeople(writer: BookWriter, people: ReadonlyArray<Person>): void {
   writer.startPage();
   for (const [index, person] of people.entries()) {
     if (index > 0) {
-      writer.skip(12);
+      writer.skip(gaps.person);
     }
     writePerson(writer, pathStartId(), person);
     const doubt = linkDoubt(person);

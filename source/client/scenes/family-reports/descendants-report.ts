@@ -82,7 +82,7 @@ function unionOptions(personId: string): ReadonlyArray<ReportOption> {
     const partnerId = couple.ids.find((id) => id !== personId);
     return partnerId == null || childrenOfCouple(couple).length === 0 ? [] : [partnerId];
   });
-  return partners.length < 2
+  return partners.length <= 1
     ? []
     : [
         { text: descendantsTexts.allUnions, value: '' },

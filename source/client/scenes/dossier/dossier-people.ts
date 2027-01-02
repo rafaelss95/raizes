@@ -30,7 +30,7 @@ export function dossierChoices(personId: string): ReadonlyArray<DossierChoice> {
           ids: pathIds(personId, links),
           links,
         }),
-    ancestors.length < 2
+    ancestors.length <= 1
       ? []
       : choiceOf(DossierReach.ANCESTORS, ancestorsText(name), { ids: ancestors, links: [] }),
   ].flat();

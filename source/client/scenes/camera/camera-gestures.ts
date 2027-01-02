@@ -4,6 +4,7 @@ import type { Camera, PlacedCamera } from '#source/client/scenes/camera/camera';
 import { clamp } from '#source/client/motion/easing';
 
 const CLOSEST_FINGERS_IN_PIXELS = 4;
+const HALF = 0.5;
 const LONGEST_WHEEL_STEP = 120;
 const TAP_REACH_IN_PIXELS = 6;
 const WHEEL_SPEED = 0.0022;
@@ -83,7 +84,7 @@ export function enlargedCamera(
   const width = clamp(camera.width * factor, limits.minimumWidth, limits.maximumWidth);
   const oldScale = screenWidth / camera.width;
   const newScale = screenWidth / width;
-  const deltaX = point.x - screenWidth / 2;
+  const deltaX = point.x - screenWidth * HALF;
   const deltaY = point.y - camera.middle;
   return {
     width,

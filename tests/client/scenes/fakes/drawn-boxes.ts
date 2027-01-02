@@ -2,6 +2,7 @@ import type { Point } from '#source/client/motion/curves';
 import type { PrintShape } from '#source/client/scenes/print-tree/print-types';
 import { shapePath } from '#source/client/scenes/print-tree/shape-path';
 
+const AXIS_COUNT = 2;
 const COMMAND_PATTERN = /(?<command>[A-Za-z])(?<numbers>[^A-Za-z]*)/gu;
 const STRIP_IN_MILLIMETERS = 6;
 const knownBoxes = new WeakMap<PrintShape, DrawnBox>();
@@ -84,7 +85,9 @@ function placesOf(
   ]);
   const place = places.get(command);
   return place == null
-    ? numbers.flatMap((x, index) => (index % 2 === 0 ? [{ x, y: numbers[index + 1] ?? 0 }] : []))
+    ? numbers.flatMap((x, index) =>
+        index % AXIS_COUNT === 0 ? [{ x, y: numbers[index + 1] ?? 0 }] : [],
+      )
     : [place];
 }
 
