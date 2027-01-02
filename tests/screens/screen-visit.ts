@@ -1,9 +1,10 @@
-import type { Page } from '@playwright/test';
+import type { Page, Request } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { instantFrom } from '@rafaelss95/toolkit/parsed-date';
 import { randomUUID } from 'node:crypto';
 import type { Scene } from '#tests/screens/scenes';
 import { StorageKey } from '#source/client/app/browser-storage';
+import { BusyPageError } from '#tests/screens/busy-page-error';
 import { SCREEN_MOMENT } from '#tests/screens/frozen-clock';
 import { VisitorRole } from '#tests/screens/visitor-role';
 
@@ -11,7 +12,7 @@ const CHECK_INTERVAL_IN_MILLISECONDS = 100;
 const LATE_PARTS_IN_MILLISECONDS = 1000;
 const QUIET_IN_MILLISECONDS = 300;
 const seenKeys = [StorageKey.HINT, StorageKey.OPENING, StorageKey.TOUR];
-const waiting = new WeakMap<Page, Set<unknown>>();
+const waiting = new WeakMap<Page, Set<Request>>();
 
 export async function openScene(page: Page, scene: Scene): Promise<void> {
   await openScreen(page, scene.address, scene);
@@ -37,7 +38,7 @@ export async function prepareVisit(
   page: Page,
   { role = VisitorRole.OWNER, stored = {}, storedKeys = seenKeys }: ScreenVisit = {},
 ): Promise<void> {
-  const requests = new Set<unknown>();
+  const requests = new Set<Request>();
   waiting.set(page, requests);
   page.on('request', (request) => requests.add(request));
   page.on('requestfinished', (request) => requests.delete(request));
@@ -64,11 +65,14 @@ export async function prepareVisit(
 
 export async function settledScreen(page: Page, quietTime = QUIET_IN_MILLISECONDS): Promise<void> {
   let quietSince = Number.POSITIVE_INFINITY;
-  await expect
+  let remaining = '';
+  const quietness = expect
     .poll(
       async () => {
         const timerCount = await page.evaluate<number>('globalThis.pendingTimers?.size ?? 0');
-        const isQuiet = (quietTime === 0 || timerCount === 0) && waiting.get(page)?.size === 0;
+        const addresses = [...(waiting.get(page) ?? [])].map((request) => request.url());
+        const isQuiet = (quietTime === 0 || timerCount === 0) && addresses.length === 0;
+        remaining = `${String(timerCount)} timers and the requests [${addresses.join(', ')}]`;
         const now = performance.now();
         quietSince = isQuiet ? Math.min(quietSince, now) : Number.POSITIVE_INFINITY;
         return now - quietSince;
@@ -76,6 +80,11 @@ export async function settledScreen(page: Page, quietTime = QUIET_IN_MILLISECOND
       { intervals: [CHECK_INTERVAL_IN_MILLISECONDS], timeout: 45_000 },
     )
     .toBeGreaterThanOrEqual(quietTime);
+  try {
+    await quietness;
+  } catch (error) {
+    throw new BusyPageError(remaining, error);
+  }
   await expect(page.getByRole('main')).not.toHaveAttribute('aria-busy', 'true');
 }
 
