@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { FileField } from '#source/client/design-system/file-field';
 
 export function FileInvitation(props: FileInvitationProps): ReactNode {
   return (
@@ -8,18 +9,7 @@ export function FileInvitation(props: FileInvitationProps): ReactNode {
         <b className="photo-invitation-title">{props.title}</b>
         <small className="photo-invitation-hint">{props.hint}</small>
       </span>
-      <input
-        accept={props.accept}
-        className="photo-file"
-        data-part="file"
-        onChange={({ target }) => {
-          const [file] = target.files ?? [];
-          if (file != null) {
-            props.onChoose(file);
-          }
-        }}
-        type="file"
-      />
+      <FileField accept={props.accept} onChoose={props.onChoose} />
     </label>
   );
 }

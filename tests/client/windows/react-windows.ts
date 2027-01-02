@@ -11,6 +11,8 @@ import { startKinship } from '#source/client/kinship-window/kinship-window';
 import { startLevelChanges } from '#source/client/levels/level-changes-window';
 import { startOrigins } from '#source/client/origins/origins-window';
 import { startPeople } from '#source/client/people/people-window';
+import { setPhotos } from '#source/client/photos/person-photos';
+import { startPhoto } from '#source/client/photos/photo-window';
 import { startProgress } from '#source/client/progress/progress-window';
 import { startRecollections } from '#source/client/recollections/recollection-window';
 import { startFailures } from '#source/client/site-failures/failures-window';
@@ -52,6 +54,15 @@ export const reactWindows = [
     value: '',
   },
   { family: questionFamily(), name: WindowName.ORIGINS, start: startOrigins, value: '' },
+  {
+    family: sceneFamily,
+    name: WindowName.PHOTO,
+    start: (): void => {
+      setPhotos([{ personId: 'aunt', version: 'first' }]);
+      startPhoto();
+    },
+    value: 'aunt',
+  },
   { family: questionFamily(), name: WindowName.PROGRESS, start: startProgress, value: '' },
   { family: sampleFamily, name: WindowName.HISTORY, start: startHistory, value: '' },
   { family: sampleFamily, name: WindowName.RECOLLECTION, start: startRecollections, value: '' },

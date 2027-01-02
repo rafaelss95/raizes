@@ -1,0 +1,37 @@
+.crop-picture {
+  max-width: none;
+  pointer-events: none;
+  position: absolute;
+}
+
+.crop-ring {
+  border-radius: 50%;
+  box-shadow: 0 0 0 12rem color-mix(in srgb, var(--black) 55%, transparent);
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.crop-stage {
+  border: 0;
+  border-radius: var(--radius-12);
+  cursor: move;
+  height: 17rem;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0;
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  width: 17rem;
+}
+
+.crop-stage:active {
+  opacity: 0.96;
+}
+
+.crop-stage:focus-visible {
+  outline: 0.125rem solid var(--accent);
+  outline-offset: 0.125rem;
+}

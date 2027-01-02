@@ -7,7 +7,6 @@ import { PortraitKind } from '#source/client/family/portrait';
 import { guestFamily } from '#source/client/guest/guest-family';
 import { panelHtml } from '#source/client/panel/person-panel';
 import { setPhotos } from '#source/client/photos/person-photos';
-import { photoBodyHtml } from '#source/client/photos/photo-markup';
 import { photoTexts } from '#source/client/texts/photo-texts';
 import { withPortrait } from '#tests/support/portrait-people';
 import { sampleFamily } from '#tests/support/sample-family';
@@ -48,19 +47,11 @@ test('shows a portrait on the face and says that it is imagined', () => {
   expect(panel).toContain('data-element="open-photo"');
 });
 
-test('tells the source of a portrait under the large picture', () => {
-  setFamily(familyWith('grandfather', imagined));
-  const body = photoBodyHtml(personOf('grandfather'));
-  expect(body).toContain(`${photoTexts.imagined} ${SHOWN_CREDIT} City museum.`);
-  expect(body).toContain(ADDRESS);
-});
-
 test('does not call a photograph imagined', () => {
   setFamily(familyWith('grandfather', { credit: CREDIT, file: FILE, kind: PortraitKind.PHOTO }));
-  const body = photoBodyHtml(personOf('grandfather'));
-  expect(body).toContain(SHOWN_CREDIT);
-  expect(body).not.toContain(photoTexts.imagined);
-  expect(body).not.toContain(photoTexts.seeSource);
+  const panel = panelHtml(personOf('grandfather'));
+  expect(panel).toContain(SHOWN_CREDIT);
+  expect(panel).not.toContain(photoTexts.imagined);
 });
 
 test('leaves the portrait out once the person has a photo', () => {
@@ -70,7 +61,6 @@ test('leaves the portrait out once the person has a photo', () => {
   expect(panel).toContain('version=first');
   expect(panel).not.toContain(FILE);
   expect(panel).not.toContain(photoTexts.imagined);
-  expect(photoBodyHtml(personOf('grandfather'))).not.toContain(SHOWN_CREDIT);
 });
 
 test('shows a guest the portrait of the living without its credit', () => {
@@ -94,5 +84,4 @@ test('hides from a guest a credit that names someone alive', () => {
 test('says nothing about a picture of unknown origin', () => {
   setFamily(familyWith('grandfather', { file: FILE, kind: PortraitKind.PHOTO }));
   expect(panelHtml(personOf('grandfather'))).not.toContain('portrait-credit');
-  expect(photoBodyHtml(personOf('grandfather'))).not.toContain('portrait-credit');
 });

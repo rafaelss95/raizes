@@ -174,7 +174,6 @@ export const SAMPLE_MARKUP = `
   <p data-element="proposal-status"></p>
   <div data-element="proposal-foot"></div>
 </div>
-<div data-element="photo-modal" class="suggestion-modal" hidden></div>
 <div data-element="windows"></div>
 <div data-element="report-modal" class="suggestion-modal" hidden></div>
 <div data-element="questions-modal" class="suggestion-modal" hidden>
