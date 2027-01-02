@@ -91,17 +91,21 @@
 }
 
 .multiselect-list {
-  background-color: var(--surface);
-  border: 0.0625rem solid var(--border);
-  border-radius: var(--radius-8);
-  box-shadow: 0 0.375rem 1.125rem var(--black-16);
   left: var(--list-left, 0);
   min-width: var(--list-minimum-width, 10rem);
-  padding: var(--space-4);
   position: absolute;
   right: 0;
   top: calc(100% + 0.25rem);
   transform-origin: top left;
+}
+
+.multiselect-list,
+.select-sheet {
+  background-color: var(--surface);
+  border: 0.0625rem solid var(--border);
+  border-radius: var(--radius-8);
+  box-shadow: 0 0.375rem 1.125rem var(--black-16);
+  padding: var(--space-4);
 }
 
 .multiselect-list.open {
@@ -287,7 +291,10 @@
   position: absolute;
   top: calc(100% + 0.25rem);
   width: max-content;
+}
 
+.select-popup,
+.select-sheet {
   @media (prefers-reduced-motion: no-preference) {
     transition: opacity var(--duration-180) ease, transform var(--duration-200) var(--ease-smooth);
   }

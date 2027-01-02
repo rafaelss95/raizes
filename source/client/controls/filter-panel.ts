@@ -1,4 +1,4 @@
-import '#source/client/styles/filter-panel.css';
+import '#source/client/design-system/filter-group.css';
 import type { FilterChoices } from '#source/client/controls/filter-choices';
 import type { Choices } from '#source/client/controls/multiselect';
 import type { ListedOption } from '#source/client/controls/multiselect-markup';
