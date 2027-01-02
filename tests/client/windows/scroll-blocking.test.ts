@@ -82,23 +82,19 @@ test('goes on with the form when a field inside it reached its end', () => {
   expect(didBlock(field, 'wheel', { deltaX: 0, deltaY: 10 })).toBe(true);
 });
 
-test.each([
-  'dates-body',
-  'document-text',
-  'kinship-body',
-  'notifications-body',
-  'start-list',
-  'timeline-scroll',
-])('scrolls %s over the open panel of a phone', (id) => {
-  openWholePage({ isPhone: true });
-  selectPerson('father');
-  controlOf('person-panel').fire('mutation');
-  const area = controlOf(id);
-  Object.assign(area.style, { overflowY: 'auto' });
-  Object.assign(area, { clientHeight: 300, scrollHeight: 900 });
-  expect(didBlock(area, 'wheel', { deltaX: 0, deltaY: 10 })).toBe(false);
-  expect(didBlock(controlOf('world'), 'wheel', { deltaX: 0, deltaY: 10 })).toBe(true);
-});
+test.each(['dates-body', 'kinship-body', 'notifications-body', 'start-list', 'timeline-scroll'])(
+  'scrolls %s over the open panel of a phone',
+  (id) => {
+    openWholePage({ isPhone: true });
+    selectPerson('father');
+    controlOf('person-panel').fire('mutation');
+    const area = controlOf(id);
+    Object.assign(area.style, { overflowY: 'auto' });
+    Object.assign(area, { clientHeight: 300, scrollHeight: 900 });
+    expect(didBlock(area, 'wheel', { deltaX: 0, deltaY: 10 })).toBe(false);
+    expect(didBlock(controlOf('world'), 'wheel', { deltaX: 0, deltaY: 10 })).toBe(true);
+  },
+);
 
 test('scrolls the note of a word over the open panel of a phone', () => {
   openWholePage({ isPhone: true });

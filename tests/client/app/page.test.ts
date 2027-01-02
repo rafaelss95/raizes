@@ -6,6 +6,7 @@ import { pageAction } from '#source/client/app/page-actions';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { currentViewerId } from '#source/client/app/viewer';
 import { LifeState, anyTrait, TraitKind } from '#source/client/family/person-traits';
+import { openPersonOf } from '#source/client/scenes/documents/read-person';
 import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
 import { openWholePage, personIdsIn } from '#tests/client/app/fakes/whole-page';
 import { controlLike, controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
@@ -142,7 +143,6 @@ test('follows the back button to the person and the view before', () => {
 
 test.each([
   ['dates', 'dates-modal'],
-  ['document=book', 'document'],
   ['journey', 'journey'],
   ['kinship=child,aunt', 'kinship-modal'],
   ['people=lago', 'people-modal'],
@@ -169,20 +169,21 @@ test.each([
   expect(history.address.search).toBe('?view=canopy');
 });
 
-test.each([WindowName.ARCHIVE, WindowName.GLOSSARY])(
-  'opens the %s of the address and leaves it with the back button',
-  (name) => {
-    const { history } = openWholePage();
-    history.pushState({ layers: [name] }, '', `?view=canopy&${name}`);
-    history.go(0);
-    vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
-    expect(openWindows().has(name)).toBe(true);
-    history.go(-1);
-    vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
-    expect(openWindows().has(name)).toBe(false);
-    expect(history.address.search).toBe('?view=canopy');
-  },
-);
+test.each([
+  { address: 'archive', name: WindowName.ARCHIVE },
+  { address: 'document=book', name: WindowName.DOCUMENT },
+  { address: 'glossary', name: WindowName.GLOSSARY },
+])('opens the $name of the address and leaves it with the back button', ({ address, name }) => {
+  const { history } = openWholePage();
+  history.pushState({ layers: [name] }, '', `?view=canopy&${address}`);
+  history.go(0);
+  vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
+  expect(openWindows().has(name)).toBe(true);
+  history.go(-1);
+  vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
+  expect(openWindows().has(name)).toBe(false);
+  expect(history.address.search).toBe('?view=canopy');
+});
 
 test('opens a visit on the window of its address, above the person', () => {
   const { history } = openWholePage({ search: '?view=canopy&person=aunt&documents' });
@@ -198,12 +199,12 @@ test('returns from a document to the archive that it was opened from', () => {
   const { history } = openWholePage({ search: '?view=canopy&archive' });
   pageAction('openDocument')('book');
   expect(history.address.search).toBe('?view=canopy&archive&document=book');
-  controlOf('document-close').click();
+  closeWindow(WindowName.DOCUMENT);
   vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
   expect(history.address.search).toBe('?view=canopy&archive');
   expect(openWindows().has(WindowName.ARCHIVE)).toBe(true);
   pageAction('openDocument')('book');
-  controlLike({ data: { person: anyValue }, inside: 'document-original' }).fire('click');
+  openPersonOf('grandfather');
   vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
   expect(openWindows().has(WindowName.ARCHIVE)).toBe(false);
   expect(history.address.search).toBe('?view=canopy&person=grandfather');
@@ -215,7 +216,7 @@ test('starts as usual for an address with wrong values and corrects it', () => {
   expect(history.address.search).toBe('?view=fan');
   expect(history).toHaveLength(1);
   expect(controlOf('person-panel').hidden).toBe(true);
-  expect(controlOf('document').hidden).toBe(true);
+  expect(openWindows().has(WindowName.DOCUMENT)).toBe(false);
 });
 
 test('refuses a page without its family', () => {

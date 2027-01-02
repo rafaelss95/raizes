@@ -16,27 +16,6 @@ const pageIds = [
   { id: 'journey', parentId: '' },
   { id: 'opening', parentId: '' },
   { id: 'person-panel', parentId: '' },
-  { id: 'document-close', parentId: 'document' },
-  { id: 'document-end', parentId: 'document' },
-  { id: 'document-level', parentId: 'document' },
-  { id: 'document-clue', parentId: 'document' },
-  { id: 'document-link', parentId: 'document' },
-  { id: 'document-location', parentId: 'document' },
-  { id: 'document-next-sheet', parentId: 'document' },
-  { id: 'document-compare', parentId: 'document' },
-  { id: 'document-people', parentId: 'document' },
-  { id: 'document-previous-sheet', parentId: 'document' },
-  { id: 'document-sheet-place', parentId: 'document' },
-  { id: 'document-sheets', parentId: 'document' },
-  { id: 'document-skip', parentId: 'document' },
-  { id: 'document-status', parentId: 'document' },
-  { id: 'document-text', parentId: 'document' },
-  { id: 'document-title', parentId: 'document' },
-  { id: 'locked-note', parentId: 'document' },
-  { id: 'reading-listen', parentId: 'document' },
-  { id: 'reading-speeds', parentId: 'document' },
-  { id: 'voice-help', parentId: 'document' },
-  { id: 'voice-notice', parentId: 'document' },
   { id: 'journey-close', parentId: 'journey' },
   { id: 'journey-places', parentId: 'journey' },
   { id: 'journey-sentence', parentId: 'journey' },
@@ -56,20 +35,8 @@ const pageIds = [
   { id: 'opening-sentence', parentId: 'opening' },
   { id: 'opening-skip', parentId: 'opening' },
   { id: 'opening-stories', parentId: 'opening' },
-  { id: 'document-modern', parentId: 'document-text' },
-  { id: 'document-original', parentId: 'document-text' },
-  { id: 'document-today', parentId: 'document-text' },
-  { id: 'partial-note', parentId: 'document-text' },
-  { id: 'summary-tools', parentId: 'document-text' },
-  { id: 'text-heading', parentId: 'document-text' },
-  { id: 'text-tabs', parentId: 'document-text' },
-  { id: 'today-tools', parentId: 'document-text' },
-  { id: 'transcription-heading', parentId: 'document-text' },
-  { id: 'transcription-tools', parentId: 'document-text' },
-  { id: 'voice-hint', parentId: 'document-text' },
 ] as const;
 const START_TIME = '2026-03-04T12:00:00';
-export const fakePage: SelectedPage = { selection: null };
 const root = new FakeElement('html');
 
 export async function passTime(milliseconds: number): Promise<void> {
@@ -104,7 +71,7 @@ export function pageElementLike(look: ElementLook): FakeElement {
   return element;
 }
 
-export function pageElementsLike(look: ElementLook): ReadonlyArray<FakeElement> {
+function pageElementsLike(look: ElementLook): ReadonlyArray<FakeElement> {
   return elementsLike(look, root);
 }
 
@@ -113,7 +80,6 @@ export function pressKey(key: string): void {
 }
 
 export function showFakePage({ isMotionReduced = false, width = 1000 }: FakePageLook = {}): void {
-  fakePage.selection = null;
   registerPageActions({ markGlossary: vi.fn<PageActions['markGlossary']>() });
   fillPage(width);
   const globals = {
@@ -149,7 +115,6 @@ function fakeDocument(): object {
       root.addEventListener(type, listener),
     createElement: (tag: string): FakeElement =>
       tag === 'canvas' ? new FakeCanvas(tag) : new FakeElement(tag),
-    getSelection: (): FakeSelection | null => fakePage.selection,
     querySelector: (selector: string): FakeElement | null => root.firstMatch(selector),
   };
 }
@@ -187,13 +152,3 @@ function startClock(): void {
 }
 
 export type FakePageLook = { isMotionReduced?: boolean; width?: number };
-
-type FakeSelection = {
-  anchorNode: FakeElement | null;
-  getRangeAt: (index: number) => SelectedRange;
-  isCollapsed: boolean;
-};
-
-type SelectedPage = { selection: FakeSelection | null };
-
-export type SelectedRange = { intersectsNode: (element: FakeElement) => boolean };
