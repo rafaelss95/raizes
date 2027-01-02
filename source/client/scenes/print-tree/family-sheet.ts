@@ -1,4 +1,3 @@
-import type { Point } from '#source/client/motion/curves';
 import type {
   FamilyLayout,
   FamilyLink,
@@ -7,9 +6,11 @@ import type {
 import type { ListTile, PersonTile } from '#source/client/scenes/print-tree/family-tiles';
 import type { PrintShape, PrintSheet } from '#source/client/scenes/print-tree/print-types';
 import { family } from '#source/client/family/family-store';
+import { LinkLevel } from '#source/client/family/link-level';
 import { firstName } from '#source/client/family/names';
 import { ancestorDepths, coupleIds } from '#source/client/family/relatives';
 import { areParentsApart, UnionKind, unionKind } from '#source/client/family/union-kind';
+import { unionLevel } from '#source/client/family/union-level';
 import { brandTreeShapes, wordmarkShape } from '#source/client/scenes/print-tree/brand-marks';
 import {
   familyLayout,
@@ -24,6 +25,7 @@ import {
   NAME_LINE,
   personOfTile,
   tileHeight,
+  unionWordSizes,
 } from '#source/client/scenes/print-tree/family-tiles';
 import { FamilyVines } from '#source/client/scenes/print-tree/family-vines';
 import { LetterStyle, TextAlign, textPath } from '#source/client/scenes/print-tree/letter-outlines';
@@ -34,6 +36,7 @@ import {
   roundLinePath,
 } from '#source/client/scenes/print-tree/print-shapes';
 import { generationRowText, printTexts } from '#source/client/texts/print-texts';
+import { treeCopy } from '#source/client/texts/tree-texts';
 
 const LEGEND_COLUMN = 36;
 const LEGEND_TOP = 250;
@@ -48,7 +51,8 @@ const colors = {
   quiet: '#7a6444',
   title: '#7a5120',
 };
-const printedRings = { apart: { gap: 1.25, radius: 1.05 }, joined: { gap: 0.95, radius: 1.35 } };
+const printedRings = { gap: 0.95, radius: 1.35 };
+const unionInks = { certain: '#2e9150', unsure: '#756f64' };
 const branchInks = ['#2c6a45', '#6d8427', '#a8472a', '#b97a14'] as const;
 
 export function familySheet(rootId: string): PrintSheet {
@@ -248,7 +252,9 @@ function personShapes(
   ].flat();
 }
 
-function ringsPath({ x, y }: Point, { gap, radius }: PrintedRings): string {
+function ringsPath({ scale, x, y }: UnionPlace): string {
+  const radius = printedRings.radius * scale;
+  const gap = printedRings.gap * scale;
   return [-gap, gap].map((offset) => ellipsePath({ x: x + offset, y }, radius, radius)).join('');
 }
 
@@ -272,31 +278,55 @@ function rowShapes(
         return own;
       }
       const seam = (middle + tile.width / 2 + next.middle - next.tile.width / 2) / 2;
-      return [...own, unionShape(unionKind(person.id, nextPerson.id), x + seam, top + 4.2)];
+      const sign = { scale: person.scale, x: x + seam, y: top + 4.2 };
+      const ink = unionInk(unionLevel(person.id, nextPerson.id));
+      const kind = unionKind(person.id, nextPerson.id);
+      return [own, unionShape(kind, sign, ink), unionWord(kind, sign)].flat();
     }),
   );
 }
 
 function unionLegend(): ReadonlyArray<PrintShape> {
   const y = LEGEND_TOP + 20;
-  const kinds = [UnionKind.MARRIED, UnionKind.SEPARATED, UnionKind.UNMARRIED];
-  return kinds.flatMap((kind, index) => {
-    const x = TITLE_MIDDLE - 62 + index * UNION_LEGEND_COLUMN;
+  const entries = [
+    { ink: unionInks.certain, kind: UnionKind.MARRIED },
+    { ink: unionInks.unsure, kind: UnionKind.UNMARRIED },
+  ] as const;
+  return entries.flatMap(({ ink, kind }, index) => {
+    const x = TITLE_MIDDLE - 44 + index * UNION_LEGEND_COLUMN;
     const place = { align: TextAlign.LEFT, size: 4.3, style: LetterStyle.REGULAR };
     const words = textPath(printTexts.unionLegend[kind], { ...place, x: x + 6, y: y + 1.4 });
-    return [unionShape(kind, x, y), { fill: colors.ink, path: words }];
+    return [unionShape(kind, { scale: 1, x, y }, ink), { fill: colors.ink, path: words }];
   });
 }
 
-function unionShape(kind: UnionKind, x: number, y: number): PrintShape {
-  const line = { stroke: '#8a6a35', width: 0.42 };
+function unionInk(level: LinkLevel | null): string {
+  return level == null || level === LinkLevel.PROBABLE ? unionInks.unsure : unionInks.certain;
+}
+
+function unionShape(kind: UnionKind, place: UnionPlace, ink: string): PrintShape {
+  const line = { stroke: ink, width: 0.42 };
   switch (kind) {
     case UnionKind.MARRIED:
-      return { ...line, path: ringsPath({ x, y }, printedRings.joined) };
+      return { ...line, path: ringsPath(place) };
     case UnionKind.SEPARATED:
-      return { ...line, path: ringsPath({ x, y }, printedRings.apart) };
+      return { ...line, path: ringsPath(place) };
     case UnionKind.UNMARRIED:
-      return { ...line, path: `M${x - 2} ${y}h4` };
+      return { ...line, path: `M${place.x - 2} ${place.y}h4` };
+  }
+}
+
+function unionWord(kind: UnionKind, { scale, x, y }: UnionPlace): ReadonlyArray<PrintShape> {
+  const size = unionWordSizes.name * scale;
+  const bottom = y - (printedRings.radius + 0.9) * scale;
+  const style = { size, style: LetterStyle.ITALIC, x, y: bottom };
+  switch (kind) {
+    case UnionKind.MARRIED:
+      return [];
+    case UnionKind.SEPARATED:
+      return [{ fill: colors.ink, path: textPath(treeCopy.separatedSign, style) }];
+    case UnionKind.UNMARRIED:
+      return [];
   }
 }
 
@@ -333,8 +363,8 @@ function titleShapes(): ReadonlyArray<PrintShape> {
   ].flat();
 }
 
-type PrintedRings = { gap: number; radius: number };
-
 type TextSizes = { personCount: number; smallest: number };
 
 type TilePlace = { middle: number; top: number };
+
+type UnionPlace = { scale: number; x: number; y: number };

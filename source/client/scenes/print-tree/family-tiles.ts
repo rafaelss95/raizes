@@ -7,6 +7,7 @@ import type {
 import { isWeakLevel, parentageLevel } from '#source/client/family/link-level';
 import { firstName } from '#source/client/family/names';
 import { isFemale } from '#source/client/family/relatives';
+import { UnionKind, unionKind } from '#source/client/family/union-kind';
 import { ListKind, PlanItemKind } from '#source/client/scenes/print-tree/family-plan';
 import { LetterStyle, textWidth } from '#source/client/scenes/print-tree/letter-outlines';
 import {
@@ -16,6 +17,7 @@ import {
 } from '#source/client/scenes/print-tree/print-names';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { printTexts } from '#source/client/texts/print-texts';
+import { treeCopy } from '#source/client/texts/tree-texts';
 
 const COLUMN_SPACE_IN_MILLIMETERS = 5;
 const LONGEST_COLUMN = 4;
@@ -24,6 +26,7 @@ const gapsBefore = { [PlanItemKind.LIST]: 9, [PlanItemKind.PERSON]: 6.5 } satisf
   number
 >;
 export const listSizes = { date: 3.1, first: 8, line: 4.75, name: 4, title: 3.7 };
+export const unionWordSizes = { margin: 1.5, name: 3.1 };
 export const DATE_SCALE = 0.74;
 export const NAME_LINE = 1.03;
 const listTitles = {
@@ -41,7 +44,7 @@ export function tiledBlock({ items, key }: PlanBlock, sizes: TileSizes): TiledBl
   let width = 0;
   for (const [index, item] of items.entries()) {
     const tile = tileOf(item, sizes);
-    width += index === 0 ? 0 : gapsBefore[tile.kind] * sizes.scale;
+    width += index === 0 ? 0 : gapBetween(items[index - 1], item) * sizes.scale;
     tiles.push({ middle: width + tile.width / 2, tile });
     width += tile.width;
   }
@@ -77,6 +80,17 @@ export function tileHeight(tile: FamilyTile): number {
     case PlanItemKind.PERSON:
       return personHeight(tile);
   }
+}
+
+function gapBetween(before: PlanItem | undefined, { kind, ...item }: PlanItem): number {
+  const isSeparated =
+    before?.kind === PlanItemKind.PERSON &&
+    'id' in item &&
+    unionKind(before.id, item.id) === UnionKind.SEPARATED;
+  const word = { size: unionWordSizes.name, style: LetterStyle.ITALIC };
+  return isSeparated
+    ? textWidth(treeCopy.separatedSign, word) + unionWordSizes.margin * 2
+    : gapsBefore[kind];
 }
 
 function personHeight({ below, dates, lines, size }: PersonTile): number {
@@ -128,6 +142,7 @@ function personTile({ below, id }: PlanPerson, { nameSize, scale }: TileSizes): 
     id,
     kind: PlanItemKind.PERSON,
     lines,
+    scale,
     size,
     width: Math.max(width, dateWidth, list?.width ?? 0),
   };
@@ -172,6 +187,7 @@ export type PersonTile = {
   id: string;
   kind: PlanItemKind.PERSON;
   lines: ReadonlyArray<string>;
+  scale: number;
   size: number;
   width: number;
 };
