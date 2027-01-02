@@ -40,6 +40,10 @@
   gap: var(--space-8);
 }
 
+.filter-panel[data-look='spread'] {
+  --filter-display: contents;
+}
+
 .filter-toggle {
   gap: var(--space-6);
   justify-content: center;

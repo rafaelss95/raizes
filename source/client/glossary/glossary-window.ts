@@ -2,9 +2,9 @@ import type { GlossaryUse } from '#source/client/glossary/glossary-uses';
 import { closeWindow, openWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { closestElement, isHidden } from '#source/client/controls/elements';
-import { normalizedText } from '#source/client/family/names';
 import { glossaryEntry } from '#source/client/glossary/glossary-entries';
 import { glossaryListHtml, glossaryPlacesHtml } from '#source/client/glossary/glossary-markup';
+import { matchingUses } from '#source/client/glossary/glossary-sections';
 import { glossaryUses } from '#source/client/glossary/glossary-uses';
 import { elementOf } from '#source/client/page/dom';
 import { glossaryCountText } from '#source/client/texts/glossary-texts';
@@ -90,10 +90,7 @@ function showWord(id: string): void {
 }
 
 function showWords(): void {
-  const searched = normalizedText(searchField().value.trim());
-  const uses = shown.uses.filter(({ entry: { forms, word } }) =>
-    [word, ...forms].some((form) => normalizedText(form).includes(searched)),
-  );
+  const uses = matchingUses(shown.uses, searchField().value);
   const body = bodyElement();
   body.innerHTML = glossaryListHtml(uses);
   body.scrollTop = 0;
