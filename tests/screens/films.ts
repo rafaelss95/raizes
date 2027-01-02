@@ -9,11 +9,12 @@ import { holding, pressing, typing } from '#tests/screens/scene-steps';
 const DRAG_DOWN_IN_PIXELS = 120;
 const DRAG_LEFT_IN_PIXELS = -90;
 const HALF = 0.5;
-const GROWTH_IN_MILLISECONDS = 4000;
+const GROWTH_IN_MILLISECONDS = 1600;
 const ROLL_IN_PIXELS = 600;
 const TURN_DOWN_IN_PIXELS = 20;
 const ZOOM_IN_PIXELS = -240;
 const centerShift = { across: 20, down: 30 } as const;
+const drawn = { frameCount: 8, pace: 400 } as const;
 const quick = { frameCount: 6, pace: 64 } as const;
 const slow = { frameCount: 8, pace: 800 } as const;
 const steady = { frameCount: 6, pace: 200 } as const;
@@ -34,7 +35,7 @@ export const films = [
   { ...steady, address: '?', name: 'to-fan', steps: [pressing('Leque')] },
   { ...steady, address: '?', name: 'to-lines', steps: [pressing('Linhas')] },
   { ...steady, address: '?', name: 'to-map', steps: [pressing('Mapa')] },
-  { ...slow, address: '?', name: 'to-3d', steps: [pressing('3D')] },
+  { ...drawn, address: '?', name: 'to-3d', steps: [pressing('3D')] },
   { ...steady, address: '?view=3d', name: 'to-canopy', steps: [pressing('Copa')] },
   { ...steady, address: '?view=family', name: 'family-walks', steps: [pressing(/^Davi Pai/u)] },
   {
@@ -50,7 +51,7 @@ export const films = [
     steps: [dragging(DRAG_LEFT_IN_PIXELS, DRAG_DOWN_IN_PIXELS)],
   },
   {
-    ...slow,
+    ...drawn,
     address: '?view=3d',
     movesFromStart: true,
     name: 'turned-3d',
