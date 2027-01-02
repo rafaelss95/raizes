@@ -1,5 +1,5 @@
 import { beforeEach, expect, test, vi } from 'vitest';
-import type { Family } from '#source/client/family/family-types';
+import type { Family, Person } from '#source/client/family/family-types';
 import type { PrintSheet } from '#source/client/scenes/print-tree/print-types';
 import { setFamily } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
@@ -7,6 +7,8 @@ import { ancestorDepths } from '#source/client/family/relatives';
 import { printSheet } from '#source/client/scenes/print-tree/print-sheets';
 import { PrintModel } from '#source/client/scenes/print-tree/print-types';
 import { FakePage } from '#tests/client/scenes/fakes/fake-brand-page';
+import { familyWith } from '#tests/support/linked-family';
+import { formerSpouseOf, spouseOf } from '#tests/support/relationships';
 import { familyWithPerson, sceneFamily } from '#tests/support/scene-family';
 import {
   familyAcrossUnions,
@@ -19,6 +21,7 @@ import {
 } from '#tests/support/shared-ancestors';
 import { wideFamily } from '#tests/support/wide-family';
 
+const CERTAIN_INK = '#2e9150';
 const models = Object.values(PrintModel);
 const families = [
   { family: sceneFamily, name: 'a small family' },
@@ -36,8 +39,17 @@ function drawn(model: PrintModel, family: Family, rootId = family.startPersonId)
   return printSheet(model, rootId);
 }
 
+function ringCount({ shapes }: PrintSheet): number {
+  return shapes.filter(({ stroke }) => stroke === CERTAIN_INK).length;
+}
+
 function dashCount({ shapes }: PrintSheet): number {
   return shapes.filter(({ dash }) => dash != null).length;
+}
+
+function marriedBy(marriageProof: Proof): PrintSheet {
+  const told = { marriageProof };
+  return drawn(PrintModel.FAMILY, familyWith({ grandfather: told, grandmother: told }));
 }
 
 beforeEach(() => {
@@ -73,6 +85,25 @@ test.each(models)('draws a dashed line where a parent is probable in %s', (model
   const probable = familyWithPerson(sceneFamily.startPersonId, { parentageProof: Proof.BOOK });
   const firm = familyWithPerson(sceneFamily.startPersonId, { parentageProof: Proof.CERTIFICATE });
   expect(dashCount(drawn(model, probable))).toBeGreaterThan(dashCount(drawn(model, firm)));
+});
+
+test('gives the separated the rings of the married, with a word', () => {
+  const [one, other] = ['grandfather', 'grandmother'];
+  const related = (relationships: Person['relationships']): PrintSheet =>
+    drawn(
+      PrintModel.FAMILY,
+      familyWith({ [one]: { relationships }, [other]: { relationships: [] } }),
+    );
+  const married = related([spouseOf(other)]);
+  const separated = related([formerSpouseOf(other)]);
+  expect(ringCount(separated)).toBe(ringCount(married));
+  expect(separated.shapes).toHaveLength(married.shapes.length + 1);
+});
+
+test('colors the rings by how certain the marriage is', () => {
+  const certain = marriedBy(Proof.ORIGINAL);
+  const probable = marriedBy(Proof.BOOK);
+  expect(ringCount(certain)).toBeGreaterThan(ringCount(probable));
 });
 
 test('starts from someone without parents', () => {

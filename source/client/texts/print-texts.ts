@@ -50,7 +50,6 @@ export const printTexts = {
     `O PDF já vai com ${millimeters} mm de sobra para o corte da gráfica.`,
   unionLegend: {
     [UnionKind.MARRIED]: 'Casados',
-    [UnionKind.SEPARATED]: 'Separados',
     [UnionKind.UNMARRIED]: 'Sem casamento registrado',
   },
   unnamedChild: 'Mais um filho ou filha',

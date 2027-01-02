@@ -14,7 +14,6 @@ const lockingWindowIds = [
   'edit-modal',
   'export-modal',
   'glossary-modal',
-  'godparent-modal',
   'history-modal',
   'hypothesis-modal',
   'kinship-modal',
@@ -34,7 +33,13 @@ const lockingWindowIds = [
   'unlink-modal',
   'week-summary-modal',
 ] as const;
+const screens = { openCount: 0 };
 let lockedScrollTop: number | null = null;
+
+export function coverPage(openCount: number): void {
+  screens.openCount = openCount;
+  syncScrollLock();
+}
 
 export function isScrollLocked(): boolean {
   return lockedScrollTop != null;
@@ -63,6 +68,7 @@ export function syncScrollLock(): void {
 
 function isPageCovered(): boolean {
   return (
+    screens.openCount > 0 ||
     lockingWindowIds.some((id) => !isHidden(elementOf(id, HTMLElement))) ||
     (isPhone() && !isHidden(elementOf('person-panel', HTMLElement)))
   );

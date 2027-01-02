@@ -5,6 +5,7 @@ import { ViewId } from '#source/client/app/view-state';
 import { adminMenuTexts } from '#source/client/texts/controls-texts';
 import { fullMomentText } from '#source/client/texts/moment-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
+import { windowTitles } from '#source/client/texts/window-titles';
 import { START_SCREEN } from '#source/infrastructure/wire-format';
 
 const LINE_SEPARATOR = '\n';
@@ -48,7 +49,7 @@ const screenNames = new Map<string, string>([
   [WindowName.FAILURES, failuresTexts.title],
   [WindowName.FILTERS, pageCopy.filters],
   [WindowName.GLOSSARY, pageCopy.glossary],
-  [WindowName.GODPARENT, pageCopy.godparent],
+  [WindowName.GODPARENT, windowTitles.godparent],
   [WindowName.HISTORY, pageCopy.treeHistory],
   [WindowName.HYPOTHESIS, pageCopy.reviewHypothesis],
   [WindowName.JOURNEY, pageCopy.journey],

@@ -1,3 +1,4 @@
+import { screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { Family, FamilyDocument, Person } from '#source/client/family/family-types';
 import { closeWindow, openWindows, showWindow, WindowName } from '#source/client/app/open-windows';
@@ -7,12 +8,12 @@ import {
   DocumentRole,
   MaritalStatus,
 } from '#source/client/family/document-record';
-import { setFamily } from '#source/client/family/family-store';
+import { personOf, setFamily } from '#source/client/family/family-store';
 import { startGodparent } from '#source/client/godparents/godparent-window';
 import { godparentWindowTexts } from '#source/client/texts/godparent-window-texts';
 import { maritalStatusText, recordedFactsTexts } from '#source/client/texts/recorded-facts-texts';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
-import { controlOf, press, showControlsPage } from '#tests/client/controls/fakes/controls-page';
+import { settled, showScreenPage } from '#tests/client/windows/screen-page';
 import { familyWith } from '#tests/support/linked-family';
 import { citedPerson } from '#tests/support/recorded-document';
 import { sampleRecord } from '#tests/support/sample-document';
@@ -40,7 +41,7 @@ const recordOfAunt = sampleRecord({
 });
 
 function bodyText(): string {
-  return controlOf('godparent-body').textContent;
+  return screen.getByRole('dialog').textContent;
 }
 
 function familyOf(
@@ -50,20 +51,28 @@ function familyOf(
   return { ...familyWith(changes), documents };
 }
 
-beforeEach(() => {
-  showControlsPage();
+async function openGodparent(name: string, childId: string): Promise<void> {
+  await settled(() => pageAction('openGodparent')(name, childId));
+}
+
+async function press(name: string): Promise<void> {
+  await settled(() => screen.getByRole('button', { name: new RegExp(`^${name}`, 'u') }).click());
+}
+
+beforeEach(async () => {
+  showScreenPage();
   showAddress('/');
   openDocument.mockClear();
   openPerson.mockClear();
-  startGodparent();
+  await settled(startGodparent);
   registerPageActions({ openDocument, openPerson, selectPerson });
 });
 
-afterEach(() => closeWindow(WindowName.GODPARENT));
+afterEach(() => settled(() => closeWindow(WindowName.GODPARENT)));
 
-test('lists every baptism with the same name, the oldest first', () => {
+test('lists every baptism with the same name, the oldest first', async () => {
   setFamily(familyOf([]));
-  pageAction('openGodparent')('Ruy de Souza', 'aunt');
+  await openGodparent('Ruy de Souza', 'aunt');
   expect(openWindows().get(WindowName.GODPARENT)).toBe('rui-sousa');
   const text = bodyText();
   expect(text).toContain(godparentWindowTexts.count(Object.keys(people).length));
@@ -73,36 +82,36 @@ test('lists every baptism with the same name, the oldest first', () => {
   expect(text).toContain(godparentWindowTexts.documentMissing);
 });
 
-test('says nothing about namesakes when the name appears once', () => {
+test('says nothing about namesakes when the name appears once', async () => {
   setFamily(familyOf([], { child: people.child }));
-  pageAction('openGodparent')('Rui de Sousa', 'child');
+  await openGodparent('Rui de Sousa', 'child');
   expect(bodyText()).toContain(godparentWindowTexts.count(1));
   expect(bodyText()).not.toContain(godparentWindowTexts.caution);
 });
 
-test('tells a guest that no document is open to them', () => {
+test('tells a guest that no document is open to them', async () => {
   setFamily({ ...familyOf([]), isGuest: true });
-  pageAction('openGodparent')('Rui de Sousa', 'child');
+  await openGodparent('Rui de Sousa', 'child');
   expect(bodyText()).toContain(godparentWindowTexts.documentClosed);
   expect(bodyText()).not.toContain(godparentWindowTexts.documentMissing);
 });
 
-test('opens the godchild and the document of the baptism', () => {
+test('opens the godchild and the document of the baptism', async () => {
   const told = sampleRecord({ id: 'told', ownerIds: ['child'], title: 'Told' });
   const owned = sampleRecord({ id: 'owned', ownerIds: ['aunt'], title: 'Owned' });
   const child = { ...people.child, factSources: { baptism: ['told'] } };
   setFamily(familyOf([told, owned], { ...people, child }));
-  pageAction('openGodparent')('Rui de Sousa', 'child');
-  press({ data: { document: 'told' } });
+  await openGodparent('Rui de Sousa', 'child');
+  await press('Told');
   expect(openDocument).toHaveBeenCalledWith('told');
-  press({ data: { document: 'owned' } });
+  await press('Owned');
   expect(openDocument).toHaveBeenCalledWith('owned');
-  press({ data: { person: 'aunt' } });
+  await press(personOf('aunt').name);
   expect(openPerson).toHaveBeenCalledWith('aunt');
   expect(openWindows().has(WindowName.GODPARENT)).toBe(false);
 });
 
-test('finds a godchild who is only in the record of a document', () => {
+test('finds a godchild who is only in the record of a document', async () => {
   const baptized = citedPerson('baptized', { name: 'Nico', role: DocumentRole.BAPTIZED });
   const facts = [
     {
@@ -125,7 +134,7 @@ test('finds a godchild who is only in the record of a document', () => {
     citedPerson('loose', { name: 'Rui Sousa', role: DocumentRole.GODFATHER }),
   ];
   setFamily(familyOf([sampleRecord({ record: { facts, people: cited } })]));
-  pageAction('openGodparent')('Rui de Sousa', 'child');
+  await openGodparent('Rui de Sousa', 'child');
   const text = bodyText();
   expect(text).toContain(godparentWindowTexts.count(Object.keys(people).length + 1));
   expect(text).toContain('07/08/1895, Villa');
@@ -133,24 +142,24 @@ test('finds a godchild who is only in the record of a document', () => {
   expect(text).toContain(`Ruy Souza. ${maritalStatusText(MaritalStatus.MARRIED, false)}`);
 });
 
-test('counts a baptism once when the person and the record both tell it', () => {
+test('counts a baptism once when the person and the record both tell it', async () => {
   setFamily(familyOf([recordOfAunt]));
-  pageAction('openGodparent')('Rui de Sousa', 'child');
+  await openGodparent('Rui de Sousa', 'child');
   expect(bodyText()).toContain(godparentWindowTexts.count(Object.keys(people).length));
 });
 
-test('names the owner of a record who has no godparents written', () => {
+test('names the owner of a record who has no godparents written', async () => {
   setFamily(familyOf([recordOfAunt], { child: people.child }));
-  pageAction('openGodparent')('Rui de Sousa', 'child');
+  await openGodparent('Rui de Sousa', 'child');
   expect(bodyText()).toContain('Eva do Bosque');
 });
 
-test('stays closed for a name that no baptism has', () => {
+test('stays closed for a name that no baptism has', async () => {
   setFamily(familyOf([]));
-  showWindow(WindowName.GODPARENT, 'nobody');
+  await settled(() => showWindow(WindowName.GODPARENT, 'nobody'));
   expect(openWindows().has(WindowName.GODPARENT)).toBe(false);
-  showWindow(WindowName.GODPARENT, 'rui-sousa');
+  await settled(() => showWindow(WindowName.GODPARENT, 'rui-sousa'));
   expect(openWindows().has(WindowName.GODPARENT)).toBe(true);
-  closeWindow(WindowName.GODPARENT);
+  await settled(() => closeWindow(WindowName.GODPARENT));
   expect(openWindows().has(WindowName.GODPARENT)).toBe(false);
 });

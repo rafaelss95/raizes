@@ -1,0 +1,7 @@
+.chip.chip-button[data-size='large'] {
+  background-color: var(--subtle);
+  border: 0.0625rem solid var(--border);
+  font-size: var(--font-size-16);
+  font-weight: 600;
+  padding: var(--space-7) var(--space-12);
+}

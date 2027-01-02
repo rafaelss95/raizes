@@ -16,6 +16,7 @@
       "#source/*": ["./source/*"],
       "#tests/*": ["./tests/*"]
     },
+    "resolveJsonModule": true,
     "skipLibCheck": true,
     "strict": true,
     "target": "es2024",

@@ -4,7 +4,8 @@ import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { KinLine, kinLineOf } from '#source/client/family/kin-couples';
 import { radiusOf } from '#source/client/tree/avatar-radius';
 import { isLinesView } from '#source/client/tree/canopy-measures';
-import { areSideBySide, markPlaces, rowCouple } from '#source/client/tree/couples';
+import { areSideBySide } from '#source/client/tree/couple-gap';
+import { markPlaces, rowCouple } from '#source/client/tree/couples';
 
 const LINE_DISTANCE_IN_PIXELS = 2.5;
 const SHORT_LINE_IN_PIXELS = 24;

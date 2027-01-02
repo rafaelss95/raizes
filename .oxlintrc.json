@@ -12,6 +12,7 @@
     },
     {
       "files": [
+        "source/client/design-system/easing.ts",
         "source/client/motion/**/*.{ts,tsx}",
         "source/client/scenes/**/*.{ts,tsx}",
         "source/client/tree/**/*.{ts,tsx}",
