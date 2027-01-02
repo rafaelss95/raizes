@@ -23,7 +23,6 @@ test.each([
   'photo-modal',
   'progress-modal',
   'questions-modal',
-  'suggestions-modal',
 ])('holds the page behind "%s"', (name) => {
   startSampleControls();
   controlOf(name).hidden = false;

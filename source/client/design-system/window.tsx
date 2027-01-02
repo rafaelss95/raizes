@@ -20,6 +20,7 @@ export enum WindowHeight {
 }
 
 const ESCAPE_REASON = 'escape-key';
+const pressedTitle = <span />;
 const stillMove = { duration: 0 };
 const fade = { duration: 0.24, ease: gentleEasing } as const;
 const rise = { duration: 0.32, ease: smoothEasing } as const;
@@ -109,14 +110,7 @@ function WindowHead({ frame, window }: FramedWindowProps): ReactNode {
           <BackIcon />
         </button>
       )}
-      {window.mark == null ? (
-        <Dialog.Title className="window-title">{window.title}</Dialog.Title>
-      ) : (
-        <div className="marked-head">
-          <Dialog.Title className="window-title">{window.title}</Dialog.Title>
-          {window.mark}
-        </div>
-      )}
+      <WindowTitle window={window} />
       {window.aside}
       <IconButton
         icon={CloseIcon}
@@ -135,6 +129,26 @@ function returnedFocus(popup: HTMLElement | null, opener: Element | null): HTMLE
   return isFocusFree && opener instanceof HTMLElement && opener.isConnected ? opener : isFocusFree;
 }
 
+function WindowTitle({ window: { mark, onTitlePress, title } }: WindowTitleProps): ReactNode {
+  if (onTitlePress != null) {
+    return (
+      <button className="suggestions-back" data-part="back" onClick={onTitlePress} type="button">
+        <BackIcon />
+        <Dialog.Title render={pressedTitle}>{title}</Dialog.Title>
+      </button>
+    );
+  }
+  const name = <Dialog.Title className="window-title">{title}</Dialog.Title>;
+  return mark == null ? (
+    name
+  ) : (
+    <div className="marked-head">
+      {name}
+      {mark}
+    </div>
+  );
+}
+
 type FramedWindowProps = { frame: WindowFrame; window: WindowProps };
 
 type WindowBack = { label: string; onPress: () => void };
@@ -148,7 +162,10 @@ export type WindowProps = {
   height?: WindowHeight | undefined;
   isLive?: boolean | undefined;
   mark?: ReactNode;
+  onTitlePress?: (() => void) | undefined;
   title: string;
   top?: ReactNode;
   view?: string | undefined;
 };
+
+type WindowTitleProps = { window: WindowProps };

@@ -35,6 +35,7 @@ export function FormStatus(props: FormStatusProps): ReactNode {
       aria-live="polite"
       className={statusClasses[props.size ?? FormSize.USUAL][props.tone]}
       data-part="status"
+      id={props.id}
     >
       {props.text}
     </p>
@@ -57,6 +58,11 @@ type FormProps = {
   size?: FormSize | undefined;
 };
 
-type FormStatusProps = { size?: FormSize | undefined; text: string; tone: StatusTone };
+type FormStatusProps = {
+  id?: string | undefined;
+  size?: FormSize | undefined;
+  text: string;
+  tone: StatusTone;
+};
 
 type HintProps = { children: ReactNode; id?: string | undefined };

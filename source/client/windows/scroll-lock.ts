@@ -27,7 +27,6 @@ const lockingWindowIds = [
   'search-modal',
   'stories-modal',
   'suggestion-modal',
-  'suggestions-modal',
   'week-summary-modal',
 ] as const;
 const screens = { openCount: 0 };

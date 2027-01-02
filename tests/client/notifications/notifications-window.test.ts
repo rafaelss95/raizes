@@ -2,13 +2,13 @@ import type { Mock } from 'vitest';
 import { expect, test, vi } from 'vitest';
 import type { Family, FamilyUpdate } from '#source/client/family/family-types';
 import type { MemoryStore } from '#tests/support/memory-store';
+import { textAt } from '#source/client/app/api-client';
 import { registerWindow, WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { setViewer } from '#source/client/app/viewer';
 import { setFamily } from '#source/client/family/family-store';
 import { SubjectKind } from '#source/client/family/family-types';
 import { startNotifications } from '#source/client/notifications/notifications-window';
-import { startSuggestions } from '#source/client/suggestions/suggestions-window';
 import {
   bellText,
   notificationsTexts,
@@ -35,7 +35,12 @@ import { FakeAppearanceObserver } from '#tests/client/scenes/fakes/fake-appearan
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { memoryStore } from '#tests/support/memory-store';
 import { sampleFamily } from '#tests/support/sample-family';
-import { ADMINISTRATOR_EMAIL, RELATIVE_EMAIL, sendSuggestion } from '#tests/support/worker-calls';
+import {
+  ADMINISTRATOR_EMAIL,
+  RELATIVE_EMAIL,
+  sendSuggestion,
+  storedRecord,
+} from '#tests/support/worker-calls';
 
 const ALERT_COUNT = 3;
 const CREATED_AT = '2026-03-01T12:00:00Z';
@@ -103,7 +108,6 @@ async function start(look: StartLook = {}): Promise<void> {
   setViewer(null);
   serveWorker(email, store);
   registerPageActions(actions);
-  startSuggestions();
   startNotifications();
   await settledAnswers();
 }
@@ -213,6 +217,8 @@ test('opens the person of a change and marks it as read', async () => {
 });
 
 test('takes the administrator to a new suggestion', async () => {
+  const openWindow = vi.fn<(id: string) => void>();
+  registerWindow(WindowName.SUGGESTIONS, { close: vi.fn<() => void>(), open: openWindow });
   const store = await visitedStore();
   await sendSuggestion(store, {
     acao: 'informacao',
@@ -228,8 +234,8 @@ test('takes the administrator to a new suggestion', async () => {
     notificationTitle(NotificationKind.SUGGESTION, 'Eva'),
   );
   press({ data: { openNotification: anyValue } });
-  await settledAnswers();
-  expect(controlOf('suggestions-body').textContent).toContain('A new photo.');
+  const id = textAt(storedRecord(store, 'A new photo.'), 'id');
+  expect(openWindow).toHaveBeenCalledExactlyOnceWith(id);
 });
 
 test('puts the mark back when the server does not keep it', async () => {

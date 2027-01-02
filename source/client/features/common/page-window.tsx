@@ -13,6 +13,7 @@ export function PageWindow(props: PageWindowProps): ReactNode {
       height={props.height}
       isLive={props.isLive}
       mark={props.mark}
+      onTitlePress={props.onTitlePress}
       title={props.title}
       top={props.top}
       view={props.view}

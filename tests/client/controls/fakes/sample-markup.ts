@@ -161,13 +161,6 @@ export const SAMPLE_MARKUP = `
   <p data-element="start-text"></p><div data-element="start-viewer"><p data-element="start-viewer-text"></p><button data-element="start-correction"></button></div><input data-element="start-search"/><div data-element="start-list"></div>
   <button data-element="start-dismiss" data-dismiss data-part="close"></button>
 </div>
-<div data-element="suggestions-modal" class="suggestion-modal" hidden>
-  <div data-element="suggestions-head"></div>
-  <button data-element="suggestions-close" data-dismiss data-part="close"></button>
-  <div data-element="suggestions-tabs"></div>
-  <div data-element="suggestions-body" class="window-body"></div>
-  <div data-element="suggestions-foot"></div>
-</div>
 <div data-element="correction-modal" class="suggestion-modal" hidden>
   <div data-element="correction-head"></div>
   <button data-element="correction-close" data-dismiss data-part="close"></button>
