@@ -55,18 +55,30 @@ function HelpNoteWord({ children, label, word }: HelpNoteWordProps): ReactNode {
 }
 
 function HelpNoteRoot({ label, note, trigger }: HelpNoteRootProps): ReactNode {
-  const [isOpen, setIsOpen] = useState(false);
+  const [opener, setOpener] = useState<Element | null>(null);
   const noteElement = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!isOpen) {
+    if (opener == null) {
       return;
     }
-    const close = (): void => setIsOpen(false);
-    addEventListener('popstate', close);
-    return (): void => removeEventListener('popstate', close);
-  }, [isOpen]);
+    const leaving = new AbortController();
+    const { signal } = leaving;
+    const close = (): void => setOpener(null);
+    const closeOutside = (): void => {
+      if (isOutside(opener)) {
+        close();
+      }
+    };
+    addEventListener('popstate', close, { signal });
+    addEventListener('resize', closeOutside, { signal });
+    addEventListener('scroll', closeOutside, { capture: true, passive: true, signal });
+    return (): void => leaving.abort();
+  }, [opener]);
   return (
-    <Popover.Root onOpenChange={setIsOpen} open={isOpen}>
+    <Popover.Root
+      onOpenChange={(isOpen, { trigger: pressed }) => setOpener(isOpen ? (pressed ?? null) : null)}
+      open={opener != null}
+    >
       {trigger}
       <Popover.Portal>
         <Popover.Positioner
@@ -91,6 +103,11 @@ function HelpNoteRoot({ label, note, trigger }: HelpNoteRootProps): ReactNode {
       </Popover.Portal>
     </Popover.Root>
   );
+}
+
+function isOutside(opener: Element): boolean {
+  const { bottom, top } = opener.getBoundingClientRect();
+  return !opener.isConnected || bottom < 0 || top > innerHeight;
 }
 
 export const HelpNote = {

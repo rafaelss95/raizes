@@ -9,6 +9,7 @@ import type {
 } from '#source/client/design-system/select-types';
 import { MultipleSelect, Select } from '#source/client/design-system/select';
 import { controlsCopy } from '#source/client/texts/controls-texts';
+import { shownAfterEscapes } from '#tests/client/support/escape-in-window';
 import { listedOptions, openList, pressOption } from '#tests/client/support/select-presses';
 
 const LONG_LIST_LENGTH = 90;
@@ -153,6 +154,45 @@ test('does not open while it is off', () => {
     />,
   );
   expect(screen.getByRole('combobox')).toBeDisabled();
+});
+
+test.each(searches)(
+  'closes with Escape before the window that holds it $name',
+  async ({ given }) => {
+    const shown = await shownAfterEscapes(
+      <MultipleSelect
+        id={names.id}
+        labelId={names.labelId}
+        onChange={vi.fn<MultipleSelectProps['onChange']>()}
+        options={options}
+        search={given.search}
+        values={null}
+      />,
+      'combobox',
+    );
+    expect(shown).toStrictEqual({ first: true, second: false });
+  },
+);
+
+test('keeps the focus on the button of many options, so the phone shows no keyboard', async () => {
+  render(
+    <MultipleSelect
+      id={names.id}
+      labelId={names.labelId}
+      onChange={vi.fn<MultipleSelectProps['onChange']>()}
+      options={options}
+      search={search}
+      values={null}
+    />,
+  );
+  const trigger = screen.getByRole('combobox');
+  trigger.focus();
+  fireEvent.pointerDown(trigger, { pointerType: 'mouse' });
+  await openList(trigger);
+  await vi.waitFor(() =>
+    expect(screen.getByRole('dialog')).not.toHaveAttribute('data-starting-style'),
+  );
+  expect(trigger).toHaveFocus();
 });
 
 type ChooseMany = ReturnType<typeof vi.fn<MultipleSelectProps['onChange']>>;

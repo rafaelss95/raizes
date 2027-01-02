@@ -2,7 +2,9 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { HelpNote } from '#source/client/design-system/help-note';
 import { panelCopy } from '#source/client/texts/panel-texts';
+import { shownAfterEscapes } from '#tests/client/support/escape-in-window';
 
+const ABOVE_SCREEN_IN_PIXELS = -30;
 const LABEL = 'Alcance';
 const EXPLANATION = 'Quem aparece.';
 
@@ -52,4 +54,22 @@ test.each([
   expect(screen.getByRole('dialog')).toBeInTheDocument();
   leave();
   expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+test('closes when its button leaves the screen, and only then', () => {
+  renderNotes();
+  const button = pressHelp(LABEL);
+  fireEvent.scroll(document.body);
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
+  vi.spyOn(button, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, ABOVE_SCREEN_IN_PIXELS));
+  fireEvent.scroll(document.body);
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+test('closes with Escape before the window that holds it', async () => {
+  const shown = await shownAfterEscapes(
+    <HelpNote.Button label={LABEL}>{EXPLANATION}</HelpNote.Button>,
+    'button',
+  );
+  expect(shown).toStrictEqual({ first: true, second: false });
 });
