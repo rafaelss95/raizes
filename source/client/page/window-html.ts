@@ -10,14 +10,8 @@ export function withWindows(html: string): string {
   return html
     .replaceAll(
       WINDOW_PATTERN,
-      (
-        match,
-        classes: string,
-        attributes: string,
-        name: string,
-        title?: string,
-        content?: string,
-      ) => windowHtml({ attributes, classes, content: content ?? '', name, title: title ?? '' }),
+      (match, ...[classes, attributes, name, title, content]: WindowParts) =>
+        windowHtml({ attributes, classes, content, name, title: title ?? '' }),
     )
     .replaceAll(CLOSE_BUTTON_MARK, CLOSE_BUTTON_HTML);
 }
@@ -33,6 +27,14 @@ function windowHtml({ attributes, classes, content, name, title }: WrittenWindow
     : `data-page-aria-label="${title}"`;
   return `<div aria-modal="true" class="list-window suggestion-modal ${classes}" data-element="${name}-modal" ${label}${attributes} hidden role="dialog" tabindex="-1"><div class="list-box suggestion-box"><div class="window-head">${head}${CLOSE_BUTTON_MARK}</div>${content.replace(HEAD_PATTERN, '')}</div></div>`;
 }
+
+type WindowParts = [
+  classes: string,
+  attributes: string,
+  name: string,
+  title: string | undefined,
+  content: string,
+];
 
 type WrittenWindow = {
   attributes: string;
