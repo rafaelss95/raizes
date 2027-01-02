@@ -1,6 +1,10 @@
 import type { ReactNode } from 'react';
+import { useMemo } from 'react';
+import type { GrowingSection } from '#source/client/design-system/growing-list';
 import type { LineStop } from '#source/client/family/ancestor-proof';
+import type { DistantStops } from '#source/client/progress/progress-facts';
 import { pageAction } from '#source/client/app/page-actions';
+import { GrowingList } from '#source/client/design-system/growing-list';
 import { LetterRows, RingLine, RowSide } from '#source/client/design-system/letter-rows';
 import { PinnedSection } from '#source/client/design-system/section-heading';
 import { personOf } from '#source/client/family/family-store';
@@ -21,19 +25,11 @@ const rowSides = {
 } satisfies Record<FamilySide, RowSide>;
 
 export function LineStops({ onLeave, stops }: LineStopsProps): ReactNode {
-  return stopsByDistance(stops).map(({ distance, stops: listed }) => (
-    <PinnedSection
-      count={String(listed.length)}
-      key={distance}
-      title={progressTexts.stopsAt(distance)}
-    >
-      <LetterRows.Root>
-        {listed.map((stop) => (
-          <StopRow key={stop.personId} onLeave={onLeave} stop={stop} />
-        ))}
-      </LetterRows.Root>
-    </PinnedSection>
-  ));
+  const sections = useMemo(
+    () => stopsByDistance(stops).map((group) => sectionOf(group, onLeave)),
+    [onLeave, stops],
+  );
+  return <GrowingList sections={sections} />;
 }
 
 function StopRow({ onLeave, stop }: StopRowProps): ReactNode {
@@ -50,6 +46,22 @@ function StopRow({ onLeave, stop }: StopRowProps): ReactNode {
       title={name}
     />
   );
+}
+
+function sectionOf({ distance, stops }: DistantStops, onLeave: () => void): GrowingSection {
+  return {
+    frame: (rows): ReactNode => (
+      <PinnedSection count={String(stops.length)} title={progressTexts.stopsAt(distance)}>
+        <LetterRows.Root>{rows}</LetterRows.Root>
+      </PinnedSection>
+    ),
+    key: String(distance),
+    rows: stops.map((stop) => (): ReactNode => stopRow(stop, onLeave)),
+  };
+}
+
+function stopRow(stop: LineStop, onLeave: () => void): ReactNode {
+  return <StopRow key={stop.personId} onLeave={onLeave} stop={stop} />;
 }
 
 function openStop(stop: LineStop, onLeave: () => void): void {

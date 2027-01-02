@@ -8,10 +8,14 @@ import { personOf, setFamily } from '#source/client/family/family-store';
 import { startProgress } from '#source/client/progress/progress-window';
 import { progressTexts } from '#source/client/texts/progress-texts';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
+import { FakeAppearanceObserver } from '#tests/client/scenes/fakes/fake-appearance-observer';
 import { settled, showScreenPage } from '#tests/client/windows/screen-page';
 import { questionFamily } from '#tests/support/question-family';
+import { wideFamily } from '#tests/support/wide-family';
 
 const GRANDPARENTS = 2;
+const LINE_COUNT = 64;
+const PAGE_LENGTH = 40;
 const openPerson = vi.fn<(id: string) => void>();
 const openQuestions = vi.fn<(id?: string) => void>();
 const scrollIntoView = vi.fn<(options?: ScrollIntoViewOptions | boolean) => void>();
@@ -78,4 +82,12 @@ test('says to a guest that the proof covers only who has died', async () => {
   expect(bodyText()).toContain(progressTexts.completeAmongDeceased(1).split(',').at(0));
   await pressStop('elder');
   expect(openPerson).not.toHaveBeenCalled();
+});
+
+test('draws the lines that stop as the reader gets close to them', async () => {
+  viewState.rootId = 'line-1';
+  await openWith(wideFamily);
+  expect(screen.getAllByTestId('letter-row')).toHaveLength(PAGE_LENGTH);
+  await settled(() => FakeAppearanceObserver.last()?.appear(true));
+  expect(screen.getAllByTestId('letter-row')).toHaveLength(LINE_COUNT);
 });

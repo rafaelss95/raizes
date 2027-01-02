@@ -91,6 +91,6 @@ export function stopsByDistance(stops: ReadonlyArray<LineStop>): ReadonlyArray<D
   }));
 }
 
-type DistantStops = { distance: number; stops: ReadonlyArray<LineStop> };
+export type DistantStops = { distance: number; stops: ReadonlyArray<LineStop> };
 
 export type ProofPart = (typeof parts)[number];
