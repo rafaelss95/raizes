@@ -9,9 +9,9 @@ accessibility problems:
   - text: Ainda não sabemos se é verdade, por isso fica fora da árvore.
   - paragraph: Sua revisão vai para o Alma conferir. Nada muda na árvore automaticamente.
   - text: Seu nome
-  - button "Seu nome Alma Lago": Alma Lago
+  - combobox "Seu nome": Alma Lago
   - text: O que fazer com esta hipótese
-  - button "O que fazer com esta hipótese Aprovar como está": Aprovar como está
+  - combobox "O que fazer com esta hipótese": Aprovar como está
   - text: Detalhes ou correção (opcional)
   - textbox "Detalhes ou correção (opcional)":
     - /placeholder: "Ex.: Confirmado por uma tia, nasceu no interior por volta de 1915"

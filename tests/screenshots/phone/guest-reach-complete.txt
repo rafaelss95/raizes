@@ -78,16 +78,16 @@ accessibility problems:
     - 'button "Casados: Fausto Lago e Celina da Serra"'
     - 'button "Casados: Ivo da Serra e Noêmia Campina"'
     - 'button "Casados: Otto Campina e Elza Salgueiro"'
-    - 'button "Casados: Davi Lago e Gilda Bosque"'
+    - 'button "Casal: Davi Lago e Gilda Bosque"'
     - 'button "Casados: Nestor do Vale e Alma do Outeiro"'
     - 'button "Casados: Ivo do Outeiro e Zulmira Pinhal"'
     - 'button "Casados: Saul Bosque e Iracema das Dunas"'
     - 'button "Casados: Caio Bosque e Odete da Ladeira"'
     - 'button "Casados: Fausto da Ladeira e Noêmia Cordilheira"'
     - 'button "Casados: Otto Bosque e Elza do Vale"'
-    - 'button "Casados: Alma Lago e Breno Salina"'
-    - 'button "Sem casamento registrado: Jonas Pinhal e Clara Lago"'
-    - 'button "Casados: Selma das Dunas e Levi do Vale Bosque"'
+    - 'button "Casal: Alma Lago e Breno Salina"'
+    - 'button "Casal: Jonas Pinhal e Clara Lago"'
+    - 'button "Casal: Selma das Dunas e Levi do Vale Bosque"'
     - button "Fechar pais de Saul" [expanded]: Pais
     - button "Fechar pais de Nestor" [expanded]: Pais
     - button "Fechar pais de Zulmira Capim" [expanded]: Pais

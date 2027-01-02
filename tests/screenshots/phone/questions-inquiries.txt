@@ -16,6 +16,4 @@ accessibility problems:
   - list:
     - listitem:
       - 'button "Arquivo da comarca de Monte Sereno há 30 dias Assento de batismo Agora: Esperar a resposta até junho."'
-  - button "Montar pedido de pesquisa Só você vê":
-    - text: Montar pedido de pesquisa
-    - img "Só você vê"
+  - button "Montar pedido de pesquisa Só você vê"

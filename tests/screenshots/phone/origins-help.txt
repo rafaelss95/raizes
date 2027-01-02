@@ -12,6 +12,10 @@ accessibility problems:
   - paragraph:
     - text: São os lugares mais antigos que os documentos e a família contam, não genética nem etnia. De onde vieram antes, ainda não sabemos.
     - 'button "Ajuda: como esta conta é feita" [expanded]': "?"
+    - 'dialog "Ajuda: como esta conta é feita"':
+      - paragraph: Cada linha de antepassados sobe até a pessoa mais antiga conhecida e conta pelo lugar onde ela nasceu. Sem esse lugar, vale onde nasceu o filho dela.
+      - paragraph: Cada avó ou avô vale 25%, cada bisavó ou bisavô vale 12,5%, e assim por diante. Quem aparece em duas linhas conta nas duas.
+      - paragraph: Se nem o filho tem lugar conhecido, a linha fica em "Ainda não sabemos".
   - button "Brasil 87,5%"
   - list:
     - listitem:

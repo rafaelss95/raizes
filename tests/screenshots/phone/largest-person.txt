@@ -49,8 +49,7 @@ accessibility problems:
       - button "Ver a foto de Fausto Lago"
       - button "Trocar a foto de Fausto Lago"
       - text: Fausto Lago Avô
-      - button "Editar":
-        - img "Só administradores veem"
+      - button "Editar": Só administradores veem
       - button "Fechar"
       - text: Parentesco Seu avô Confirmado por documento Número
       - 'button "Ajuda: Número"': "?"

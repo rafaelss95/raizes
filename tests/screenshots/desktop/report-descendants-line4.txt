@@ -6,7 +6,7 @@ accessibility problems:
   - 'button "Ajuda: como ler"': "?"
   - button "Fechar"
   - text: De quem
-  - button "De quem Fausto Lago": Fausto Lago
+  - combobox "De quem": Fausto Lago
   - paragraph: 12 descendentes em 3 gerações
   - list:
     - listitem:

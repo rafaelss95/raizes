@@ -24,6 +24,4 @@ accessibility problems:
       - paragraph: O arquivo vai procurar.
   - heading "2 de abril de 2026" [level=3]
   - group: 1 pedido enviado
-  - button "Montar pedido de pesquisa Só você vê":
-    - text: Montar pedido de pesquisa
-    - img "Só você vê"
+  - button "Montar pedido de pesquisa Só você vê"

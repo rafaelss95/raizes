@@ -28,9 +28,7 @@ accessibility problems:
       - button "Aparência"
       - button "Rever apresentação"
       - group "Só administradores veem":
-        - button "Administração 2 avisos novos":
-          - text: Administração
-          - img "2 avisos novos": "2"
+        - button "Administração 2 avisos novos"
   - main:
     - group "Visualização":
       - button "Copa" [pressed]

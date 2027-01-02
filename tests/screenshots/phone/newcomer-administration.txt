@@ -10,18 +10,14 @@ accessibility problems:
     - button "Notificações, 1 não lida"
     - button "Fechar menu" [expanded]
     - group "Só você vê":
-      - button "Voltar ao menu":
-        - text: Administração
-        - img "Só você vê"
+      - button "Voltar ao menu": Administração Só você vê
       - button "Sugestões recebidas"
       - button "Conferir documento"
       - button "Acesso ao sistema"
       - button "Avisos"
       - button "Histórico"
       - button "Resumo da semana"
-      - button "Manutenção 1 aviso novo":
-        - text: Manutenção
-        - img "1 aviso novo": "1"
+      - button "Manutenção 1 aviso novo"
   - main:
     - group "Visualização":
       - button "Copa" [pressed]

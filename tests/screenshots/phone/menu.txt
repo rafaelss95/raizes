@@ -28,9 +28,7 @@ accessibility problems:
       - button "Aparência"
       - button "Rever apresentação"
       - group "Só administradores veem":
-        - button "Administração 5 avisos novos":
-          - text: Administração
-          - img "5 avisos novos": "5"
+        - button "Administração 5 avisos novos"
   - main:
     - group "Visualização":
       - button "Copa" [pressed]

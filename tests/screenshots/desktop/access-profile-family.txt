@@ -14,7 +14,7 @@ accessibility problems:
   - text: Ver o histórico Só as mudanças do próprio ramo.
   - switch "Ver o histórico Só as mudanças do próprio ramo."
   - text: Documentos reservados que abre
-  - button "Documentos reservados que abre Só os que citam a pessoa": Só os que citam a pessoa
+  - combobox "Documentos reservados que abre": Só os que citam a pessoa
   - paragraph: Ao salvar, vale para todas as pessoas com este perfil, em cerca de um minuto. "Ver como" mostra o site com estas escolhas, sem salvar.
   - button "Ver como"
   - button "Salvar" [disabled]

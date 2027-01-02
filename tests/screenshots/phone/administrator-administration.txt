@@ -10,12 +10,8 @@ accessibility problems:
     - button "Notificações, 2 não lidas"
     - button "Fechar menu" [expanded]
     - group "Só administradores veem":
-      - button "Voltar ao menu":
-        - text: Administração
-        - img "Só administradores veem"
-      - button "Sugestões recebidas 2 avisos novos":
-        - text: Sugestões recebidas
-        - img "2 avisos novos": "2"
+      - button "Voltar ao menu": Administração Só administradores veem
+      - button "Sugestões recebidas 2 avisos novos"
       - button "Avisos"
       - button "Histórico"
   - main:

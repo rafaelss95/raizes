@@ -4,7 +4,7 @@ accessibility problems:
 - dialog "Dúvidas":
   - heading "Dúvidas" [level=2]
   - button "Fechar"
-  - button "Tipo de dúvida Todos": Todos
+  - combobox "Tipo de dúvida": Todos
   - heading "Quem eram os pais 20" [level=3]
   - list:
     - listitem:

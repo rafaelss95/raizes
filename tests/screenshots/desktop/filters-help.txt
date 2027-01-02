@@ -6,25 +6,33 @@ accessibility problems:
   - button "Fechar"
   - text: Alcance
   - 'button "Ajuda: Alcance"': "?"
-  - button "Alcance Tronco principal": Tronco principal
+  - combobox "Alcance": Tronco principal
   - text: Confirmação
   - 'button "Ajuda: Confirmação" [expanded]': "?"
-  - button "Confirmação Confirmados": Confirmados
+  - 'dialog "Ajuda: Confirmação"':
+    - paragraph: "Mostra como se sabe o parentesco de cada pessoa com você. Vale o elo mais fraco do caminho:"
+    - list:
+      - listitem: "Por documento: todos os elos têm um papel que prova"
+      - listitem: "Pela família: em algum elo, só a família conta"
+      - listitem: "Muito provável: em algum elo, só lemos uma cópia do papel"
+      - listitem: "Provável: em algum elo, só um livro ou outros papéis indicam"
+    - paragraph: Quem entrou pelo casamento segue o cônjuge e a prova da união.
+  - combobox "Confirmação": Confirmados
   - text: Documentos
-  - button "Documentos Todos": Todos
+  - combobox "Documentos": Todos
   - text: Época
-  - button "Época Todos": Todos
+  - combobox "Época": Todos
   - text: Lugar
-  - button "Lugar Todos": Todos
+  - combobox "Lugar": Todos
   - text: Novidade
-  - button "Novidade Todos": Todos
+  - combobox "Novidade": Todos
   - text: Ramo
   - 'button "Ajuda: Ramo"': "?"
-  - button "Ramo Todos": Todos
+  - combobox "Ramo": Todos
   - text: Situação
-  - button "Situação Todos": Todos
+  - combobox "Situação": Todos
   - text: Sobrenome
-  - button "Sobrenome Todos": Todos
+  - combobox "Sobrenome": Todos
 - 'dialog "Ajuda: Confirmação"':
   - paragraph: "Mostra como se sabe o parentesco de cada pessoa com você. Vale o elo mais fraco do caminho:"
   - list:

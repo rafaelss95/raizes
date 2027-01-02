@@ -2,7 +2,6 @@ accessibility problems:
 
 
 - dialog "Fausto Lago":
-  - button "Voltar"
   - heading "Fausto Lago" [level=2]
   - paragraph: Avô · Lago
   - button "Ver ficha"

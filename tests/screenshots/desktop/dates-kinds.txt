@@ -9,7 +9,17 @@ accessibility problems:
     - button "Tudo" [pressed]
     - button "Aniversários"
     - button "Antepassados"
-  - button "Tipo de data Todos" [expanded]: Todos
+  - combobox "Tipo de data" [expanded]: Todos
+  - listbox "Tipo de data":
+    - option "Nascimentos Só este" [selected]:
+      - text: Nascimentos
+      - button "Só este"
+    - option "Casamentos Só este" [selected]:
+      - text: Casamentos
+      - button "Só este"
+    - option "Falecimentos Só este" [selected]:
+      - text: Falecimentos
+      - button "Só este"
   - heading "Hoje, 20 de maio" [level=3]
   - article:
     - button "Em memória Seu avô faleceu neste dia, há 27 anos Fausto Lago 20 de maio de 1999, em Monte Sereno/SP":

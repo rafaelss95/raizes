@@ -6,7 +6,7 @@ accessibility problems:
   - 'button "Ajuda: como ler"': "?"
   - button "Fechar"
   - text: Casal
-  - button "Casal Fausto Lago e Celina da Serra": Fausto Lago e Celina da Serra
+  - combobox "Casal": Fausto Lago e Celina da Serra
   - button "Fausto Lago"
   - term: Nascimento
   - definition: 05/05/1928, Lagoa Mansa/SP

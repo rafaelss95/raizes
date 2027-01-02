@@ -6,22 +6,22 @@ accessibility problems:
   - button "Fechar"
   - text: Alcance
   - 'button "Ajuda: Alcance"': "?"
-  - button "Alcance Tronco principal": Tronco principal
+  - combobox "Alcance": Tronco principal
   - text: Confirmação
   - 'button "Ajuda: Confirmação"': "?"
-  - button "Confirmação Confirmados": Confirmados
+  - combobox "Confirmação": Confirmados
   - text: Documentos
-  - button "Documentos Todos": Todos
+  - combobox "Documentos": Todos
   - text: Época
-  - button "Época Todos": Todos
+  - combobox "Época": Todos
   - text: Lugar
-  - button "Lugar Todos": Todos
+  - combobox "Lugar": Todos
   - text: Novidade
-  - button "Novidade Todos": Todos
+  - combobox "Novidade": Todos
   - text: Ramo
   - 'button "Ajuda: Ramo"': "?"
-  - button "Ramo Todos": Todos
+  - combobox "Ramo": Todos
   - text: Situação
-  - button "Situação Todos": Todos
+  - combobox "Situação": Todos
   - text: Sobrenome
-  - button "Sobrenome Todos": Todos
+  - combobox "Sobrenome": Todos

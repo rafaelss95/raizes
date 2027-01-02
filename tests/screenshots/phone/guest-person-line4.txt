@@ -28,9 +28,9 @@ accessibility problems:
     - button "Lia Lago Salina, Filha": LS Filha Lia Salina Sem data
     - button "Téo Lago Salina, Filho": TS Filho Téo Salina Sem data
     - 'button "Casados: Fausto Lago e Celina da Serra"'
-    - 'button "Casados: Davi Lago e Gilda Bosque"'
+    - 'button "Casal: Davi Lago e Gilda Bosque"'
     - 'button "Casados: Otto Bosque e Elza do Vale"'
-    - 'button "Casados: Alma Lago e Breno Salina"'
+    - 'button "Casal: Alma Lago e Breno Salina"'
     - button "Abrir pais de Fausto": Pais
     - button "Abrir pais de Celina da Serra": Pais
     - button "Abrir 2 irmãos de Davi": 2 irmãos

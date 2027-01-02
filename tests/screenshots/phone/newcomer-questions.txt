@@ -8,7 +8,7 @@ accessibility problems:
     - button "Em aberto 24" [pressed]
     - button "Pedidos 1"
     - button "Diário"
-  - button "Tipo de dúvida Todos": Todos
+  - combobox "Tipo de dúvida": Todos
   - heading "Quem eram os pais 20" [level=3]
   - list:
     - listitem:
@@ -65,6 +65,4 @@ accessibility problems:
   - list:
     - listitem:
       - button "Quem eram os pais de Odete Penedo?"
-  - button "Montar pedido de pesquisa Só você vê":
-    - text: Montar pedido de pesquisa
-    - img "Só você vê"
+  - button "Montar pedido de pesquisa Só você vê"

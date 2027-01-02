@@ -6,5 +6,5 @@ accessibility problems:
   - text: Só administradores veem
   - button "Fechar"
   - text: De quem é esta informação?
-  - button "De quem é esta informação? Escolha uma pessoa": Escolha uma pessoa
+  - combobox "De quem é esta informação?": Escolha uma pessoa
   - paragraph: Para um parente novo, escolha alguém ligado a ele e abra a aba "Parente novo".
