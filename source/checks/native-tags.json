@@ -46,6 +46,18 @@
   "source/client/design-system/print-desk.tsx": ["b", "button", "p", "small"],
   "source/client/design-system/quote-box.tsx": ["p", "small"],
   "source/client/design-system/range-field.tsx": ["input"],
+  "source/client/design-system/reading/family-button.tsx": ["button", "i"],
+  "source/client/design-system/reading/family-portrait.tsx": [
+    "b",
+    "button",
+    "em",
+    "h2",
+    "h3",
+    "i",
+    "p",
+    "small"
+  ],
+  "source/client/design-system/reading/generation-list.tsx": ["b", "button", "h2", "h3", "small"],
   "source/client/design-system/record-head.tsx": ["h3", "p"],
   "source/client/design-system/record-row.tsx": ["b", "button", "small"],
   "source/client/design-system/report.tsx": ["button", "h3", "p"],
@@ -74,5 +86,7 @@
   "source/client/design-system/text-comparison.tsx": ["h3", "p"],
   "source/client/design-system/text-field.tsx": ["input"],
   "source/client/design-system/text-link.tsx": ["button"],
+  "source/client/design-system/tree/generation-band.tsx": ["b", "i", "small"],
+  "source/client/design-system/tree/tree-buttons.tsx": ["button"],
   "source/client/design-system/window-message.tsx": ["p"]
 }

@@ -2,8 +2,10 @@ import type { Layout } from '#source/client/tree/layout-types';
 import { viewState } from '#source/client/app/view-state';
 import { isMatch, isTreeSearched } from '#source/client/controls/tree-matches';
 import { personOf } from '#source/client/family/family-store';
-import { worldElement } from '#source/client/page/areas';
+import { groupedBy } from '#source/client/family/grouped';
 import { currentCanopy } from '#source/client/tree/canopy-store';
+import { changeMarks } from '#source/client/tree/canopy-world';
+import { CardMatch } from '#source/client/tree/world-look';
 
 let hoveredId: string | null = null;
 
@@ -20,16 +22,18 @@ export function updateHighlight(): void {
   if (layout == null) {
     return;
   }
-  const lit = litPeople(layout);
-  const accent = 'var(--accent)';
-  for (const path of worldElement().querySelectorAll<SVGPathElement>('svg path[data-parent]')) {
-    const { child = '', parent = '' } = path.dataset;
-    const isOnPath = lit != null && lit.has(parent) && lit.has(child);
-    paintPath(path, isOnPath ? accent : (path.dataset.color ?? ''), isOnPath, lit != null);
+  changeMarks({
+    litIds: litPeople(layout),
+    matchById: new Map(layout.placedPeople.map(({ id }) => [id, cardMatch(id)])),
+    selectedId: viewState.selectedId,
+  });
+}
+
+function cardMatch(id: string): CardMatch {
+  if (!isMatch(id)) {
+    return CardMatch.ON_THE_WAY;
   }
-  for (const card of worldElement().querySelectorAll<HTMLElement>('.card')) {
-    paintCard(card, lit);
-  }
+  return isTreeSearched() ? CardMatch.HIT : CardMatch.NONE;
 }
 
 function linkedPeople(
@@ -51,48 +55,16 @@ function litPeople({ edges, positions }: Layout): ReadonlySet<string> | null {
   if (activeId == null || !positions.has(activeId)) {
     return null;
   }
-  const above = linkedPeople(activeId, (id) =>
-    edges.flatMap((edge) => (edge.child === id ? [edge.parent] : [])),
-  );
+  const byChild = groupedBy(edges, ({ child }) => child);
+  const byParent = groupedBy(edges, ({ parent }) => parent);
+  const above = linkedPeople(activeId, (id) => (byChild.get(id) ?? []).map(({ parent }) => parent));
   const below =
     activeId === rootId
       ? []
       : linkedPeople(activeId, (id) =>
-          edges.flatMap(({ child, parent }) =>
-            parent === id && personOf(child).isCollateral !== true ? [child] : [],
+          (byParent.get(id) ?? []).flatMap(({ child }) =>
+            personOf(child).isCollateral === true ? [] : [child],
           ),
         );
   return new Set([[...above], [...below], rootId].flat());
-}
-
-function paintCard(card: HTMLElement, lit: ReadonlySet<string> | null): void {
-  const { id = '' } = card.dataset;
-  const isHit = isMatch(id);
-  const isLit = lit == null || lit.has(id);
-  card.style.setProperty('opacity', isLit ? '1' : '0.45');
-  card.classList.toggle('filter-hit', isTreeSearched() && isHit);
-  card.classList.toggle('on-the-way', !isHit);
-  card.classList.toggle('selected', viewState.selectedId === id);
-}
-
-function paintPath(
-  path: SVGPathElement,
-  color: string,
-  isOnPath: boolean,
-  isAnyLit: boolean,
-): void {
-  const isStroke = path.getAttribute('fill') === 'none';
-  const restingOpacity = isStroke ? 0.85 : 1;
-  const litOpacity = isOnPath ? 1 : 0.2;
-  path.setAttribute('opacity', String(isAnyLit ? litOpacity : restingOpacity));
-  if (isStroke) {
-    path.setAttribute('stroke', color);
-    path.setAttribute('stroke-width', isOnPath ? '3' : '2');
-    return;
-  }
-  path.setAttribute('fill', color);
-  if (isOnPath) {
-    const { nextElementSibling: gaps } = path;
-    path.parentNode?.append(path, ...(gaps?.matches('.limb-gaps') === true ? [gaps] : []));
-  }
 }
