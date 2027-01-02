@@ -1,4 +1,5 @@
 import type { RenderResult } from '@testing-library/react';
+import type { ReactElement } from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import type {
@@ -12,6 +13,7 @@ import { controlsCopy } from '#source/client/texts/controls-texts';
 import { shownAfterEscapes } from '#tests/client/support/escape-in-window';
 import { listedOptions, openList, pressOption } from '#tests/client/support/select-presses';
 
+const CHOSEN_TEXT = 'Uma escolha';
 const LONG_LIST_LENGTH = 90;
 const PAGE_LENGTH = 40;
 const names = { id: 'places-button', labelId: 'places-label' };
@@ -36,21 +38,31 @@ const searches = [
   { given: { search }, name: 'with a search' },
 ] as const;
 
+function manySelect(
+  given: SelectSearch | null,
+  values: ReadonlyArray<string> | null,
+  choose = vi.fn<MultipleSelectProps['onChange']>(),
+): ReactElement {
+  return (
+    <MultipleSelect
+      chosenText={CHOSEN_TEXT}
+      id={names.id}
+      labelId={names.labelId}
+      onChange={choose}
+      onlyText={controlsCopy.onlyThis}
+      options={options}
+      search={given}
+      values={values}
+    />
+  );
+}
+
 async function openedMultiple(
   given: GivenSearch,
   values: ReadonlyArray<string> | null,
 ): Promise<ChooseMany> {
   const choose = vi.fn<MultipleSelectProps['onChange']>();
-  render(
-    <MultipleSelect
-      id={names.id}
-      labelId={names.labelId}
-      onChange={choose}
-      options={options}
-      search={given.search}
-      values={values}
-    />,
-  );
+  render(manySelect(given.search, values, choose));
   await openList(screen.getByRole('combobox'));
   return choose;
 }
@@ -106,7 +118,7 @@ test.each(searches)('keeps a single option $name', async ({ given }) => {
 
 test.each(searches)('goes back to everything when the last one leaves $name', async ({ given }) => {
   const choose = await openedMultiple(given, ['hill']);
-  expect(screen.getAllByRole('combobox').at(0)).toHaveTextContent('Serra');
+  expect(screen.getAllByRole('combobox').at(0)).toHaveTextContent(CHOSEN_TEXT);
   pressOption(/Serra/u);
   expect(choose).toHaveBeenCalledExactlyOnceWith(null);
 });
@@ -159,32 +171,13 @@ test('does not open while it is off', () => {
 test.each(searches)(
   'closes with Escape before the window that holds it $name',
   async ({ given }) => {
-    const shown = await shownAfterEscapes(
-      <MultipleSelect
-        id={names.id}
-        labelId={names.labelId}
-        onChange={vi.fn<MultipleSelectProps['onChange']>()}
-        options={options}
-        search={given.search}
-        values={null}
-      />,
-      'combobox',
-    );
+    const shown = await shownAfterEscapes(manySelect(given.search, null), 'combobox');
     expect(shown).toStrictEqual({ first: true, second: false });
   },
 );
 
 test('keeps the focus on the button of many options, so the phone shows no keyboard', async () => {
-  render(
-    <MultipleSelect
-      id={names.id}
-      labelId={names.labelId}
-      onChange={vi.fn<MultipleSelectProps['onChange']>()}
-      options={options}
-      search={search}
-      values={null}
-    />,
-  );
+  render(manySelect(search, null));
   const trigger = screen.getByRole('combobox');
   trigger.focus();
   fireEvent.pointerDown(trigger, { pointerType: 'mouse' });

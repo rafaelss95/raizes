@@ -4,6 +4,7 @@ import type { GlossaryEntry } from '#source/client/glossary/glossary-entries';
 import type { GlossaryPiece } from '#source/client/glossary/glossary-pieces';
 import { pageAction } from '#source/client/app/page-actions';
 import { HelpNote } from '#source/client/design-system/help-note';
+import { Paragraph } from '#source/client/design-system/typography';
 import { glossaryTexts } from '#source/client/texts/glossary-texts';
 
 export function GlossaryWords({ pieces }: GlossaryWordsProps): ReactNode {
@@ -17,8 +18,8 @@ export function GlossaryWords({ pieces }: GlossaryWordsProps): ReactNode {
 function GlossaryWord({ entry: { id, meaning, word }, text }: GlossaryWordProps): ReactNode {
   return (
     <HelpNote.Word label={word} word={text}>
-      <b className="glossary-note-word">{word}</b>
-      <p>{meaning}</p>
+      <HelpNote.Title>{word}</HelpNote.Title>
+      <Paragraph>{meaning}</Paragraph>
       <HelpNote.Link onPress={() => pageAction('openGlossary')(id)}>
         {glossaryTexts.openGlossary}
       </HelpNote.Link>

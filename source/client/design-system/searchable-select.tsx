@@ -15,7 +15,6 @@ import {
 } from '#source/client/design-system/select-parts';
 import {
   choicesAfter,
-  multipleText,
   popupPlacement,
   SelectLook,
   singleText,
@@ -103,14 +102,7 @@ export function SearchableMultipleSelect(props: Searchable<MultipleSelectProps>)
       open={isOpen}
       value={options.filter(({ value }) => chosenValues.has(value))}
     >
-      <MultipleTrigger
-        id={props.id}
-        isOpen={isOpen}
-        labelId={props.labelId}
-        onClose={() => setIsOpen(false)}
-        options={options}
-        values={values}
-      />
+      <MultipleTrigger isOpen={isOpen} onClose={() => setIsOpen(false)} select={props} />
       <SearchableList
         labelId={props.labelId}
         look={SelectLook.SEARCHED_MULTIPLE}
@@ -123,6 +115,7 @@ export function SearchableMultipleSelect(props: Searchable<MultipleSelectProps>)
             isSole={chosenValues.size === 1 && chosenValues.has(option.value)}
             key={option.value}
             onChooseOnly={() => chooseAmong(props, [option])}
+            onlyText={props.onlyText}
             option={option}
           />
         )}
@@ -131,10 +124,10 @@ export function SearchableMultipleSelect(props: Searchable<MultipleSelectProps>)
   );
 }
 
-function MultipleItem({ isSole, onChooseOnly, option }: MultipleItemProps): ReactNode {
+function MultipleItem({ isSole, onChooseOnly, onlyText, option }: MultipleItemProps): ReactNode {
   return (
     <Combobox.Item className="multiselect-option" data-sole={isSole} value={option}>
-      <MultipleOptionFace onChooseOnly={onChooseOnly} option={option} />
+      <MultipleOptionFace onChooseOnly={onChooseOnly} onlyText={onlyText} option={option} />
     </Combobox.Item>
   );
 }
@@ -142,10 +135,10 @@ function MultipleItem({ isSole, onChooseOnly, option }: MultipleItemProps): Reac
 function MultipleTrigger(props: MultipleTriggerProps): ReactNode {
   return (
     <Combobox.Trigger
-      aria-labelledby={props.labelId}
+      aria-labelledby={props.select.labelId}
       className="multiselect-button"
-      data-filtered={props.values != null}
-      id={props.id}
+      data-filtered={props.select.values != null}
+      id={props.select.id}
       onKeyDown={(event) => {
         if (event.key === 'Escape' && props.isOpen) {
           event.stopPropagation();
@@ -153,7 +146,7 @@ function MultipleTrigger(props: MultipleTriggerProps): ReactNode {
         }
       }}
     >
-      <SelectFace>{multipleText(props.options, props.values)}</SelectFace>
+      <SelectFace>{props.select.chosenText}</SelectFace>
     </Combobox.Trigger>
   );
 }
@@ -253,9 +246,14 @@ type Growth = {
 
 type InitialFocuses = Partial<Record<SelectLook, ComboboxPopupProps['initialFocus']>>;
 
-type MultipleItemProps = { isSole: boolean; onChooseOnly: () => void; option: SelectOption };
+type MultipleItemProps = {
+  isSole: boolean;
+  onChooseOnly: () => void;
+  onlyText: string;
+  option: SelectOption;
+};
 
-type MultipleTriggerProps = Omit<MultipleSelectProps, 'onChange'> & TriggerOpening;
+type MultipleTriggerProps = { isOpen: boolean; onClose: () => void; select: MultipleSelectProps };
 
 type Pointing = {
   by: PointedBy;
@@ -276,5 +274,3 @@ type SearchableListProps = {
   pointing: PointedBy;
   search: SelectSearch;
 };
-
-type TriggerOpening = { isOpen: boolean; onClose: () => void };

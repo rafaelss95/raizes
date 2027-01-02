@@ -1,34 +1,23 @@
 import type { ReactNode } from 'react';
 import { Popover } from '@base-ui/react/popover';
 import { useEffect, useRef, useState } from 'react';
-import { panelCopy } from '#source/client/texts/panel-texts';
 import '#source/client/design-system/help-note.css';
 
 const collisionAvoidance = { align: 'shift', fallbackAxisSide: 'none', side: 'flip' } as const;
 const screenEdges = { bottom: 12, left: 12, right: 12, top: 12 } as const;
 const wordElement = <span />;
 
-function HelpNoteButton({ children, label }: HelpNoteProps): ReactNode {
-  const name = panelCopy.helpWith(label);
+function HelpNoteButton({ children, label, mark }: HelpNoteButtonProps): ReactNode {
   return (
     <HelpNoteRoot
-      label={name}
+      label={label}
       note={children}
       trigger={
-        <Popover.Trigger aria-label={name} className="help-button">
-          {panelCopy.questionMark}
+        <Popover.Trigger aria-label={label} className="help-button">
+          {mark}
         </Popover.Trigger>
       }
     />
-  );
-}
-
-function HelpNoteLabel({ children, label, text }: HelpNoteLabelProps): ReactNode {
-  return (
-    <span className="label-row">
-      <span>{text ?? label}</span>
-      <HelpNoteButton label={label}>{children}</HelpNoteButton>
-    </span>
   );
 }
 
@@ -38,6 +27,19 @@ function HelpNoteLink({ children, onPress }: HelpNoteLinkProps): ReactNode {
       {children}
     </Popover.Close>
   );
+}
+
+function HelpNoteRow({ children, text }: HelpNoteRowProps): ReactNode {
+  return (
+    <span className="label-row">
+      <span>{text}</span>
+      {children}
+    </span>
+  );
+}
+
+function HelpNoteTitle({ children }: HelpNoteTitleProps): ReactNode {
+  return <b className="glossary-note-word">{children}</b>;
 }
 
 function HelpNoteWord({ children, label, word }: HelpNoteWordProps): ReactNode {
@@ -112,12 +114,13 @@ function isOutside(opener: Element): boolean {
 
 export const HelpNote = {
   Button: HelpNoteButton,
-  Label: HelpNoteLabel,
   Link: HelpNoteLink,
+  Row: HelpNoteRow,
+  Title: HelpNoteTitle,
   Word: HelpNoteWord,
 } as const;
 
-type HelpNoteLabelProps = HelpNoteProps & LabelText;
+type HelpNoteButtonProps = HelpNoteProps & NoteMark;
 
 type HelpNoteLinkProps = { children: ReactNode; onPress: () => void };
 
@@ -125,8 +128,12 @@ type HelpNoteProps = { children: ReactNode; label: string };
 
 type HelpNoteRootProps = { label: string; note: ReactNode; trigger: ReactNode };
 
+type HelpNoteRowProps = { children: ReactNode; text: string };
+
+type HelpNoteTitleProps = { children: ReactNode };
+
 type HelpNoteWordProps = HelpNoteProps & NotedWord;
 
-type LabelText = { text?: string };
+type NoteMark = { mark: string };
 
 type NotedWord = { word: string };

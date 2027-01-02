@@ -3,7 +3,11 @@ type MultipleChoice = {
   values: ReadonlyArray<string> | null;
 };
 
-export type MultipleSelectProps = MultipleChoice & SelectNames & SelectSource;
+export type MultipleChoiceProps = MultipleChoice & SelectNames & SelectSource;
+
+export type MultipleSelectProps = MultipleChoiceProps & MultipleSelectTexts;
+
+type MultipleSelectTexts = { chosenText: string; onlyText: string };
 
 type SelectNames = { id: string; labelId: string };
 
@@ -18,7 +22,10 @@ export type SelectSearch = {
   placeholder: string;
 };
 
-type SelectSource = { options: ReadonlyArray<SelectOption>; search?: SelectSearch | null };
+type SelectSource = {
+  options: ReadonlyArray<SelectOption>;
+  search?: SelectSearch | null | undefined;
+};
 
 type SingleChoice = {
   isDisabled?: boolean | undefined;

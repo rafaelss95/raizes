@@ -12,7 +12,6 @@ import {
 } from '#source/client/design-system/select-parts';
 import {
   choicesAfter,
-  multipleText,
   popupPlacement,
   SelectLook,
   singleText,
@@ -61,18 +60,24 @@ export function Select(props: SelectProps): ReactNode {
 
 export function MultipleSelect(props: MultipleSelectProps): ReactNode {
   const { onChange, options, search, values } = props;
-  if (search != null) {
-    return (
-      <SearchableMultipleSelect
-        id={props.id}
-        labelId={props.labelId}
-        onChange={onChange}
-        options={options}
-        search={search}
-        values={values}
-      />
-    );
-  }
+  return search == null ? (
+    <PlainMultipleSelect select={props} />
+  ) : (
+    <SearchableMultipleSelect
+      chosenText={props.chosenText}
+      id={props.id}
+      labelId={props.labelId}
+      onChange={onChange}
+      onlyText={props.onlyText}
+      options={options}
+      search={search}
+      values={values}
+    />
+  );
+}
+
+function PlainMultipleSelect({ select: props }: PlainMultipleSelectProps): ReactNode {
+  const { onChange, options, values } = props;
   const chosen = values ?? options.map(({ value }) => value);
   return (
     <BaseSelect.Root
@@ -87,7 +92,7 @@ export function MultipleSelect(props: MultipleSelectProps): ReactNode {
         data-filtered={values != null}
         id={props.id}
       >
-        <SelectFace>{multipleText(options, values)}</SelectFace>
+        <SelectFace>{props.chosenText}</SelectFace>
       </BaseSelect.Trigger>
       <SelectList labelId={props.labelId} look={SelectLook.MULTIPLE}>
         {options.map((option) => (
@@ -99,6 +104,7 @@ export function MultipleSelect(props: MultipleSelectProps): ReactNode {
           >
             <MultipleOptionFace
               onChooseOnly={(chosenValues) => onChange(choicesAfter(options, chosenValues))}
+              onlyText={props.onlyText}
               option={option}
             />
           </BaseSelect.Item>
@@ -132,5 +138,7 @@ function SelectList(props: SelectListProps): ReactNode {
     </BaseSelect.Portal>
   );
 }
+
+type PlainMultipleSelectProps = { select: MultipleSelectProps };
 
 type SelectListProps = { children: ReactNode; labelId: string; look: SelectLook };

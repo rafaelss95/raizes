@@ -1,34 +1,31 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { HelpNote } from '#source/client/design-system/help-note';
-import { panelCopy } from '#source/client/texts/panel-texts';
 import { shownAfterEscapes } from '#tests/client/support/escape-in-window';
 
 const ABOVE_SCREEN_IN_PIXELS = -30;
+const MARK = '?';
 const LABEL = 'Alcance';
 const EXPLANATION = 'Quem aparece.';
 
 function pressHelp(name: string): HTMLElement {
-  const button = screen.getByRole('button', { name: panelCopy.helpWith(name) });
+  const button = screen.getByRole('button', { name });
   fireEvent.click(button);
   return button;
 }
 
 function renderNotes(): void {
   render(
-    <>
-      <HelpNote.Button label={LABEL}>{EXPLANATION}</HelpNote.Button>
-      <HelpNote.Label label="Ramos">{LABEL}</HelpNote.Label>
-    </>,
+    <HelpNote.Button label={LABEL} mark={MARK}>
+      {EXPLANATION}
+    </HelpNote.Button>,
   );
 }
 
 test('opens the EXPLANATION with a press and closes it with another', () => {
   renderNotes();
   const button = pressHelp(LABEL);
-  expect(screen.getByRole('dialog', { name: panelCopy.helpWith(LABEL) })).toHaveTextContent(
-    EXPLANATION,
-  );
+  expect(screen.getByRole('dialog', { name: LABEL })).toHaveTextContent(EXPLANATION);
   expect(button).toHaveAttribute('aria-expanded', 'true');
   pressHelp(LABEL);
   expect(screen.queryByRole('dialog')).toBeNull();
@@ -68,7 +65,9 @@ test('closes when its button leaves the screen, and only then', () => {
 
 test('closes with Escape before the window that holds it', async () => {
   const shown = await shownAfterEscapes(
-    <HelpNote.Button label={LABEL}>{EXPLANATION}</HelpNote.Button>,
+    <HelpNote.Button label={LABEL} mark={MARK}>
+      {EXPLANATION}
+    </HelpNote.Button>,
     'button',
   );
   expect(shown).toStrictEqual({ first: true, second: false });

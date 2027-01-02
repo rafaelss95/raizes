@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { registerPageActions } from '#source/client/app/page-actions';
+import { GlossaryWords } from '#source/client/features/common/glossary-words';
 import { glossaryPieces } from '#source/client/glossary/glossary-pieces';
-import { GlossaryWords } from '#source/client/glossary/glossary-words';
 import { glossaryTexts } from '#source/client/texts/glossary-texts';
 
 const TEXT = 'O alferes e o alferes das ordenanças';

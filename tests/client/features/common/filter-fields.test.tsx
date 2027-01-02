@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import type { FilterField } from '#source/client/controls/filter-panel';
-import { FilterFields } from '#source/client/controls/filter-fields';
+import { FilterFields } from '#source/client/features/common/filter-fields';
 import { controlsCopy } from '#source/client/texts/controls-texts';
 import { listedOptions, openList, pressOption } from '#tests/client/support/select-presses';
 

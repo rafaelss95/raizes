@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import type { SelectOption } from '#source/client/design-system/select-types';
-import { controlsCopy } from '#source/client/texts/controls-texts';
 
 export function SelectFace(props: SelectFaceProps): ReactNode {
   return (
@@ -42,7 +41,7 @@ export function MultipleOptionFace(props: MultipleOptionFaceProps): ReactNode {
         tabIndex={-1}
         type="button"
       >
-        {controlsCopy.onlyThis}
+        {props.onlyText}
       </button>
       <OptionCheck />
     </>
@@ -59,6 +58,7 @@ function OptionCheck(): ReactNode {
 
 type MultipleOptionFaceProps = {
   onChooseOnly: (values: ReadonlyArray<string>) => void;
+  onlyText: string;
   option: SelectOption;
 };
 

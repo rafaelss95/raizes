@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { useId, useState } from 'react';
 import '#source/client/design-system/filter-group.css';
-import { activeFiltersText, controlsCopy } from '#source/client/texts/controls-texts';
 
 export enum FilterGroupLook {
   PANEL = 'panel',
@@ -29,12 +28,12 @@ function FilterGroupRoot(props: FilterGroupProps): ReactNode {
       {hasToggle(count) ? (
         <button
           aria-expanded={isOpen}
-          aria-label={activeFiltersText(activeCount)}
+          aria-label={props.toggleName}
           className="button filter-toggle"
           onClick={() => setIsOpen(!isOpen)}
           type="button"
         >
-          {controlsCopy.filters}
+          {props.toggleText}
           {activeCount === 0 ? null : <span className="filters-badge">{activeCount}</span>}
         </button>
       ) : null}
@@ -85,6 +84,8 @@ type FilterGroupContent = {
   activeCount: number;
   children: ReactNode;
   look?: FilterGroupLook | undefined;
+  toggleName: string;
+  toggleText: string;
 };
 
 type FilterGroupProps = FilterCounts & FilterGroupContent;
