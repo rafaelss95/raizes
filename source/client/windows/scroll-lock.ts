@@ -13,7 +13,6 @@ const lockingWindowIds = [
   'dates-modal',
   'edit-modal',
   'export-modal',
-  'glossary-modal',
   'history-modal',
   'hypothesis-modal',
   'kinship-modal',
