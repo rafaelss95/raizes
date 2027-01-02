@@ -1,11 +1,12 @@
 import { beforeEach, expect, test } from 'vitest';
 import type { Person } from '#source/client/family/family-types';
-import { setFamily } from '#source/client/family/family-store';
+import { personOf, setFamily } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { provenPath } from '#source/client/family/proven-path';
 import { familyWith } from '#tests/support/linked-family';
 import { familyOfCousins, familyWithUnevenLines } from '#tests/support/shared-ancestors';
 
+const LINE_LENGTH = 45_000;
 const proven = { proof: Proof.ORIGINAL };
 
 beforeEach(() => setFamily(familyWith({})));
@@ -68,4 +69,16 @@ test('joins cousins at the ancestor they share', () => {
     { childId: 'first-brother', parentId: 'elder' },
     { childId: 'third-brother', parentId: 'elder' },
   ]);
+});
+
+test('climbs a very long line without copying the path at each step', () => {
+  const model = personOf('companion');
+  const ancestors = Array.from({ length: LINE_LENGTH }, (_ancestor, index) => ({
+    ...model,
+    father: `line-${String(index + 1)}`,
+    id: `line-${String(index)}`,
+  }));
+  setFamily({ ...familyWith({}), people: ancestors });
+  const path = provenPath('line-0', `line-${String(LINE_LENGTH - 1)}`);
+  expect(path).toHaveLength(LINE_LENGTH - 1);
 });

@@ -40,6 +40,12 @@ test.each(['', 'Natural do Porto', 'Porto/PT, termo 1901', 'Outono/1901', 'Porto
   (text) => expect(momentIn(text)).toBeNull(),
 );
 
+test('reads each text once', () => {
+  const text = '12/03/1901';
+  expect(momentIn(text)).not.toBeNull();
+  expect(momentIn(text)).toBe(momentIn(text));
+});
+
 test('knows the last year of a limit before and the first one of the others', () => {
   const years = ['Antes de 1901', 'Entre 1901 e 1903'].map((text) => yearOf(knownMoment(text)));
   expect(years.join(' ')).toBe('1901 1901');

@@ -196,7 +196,7 @@ The page asks for news when it opens, when the visitor opens the bell or comes b
 
 ### Lists of keys
 
-The Workers Free plan allows 1,000 lists of keys in a day for the whole account, and 100,000 reads. So `source/infrastructure/key-summaries.ts` sits between the Worker and Workers KV, and answers most lists with two reads:
+The Workers Free plan allows 1,000 lists of keys in a day for the whole account, and 100,000 reads. So `source/infrastructure/key-summaries.ts` sits between the Worker and Workers KV, and `source/infrastructure/request-memory.ts` keeps what one request read until it writes, never for the next request. Most lists become two reads:
 
 - `key-summary:<prefix>` keeps the names and the metadata of the keys of one prefix. It only repeats what a list gives, so losing it loses nothing.
 - `key-change:<prefix>` holds a random value and a moment. The Worker writes it before it writes or deletes a key of that prefix, at most once a minute in each instance.
