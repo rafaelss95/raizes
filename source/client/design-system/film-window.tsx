@@ -5,6 +5,7 @@ import { useIsPresent } from 'motion/react';
 import { div as Moving } from 'motion/react-m';
 import { closingEasing } from '#source/client/design-system/easing';
 import { useMotionReduced } from '#source/client/design-system/use-screen';
+import { WindowPlace } from '#source/client/design-system/window-body';
 import { useWindowFrame } from '#source/client/design-system/window-frame';
 import '#source/client/design-system/film.css';
 import '#source/client/design-system/journey.css';
@@ -14,6 +15,7 @@ export enum FilmLook {
   OPENING = 'opening',
 }
 
+const DIALOG_SELECTOR = '[role="dialog"]';
 const gone = { opacity: 0, transition: { duration: 0 } } as const;
 const seen = { opacity: 1 } as const;
 const shrunk = {
@@ -45,10 +47,14 @@ export function FilmWindow(props: FilmWindowProps): ReactNode {
     <Dialog.Root
       disablePointerDismissal
       modal={isPresent ? 'trap-focus' : false}
-      onOpenChange={() => onEscape()}
+      onOpenChange={(_isOpen, { event }) => {
+        if (!isForWindowAbove(event, reference.current)) {
+          onEscape();
+        }
+      }}
       open
     >
-      <Dialog.Portal>
+      <WindowPlace>
         <Dialog.Popup
           aria-label={label}
           aria-modal
@@ -68,9 +74,14 @@ export function FilmWindow(props: FilmWindowProps): ReactNode {
         >
           {children}
         </Dialog.Popup>
-      </Dialog.Portal>
+      </WindowPlace>
     </Dialog.Root>
   );
+}
+
+function isForWindowAbove({ target }: Event, film: HTMLElement | null): boolean {
+  const pressed = target instanceof Element ? target.closest(DIALOG_SELECTOR) : null;
+  return pressed != null && pressed !== film;
 }
 
 type FilmMotion = { appearing: Transition; className: string; leaving: TargetAndTransition };

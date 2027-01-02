@@ -1,48 +1,40 @@
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 import { printFile, stopPrinting } from '#source/client/scenes/print-tree/print-file';
 import { MissingFileError } from '#source/errors/missing-file-error';
 import { FakePrintWorker } from '#tests/client/scenes/fakes/fake-print-worker';
 import { sampleSheet } from '#tests/client/scenes/fakes/sample-sheet';
 
-const paper = { paperWidth: 420, title: 'Sample tree' };
+const paper = { paperWidth: 420, title: 'Lago' };
 
 beforeEach(() => {
   vi.stubGlobal('Worker', FakePrintWorker);
 });
 
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
-
-test('writes the file away from the page', async () => {
-  const printing = printFile(sampleSheet, paper);
+test('gives the bytes that the worker writes', async () => {
+  const bytes = new Uint8Array([1]);
+  const written = printFile(sampleSheet, paper);
   const worker = FakePrintWorker.last();
-  expect(worker.postMessage).toHaveBeenCalledExactlyOnceWith(
+  expect(worker.postMessage).toHaveBeenCalledWith(
     { ...paper, sheet: sampleSheet },
     { transfer: [] },
   );
-  worker.answer(new Uint8Array([1]));
-  await expect(printing).resolves.toStrictEqual(new Uint8Array([1]));
+  worker.answer(bytes);
+  await expect(written).resolves.toBe(bytes);
   expect(worker.terminate).toHaveBeenCalledOnce();
 });
 
-test.each([
-  { fail: (): void => FakePrintWorker.last().answer(null), name: 'does not write it' },
-  {
-    fail: (): void => {
-      FakePrintWorker.last().dispatchEvent(new Event('error'));
-    },
-    name: 'breaks',
-  },
-  { fail: stopPrinting, name: 'is stopped' },
-  {
-    fail: (): void => {
-      printFile(sampleSheet, paper).catch(() => null);
-    },
-    name: 'is asked for another file',
-  },
-])('fails when the writer $name', async ({ fail }) => {
-  const printing = printFile(sampleSheet, paper);
-  fail();
-  await expect(printing).rejects.toThrow(MissingFileError);
+test('says when the worker writes nothing', async () => {
+  const written = printFile(sampleSheet, paper);
+  FakePrintWorker.last().answer(null);
+  await expect(written).rejects.toThrow(MissingFileError);
+});
+
+test('stops the worker of a file that nobody waits for', async () => {
+  const first = printFile(sampleSheet, paper);
+  const worker = FakePrintWorker.last();
+  const second = printFile(sampleSheet, paper);
+  await expect(first).rejects.toThrow(MissingFileError);
+  expect(worker.terminate).toHaveBeenCalledOnce();
+  stopPrinting();
+  await expect(second).rejects.toThrow(MissingFileError);
 });

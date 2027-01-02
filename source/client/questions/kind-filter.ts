@@ -1,22 +1,20 @@
+import type { FilterField } from '#source/client/controls/filter-panel';
 import type { QuestionSection } from '#source/client/questions/question-section';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { choicesIn } from '#source/client/controls/filter-choices';
-import { FilterPanel } from '#source/client/controls/filter-panel';
 import { questionSections } from '#source/client/questions/question-section';
 import { questions } from '#source/client/questions/questions';
 import { questionsTexts, sectionTexts } from '#source/client/texts/questions-texts';
 
-export const KIND_FILTER_HTML = '<div class="filter-panel" data-element="question-kinds"></div>';
-
-export function kindFilter(
-  current: () => QuestionKinds,
+export function kindFields(
+  kinds: QuestionKinds,
   change: (kinds: QuestionKinds) => void,
-): FilterPanel {
-  return new FilterPanel('question-kinds', () => [
+): ReadonlyArray<FilterField> {
+  return [
     {
       choose: (choices): void =>
         change(choices == null ? null : choicesIn(choices, listedSections())),
-      chosen: current,
+      chosen: () => kinds,
       hasSearch: false,
       label: questionsTexts.kindLabel,
       name: 'question-kind',
@@ -26,7 +24,7 @@ export function kindFilter(
         value: section,
       })),
     },
-  ]);
+  ];
 }
 
 export function kindsFrom(value: string): QuestionKinds {

@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import type { ShownOpening } from '#source/client/scenes/opening/shown-opening';
-import { WindowName } from '#source/client/app/open-windows';
 import { FilmCorner } from '#source/client/design-system/film-corner';
 import { FilmStage } from '#source/client/design-system/film-ending';
 import { FilmMark } from '#source/client/design-system/film-mark';
@@ -10,7 +9,6 @@ import { useFilmParts } from '#source/client/features/opening/film-parts';
 import { OpeningEnding } from '#source/client/features/opening/opening-ending';
 import { OpeningRehearsal } from '#source/client/features/opening/opening-rehearsal';
 import { useOpeningFilm } from '#source/client/features/opening/use-opening-film';
-import { isFrontWindow } from '#source/client/scenes/camera/front-window';
 import { pageCopy } from '#source/client/texts/page-texts';
 
 export function OpeningStory({ opening }: OpeningStoryProps): ReactNode {
@@ -24,16 +22,11 @@ export function OpeningStory({ opening }: OpeningStoryProps): ReactNode {
     film.handleSkip();
     parts.opening.current?.focus({ preventScroll: true });
   };
-  const handleEscape = (): void => {
-    if (isFrontWindow(WindowName.OPENING)) {
-      (isAtEnd ? onClose : film.handleSkip)();
-    }
-  };
   return (
     <FilmWindow
       label={pageCopy.opening}
       look={FilmLook.OPENING}
-      onEscape={handleEscape}
+      onEscape={isAtEnd ? onClose : film.handleSkip}
       reference={parts.opening}
     >
       <FilmPicture canvas={parts.canvas} glow={parts.glow} />

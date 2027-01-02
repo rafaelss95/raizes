@@ -1,7 +1,10 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { openWindows, showWindow, WindowName } from '#source/client/app/open-windows';
+import { startExport } from '#source/client/export/export-window';
 import { closeOpening, openingPersonId } from '#source/client/scenes/opening/opening-film';
 import { openingTexts } from '#source/client/texts/opening-texts';
+import { pageCopy } from '#source/client/texts/page-texts';
 import {
   choose,
   onClose,
@@ -54,4 +57,17 @@ test('leaves the tree as it was when the address closes it', () => {
   settledAtOnce(() => closeOpening());
   expect(openingActions.enterView).not.toHaveBeenCalled();
   expect(onClose).toHaveBeenCalledOnce();
+});
+
+test('stays when Escape closes the window above it', async () => {
+  settledAtOnce(startExport);
+  openFilm();
+  await waitFor(() => expect(stageOfEnd()).toBe('ready'));
+  await settled(() => showWindow(WindowName.EXPORT, ''));
+  const windowAbove = screen.getByRole('dialog', { name: pageCopy.exportTree });
+  fireEvent.keyDown(windowAbove, { key: 'Escape' });
+  await waitFor(() => expect(openWindows().has(WindowName.EXPORT)).toBe(false));
+  expect(onClose).not.toHaveBeenCalled();
+  fireEvent.keyDown(openingWindow(), { key: 'Escape' });
+  await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
 });

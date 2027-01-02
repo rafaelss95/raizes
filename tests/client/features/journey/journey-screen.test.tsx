@@ -1,6 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
-import { openedWindow, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { setViewer } from '#source/client/app/viewer';
 import { setFamily } from '#source/client/family/family-store';
@@ -261,14 +260,6 @@ test('closes with the button and with Escape, and gives the focus back', async (
   await click(screen.getByRole('button', { name: pageCopy.close }));
   await journeyGone();
   expect(pageButton()).toHaveFocus();
-});
-
-test('stays open when Escape closes a window over it', async () => {
-  await openJourney('child', MotionPreference.REDUCED);
-  await settled(() => openedWindow(WindowName.EXPORT));
-  fireEvent.keyDown(journeyWindow(), { key: 'Escape' });
-  await settled(() => passSeconds(seconds.moment));
-  expect(journeyWindow()).toBeVisible();
 });
 
 test('lights the state of a person', async () => {

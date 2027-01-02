@@ -1,6 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import type { WholePage } from '#tests/client/app/fakes/whole-page';
 import { openPerson } from '#source/client/app/open-person';
+import { closeWindow, openWindows, WindowName } from '#source/client/app/open-windows';
 import { setViewer } from '#source/client/app/viewer';
 import {
   firstPathHint,
@@ -10,7 +11,7 @@ import {
 } from '#source/client/scenes/opening/opening-paths';
 import { nearestText, openingTexts, treeBeginningText } from '#source/client/texts/opening-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import { controlOf, press } from '#tests/client/controls/fakes/controls-page';
+import { controlOf } from '#tests/client/controls/fakes/controls-page';
 
 const SETTLED_IN_MILLISECONDS = 1500;
 const onReturn = vi.fn<() => void>();
@@ -30,16 +31,16 @@ async function settle(): Promise<void> {
 }
 
 test.each([
-  [OpeningPath.STORIES, 'stories-modal'],
-  [OpeningPath.DOCUMENTS, 'archive-modal'],
-] as const)('comes back after the window of the %s', async (path, windowId) => {
+  [OpeningPath.STORIES, WindowName.STORIES],
+  [OpeningPath.DOCUMENTS, WindowName.ARCHIVE],
+] as const)('comes back after the window of the %s', async (path, name) => {
   follow(path);
   await settle();
-  expect(controlOf(windowId).hidden).toBe(false);
+  expect(openWindows().has(name)).toBe(true);
   expect(onReturn).not.toHaveBeenCalled();
-  press({ inside: windowId, part: 'close' });
+  closeWindow(name);
   await settle();
-  expect(controlOf(windowId).hidden).toBe(true);
+  expect(openWindows().has(name)).toBe(false);
   expect(onReturn).toHaveBeenCalledOnce();
 });
 
@@ -55,7 +56,7 @@ test('comes back with the back button and less motion', async () => {
 test('leaves the visitor with the person chosen in a story', async () => {
   follow(OpeningPath.STORIES);
   await settle();
-  press({ inside: 'stories-modal', part: 'close' });
+  closeWindow(WindowName.STORIES);
   openPerson('father');
   await settle();
   expect(onReturn).not.toHaveBeenCalled();

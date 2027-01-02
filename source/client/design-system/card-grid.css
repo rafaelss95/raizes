@@ -1,0 +1,53 @@
+@import '#source/client/styles/breakpoints.css';
+
+.card-excerpt {
+  background-color: var(--card-excerpt-fill, transparent);
+  border: 0;
+  border-radius: var(--radius-9);
+  color: var(--text-soft);
+  cursor: pointer;
+  display: block;
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-1-4);
+  min-height: 2.75rem;
+  padding: var(--space-8);
+  text-align: start;
+  width: 100%;
+}
+
+.card-excerpt:active {
+  transform: scale(0.99);
+}
+
+.card-excerpt:hover {
+  @media (hover: hover) {
+    --card-excerpt-fill: var(--subtle);
+  }
+}
+
+.card-grid {
+  align-items: start;
+  display: grid;
+  gap: var(--space-10);
+  overflow-wrap: anywhere;
+
+  @media (--desktop) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (--phone) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.card-grid-title {
+  font-size: var(--font-size-15);
+  overflow-wrap: anywhere;
+  padding: var(--space-18) 0 var(--space-8);
+}
+
+[data-screen] .card-grid .document-card {
+  background-color: transparent;
+  border: 0;
+  padding: 0;
+}

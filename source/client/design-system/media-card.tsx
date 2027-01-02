@@ -27,14 +27,7 @@ export function MediaCard(props: MediaCardProps): ReactNode {
       <span>
         <b className="document-name">
           {props.title}
-          {props.badges?.map(({ label, tone }) => (
-            <Fragment key={label}>
-              {' '}
-              <span className="badge-slot">
-                <span className={badgeClasses[tone]}>{label}</span>
-              </span>
-            </Fragment>
-          ))}
+          <MediaBadges badges={props.badges ?? []} />
         </b>
         <small className="document-note">{props.note}</small>
       </span>
@@ -42,7 +35,44 @@ export function MediaCard(props: MediaCardProps): ReactNode {
   );
 }
 
-function Thumbnail({ picture }: ThumbnailProps): ReactNode {
+export function MediaBadges({ badges }: MediaBadgesProps): ReactNode {
+  return badges.map(({ label, tone }) => (
+    <Fragment key={label}>
+      {' '}
+      <span className="badge-slot">
+        <span className={badgeClasses[tone]}>{label}</span>
+      </span>
+    </Fragment>
+  ));
+}
+
+export function MediaLink(props: MediaLinkProps): ReactNode {
+  return (
+    <a
+      className="document-card media-link"
+      data-part={props.part}
+      href={props.address}
+      rel="noopener"
+      target="_blank"
+    >
+      <span className="document-thumbnail" data-picture="broken">
+        <svg aria-hidden="true" className="missing-picture" viewBox="0 0 24 24">
+          <use className="picture-shape" href="#missing-picture-shape" />
+        </svg>
+      </span>
+      <span>
+        <b className="document-name">{props.title}</b>
+        {props.notes.map((note) => (
+          <small className="document-note" key={note}>
+            {note}
+          </small>
+        ))}
+      </span>
+    </a>
+  );
+}
+
+export function Thumbnail({ picture }: ThumbnailProps): ReactNode {
   switch (picture.state) {
     case MediaState.LOCKED:
       return <LockedPicture />;
@@ -116,6 +146,8 @@ type LockDrawingProps = { label?: string | undefined };
 
 export type MediaBadge = { label: string; tone: BadgeTone };
 
+type MediaBadgesProps = { badges: ReadonlyArray<MediaBadge> };
+
 type MediaCardProps = {
   badges?: ReadonlyArray<MediaBadge> | undefined;
   note: string;
@@ -125,7 +157,19 @@ type MediaCardProps = {
   title: string;
 };
 
-type MediaPicture = { address: string; height: number; reservedLabel: string; state: MediaState };
+type MediaLinkProps = {
+  address: string;
+  notes: ReadonlyArray<string>;
+  part?: string | undefined;
+  title: string;
+};
+
+export type MediaPicture = {
+  address: string;
+  height: number;
+  reservedLabel: string;
+  state: MediaState;
+};
 
 type PictureProps = { children?: ReactNode; picture: MediaPicture };
 

@@ -5,7 +5,7 @@ import '#source/client/design-system/tabs.css';
 export function Tabs<T extends string>(props: TabsProps<T>): ReactNode {
   return (
     <fieldset aria-label={props.label} className="suggestion-tabs tab-group">
-      {props.tabs.map(({ count = 0, label, value }) => (
+      {props.tabs.map(({ count = 0, detail, label, value }) => (
         <button
           aria-pressed={value === props.chosen}
           className="suggestion-tab"
@@ -13,7 +13,7 @@ export function Tabs<T extends string>(props: TabsProps<T>): ReactNode {
           onClick={() => props.onChoose(value)}
           type="button"
         >
-          {label}
+          {detail == null ? label : <DetailedLabel detail={detail} label={label} />}
           {count === 0 ? null : (
             <>
               {' '}
@@ -26,7 +26,23 @@ export function Tabs<T extends string>(props: TabsProps<T>): ReactNode {
   );
 }
 
-type Tab<T extends string> = { count?: number | undefined; label: string; value: T };
+function DetailedLabel({ detail, label }: DetailedLabelProps): ReactNode {
+  return (
+    <span className="detailed-tab">
+      <b>{label}</b>
+      <small className="tab-detail">{detail}</small>
+    </span>
+  );
+}
+
+type DetailedLabelProps = { detail: string; label: string };
+
+type Tab<T extends string> = {
+  count?: number | undefined;
+  detail?: string | undefined;
+  label: string;
+  value: T;
+};
 
 type TabsProps<T extends string> = {
   chosen: T;

@@ -2,14 +2,13 @@ import type { ReactNode } from 'react';
 import { span as MovingLeaf } from 'motion/react-m';
 import { useEffect, useEffectEvent, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { droppingEasing, seenTimes } from '#source/client/design-system/easing';
+import { droppingEasing, seenSteps, seenTimes } from '#source/client/design-system/easing';
 import { SPRIG_LEAF_PATH } from '#source/client/design-system/sprig-shapes';
 import { useStyleProperties } from '#source/client/design-system/style-properties';
 import { useElementSize } from '#source/client/design-system/use-element-size';
 import '#source/client/design-system/falling-leaf.css';
 
 const SHOWER_IN_MILLISECONDS = 6000;
-const seen = { opacity: [0, 1, 1, 0] };
 
 export function FallingLeaf(props: FallingLeafProps): ReactNode {
   const { color, delay, drift, duration, left } = props;
@@ -38,7 +37,7 @@ function DroppingLeaf({ height, leaf }: DroppingLeafProps): ReactNode {
   const end = `translate(${String(drift)}px, ${String(height)}px) rotate(${String(angle)}deg)`;
   return (
     <MovingLeaf
-      animate={{ ...seen, transform: [start, end] }}
+      animate={{ opacity: seenSteps, transform: [start, end] }}
       className="shower-leaf"
       data-part="shower-leaf"
       initial={{ opacity: 0, transform: start }}

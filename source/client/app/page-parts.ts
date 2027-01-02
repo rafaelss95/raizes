@@ -7,9 +7,9 @@ import { map, tree3D, viewParts } from '#source/client/app/view-parts';
 import { isFamilyWindow, windowNamesIn } from '#source/client/app/window-address';
 
 const contextMenu: LazyPart = {
-  actions: ['openContextMenu', 'openPersonMenu', 'viewAs'],
+  actions: ['closeContextMenu', 'openContextMenu', 'openPersonMenu', 'viewAs'],
   load: async (): Promise<StartPart> => {
-    const { startContextMenu } = await import('#source/client/context-menu/context-menu');
+    const { startContextMenu } = await import('#source/client/context-menu/start-context-menu');
     return startContextMenu;
   },
   windowName: null,
@@ -31,14 +31,6 @@ const notifications: LazyPart = {
   },
   windowName: WindowName.NOTIFICATIONS,
 };
-const searchDocuments: LazyPart = {
-  actions: ['showFoundDocuments'],
-  load: async (): Promise<StartPart> => {
-    const { startSearchDocuments } = await import('#source/client/search/search-documents');
-    return startSearchDocuments;
-  },
-  windowName: null,
-};
 const todayDates: LazyPart = {
   actions: [],
   load: async (): Promise<StartPart> => {
@@ -56,6 +48,14 @@ const traitFields: LazyPart = {
   windowName: null,
 };
 const windowParts = [
+  {
+    actions: [],
+    load: async (): Promise<StartPart> => {
+      const { startSearch } = await import('#source/client/search/search-window');
+      return startSearch;
+    },
+    windowName: WindowName.SEARCH,
+  },
   {
     actions: ['openAppearance'],
     load: async (): Promise<StartPart> => {
@@ -376,7 +376,6 @@ export const pageParts = [
   levelMoves,
   glossaryWords,
   levelNote,
-  searchDocuments,
   contextMenu,
   map,
   todayDates,

@@ -1,17 +1,22 @@
 import type { LifeFact, Person } from '#source/client/family/family-types';
-import type { FactPlace } from '#source/client/panel/place-lines';
+import type { FactPlace, ShownPlace } from '#source/client/panel/place-lines';
+import type { SourceLink } from '#source/client/panel/source-links';
 import { Proof } from '#source/client/family/family-types';
-import { proofColor } from '#source/client/family/proof-color';
-import { escapedHtml } from '#source/client/page/dom';
-import { textWithTellersHtml } from '#source/client/panel/people-in-text';
-import { factSourceHtml } from '#source/client/panel/source-links';
+import { textWithTellers } from '#source/client/panel/people-in-text';
+import { factSourceLink, SourceKind } from '#source/client/panel/source-links';
 import { factOriginTexts } from '#source/client/texts/fact-origin-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
 
 const FACT_WITH_NOTE_PATTERN = /^([^()]*?) ?\((.*)\)$/u;
-const NOTE_END_PATTERN = /\)(?<tags>(?:<\/\w+>)*)$/u;
-const nowhere: FactPlace = { html: '', text: '' };
+const NOTE_END = ')';
+const emptyValue: FactValue = { after: '', before: '', origin: null, places: [], reason: null };
+const nowhere: FactPlace = { places: [], reason: null, text: '' };
 const PLACE_START_PATTERN = /^[^\d(,]*(?:[(,]|$)/u;
+
+export enum OriginLayout {
+  MARKED = 'marked',
+  PLAIN = 'plain',
+}
 
 export function birthLabel({ birth = '', shortBirth }: Person): string {
   const isPlace = shortBirth.length === 0 && PLACE_START_PATTERN.test(birth);
@@ -27,9 +32,9 @@ export function factOf(
     return {
       label,
       note: '',
-      originsHtml: originsHtml(source, null, sources),
+      origins: originsOf(source, null, sources),
       text: place.text,
-      valueHtml: place.html,
+      value: valueOfPlace(place),
     };
   }
   const [, fact, note] = FACT_WITH_NOTE_PATTERN.exec(written) ?? [];
@@ -38,7 +43,7 @@ export function factOf(
     return {
       label,
       note: '',
-      originsHtml: originsHtml(source, proof, sources),
+      origins: originsOf(source, proof, sources),
       ...withPlace(written, text.length, place),
     };
   }
@@ -46,7 +51,7 @@ export function factOf(
   return {
     label,
     note: sentence,
-    originsHtml: originsHtml(source, sentence, sources),
+    origins: originsOf(source, sentence, sources),
     ...withPlace(fact, text.length, place),
   };
 }
@@ -62,18 +67,18 @@ export function factWithOrigin(fact: Fact, proof: Proof | null): Fact {
   if (words == null || fact.text.length === 0 || fact.text.includes(words)) {
     return fact;
   }
-  const isNoted = fact.text.endsWith(')') && NOTE_END_PATTERN.test(fact.valueHtml);
-  return isNoted
-    ? {
-        ...fact,
-        text: fact.text.replace(NOTE_END_PATTERN, `; ${words})`),
-        valueHtml: fact.valueHtml.replace(NOTE_END_PATTERN, `; ${words})$<tags>`),
-      }
-    : {
-        ...fact,
-        text: `${fact.text} (${words})`,
-        valueHtml: `${fact.valueHtml} <span class="fact-origin">(${words})</span>`,
-      };
+  const noted = valueWithNote(fact.value, `; ${words})`);
+  return noted == null
+    ? { ...fact, text: `${fact.text} (${words})`, value: { ...fact.value, origin: `(${words})` } }
+    : { ...fact, text: withLongerNote(fact.text, `; ${words})`), value: noted };
+}
+
+export function isEmptyValue({ after, before, places }: FactValue): boolean {
+  return before.length + places.length + after.length === 0;
+}
+
+export function plainValue(text: string): FactValue {
+  return { ...emptyValue, before: text };
 }
 
 export function proofText(proof: Proof): string {
@@ -95,47 +100,70 @@ export function proofText(proof: Proof): string {
   }
 }
 
-function originHtml(proof: Proof | null, html: string): string {
-  const dot =
-    proof == null ? '' : `<span class="fact-dot" style="background:${proofColor(proof)}"></span>`;
-  return `<div class="origin">${dot}<span>${html}</span></div>`;
+export function valueOfPlace({ places, reason }: FactPlace): FactValue {
+  return { ...emptyValue, places, reason };
 }
 
-function originsHtml(
+function markedOrigin(proof: Proof | null, source: SourceLink | null): FactOrigin {
+  return { layout: OriginLayout.MARKED, proof, source };
+}
+
+function originsOf(
   proof: Proof | null,
   text: string | null,
   sources: ReadonlyArray<string>,
-): string {
+): ReadonlyArray<FactOrigin> {
+  const links = sources.map((source) => markedOrigin(null, factSourceLink(source)));
   if (text == null) {
-    return sources.map((source) => originHtml(null, factSourceHtml(source))).join('');
+    return links;
   }
   const [only] = sources;
-  const told = textWithTellersHtml(text);
-  if (only != null && sources.length === 1 && told === escapedHtml(text)) {
-    return originHtml(proof, factSourceHtml(only, text));
-  }
-  return [
-    originHtml(proof, told),
-    ...sources.map((source) => originHtml(null, factSourceHtml(source))),
-  ].join('');
+  const isPlain = textWithTellers(text).every(({ personId }) => personId == null);
+  return only != null && sources.length === 1 && isPlain
+    ? [markedOrigin(proof, factSourceLink(only, text))]
+    : [markedOrigin(proof, { kind: SourceKind.TEXT, text }), links].flat();
 }
 
-function withPlace(written: string, placeStart: number, { html, text }: FactPlace): PlacedFact {
-  const before = written.slice(0, placeStart);
+function valueWithNote(value: FactValue, ending: string): FactValue | null {
+  const { after, before, places, reason } = value;
+  const lastPlace = places.at(-1);
+  if (after.length > 0) {
+    return after.endsWith(NOTE_END) ? { ...value, after: withLongerNote(after, ending) } : null;
+  }
+  if (lastPlace == null) {
+    return before.endsWith(NOTE_END) ? { ...value, before: withLongerNote(before, ending) } : null;
+  }
+  const { note } = lastPlace;
+  return reason == null && note.endsWith(NOTE_END)
+    ? {
+        ...value,
+        places: [...places.slice(0, -1), { ...lastPlace, note: withLongerNote(note, ending) }],
+      }
+    : null;
+}
+
+function withLongerNote(text: string, ending: string): string {
+  return `${text.slice(0, -NOTE_END.length)}${ending}`;
+}
+
+function withPlace(written: string, placeStart: number, place: FactPlace): PlacedFact {
+  const { places, reason, text } = place;
+  const start = written.slice(0, placeStart);
   const after = written.slice(placeStart);
-  const comma = before.length === 0 || before.endsWith(' ') || html.length === 0 ? '' : ', ';
+  const comma = start.length === 0 || start.endsWith(' ') || places.length === 0 ? '' : ', ';
+  const before = `${start}${comma}`;
   return {
-    text: `${before}${comma}${text}${after}`,
-    valueHtml: `${escapedHtml(before)}${comma}${html}${escapedHtml(after)}`,
+    text: `${before}${text}${after}`,
+    value: { after, before, origin: null, places, reason },
   };
 }
 
 export type Fact = {
   label: string;
   note: string;
-  originsHtml: string;
+  origins: ReadonlyArray<FactOrigin>;
   text: string;
-  valueHtml: string;
+  value: FactValue;
 };
 
 type FactContent = {
@@ -146,6 +174,16 @@ type FactContent = {
   text: string;
 };
 
-type PlacedFact = { text: string; valueHtml: string };
+export type FactOrigin = { layout: OriginLayout; proof: Proof | null; source: SourceLink | null };
+
+export type FactValue = {
+  after: string;
+  before: string;
+  origin: string | null;
+  places: ReadonlyArray<ShownPlace>;
+  reason: string | null;
+};
+
+type PlacedFact = { text: string; value: FactValue };
 
 type ProvenFact = LifeFact.BAPTISM | LifeFact.BIRTH | LifeFact.DEATH | LifeFact.MARRIAGE;

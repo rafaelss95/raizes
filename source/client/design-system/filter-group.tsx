@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useId, useState } from 'react';
+import { Pressable } from '#source/client/design-system/button';
 import '#source/client/design-system/filter-group.css';
 
 export enum FilterGroupLook {
@@ -26,16 +27,15 @@ function FilterGroupRoot(props: FilterGroupProps): ReactNode {
   return (
     <div className="filter-panel" data-look={props.look ?? FilterGroupLook.PANEL}>
       {hasToggle(count) ? (
-        <button
-          aria-expanded={isOpen}
-          aria-label={props.toggleName}
+        <Pressable
           className="button filter-toggle"
-          onClick={() => setIsOpen(!isOpen)}
-          type="button"
+          isExpanded={isOpen}
+          label={props.toggleName}
+          onPress={() => setIsOpen(!isOpen)}
         >
           {props.toggleText}
           {activeCount === 0 ? null : <span className="filters-badge">{activeCount}</span>}
-        </button>
+        </Pressable>
       ) : null}
       <div className={gridClasses[count]}>{props.children}</div>
     </div>

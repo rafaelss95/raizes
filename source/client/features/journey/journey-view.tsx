@@ -3,7 +3,6 @@ import { useRef } from 'react';
 import type { JourneyStory } from '#source/client/scenes/journey/journey-story';
 import type { ShownJourney } from '#source/client/scenes/journey/shown-journey';
 import { canEditPerson } from '#source/client/access/edit-right';
-import { WindowName } from '#source/client/app/open-windows';
 import { useStore } from '#source/client/app/use-store';
 import { AnimatedText } from '#source/client/design-system/animated-text';
 import { FilmLook, FilmWindow } from '#source/client/design-system/film-window';
@@ -20,7 +19,6 @@ import { SceneClose, SceneSkip } from '#source/client/design-system/scene-button
 import { firstName } from '#source/client/family/names';
 import { Monogram } from '#source/client/features/common/monogram';
 import { useJourneyFilm } from '#source/client/features/journey/use-journey-film';
-import { isFrontWindow } from '#source/client/scenes/camera/front-window';
 import { personWithoutPlace } from '#source/client/scenes/journey/journey-story';
 import { placeOf } from '#source/client/scenes/journey/map-geometry';
 import { journeyTexts } from '#source/client/texts/journey-texts';
@@ -29,16 +27,11 @@ import { pageCopy } from '#source/client/texts/page-texts';
 export function JourneyView({ journey }: JourneyViewProps): ReactNode {
   const { onClose } = journey;
   const reference = useRef<HTMLDivElement>(null);
-  const handleEscape = (): void => {
-    if (isFrontWindow(WindowName.JOURNEY)) {
-      onClose();
-    }
-  };
   return (
     <FilmWindow
       label={pageCopy.journey}
       look={FilmLook.JOURNEY}
-      onEscape={handleEscape}
+      onEscape={onClose}
       reference={reference}
     >
       <JourneyFilmed journey={journey} />
