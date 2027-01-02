@@ -5,6 +5,7 @@ import { ancestorDepths } from '#source/client/family/relatives';
 import { textWidth } from '#source/client/scenes/print-tree/letter-outlines';
 import { cardCopy, nameParticles } from '#source/client/texts/card-texts';
 import { printTexts } from '#source/client/texts/print-texts';
+import { greatest } from '#source/domain/extremes';
 
 export function branchNames(rootId: string): ReadonlyArray<string> {
   const ancestors = ancestorDepths(rootId);
@@ -37,7 +38,7 @@ export function wrappedLines(
     count += 1
   ) {
     for (const lines of splits(words, count)) {
-      const longest = Math.max(...lines.map((line) => textWidth(line, style)));
+      const longest = greatest(lines.map((line) => textWidth(line, style)));
       if (longest < best.width) {
         best = { lines: [...lines], width: longest };
       }

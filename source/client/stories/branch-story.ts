@@ -13,6 +13,7 @@ import { lineParagraphs } from '#source/client/stories/story-paragraphs';
 import { createdVoice } from '#source/client/stories/story-voice';
 import { listedText } from '#source/client/texts/joined-text';
 import { storiesTexts, whenText } from '#source/client/texts/stories-texts';
+import { greatest } from '#source/domain/extremes';
 
 const datedFacts = [LifeFact.BIRTH, LifeFact.BAPTISM, LifeFact.MARRIAGE, LifeFact.DEATH];
 
@@ -73,7 +74,7 @@ function summaryText(id: string): string {
   return ancestors.length === 0
     ? ''
     : [
-        storiesTexts.summary(firstName(id), ancestors.length, Math.max(...depths.values())),
+        storiesTexts.summary(firstName(id), ancestors.length, greatest([...depths.values()])),
         earliestSentence(ancestors),
       ]
         .join(' ')

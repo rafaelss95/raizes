@@ -4,6 +4,7 @@ import { listAt } from '#source/client/app/api-client';
 import { rememberedByFamily } from '#source/client/family/family-memory';
 import { family } from '#source/client/family/family-store';
 import { groupedBy } from '#source/client/family/grouped';
+import { greatest, least } from '#source/domain/extremes';
 import { valueAt } from '#source/infrastructure/json-values';
 
 const AGE_PATTERN = /\d+(?= anos)/u;
@@ -50,8 +51,8 @@ function citationFrom(cited: unknown, years: ReadonlyArray<number>): Citation {
   const [age] = AGE_PATTERN.exec(String(valueAt(cited, 'age'))) ?? [];
   return {
     age: numberOrNull(age ?? ''),
-    firstYear: Math.min(...years),
-    lastYear: Math.max(...years),
+    firstYear: least(years),
+    lastYear: greatest(years),
     name: String(valueAt(cited, 'name')),
     state: citedState(cited),
   };

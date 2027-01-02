@@ -37,6 +37,7 @@ import {
 } from '#source/client/scenes/print-tree/print-shapes';
 import { generationRowText, printTexts } from '#source/client/texts/print-texts';
 import { treeCopy } from '#source/client/texts/tree-texts';
+import { least } from '#source/domain/extremes';
 
 const LABEL_ROOM_IN_MILLIMETERS = 3;
 const LEGEND_COLUMN = 36;
@@ -352,7 +353,7 @@ function textSizes({ rows }: FamilyLayout): TextSizes {
     listSizes.name * (listOfTile(tile)?.scale ?? Infinity),
   ]);
   const people = new Set(rows.flatMap((row) => peopleIn(row)));
-  return { personCount: people.size, smallest: Math.min(...sizes) };
+  return { personCount: people.size, smallest: least(sizes) };
 }
 
 function titleShapes(titleMiddle: number): ReadonlyArray<PrintShape> {

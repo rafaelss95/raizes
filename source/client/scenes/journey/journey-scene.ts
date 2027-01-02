@@ -33,6 +33,7 @@ import {
   unknownEndingSentence,
   unknownEndingTitle,
 } from '#source/client/texts/journey-texts';
+import { greatest } from '#source/domain/extremes';
 
 const AREA_SLACK_IN_KILOMETERS = 300;
 const ROUNDING_IN_KILOMETERS = 100;
@@ -97,8 +98,8 @@ function journeyEnding(id: string, lines: JourneyLines, placeCount: number): Jou
       title: partialEndingTitle(placeOf(originPlaceId(nearestId))),
     };
   }
-  const generationCount = Math.max(...lines.knownIds.map((other) => levelOf(lines, other))) + 1;
-  const farthest = Math.max(...lines.knownIds.map((other) => distanceToRoot(lines, other)));
+  const generationCount = greatest(lines.knownIds.map((other) => levelOf(lines, other))) + 1;
+  const farthest = greatest(lines.knownIds.map((other) => distanceToRoot(lines, other)));
   return {
     sentence: summarySentence(placeCount, generationCount),
     title: distanceEndingTitle(toldDistance(farthest), who),

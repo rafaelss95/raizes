@@ -5,6 +5,7 @@ import { boldSerifFont, LABEL_COLOR } from '#source/client/scenes/camera/canvas-
 import { nightColors, sideColors } from '#source/client/scenes/opening/night-colors';
 import { openingDurations } from '#source/client/scenes/opening/opening-durations';
 import { endingAt, litnessAt } from '#source/client/scenes/opening/opening-view';
+import { least } from '#source/domain/extremes';
 
 const NAME_OUTLINE_COLOR = 'rgba(16,30,25,.78)';
 const NARROWEST_NAME = 0.8;
@@ -30,7 +31,7 @@ export function drawPeople(painting: Painting): void {
 
 function faceRadius({ level, neighbors }: OpeningNode, zoom: number): number {
   const rooms = neighbors.map(({ distance }) => Math.max(SMALLEST_FACE, distance * 0.46));
-  return Math.min(level === 0 ? 25 : 13.5, ...rooms) * zoom;
+  return Math.min(level === 0 ? 25 : 13.5, least(rooms)) * zoom;
 }
 
 function namePress({ neighbors }: OpeningNode, zoom: number): number {
@@ -38,7 +39,7 @@ function namePress({ neighbors }: OpeningNode, zoom: number): number {
   const presses = neighbors.map(
     ({ distance, nameWidth }) => (distance * zoom - 3) / (nameWidth * letterSize),
   );
-  return Math.min(1, ...presses);
+  return Math.min(1, least(presses));
 }
 
 function drawFace({ frame, scene, time, view }: Painting, node: OpeningNode, radius: number): void {

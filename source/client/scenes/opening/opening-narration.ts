@@ -14,6 +14,7 @@ import {
   openingTexts,
   unknownAncestorsText,
 } from '#source/client/texts/opening-texts';
+import { greatest } from '#source/domain/extremes';
 
 export const narrationAtStart: OpeningNarration = {
   ancestorCount: null,
@@ -36,7 +37,7 @@ export function isSameNarration(one: OpeningNarration, other: OpeningNarration):
 export function openingNarration(scene: OpeningScene, time: number): OpeningNarration {
   const appeared = scene.nodes.filter((node) => node.level > 0 && time >= node.appearsAt);
   const appearedCount = distinctPersonCount(appeared);
-  const level = Math.max(0, ...appeared.map((node) => node.level));
+  const level = Math.max(0, greatest(appeared.map((node) => node.level)));
   const stage = stageAt(scene, time, level);
   const isCounting = stage === FilmStage.COUNTING;
   return {

@@ -3,6 +3,7 @@ import { brandDrawing } from '#source/client/design-system/brand-drawing';
 import { clamp } from '#source/client/motion/easing';
 import { outlinePoints } from '#source/client/scenes/book-film/outline-points';
 import { createdSapMap, MAP_SIDE, TREE_SIDE } from '#source/client/scenes/book-film/sap-map';
+import { greatest, least } from '#source/domain/extremes';
 
 const CROWN_REACH = 1.12;
 const shared: SharedTree = { tree: null };
@@ -46,8 +47,8 @@ function mapPixel(place: number): number {
 }
 
 function spanOf(places: ReadonlyArray<number>): Span {
-  const first = Math.min(...places);
-  const last = Math.max(...places);
+  const first = least(places);
+  const last = greatest(places);
   return { length: last - first, middle: (first + last) / 2 };
 }
 

@@ -5,6 +5,7 @@ import { personOf } from '#source/client/family/family-store';
 import { partnerIds } from '#source/client/family/relatives';
 import { citationsOf, isDeadIn, isPresentIn } from '#source/client/questions/document-citations';
 import { limitTexts } from '#source/client/texts/limit-texts';
+import { greatest, least } from '#source/domain/extremes';
 
 export const lifeLimits = rememberedByPerson(readLifeLimits);
 
@@ -34,9 +35,9 @@ function readLifeLimits(id: string): LifeLimits {
     sentences.flatMap((text) => limitTexts.aliveIn(text) ?? []),
   ].flat();
   return {
-    aliveIn: livingYears.length === 0 ? null : Math.max(...livingYears),
+    aliveIn: livingYears.length === 0 ? null : greatest(livingYears),
     birthYears,
-    deadBy: deathYears.length === 0 ? null : Math.min(...deathYears),
+    deadBy: deathYears.length === 0 ? null : least(deathYears),
   };
 }
 
@@ -52,7 +53,7 @@ function widowhoodOfPartner(id: string): number | null {
   const years = sentencesOf(personOf(partner).notes).flatMap(
     (text) => limitTexts.widowedBy(text) ?? [],
   );
-  return years.length === 0 ? null : Math.min(...years);
+  return years.length === 0 ? null : least(years);
 }
 
 function exactYear(date: FactDate | null): number | null {

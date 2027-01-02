@@ -2,6 +2,7 @@ import type { PathStep } from '#source/client/family/kinship-path';
 import type { PathLink } from '#source/client/family/proven-path';
 import { Heading } from '#source/client/family/kinship-path';
 import { isWeakLinkBetween } from '#source/client/family/link-level';
+import { greatest, least } from '#source/domain/extremes';
 
 const layout = {
   aboveSibling: 46,
@@ -25,7 +26,7 @@ export function kinshipPath(steps: ReadonlyArray<PathStep>, width: number): Kins
   const columnCount = lastColumn(cells) + 1;
   const stepX = Math.min(layout.widestColumn, width / columnCount);
   const levels = cells.map(({ level }) => level);
-  const top = Math.min(...levels);
+  const top = least(levels);
   const hasSiblings = steps.some(({ heading }) => heading === Heading.SIBLING);
   const margin = hasSiblings ? layout.siblingMargin : layout.margin;
   const start = (width - stepX * columnCount) * HALF;
@@ -35,7 +36,7 @@ export function kinshipPath(steps: ReadonlyArray<PathStep>, width: number): Kins
     y: (level - top) * layout.levelHeight + margin,
   }));
   return {
-    height: (Math.max(...levels) - top) * layout.levelHeight + margin + layout.belowLast,
+    height: (greatest(levels) - top) * layout.levelHeight + margin + layout.belowLast,
     points,
     stepX,
     strokes: [linkStrokes(points), coupleStrokes(points, stepX)].flat(),

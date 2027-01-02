@@ -5,6 +5,7 @@ import type { Inset, ShownPlaces } from '#source/client/scenes/map/map-types';
 import { clamp } from '#source/client/motion/easing';
 import { boundedCamera } from '#source/client/scenes/camera/camera-gestures';
 import { placeOf, placePoint } from '#source/client/scenes/journey/map-geometry';
+import { greatest, least } from '#source/domain/extremes';
 
 const AREA_ZOOM = 40;
 const CLOSEST_ZOOM = 2600;
@@ -55,11 +56,11 @@ export function placeZoom(placeId: string, places: ShownPlaces): number {
     const isCity = otherId !== placeId && placeOf(otherId).area == null;
     return isCity ? [Math.hypot(other.x - x, other.y - y)] : [];
   });
-  return clamp(54 / Math.min(...distances), 230, 900);
+  return clamp(54 / least(distances), 230, 900);
 }
 
 function rangeOf(values: ReadonlyArray<number>): readonly [number, number] {
-  return [Math.min(...values), Math.max(...values)];
+  return [least(values), greatest(values)];
 }
 
 type Framing = { inset: Inset; maximumZoom: number; screen: ScreenSize };

@@ -14,6 +14,7 @@ import { toldMarriageOf } from '#source/client/family/told-marriages';
 import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
 import { listedText } from '#source/client/texts/joined-text';
 import { panelCopy } from '#source/client/texts/panel-texts';
+import { greatest } from '#source/domain/extremes';
 
 const LEAST_COUNT = 2;
 const { records } = discoveriesTexts;
@@ -67,7 +68,7 @@ export function mostMarriagesCards(): ReadonlyArray<DiscoveryCard> {
     marriages: marriagesOf(person).filter(({ isUnion }) => !isUnion),
     person,
   }));
-  const most = Math.max(...counted.map(({ marriages }) => marriages.length));
+  const most = greatest(counted.map(({ marriages }) => marriages.length));
   if (most < LEAST_COUNT) {
     return [];
   }

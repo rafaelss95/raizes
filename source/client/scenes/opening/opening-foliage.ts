@@ -11,6 +11,7 @@ import { easeOutBack } from '#source/client/motion/easing';
 import { canvasContext, newCanvas } from '#source/client/scenes/camera/canvas-frame';
 import { leafStamp } from '#source/client/scenes/opening/leaf-stamp';
 import { openingView } from '#source/client/scenes/opening/opening-view';
+import { greatest, least } from '#source/domain/extremes';
 
 const LEAF_GROWTH_IN_SECONDS = 0.75;
 const LEAF_MARGIN_IN_PIXELS = 70;
@@ -78,9 +79,9 @@ function drawPackedLeaves({ frame, scene, time, view }: Painting, stage: StageSp
 
 function newPicture(scene: OpeningScene, scale: number, stage: StageSpace): CrownPicture {
   const zoom = openingView(scene, scene.arrival, stage).zoom * scale * PICTURE_SHARPNESS;
-  const left = Math.min(...scene.nodes.map(({ x }) => x)) - LEAF_MARGIN_IN_PIXELS;
-  const right = Math.max(...scene.nodes.map(({ x }) => x)) + LEAF_MARGIN_IN_PIXELS;
-  const top = Math.min(...scene.nodes.map(({ y }) => y)) - LEAF_MARGIN_IN_PIXELS;
+  const left = least(scene.nodes.map(({ x }) => x)) - LEAF_MARGIN_IN_PIXELS;
+  const right = greatest(scene.nodes.map(({ x }) => x)) + LEAF_MARGIN_IN_PIXELS;
+  const top = least(scene.nodes.map(({ y }) => y)) - LEAF_MARGIN_IN_PIXELS;
   const box = { bottom: LEAF_MARGIN_IN_PIXELS, left, right, top };
   const canvas = newCanvas({
     height: Math.ceil((box.bottom - top) * zoom),

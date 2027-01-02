@@ -5,6 +5,7 @@ import {
   TextAlign,
   textStyles,
 } from '#source/client/scenes/book/book-types';
+import { greatest } from '#source/domain/extremes';
 
 const columns = { gap: 20, inner: 6, longestEnd: 0.45 };
 const COLUMN_WIDTH_IN_POINTS = (CONTENT_WIDTH_IN_POINTS - columns.gap) / 2;
@@ -23,8 +24,8 @@ export function writeColumns(writer: BookWriter, entries: ReadonlyArray<ColumnEn
         lines: writer.wrapped(name, style, nameWidth),
       };
     });
-    const lineCount = Math.max(
-      ...pair.flatMap(({ endLines, lines }) => [endLines.length, lines.length]),
+    const lineCount = greatest(
+      pair.flatMap(({ endLines, lines }) => [endLines.length, lines.length]),
     );
     writer.room(lineCount * style.lineHeight);
     for (const [column, { endLines, id, lines }] of pair.entries()) {

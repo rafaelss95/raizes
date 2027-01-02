@@ -1,6 +1,7 @@
 import type { Point } from '#source/client/motion/curves';
 import { viewportElement } from '#source/client/page/areas';
 import { viewTransform } from '#source/client/tree/layout-store';
+import { greatest, least } from '#source/domain/extremes';
 
 export const MARGIN_IN_PIXELS = 160;
 
@@ -8,10 +9,10 @@ export function areaOf(points: ReadonlyArray<Point>): WorldArea {
   const across = points.map(({ x }) => x);
   const verticals = points.map(({ y }) => y);
   return {
-    bottom: Math.round(Math.max(...verticals)),
-    left: Math.round(Math.min(...across)),
-    right: Math.round(Math.max(...across)),
-    top: Math.round(Math.min(...verticals)),
+    bottom: Math.round(greatest(verticals)),
+    left: Math.round(least(across)),
+    right: Math.round(greatest(across)),
+    top: Math.round(least(verticals)),
   };
 }
 
@@ -33,10 +34,10 @@ export function isInArea(area: WorldArea | null, points: ReadonlyArray<Point>): 
   const across = points.map(({ x }) => x);
   const verticals = points.map(({ y }) => y);
   return (
-    Math.max(...across) >= area.left &&
-    Math.min(...across) <= area.right &&
-    Math.max(...verticals) >= area.top &&
-    Math.min(...verticals) <= area.bottom
+    greatest(across) >= area.left &&
+    least(across) <= area.right &&
+    greatest(verticals) >= area.top &&
+    least(verticals) <= area.bottom
   );
 }
 

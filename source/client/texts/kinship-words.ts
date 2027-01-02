@@ -1,4 +1,5 @@
 import { capitalized } from '#source/client/texts/joined-text';
+import { greatest } from '#source/domain/extremes';
 
 const ARTICLE_LENGTH = ' da'.length;
 const articles = [' da ', ' do '];
@@ -17,7 +18,7 @@ export function kinshipInSentence(kinship: Kinship): string {
 }
 
 export function kinshipOfViewer(kinship: string, possessive: string): string {
-  const cut = Math.max(...articles.map((article) => kinship.lastIndexOf(article)));
+  const cut = greatest(articles.map((article) => kinship.lastIndexOf(article)));
   if (cut === -1) {
     return `${possessive} ${kinship}`;
   }

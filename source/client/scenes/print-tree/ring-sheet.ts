@@ -41,6 +41,7 @@ import {
   textHeight,
 } from '#source/client/scenes/print-tree/ring-plates';
 import { printTexts, ringSentence } from '#source/client/texts/print-texts';
+import { least } from '#source/domain/extremes';
 
 const BARK_STROKES = 1500;
 const FULL_TURN = Math.PI * 2;
@@ -86,7 +87,7 @@ export function ringSheet(rootId: string, limit: GenerationLimit): PrintSheet {
       titleShapes(rootId, rings, limit.known - limit.shown),
       legendShapes(rings, weakIds.size > 0 || rings.veins.some(({ isWeak }) => isWeak)),
     ].flat(),
-    smallestText: Math.min(8, ...rings.plates.map(({ size }) => size)),
+    smallestText: Math.min(8, least(rings.plates.map(({ size }) => size))),
   };
 }
 

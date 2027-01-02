@@ -13,6 +13,7 @@ import {
   wrappedLines,
 } from '#source/client/scenes/print-tree/print-names';
 import { spacedRows, stackedLength } from '#source/client/scenes/print-tree/row-spacing';
+import { greatest, least } from '#source/domain/extremes';
 
 export const DATE_SCALE = 0.7;
 const DATE_LINE_SCALE = DATE_SCALE * 1.12;
@@ -60,7 +61,7 @@ export function ringPlates(rootId: string, generationCount: number): RingPlates 
 
 export function smallestName(rootId: string, generationCount: number): number {
   const { couples } = drawnCouples(rootId, generationCount, bandOf(ringsFor(generationCount)));
-  return Math.min(...couples.flatMap(({ members }) => members.map(({ size }) => size)));
+  return least(couples.flatMap(({ members }) => members.map(({ size }) => size)));
 }
 
 export function textHeight({ dates, lines, size }: PlateText): number {
@@ -194,7 +195,7 @@ function plateWidth(text: PlateText, ring: number, band: number): number {
     ...lines.map((line) => textWidth(line, { size, style: LetterStyle.REGULAR })),
     textWidth(dates, { size: size * DATE_SCALE, style: LetterStyle.ITALIC }),
   ];
-  return (Math.max(...widths) * middleRadius(ring, band)) / innermost;
+  return (greatest(widths) * middleRadius(ring, band)) / innermost;
 }
 
 function ringsFor(generationCount: number): number {

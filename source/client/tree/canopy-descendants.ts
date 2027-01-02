@@ -25,6 +25,7 @@ import {
 import { CardSetting, ItemKind, LimbKind, PersonRole } from '#source/client/tree/canopy-types';
 import { coupleGap } from '#source/client/tree/couple-gap';
 import { claimedPartners, claimedRelatives, isFree } from '#source/client/tree/placed-once';
+import { greatest, least } from '#source/domain/extremes';
 
 const LARGEST_LOOSE_FAMILY = 4;
 
@@ -79,7 +80,7 @@ export function generationBelow(
   const centers = lineItems.flatMap((item) =>
     isPerson(item) && children.includes(item.id) ? [item.x] : [],
   );
-  moveItems(lineItems, -(Math.min(...centers) + Math.max(...centers)) / 2);
+  moveItems(lineItems, -(least(centers) + greatest(centers)) / 2);
   return lineItems;
 }
 

@@ -1,3 +1,5 @@
+import { greatest } from '#source/domain/extremes';
+
 const NEAR = 2;
 const TOLERANCE = 0.3;
 
@@ -18,7 +20,7 @@ export function lanesOf(links: ReadonlyArray<LaneLink>): ReadonlyMap<string, Fam
   for (const { key } of groups) {
     laneFor(key, above, lanes, new Set());
   }
-  const last = Math.max(1, ...lanes.values());
+  const last = Math.max(1, greatest([...lanes.values()]));
   const crowded = new Set<string>();
   for (const keys of above.values()) {
     for (const key of keys) {
@@ -30,7 +32,7 @@ export function lanesOf(links: ReadonlyArray<LaneLink>): ReadonlyMap<string, Fam
       key,
       {
         isFree: above.get(key)?.size === 0 && !crowded.has(key),
-        share: Math.max(...lanes.values()) === 0 ? 0.5 : (lanes.get(key) ?? 0) / last,
+        share: greatest([...lanes.values()]) === 0 ? 0.5 : (lanes.get(key) ?? 0) / last,
       },
     ]),
   );
@@ -56,7 +58,7 @@ function laneFor(
   const uppers = [...(above.get(key) ?? [])].map((upper) =>
     laneFor(upper, above, lanes, new Set([[...waiting], key].flat())),
   );
-  const lane = Math.max(-1, ...uppers) + 1;
+  const lane = Math.max(-1, greatest(uppers)) + 1;
   lanes.set(key, lane);
   return lane;
 }

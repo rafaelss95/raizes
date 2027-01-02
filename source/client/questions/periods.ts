@@ -6,6 +6,7 @@ import { personOf } from '#source/client/family/family-store';
 import { childIds, partnerIds } from '#source/client/family/relatives';
 import { lifeLimits } from '#source/client/questions/life-limits';
 import { questionsTexts } from '#source/client/texts/questions-texts';
+import { greatest, least } from '#source/domain/extremes';
 
 const APPROXIMATE_YEARS = 2;
 const FIRST_CHILD_AGE = 16;
@@ -28,7 +29,7 @@ export function deathPeriod(id: string): Period | null {
   if (ends.length === 0) {
     return null;
   }
-  const to = Math.min(new Date().getFullYear(), ...ends);
+  const to = Math.min(new Date().getFullYear(), least(ends));
   const from = lastSignOf(id, aliveIn) ?? birth?.from ?? to - YEARS_WITHOUT_START;
   return { from: Math.min(from, to), to };
 }
@@ -60,9 +61,9 @@ function childPeriods(id: string): ChildYears | null {
   return periods.length === 0
     ? null
     : {
-        earliest: Math.min(...periods.map(({ from }) => from)),
-        first: Math.min(...periods.map(({ to }) => to)),
-        last: Math.max(...periods.map(({ from }) => from)),
+        earliest: least(periods.map(({ from }) => from)),
+        first: least(periods.map(({ to }) => to)),
+        last: greatest(periods.map(({ from }) => from)),
       };
 }
 
@@ -72,7 +73,7 @@ function datePeriod({ isApproximate, year }: WrittenYear): Period {
 
 function lastSignOf(id: string, aliveIn: number | null): number | null {
   const signs = [childPeriods(id)?.last ?? [], aliveIn ?? []].flat();
-  return signs.length === 0 ? null : Math.max(...signs);
+  return signs.length === 0 ? null : greatest(signs);
 }
 
 function readBirthPeriod(id: string): Period | null {
@@ -88,8 +89,8 @@ function readBirthPeriod(id: string): Period | null {
   const { birthYears } = lifeLimits(id);
   if (birthYears.length > 0) {
     return {
-      from: Math.min(...birthYears) - APPROXIMATE_YEARS,
-      to: Math.max(...birthYears) + APPROXIMATE_YEARS,
+      from: least(birthYears) - APPROXIMATE_YEARS,
+      to: greatest(birthYears) + APPROXIMATE_YEARS,
     };
   }
   const children = childPeriods(id);

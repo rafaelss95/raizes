@@ -10,6 +10,7 @@ import { currentCanopy } from '#source/client/tree/canopy-store';
 import { currentScene } from '#source/client/tree/canopy-world';
 import { limbKey } from '#source/client/tree/scene-part';
 import { isInArea } from '#source/client/tree/world-area';
+import { greatest, least } from '#source/domain/extremes';
 
 const LEVEL_MILLISECONDS = 230;
 const MOST_LEVELS = 9;
@@ -34,7 +35,7 @@ export function growCanopy(
   const newStrokes = newElements('[data-stroke]', known);
   const base = known == null ? delayMilliseconds + 180 : 60;
   const levels = [newLimbs, newStrokes].flat().map((element) => levelOf(element));
-  const firstLevel = known == null ? 0 : Math.min(MOST_LEVELS, ...levels);
+  const firstLevel = known == null ? 0 : Math.min(MOST_LEVELS, least(levels));
   const delayOf = (level: number): number =>
     base + Math.max(0, level - firstLevel) * LEVEL_MILLISECONDS;
   const shown = new Set(
@@ -99,7 +100,7 @@ function growCards(
       },
     );
   }
-  const highestLevel = Math.max(...placedPeople.map((placed) => placed.level));
+  const highestLevel = greatest(placedPeople.map((placed) => placed.level));
   const delay = delayOf(Math.min(5, highestLevel)) + 260;
   for (const element of elementsOf('.bud, .link-tag, .vacancy')) {
     playMotion(

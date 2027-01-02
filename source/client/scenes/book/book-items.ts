@@ -16,6 +16,7 @@ import { ownerAndYear } from '#source/client/scenes/documents/document-owner';
 import { kindTitle } from '#source/client/texts/archive-texts';
 import { bookPickerTexts } from '#source/client/texts/book-picker-texts';
 import { viewCopy } from '#source/client/texts/view-texts';
+import { least } from '#source/domain/extremes';
 
 export enum ItemGrouping {
   BRANCH = 'branch',
@@ -131,7 +132,7 @@ function documentItem(familyDocument: FamilyDocument, rootId: string): BookItem 
 
 function generationOf(personIds: ReadonlyArray<string>, rootId: string): number {
   const depths = ancestorDepths(rootId);
-  return Math.min(OTHERS, ...personIds.map((id) => depths.get(id) ?? OTHERS));
+  return Math.min(OTHERS, least(personIds.map((id) => depths.get(id) ?? OTHERS)));
 }
 
 function groupKey({ branch, generation, kind }: BookItem, grouping: ItemGrouping): string {

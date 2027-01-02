@@ -18,6 +18,7 @@ import {
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { printTexts } from '#source/client/texts/print-texts';
 import { treeCopy } from '#source/client/texts/tree-texts';
+import { greatest } from '#source/domain/extremes';
 
 const COLUMN_SPACE_IN_MILLIMETERS = 5;
 const LONGEST_COLUMN = 4;
@@ -35,7 +36,7 @@ const listTitles = {
 } satisfies Record<ListKind, (firstName: string, isEveryoneFemale: boolean) => string>;
 
 export function listHeight({ entries, scale }: ListTile): number {
-  const lines = Math.max(0, ...entries.map(({ line }) => line));
+  const lines = Math.max(0, greatest(entries.map(({ line }) => line)));
   return (listSizes.first + lines * listSizes.line + 1.5) * scale;
 }
 

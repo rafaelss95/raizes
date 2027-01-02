@@ -31,6 +31,7 @@ import {
 } from '#source/client/scenes/print-tree/print-shapes';
 import { singleSheet } from '#source/client/scenes/print-tree/print-types';
 import { printTexts } from '#source/client/texts/print-texts';
+import { least } from '#source/domain/extremes';
 
 const DATE_SCALE = 0.72;
 const FOLIAGE_LAYERS = 3;
@@ -94,7 +95,7 @@ export function canopySheet(rootId: string): PrintSheet {
       titleShapes(rootId),
       medallions.some(({ isWeak }) => isWeak) ? weakLegend() : [],
     ].flat(),
-    smallestText: Math.min(...medallions.map(({ size }) => size)),
+    smallestText: least(medallions.map(({ size }) => size)),
   };
 }
 

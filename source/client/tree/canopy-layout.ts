@@ -23,6 +23,7 @@ import { keepBudsFor } from '#source/client/tree/canopy-store';
 import { CanopySide, CardSetting, ItemKind, PersonRole } from '#source/client/tree/canopy-types';
 import { LayoutMode } from '#source/client/tree/layout-types';
 import { itemsPlacedOnce } from '#source/client/tree/placed-once';
+import { greatest, least } from '#source/domain/extremes';
 
 const FOLIAGE_MARGIN_IN_PIXELS = 70;
 const FURTHEST_RELATIVE = 8;
@@ -76,11 +77,11 @@ function boundsOf(items: ReadonlyArray<CanopyItem>): Bounds {
   return {
     bottom: Math.max(
       cardSize.height + groundHeight() + 40,
-      ...items.map((item) => item.y + item.height + 36),
+      greatest(items.map((item) => item.y + item.height + 36)),
     ),
-    left: Math.min(...items.map((item) => item.x - item.width / 2)) - FOLIAGE_MARGIN_IN_PIXELS,
-    right: Math.max(...items.map((item) => item.x + item.width / 2)) + FOLIAGE_MARGIN_IN_PIXELS,
-    top: Math.min(...items.map((item) => item.y)) - 90,
+    left: least(items.map((item) => item.x - item.width / 2)) - FOLIAGE_MARGIN_IN_PIXELS,
+    right: greatest(items.map((item) => item.x + item.width / 2)) + FOLIAGE_MARGIN_IN_PIXELS,
+    top: least(items.map((item) => item.y)) - 90,
   };
 }
 

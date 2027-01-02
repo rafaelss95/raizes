@@ -8,11 +8,12 @@ import { isLegible, printPapers } from '#source/client/scenes/print-tree/print-p
 import { singleSheet } from '#source/client/scenes/print-tree/print-types';
 import { smallestName } from '#source/client/scenes/print-tree/ring-plates';
 import { ringPaper, ringSheet } from '#source/client/scenes/print-tree/ring-sheet';
+import { greatest } from '#source/domain/extremes';
 
 const FEWEST_GENERATIONS = 4;
 
 export function ringSheets(rootId: string): PaperSheets {
-  const known = Math.max(...ancestorDepths(rootId).values());
+  const known = greatest([...ancestorDepths(rootId).values()]);
   const sheets = new Map<PaperSize, PrintSheet>();
   let shown = known;
   let sheet: PrintSheet | null = null;

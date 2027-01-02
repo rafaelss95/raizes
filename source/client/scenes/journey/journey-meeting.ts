@@ -18,6 +18,7 @@ import {
   ownMeetingTitle,
   unknownOriginText,
 } from '#source/client/texts/journey-texts';
+import { least } from '#source/domain/extremes';
 
 export function meetingStop(id: string): PlannedStop | null {
   const { father, mother } = personOf(id);
@@ -63,7 +64,7 @@ function knownPlaceText(meeting: Meeting | null): string {
 
 function nearestKnownAncestors(id: string): ReadonlyArray<string> {
   const known = [...ancestorDepths(id)].filter(([ancestorId]) => hasOrigin(ancestorId));
-  const nearest = Math.min(...known.map(([, level]) => level));
+  const nearest = least(known.map(([, level]) => level));
   return known.flatMap(([ancestorId, level]) => (level === nearest ? [ancestorId] : []));
 }
 
