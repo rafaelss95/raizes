@@ -363,7 +363,9 @@ The opening film ends on the paths of the visitor: the tree, the best stories, a
 
 `source/client/tour` darkens the page and lights one place at a time: the card of the visitor, a relative, and the button that suggests or edits. A visitor whose tree is not their own starts at the search instead, and a guest gets no step about suggestions. Each step names its element in `tour-steps.ts`, and the light follows that element on every frame, so a change of layout needs no change there.
 
-The tour opens by itself once for each e-mail, after the opening film, and never over an address that opens a window or a person. `POST /api/tour` stores that under `tour-seen:` in Workers KV, and the device remembers it too. The menu shows the opening film again and then the tour, which waits until the visitor chooses the tree. `?opening` and `?tour` open each one alone. Its script and its style load apart from the first screen.
+The tour opens by itself once for each e-mail, after the opening film, and never over an address that opens a window, a person, or another view. `POST /api/tour` stores that under `tour-seen:` in Workers KV, and the device remembers it too. The menu shows the opening film again and then the tour, which waits until the visitor chooses the tree. `?opening` and `?tour` open each one alone. Its script and its style load apart from the first screen.
+
+An address of another view skips the opening film too, and the next visit to the tree shows both.
 
 ## Menu
 
