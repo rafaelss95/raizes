@@ -3,31 +3,24 @@ import { LinkLevel } from '#source/client/family/link-level';
 
 export const levelTexts = {
   certainty: {
-    [LinkLevel.DOCUMENT]: 'Temos a prova: um papel da época, ou um parente que conheceu a pessoa.',
-    [LinkLevel.PROBABLE]: 'É o que os indícios mostram até agora. Ainda pode mudar.',
-    [LinkLevel.VERY_PROBABLE]: 'Quase certo. Falta pouco, como ver o papel original.',
+    [LinkLevel.DOCUMENT]: 'Temos a prova',
+    [LinkLevel.PROBABLE]: 'Há indícios, pode mudar',
+    [LinkLevel.VERY_PROBABLE]: 'Quase certo, falta pouco',
   } satisfies Record<TableLevel, string>,
-  evidence: [
-    {
-      level: LinkLevel.DOCUMENT,
-      text: 'Vimos o papel que diz quem são os pais, como o registro de batismo.',
-    },
-    { level: LinkLevel.DOCUMENT, text: 'Um parente conheceu a pessoa e confirma.' },
-    {
-      level: LinkLevel.VERY_PROBABLE,
-      text: 'Um papel diz quem são os pais, mas só lemos uma cópia, um resumo ou o índice dele.',
-    },
-    {
-      level: LinkLevel.VERY_PROBABLE,
-      text: 'Vimos um papel com o nome do pai ou da mãe, e outras duas coisas combinam, como a paróquia e o padrinho.',
-    },
-    {
-      level: LinkLevel.PROBABLE,
-      text: 'Papéis da época apontam para os pais, sem dizer com todas as letras.',
-    },
-    { level: LinkLevel.PROBABLE, text: 'Só um livro ou um estudo mais novo afirma.' },
-    { level: null, text: 'Só o nome é igual.' },
-  ] satisfies ReadonlyArray<Evidence>,
+  evidences: {
+    [LinkLevel.DOCUMENT]: [
+      'Vimos o papel que diz quem são os pais.',
+      'Um parente conheceu a pessoa e confirma.',
+    ],
+    [LinkLevel.PROBABLE]: [
+      'Papéis da época dão a entender quem são os pais.',
+      'Só um livro ou estudo afirma.',
+    ],
+    [LinkLevel.VERY_PROBABLE]: [
+      'Lemos só uma cópia, um resumo ou o índice do papel.',
+      'O papel traz o nome do pai ou da mãe, e mais duas coisas combinam.',
+    ],
+  } satisfies Record<TableLevel, ReadonlyArray<string>>,
   intro:
     'Cada parentesco tem um nível, pelo tipo de prova que já temos. Ele sobe quando entra uma prova nova.',
   legend: {
@@ -55,7 +48,5 @@ export const levelTexts = {
   weakest:
     'Se os pais têm níveis diferentes, a ficha diz o de cada um. No caminho até você, vale o mais fraco.',
 };
-
-type Evidence = { level: TableLevel | null; text: string };
 
 export type TableLevel = Exclude<LinkLevel, LinkLevel.FAMILY>;

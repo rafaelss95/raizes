@@ -4,6 +4,12 @@ export enum ComparedSite {
   RAIZES = 'raizes',
 }
 
+export enum SiteAnswer {
+  ABSENT = 'absent',
+  PARTLY = 'partly',
+  YES = 'yes',
+}
+
 export const comparedSites = [
   ComparedSite.RAIZES,
   ComparedSite.FAMILY_SEARCH,

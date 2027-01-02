@@ -7,102 +7,91 @@ accessibility problems:
   - group "Assuntos":
     - button "Níveis de certeza"
     - button "Outros sites" [pressed]
-  - paragraph: O FamilySearch e o MyHeritage são ótimos para procurar. O Raízes serve para entender o que já foi achado. Um completa o outro.
+  - paragraph: O FamilySearch e o MyHeritage são ótimos para procurar. O Raízes serve para entender o que já foi achado.
   - heading "Lado a lado" [level=3]
-  - paragraph: Em verde, quem se sai melhor em cada ponto.
+  - list:
+    - listitem: Sim
+    - listitem: Em parte
+    - listitem: Não
   - table "Lado a lado":
     - rowgroup:
-      - row "Raízes FamilySearch MyHeritage":
+      - row "Assunto Raízes FamilySearch MyHeritage":
+        - columnheader "Assunto"
         - columnheader "Raízes"
         - columnheader "FamilySearch"
         - columnheader "MyHeritage"
     - rowgroup:
-      - row "Para que serve":
-        - rowheader "Para que serve"
-      - row "Conhecer esta família Pesquisar em uma árvore do mundo todo Montar a sua árvore":
-        - cell "Conhecer esta família"
-        - cell "Pesquisar em uma árvore do mundo todo"
-        - cell "Montar a sua árvore"
-    - rowgroup:
-      - row "Certeza de cada parentesco":
-        - rowheader "Certeza de cada parentesco"
-      - row "No traço da árvore e na ficha (melhor neste ponto) Motivo de cada mudança Nota em cada fonte":
-        - cell "No traço da árvore e na ficha (melhor neste ponto)"
-        - cell "Motivo de cada mudança"
-        - cell "Nota em cada fonte"
-    - rowgroup:
-      - row "Leitura dos documentos":
-        - rowheader "Leitura dos documentos"
-      - row "Já pronta, e em português de hoje (melhor neste ponto) Automática, para a busca Automática, quando você pede":
-        - cell "Já pronta, e em português de hoje (melhor neste ponto)"
-        - cell "Automática, para a busca"
-        - cell "Automática, quando você pede"
-    - rowgroup:
-      - row "Histórias da família":
+      - row "Certeza do parentesco Sim Em parte Em parte":
+        - rowheader "Certeza do parentesco"
+        - cell "Sim"
+        - cell "Em parte"
+        - cell "Em parte"
+      - row "Documentos já lidos Sim Em parte Em parte":
+        - rowheader "Documentos já lidos"
+        - cell "Sim"
+        - cell "Em parte"
+        - cell "Em parte"
+      - row "Histórias da família Sim Em parte Em parte":
         - rowheader "Histórias da família"
-      - row "Escritas com os documentos (melhor neste ponto) Fotos e relatos enviados Livro automático":
-        - cell "Escritas com os documentos (melhor neste ponto)"
-        - cell "Fotos e relatos enviados"
-        - cell "Livro automático"
-    - rowgroup:
-      - row "Quem vê":
-        - rowheader "Quem vê"
-      - row "Só quem foi convidado Todos, menos os vivos Quem o dono do site deixar":
-        - cell "Só quem foi convidado"
-        - cell "Todos, menos os vivos"
-        - cell "Quem o dono do site deixar"
-    - rowgroup:
-      - row "Quem muda a árvore":
-        - rowheader "Quem muda a árvore"
-      - row "A família sugere, e alguém aprova Qualquer usuário Quem o dono do site escolher":
-        - cell "A família sugere, e alguém aprova"
-        - cell "Qualquer usuário"
-        - cell "Quem o dono do site escolher"
-    - rowgroup:
-      - row "Preço":
-        - rowheader "Preço"
-      - row "Grátis (melhor neste ponto) Grátis (melhor neste ponto) Grátis até 250 pessoas":
-        - cell "Grátis (melhor neste ponto)"
-        - cell "Grátis (melhor neste ponto)"
-        - cell "Grátis até 250 pessoas"
-    - rowgroup:
-      - row "Registros para pesquisar":
-        - rowheader "Registros para pesquisar"
-      - row "Só os documentos desta família Mais de 13 bilhões de nomes (melhor neste ponto) Mais de 40 bilhões, parte paga (melhor neste ponto)":
-        - cell "Só os documentos desta família"
-        - cell "Mais de 13 bilhões de nomes (melhor neste ponto)"
-        - cell "Mais de 40 bilhões, parte paga (melhor neste ponto)"
-    - rowgroup:
-      - row "Pistas automáticas":
+        - cell "Sim"
+        - cell "Em parte"
+        - cell "Em parte"
+      - row "Só por convite Sim Não Em parte":
+        - rowheader "Só por convite"
+        - cell "Sim"
+        - cell "Não"
+        - cell "Em parte"
+      - row "Grátis Sim Sim Em parte":
+        - rowheader "Grátis"
+        - cell "Sim"
+        - cell "Sim"
+        - cell "Em parte"
+      - row "Bilhões de registros Não Sim Sim":
+        - rowheader "Bilhões de registros"
+        - cell "Não"
+        - cell "Sim"
+        - cell "Sim"
+      - row "Pistas automáticas Não Sim Sim":
         - rowheader "Pistas automáticas"
-      - row "Não Sim, de registros (melhor neste ponto) Sim, e de outras árvores (melhor neste ponto)":
         - cell "Não"
-        - cell "Sim, de registros (melhor neste ponto)"
-        - cell "Sim, e de outras árvores (melhor neste ponto)"
-    - rowgroup:
-      - row "Teste de DNA":
+        - cell "Sim"
+        - cell "Sim"
+      - row "Teste de DNA Não Não Sim":
         - rowheader "Teste de DNA"
-      - row "Não Não Sim, pago (melhor neste ponto)":
         - cell "Não"
         - cell "Não"
-        - cell "Sim, pago (melhor neste ponto)"
-    - rowgroup:
-      - row "Criar a sua própria árvore":
-        - rowheader "Criar a sua própria árvore"
-      - row "Não Sim (melhor neste ponto) Sim (melhor neste ponto)":
+        - cell "Sim"
+      - row "Criar a sua árvore Não Sim Sim":
+        - rowheader "Criar a sua árvore"
         - cell "Não"
-        - cell "Sim (melhor neste ponto)"
-        - cell "Sim (melhor neste ponto)"
+        - cell "Sim"
+        - cell "Sim"
+  - heading "O que quer dizer \"em parte\"" [level=3]
+  - article:
+    - heading "Certeza do parentesco" [level=4]
+    - paragraph: No FamilySearch, quem muda a árvore escreve o motivo. No MyHeritage, cada fonte pode ter uma nota.
+  - article:
+    - heading "Documentos já lidos" [level=4]
+    - paragraph: "Nos dois, o computador lê os papéis: no FamilySearch, para a busca, e no MyHeritage, quando você pede. Aqui a leitura já está pronta, também em português de hoje."
+  - article:
+    - heading "Histórias da família" [level=4]
+    - paragraph: O FamilySearch guarda fotos e relatos que as pessoas enviam. O MyHeritage monta um livro automático. Aqui elas são escritas com os documentos.
+  - article:
+    - heading "Só por convite" [level=4]
+    - paragraph: No MyHeritage, o dono da árvore decide quem vê.
+  - article:
+    - heading "Grátis" [level=4]
+    - paragraph: O MyHeritage é grátis até 250 pessoas na árvore.
   - heading "Qual usar" [level=3]
   - article:
     - heading "Raízes" [level=4]
-    - paragraph: Para conhecer esta família, ler os papéis e saber o quanto cada parentesco é certo.
+    - paragraph: Para conhecer esta família, ler os papéis e saber o quanto cada parentesco é certo. A família sugere mudanças, e alguém aprova.
   - article:
     - heading "FamilySearch" [level=4]
-    - paragraph: Para procurar registros de graça. Vários documentos desta árvore vieram de lá.
+    - paragraph: Para procurar de graça entre mais de 13 bilhões de nomes. A árvore é uma só para o mundo todo, e qualquer usuário pode mudar. Vários documentos daqui vieram de lá.
   - article:
     - heading "MyHeritage" [level=4]
-    - paragraph: Para fazer o teste de DNA e comparar a sua árvore com a de outras pessoas.
+    - paragraph: Para montar a sua árvore e fazer o teste de DNA, que é pago. Tem mais de 40 bilhões de registros, parte deles paga.
   - paragraph: Conferido nos sites oficiais em 02/01/2027. Eles podem ter mudado depois.
   - list:
     - listitem:
