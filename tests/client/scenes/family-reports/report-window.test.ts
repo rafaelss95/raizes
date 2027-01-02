@@ -1,6 +1,8 @@
 import type { MockInstance } from 'vitest';
 import { expect, test, vi } from 'vitest';
 import { pageAction } from '#source/client/app/page-actions';
+import { PersonAction } from '#source/client/context-menu/person-action';
+import { runPersonAction } from '#source/client/context-menu/person-actions';
 import { Filiation } from '#source/client/family/document-record';
 import { ReportKind } from '#source/client/scenes/family-reports/report-kind';
 import { exportReportTexts } from '#source/client/texts/export-window-texts';
@@ -112,8 +114,7 @@ test('offers to write the file again when it fails', async () => {
 
 test('opens both from the sheet of a person, for a guest too', async () => {
   openWholePage({ family: guestFamily, search: '?person=father' });
-  controlOf('more-from-panel').click();
-  press({ data: { action: 'descendants' } });
+  runPersonAction(PersonAction.DESCENDANTS, 'father');
   await vi.dynamicImportSettled();
   expect(peopleListed()).toContain('half');
   press({ data: { sheet: 'father,mother' } });
