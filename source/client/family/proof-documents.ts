@@ -61,7 +61,8 @@ function proofsByChild(): ReadonlyMap<string, ReadonlyArray<ParentageProof>> {
     for (const [childId, parents] of parentsByChild) {
       const { id: documentId, sheets } = familyDocument;
       const known = proofs.get(childId) ?? [];
-      proofs.set(childId, [...known, { documentId, parents, sheetCount: sheets.length }]);
+      known.push({ documentId, parents, sheetCount: sheets.length });
+      proofs.set(childId, known);
     }
   }
   return proofs;
