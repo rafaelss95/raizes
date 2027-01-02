@@ -68,6 +68,7 @@ export function familySheet(rootId: string): PrintSheet {
     background: colors.background,
     grid: paper.grid,
     height: paper.height,
+    limit: null,
     personCount: texts.personCount,
     shapes: [
       bandShapes(layout, rootId),

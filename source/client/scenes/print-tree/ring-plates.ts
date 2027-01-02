@@ -1,7 +1,6 @@
 import type { FamilySide } from '#source/client/family/family-types';
 import type { SpacedRow, Spring } from '#source/client/scenes/print-tree/row-spacing';
 import { isWeakLinkBetween } from '#source/client/family/link-level';
-import { ancestorDepths } from '#source/client/family/relatives';
 import {
   ancestorCouples,
   ancestorSides,
@@ -15,7 +14,6 @@ import {
 } from '#source/client/scenes/print-tree/print-names';
 import { spacedRows, stackedLength } from '#source/client/scenes/print-tree/row-spacing';
 
-const COUPLE_SPACE_IN_MILLIMETERS = 5;
 export const DATE_SCALE = 0.7;
 const DATE_LINE_SCALE = DATE_SCALE * 1.12;
 const FEWEST_RINGS = 5;
@@ -35,10 +33,10 @@ export function plateReach(ring: number, band: number): PlateReach {
   return { from, to: from + band - rim * 2 + (ring === 1 ? FIRST_RING_BONUS : 0) };
 }
 
-export function ringPlates(rootId: string): RingPlates {
-  const ringCount = Math.max(FEWEST_RINGS, Math.max(...ancestorDepths(rootId).values()) + 1);
-  const band = (ringShape.outside - ringShape.heart - FIRST_RING_BONUS) / (ringCount - 1);
-  const { couples, repeats } = drawnCouples(rootId, band);
+export function ringPlates(rootId: string, generationCount: number): RingPlates {
+  const ringCount = ringsFor(generationCount);
+  const band = bandOf(ringCount);
+  const { couples, repeats } = drawnCouples(rootId, generationCount, band);
   const rows = couplesByRing(couples).map((row) => spacedRow(row, band));
   const middles = spacedRows(rows, springsOf(couples, repeats, band));
   const plates = couples.flatMap((couple) => {
@@ -60,12 +58,21 @@ export function ringPlates(rootId: string): RingPlates {
   return { band, plates, ringCount, veins: veinsOf(couples, repeats, plates) };
 }
 
+export function smallestName(rootId: string, generationCount: number): number {
+  const { couples } = drawnCouples(rootId, generationCount, bandOf(ringsFor(generationCount)));
+  return Math.min(...couples.flatMap(({ members }) => members.map(({ size }) => size)));
+}
+
 export function textHeight({ dates, lines, size }: PlateText): number {
   return size * (lines.length * LINE_SCALE + (dates.length === 0 ? 0 : DATE_LINE_SCALE));
 }
 
 export function ringStart(ring: number, band: number): number {
   return ring === 0 ? 0 : ringShape.heart + (ring - 1) * band + (ring > 1 ? FIRST_RING_BONUS : 0);
+}
+
+function bandOf(ringCount: number): number {
+  return (ringShape.outside - ringShape.heart - FIRST_RING_BONUS) / (ringCount - 1);
 }
 
 function couplesByRing(
@@ -88,29 +95,27 @@ function coupleTurn({ members, ring }: RingCouple, band: number): number {
   return width / middleRadius(ring, band);
 }
 
-function drawnCouples(rootId: string, band: number): DrawnCouples {
+function drawnCouples(rootId: string, generationCount: number, band: number): DrawnCouples {
   const arrangement = ancestorCouples(rootId);
   const sides = ancestorSides(rootId);
   const couples: RingCouple[] = [];
   const repeats: RepeatedLink[] = [];
   const placed = new Set<string>();
-  const visit = (childId: string, ring: number): void => {
-    const people = arrangement.ordered(childId);
+  const waiting = [{ childId: rootId, ring: 1 }];
+  for (const { childId, ring } of waiting) {
+    const people = ring > generationCount ? [] : arrangement.ordered(childId);
     const key = coupleKey(childId);
     if (people.length === 0) {
-      return;
+      continue;
     } else if (placed.has(key)) {
       repeats.push({ childId, key });
-      return;
+      continue;
     }
     placed.add(key);
     const members = people.map((id) => plateMember(id, ring, band, sides.get(id) ?? null));
-    couples.push({ childId, key, members, ring });
-    for (const id of people) {
-      visit(id, ring + 1);
-    }
-  };
-  visit(rootId, 1);
+    couples.push({ childId, key, members, ring, space: 5 });
+    waiting.push(...people.map((id) => ({ childId: id, ring: ring + 1 })));
+  }
   return { couples: fittedCouples(couples, band), repeats };
 }
 
@@ -120,8 +125,7 @@ function fittedCouples(
 ): ReadonlyArray<RingCouple> {
   const turns = new Map<number, number>();
   for (const couple of couples) {
-    const turn =
-      coupleTurn(couple, band) + COUPLE_SPACE_IN_MILLIMETERS / middleRadius(couple.ring, band);
+    const turn = coupleTurn(couple, band) + couple.space / middleRadius(couple.ring, band);
     turns.set(couple.ring, (turns.get(couple.ring) ?? 0) + turn);
   }
   return couples.map((couple) => {
@@ -135,6 +139,7 @@ function fittedCouples(
             size: member.size * fitting,
             width: member.width * fitting,
           })),
+          space: couple.space * fitting,
         };
   });
 }
@@ -192,10 +197,14 @@ function plateWidth(text: PlateText, ring: number, band: number): number {
   return (Math.max(...widths) * middleRadius(ring, band)) / innermost;
 }
 
+function ringsFor(generationCount: number): number {
+  return Math.max(FEWEST_RINGS, generationCount + 1);
+}
+
 function spacedRow(couples: ReadonlyArray<RingCouple>, band: number): SpacedRow {
   const [first] = couples;
   const ring = first?.ring ?? 1;
-  const gap = COUPLE_SPACE_IN_MILLIMETERS / middleRadius(ring, band);
+  const gap = (first?.space ?? 0) / middleRadius(ring, band);
   const items = couples.map((couple) => ({
     gap,
     key: couple.key,
@@ -251,7 +260,7 @@ function veinsOf(
   });
 }
 
-type CoupleMembers = { members: ReadonlyArray<RingMember>; ring: number };
+type CoupleMembers = { members: ReadonlyArray<RingMember>; ring: number; space: number };
 
 type DrawnCouples = { couples: ReadonlyArray<RingCouple>; repeats: ReadonlyArray<RepeatedLink> };
 
