@@ -15,10 +15,10 @@ export enum ButtonKind {
 
 export enum ButtonSize {
   TALL = 'tall',
+  USUAL = 'usual',
 }
 
 export enum ButtonRowLook {
-  END = 'end',
   EVEN = 'even',
   SPLIT = 'split',
 }
@@ -36,7 +36,7 @@ export function Button(props: ButtonProps): ReactNode {
       aria-pressed={props.isPressed}
       className={lookClasses[props.look ?? ButtonLook.PLAIN]}
       data-part={props.part}
-      data-size={props.size}
+      data-size={props.size ?? ButtonSize.USUAL}
       disabled={props.isDisabled}
       onClick={props.onPress}
       type={props.kind ?? ButtonKind.BUTTON}
@@ -76,10 +76,10 @@ type ButtonContent = {
   icon?: IconComponent | undefined;
   isPressed?: boolean | undefined;
   kind?: ButtonKind | undefined;
+  label?: string | undefined;
   look?: ButtonLook | undefined;
+  size?: ButtonSize | undefined;
 };
-
-type ButtonMeasure = { label?: string | undefined; size?: ButtonSize | undefined };
 
 type ButtonPress = {
   isDisabled?: boolean | undefined;
@@ -87,7 +87,7 @@ type ButtonPress = {
   part?: string | undefined;
 };
 
-type ButtonProps = ButtonContent & ButtonMeasure & ButtonPress;
+type ButtonProps = ButtonContent & ButtonPress;
 
 type ButtonRowProps = { children: ReactNode; look?: ButtonRowLook | undefined };
 

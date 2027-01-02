@@ -1,12 +1,11 @@
-import { getConfig, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { vi } from 'vitest';
 import type { MemoryStore } from '#tests/support/memory-store';
 import { registerPageActions } from '#source/client/app/page-actions';
 import { setBuiltFamily } from '#source/client/tree-changes/changes-store';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
-import { settledAnswers } from '#tests/client/access/fakes/settled-answers';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
-import { settledAtOnce, showScreenPage } from '#tests/client/windows/screen-page';
+import { answered, showScreenPage } from '#tests/client/windows/screen-page';
 import { sampleFamily } from '#tests/support/sample-family';
 import { sampleHypotheses } from '#tests/support/sample-hypotheses';
 
@@ -16,11 +15,6 @@ export const screenActions = {
   showNotice: vi.fn<(text: string, undo?: () => void) => void>(),
   showToast: vi.fn<(text: string) => void>(),
 };
-
-export async function answered(action: () => void): Promise<void> {
-  settledAtOnce(action);
-  await getConfig().asyncWrapper(settledAnswers);
-}
 
 export function buttonNamed(name: string): HTMLElement {
   return screen.getByRole('button', { name });

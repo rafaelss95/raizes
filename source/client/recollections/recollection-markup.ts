@@ -3,21 +3,13 @@ import type { Recollection } from '#source/client/recollections/recollections';
 import { monogramHtml } from '#source/client/family/monogram';
 import { escapedHtml } from '#source/client/page/dom';
 import { answerChoices } from '#source/client/recollections/answer-choices';
+import { AnswerField } from '#source/client/recollections/answer-field';
 import { AnswerShape, answerShapeOf } from '#source/client/recollections/recollection-kind';
 import { questionFor } from '#source/client/recollections/recollection-words';
 import { birthdaysCopy } from '#source/client/texts/birthdays-texts';
 import { recollectionTexts } from '#source/client/texts/recollection-texts';
 import { EmptyDrawing, emptyListHtml } from '#source/client/windows/empty-list';
 import { waitingHtml } from '#source/client/windows/loading';
-
-export enum AnswerField {
-  DAY = 'day',
-  FATHER = 'father',
-  MONTH = 'month',
-  MOTHER = 'mother',
-  TEXT = 'text',
-  YEAR = 'year',
-}
 
 const ANSWER_LENGTH = 200;
 const EXAMPLE_YEAR = 1958;

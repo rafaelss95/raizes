@@ -8,10 +8,11 @@ import { setFamily } from '#source/client/family/family-store';
 import { commonTexts } from '#source/client/texts/common-texts';
 import { takePlaceOf } from '#source/client/windows/register-screen';
 import { isScrollLocked } from '#source/client/windows/scroll-lock';
+import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
 import { reactWindows } from '#tests/client/windows/react-windows';
-import { settled, showScreenPage } from '#tests/client/windows/screen-page';
-import { answered } from '#tests/client/windows/served-screen';
+import { answered, settled, showScreenPage } from '#tests/client/windows/screen-page';
+import { ADMINISTRATOR_EMAIL } from '#tests/support/worker-calls';
 
 const CLIENT_FOLDER = join(import.meta.dirname, '../../../source/client');
 const LEAST_TEXT_LENGTH = 30;
@@ -27,6 +28,7 @@ async function open({ family, name, start, value }: ReactWindow): Promise<HTMLEl
 beforeEach(() => {
   showScreenPage();
   showAddress('/');
+  serveWorker(ADMINISTRATOR_EMAIL);
 });
 
 test('covers every window that React draws', () => {

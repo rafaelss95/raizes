@@ -3,7 +3,7 @@
   padding: var(--list-padding, 0);
 }
 
-.list-item {
+.list:not([data-look='spaced']) > .list-item {
   display: grid;
   gap: var(--list-item-gap, var(--space-8));
 }
@@ -33,10 +33,20 @@
   padding: var(--space-14) 0;
 }
 
+.list[data-look='separated'] {
+  overflow-wrap: anywhere;
+}
+
 .list[data-look='separated'] > .list-item {
   padding: var(--space-14) 0;
 }
 
 .list[data-look='separated'] > .list-item:not(:first-child) {
   border-top: 0.0625rem solid var(--border-soft);
+}
+
+.list[data-look='spaced'] {
+  display: grid;
+  gap: var(--space-8);
+  overflow-wrap: anywhere;
 }

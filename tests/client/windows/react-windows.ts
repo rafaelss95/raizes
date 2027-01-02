@@ -4,6 +4,7 @@ import { startBackups } from '#source/client/backups/backups-window';
 import { godparentKey } from '#source/client/godparents/godparent-key';
 import { startGodparent } from '#source/client/godparents/godparent-window';
 import { startFailures } from '#source/client/site-failures/failures-window';
+import { startHistory } from '#source/client/tree-changes/history-window';
 import { startAlerts } from '#source/client/tree-watch/alerts-window';
 import { treeWatchFile } from '#source/client/tree-watch/tree-watch-file';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
@@ -24,6 +25,7 @@ export const reactWindows = [
     start: startGodparent,
     value: godparentKey({ baptismId: 'aunt', name: GODPARENT_NAME }),
   },
+  { family: sampleFamily, name: WindowName.HISTORY, start: startHistory, value: '' },
 ] as const satisfies ReadonlyArray<ReactWindow>;
 
 function servedWindow(name: WindowName, start: () => void): ReactWindow {

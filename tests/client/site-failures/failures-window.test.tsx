@@ -10,9 +10,8 @@ import { pageCopy } from '#source/client/texts/page-texts';
 import { suggestionsTexts } from '#source/client/texts/suggestions-texts';
 import { copy } from '#source/copy';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
-import { settled, settledAtOnce } from '#tests/client/windows/screen-page';
+import { answered, settled, settledAtOnce } from '#tests/client/windows/screen-page';
 import {
-  answered,
   buttonNamed,
   buttonsNamed,
   pressAndWait,

@@ -13,6 +13,10 @@ export enum Alignment {
   START = 'start',
 }
 
+export function EndRow(props: EndRowProps): ReactNode {
+  return <div className="end-row">{props.children}</div>;
+}
+
 export function Stack(props: StackProps): ReactNode {
   return (
     <div
@@ -25,6 +29,8 @@ export function Stack(props: StackProps): ReactNode {
     </div>
   );
 }
+
+type EndRowProps = { children: ReactNode };
 
 type StackProps = {
   align?: Alignment | undefined;

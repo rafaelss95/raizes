@@ -60,15 +60,15 @@ function AlertsBody({ onLeave }: AlertsBodyProps): ReactNode {
     return <WaitingArea text={loadingTexts.alerts} />;
   } else if (loaded.alerts == null) {
     return (
-      <WindowMessage text={loaded.failure}>
-        <Button
-          onPress={() => {
+      <WindowMessage
+        retry={{
+          label: suggestionsTexts.retry,
+          onPress: () => {
             readAlerts().catch(ignoreFailure);
-          }}
-        >
-          {suggestionsTexts.retry}
-        </Button>
-      </WindowMessage>
+          },
+        }}
+        text={loaded.failure}
+      />
     );
   }
   const { open, settled } = splitAlerts(loaded.alerts);
@@ -106,7 +106,7 @@ function AlertCards({ alerts, onLeave }: AlertCardsProps): ReactNode {
           <List.Item key={id}>
             <Heading
               font={TextFont.SERIF}
-              leading={Leading.COMPACT}
+              leading={Leading.SNUG}
               level={HeadingLevel.THREE}
               size={TextSize.SIZE_17}
             >

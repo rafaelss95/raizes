@@ -6,9 +6,8 @@ import { suggestionsTexts } from '#source/client/texts/suggestions-texts';
 import { treeWatchTexts } from '#source/client/texts/tree-watch-texts';
 import { startAlerts } from '#source/client/tree-watch/alerts-window';
 import { copy } from '#source/copy';
-import { settled, settledAtOnce } from '#tests/client/windows/screen-page';
+import { answered, settled, settledAtOnce } from '#tests/client/windows/screen-page';
 import {
-  answered,
   buttonsNamed,
   pressAndWait,
   screenActions,

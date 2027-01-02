@@ -1,18 +1,16 @@
 import type { ReactNode } from 'react';
 import { currentPermissions } from '#source/client/access/access-role';
 import { badgeText } from '#source/client/access/admin-badge';
-import { LockBadge } from '#source/client/design-system/lock-badge';
+import { Badge } from '#source/client/design-system/badge';
+import { LockIcon } from '#source/client/design-system/icon';
 import { hasManagement } from '#source/infrastructure/profile-permissions';
 
-export enum AdminBadgeReach {
-  ALL = 'all',
-  OWNER = 'owner',
-}
-
-export function AdminBadge({ reach = AdminBadgeReach.ALL }: AdminBadgeProps): ReactNode {
+export function AdminBadge({ isOwnerOnly }: AdminBadgeProps): ReactNode {
   return hasManagement(currentPermissions()) ? (
-    <LockBadge part="admin-badge" text={badgeText(reach === AdminBadgeReach.OWNER)} />
+    <Badge icon={LockIcon} part="admin-badge">
+      {badgeText(isOwnerOnly)}
+    </Badge>
   ) : null;
 }
 
-type AdminBadgeProps = { reach?: AdminBadgeReach };
+type AdminBadgeProps = { isOwnerOnly?: boolean | undefined };

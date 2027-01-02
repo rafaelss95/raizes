@@ -9,10 +9,9 @@ import { unlinkTexts } from '#source/client/texts/unlink-texts';
 import { ChangeKind } from '#source/client/tree-changes/change-types';
 import { saveTreeChange } from '#source/client/tree-changes/edit-window';
 import { closeFormSheet, drawForEditor } from '#source/client/tree-changes/editor-window';
+import { chosenIds, linkChoices } from '#source/client/tree-changes/link-choices';
 import { removableRelatives } from '#source/client/tree-changes/link-removal';
 import {
-  chosenIds,
-  linkChoices,
   outcomeHtml,
   unlinkBodyHtml,
   unlinkFootHtml,

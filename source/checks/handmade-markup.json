@@ -157,7 +157,6 @@
   "source/client/tree-changes/editor-window.ts": 1,
   "source/client/tree-changes/godparent-fields.ts": 4,
   "source/client/tree-changes/history-list.ts": 24,
-  "source/client/tree-changes/history-window.ts": 3,
   "source/client/tree-changes/person-form.ts": 4,
   "source/client/tree-changes/relative-form.ts": 3,
   "source/client/tree-changes/unlink-markup.ts": 21,

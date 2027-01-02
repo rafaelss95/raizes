@@ -7,6 +7,7 @@ export enum ListLook {
   DIVIDED = 'divided',
   PLAIN = 'plain',
   SEPARATED = 'separated',
+  SPACED = 'spaced',
 }
 
 export const List = { Item, Root };

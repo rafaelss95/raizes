@@ -52,15 +52,15 @@ function FailuresBody(): ReactNode {
   const { failure, failures } = useStore(failuresStore);
   if (failure != null) {
     return (
-      <WindowMessage text={failure}>
-        <Button
-          onPress={() => {
+      <WindowMessage
+        retry={{
+          label: suggestionsTexts.retry,
+          onPress: () => {
             readFailures().catch(ignoreFailure);
-          }}
-        >
-          {suggestionsTexts.retry}
-        </Button>
-      </WindowMessage>
+          },
+        }}
+        text={failure}
+      />
     );
   } else if (failures == null) {
     return <WaitingArea text={loadingTexts.failures} />;

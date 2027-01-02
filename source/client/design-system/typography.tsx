@@ -26,8 +26,8 @@ export enum TextFont {
 }
 
 export enum Leading {
-  COMPACT = 'compact',
   READING = 'reading',
+  ROOMY = 'roomy',
   SNUG = 'snug',
   TIGHT = 'tight',
 }

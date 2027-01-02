@@ -1,9 +1,15 @@
 import { getConfig } from '@testing-library/react';
 import { vi } from 'vitest';
+import { settledAnswers } from '#tests/client/access/fakes/settled-answers';
 import { SAMPLE_MARKUP } from '#tests/client/controls/fakes/sample-markup';
 import { FakeAppearanceObserver } from '#tests/client/scenes/fakes/fake-appearance-observer';
 
 const REDUCED_QUERY = '(prefers-reduced-motion)';
+
+export async function answered(action: () => void): Promise<void> {
+  settledAtOnce(action);
+  await getConfig().asyncWrapper(() => settledAnswers());
+}
 
 export async function settled(action: () => void): Promise<void> {
   settledAtOnce(action);

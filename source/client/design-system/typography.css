@@ -3,16 +3,16 @@
   overflow-wrap: anywhere;
 }
 
-.text[data-leading='compact'] {
-  line-height: var(--line-height-1-3);
-}
-
 .text[data-leading='reading'] {
   line-height: var(--line-height-1-45);
 }
 
-.text[data-leading='snug'] {
+.text[data-leading='roomy'] {
   line-height: var(--line-height-1-4);
+}
+
+.text[data-leading='snug'] {
+  line-height: var(--line-height-1-3);
 }
 
 .text[data-leading='tight'] {

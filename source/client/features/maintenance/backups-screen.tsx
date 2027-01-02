@@ -13,15 +13,9 @@ import {
   restoreAsked,
 } from '#source/client/backups/backups-store';
 import { ignoreFailure } from '#source/client/controls/elements';
-import {
-  Button,
-  ButtonLook,
-  ButtonRow,
-  ButtonRowLook,
-  ButtonSize,
-} from '#source/client/design-system/button';
+import { Button, ButtonLook, ButtonSize } from '#source/client/design-system/button';
 import { EmptyPicture, EmptyState } from '#source/client/design-system/empty-state';
-import { Space, Stack } from '#source/client/design-system/layout';
+import { EndRow, Space, Stack } from '#source/client/design-system/layout';
 import { List, ListLook } from '#source/client/design-system/list';
 import { WaitingArea } from '#source/client/design-system/loading';
 import {
@@ -72,15 +66,15 @@ function BackupsBody(): ReactNode {
     );
   } else if (failure != null) {
     return (
-      <WindowMessage text={failure}>
-        <Button
-          onPress={() => {
+      <WindowMessage
+        retry={{
+          label: suggestionsTexts.retry,
+          onPress: () => {
             readCopies().catch(ignoreFailure);
-          }}
-        >
-          {suggestionsTexts.retry}
-        </Button>
-      </WindowMessage>
+          },
+        }}
+        text={failure}
+      />
     );
   }
   return copies == null ? <WaitingArea text={loadingTexts.backups} /> : <Copies copies={copies} />;
@@ -90,7 +84,7 @@ function Copies({ copies }: CopiesProps): ReactNode {
   const { askedName, work } = useStore(backupsStore);
   return (
     <Stack gap={Space.BROAD}>
-      <Paragraph leading={Leading.SNUG} size={TextSize.SIZE_13} tone={TextTone.SOFT}>
+      <Paragraph leading={Leading.ROOMY} size={TextSize.SIZE_13} tone={TextTone.SOFT}>
         {backupsNoteText(KEPT_MONTH_COUNT)}
       </Paragraph>
       <Button
@@ -113,7 +107,7 @@ function Copies({ copies }: CopiesProps): ReactNode {
         <List.Root look={ListLook.SEPARATED}>
           {copies.map((copy) => (
             <List.Item key={copy.name}>
-              <Text leading={Leading.COMPACT} size={TextSize.SIZE_15} weight={TextWeight.SEMIBOLD}>
+              <Text leading={Leading.SNUG} size={TextSize.SIZE_15} weight={TextWeight.SEMIBOLD}>
                 {momentOf(copy)}
               </Text>
               <Text size={TextSize.SIZE_13} tone={TextTone.SOFT}>
@@ -134,7 +128,7 @@ function Copies({ copies }: CopiesProps): ReactNode {
 
 function RestoreOffer({ copy, isBusy }: RestoreOfferProps): ReactNode {
   return (
-    <ButtonRow look={ButtonRowLook.END}>
+    <EndRow>
       <Button
         isDisabled={isBusy}
         label={restoreLabel(momentOf(copy))}
@@ -143,7 +137,7 @@ function RestoreOffer({ copy, isBusy }: RestoreOfferProps): ReactNode {
       >
         {backupsTexts.restore}
       </Button>
-    </ButtonRow>
+    </EndRow>
   );
 }
 
@@ -152,7 +146,7 @@ function RestoreQuestion({ copy, work }: RestoreQuestionProps): ReactNode {
   return (
     <>
       <Paragraph>{restoreQuestion(momentOf(copy))}</Paragraph>
-      <ButtonRow look={ButtonRowLook.END}>
+      <EndRow>
         <Button
           isDisabled={isBusy}
           look={ButtonLook.DANGER}
@@ -166,7 +160,7 @@ function RestoreQuestion({ copy, work }: RestoreQuestionProps): ReactNode {
         <Button isDisabled={isBusy} onPress={() => askToRestore(null)} size={ButtonSize.TALL}>
           {backupsTexts.cancel}
         </Button>
-      </ButtonRow>
+      </EndRow>
     </>
   );
 }

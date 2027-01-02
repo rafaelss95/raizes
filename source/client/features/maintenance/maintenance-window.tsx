@@ -4,7 +4,7 @@ import { WindowName } from '#source/client/app/open-windows';
 import { LiveRegion } from '#source/client/design-system/live-region';
 import { Tabs } from '#source/client/design-system/tabs';
 import { WindowHeight } from '#source/client/design-system/window';
-import { AdminBadge, AdminBadgeReach } from '#source/client/features/common/admin-badge';
+import { AdminBadge } from '#source/client/features/common/admin-badge';
 import { PageWindow } from '#source/client/features/common/page-window';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { turnToMaintenance } from '#source/client/windows/maintenance';
@@ -18,7 +18,7 @@ export function MaintenanceWindow({ children, tab }: MaintenanceWindowProps): Re
   return (
     <PageWindow
       height={WindowHeight.STEADY}
-      mark={<AdminBadge reach={AdminBadgeReach.OWNER} />}
+      mark={<AdminBadge isOwnerOnly />}
       title={pageCopy.maintenance}
       top={
         <Tabs<MaintenanceTab>
