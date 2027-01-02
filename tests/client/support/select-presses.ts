@@ -1,6 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react';
 
 export async function openList(trigger: HTMLElement): Promise<void> {
+  fireEvent.pointerDown(trigger, { pointerType: 'mouse' });
   fireEvent.mouseDown(trigger);
   fireEvent.click(trigger, { detail: 1 });
   await screen.findByRole('listbox');

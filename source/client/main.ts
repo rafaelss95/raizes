@@ -1,4 +1,3 @@
-import '#source/client/access/access-window.css';
 import '#source/client/styles/main.css';
 import { loadVisitor } from '#source/client/access/access-client';
 import { startPresence } from '#source/client/access/presence';

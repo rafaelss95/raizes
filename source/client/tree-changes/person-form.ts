@@ -10,61 +10,26 @@ import { Proof } from '#source/client/family/family-types';
 import { parentsNote } from '#source/client/family/link-doubt';
 import { parentIds, partnerIds } from '#source/client/family/relatives';
 import { isMarkedIn } from '#source/client/forms/written-form';
-import { parentageProofNames, treeChangesTexts } from '#source/client/texts/tree-changes-texts';
+import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
 import { ChangeKind, FactField } from '#source/client/tree-changes/change-types';
 import { valuesOf } from '#source/client/tree-changes/changed-family';
 import { builtFamily } from '#source/client/tree-changes/changes-store';
-import {
-  doubtFieldsHtml,
-  PARENTAGE_FIELD,
-  readNotesWithDoubt,
-} from '#source/client/tree-changes/doubt-fields';
-import {
-  defaultSource,
-  suggestedBirthday,
-  suggestedNotes,
-} from '#source/client/tree-changes/edit-context';
-import {
-  checkboxHtml,
-  factFieldsHtml,
-  nameHtml,
-  notesHtml,
-  proofFieldHtml,
-  readNotes,
-  readProof,
-  readSex,
-  sexFieldHtml,
-} from '#source/client/tree-changes/edit-fields';
-import { godparentFieldsHtml, readGodparents } from '#source/client/tree-changes/godparent-fields';
+import { PARENTAGE_FIELD, readNotesWithDoubt } from '#source/client/tree-changes/doubt-fields';
+import { defaultSource, suggestedBirthday } from '#source/client/tree-changes/edit-context';
+import { readNotes, readProof, readSex } from '#source/client/tree-changes/edit-fields';
+import { readGodparents } from '#source/client/tree-changes/godparent-fields';
 import { noteChanges } from '#source/client/tree-changes/note-changes';
 import { factOf } from '#source/client/tree-changes/person-facts';
 import { readNamedFacts } from '#source/client/tree-changes/read-facts';
 import { toldFactField, withToldAnswer } from '#source/client/tree-changes/told-answer';
-import { readFact } from '#source/client/tree-changes/written-facts';
 
-const shownFields = [FactField.BIRTH, FactField.BAPTISM, FactField.MARRIAGE, FactField.DEATH];
+export const shownFields = [
+  FactField.BIRTH,
+  FactField.BAPTISM,
+  FactField.MARRIAGE,
+  FactField.DEATH,
+];
 const sameNotes = { added: [], edited: [], removed: [] };
-
-export function personFormHtml({ person, suggestion }: EditContext): string {
-  const facts = shownFields.map((field) => {
-    const known = readFact(factOf(person, field));
-    const suggested = suggestedFact(field, known, suggestion);
-    return factFieldsHtml(field, suggested ?? known, suggested != null);
-  });
-  const hasParents = parentIds(person.id).length > 0;
-  return [
-    nameHtml(person.name),
-    sexFieldHtml(person.sex ?? null),
-    person.isDeceased === true ? '' : checkboxHtml('edit-deceased', treeChangesTexts.dead),
-    facts.join(''),
-    godparentFieldsHtml(person),
-    `<p class="hint">${treeChangesTexts.placeHint}</p>`,
-    hasParents
-      ? `${proofFieldHtml(PARENTAGE_FIELD, treeChangesTexts.parentage, shownParentage(person), { names: parentageProofNames })}<p class="hint">${treeChangesTexts.parentageHint}</p>${doubtFieldsHtml(person)}`
-      : '',
-    notesHtml([shownNotes(person), suggestedNotes(suggestion)].flat(), treeChangesTexts.notes),
-  ].join('');
-}
 
 export function readPersonForm(
   form: WrittenForm,
@@ -140,17 +105,17 @@ function personEdit({ id }: Person, values: PersonValues, notes: PersonEdit['not
   return { base: valuesOf(built, values), notes, personId: id, values };
 }
 
-function shownNotes(person: Person): ReadonlyArray<string> {
+export function shownNotes(person: Person): ReadonlyArray<string> {
   const isDoubtful = parentIds(person.id).length > 0 && shownParentage(person) === Proof.PROBABLE;
   const doubt = isDoubtful ? parentsNote(person) : null;
   return person.notes.filter((note) => note !== doubt);
 }
 
-function shownParentage({ parentageProof, proof }: Person): Proof {
+export function shownParentage({ parentageProof, proof }: Person): Proof {
   return parentageProof ?? proof;
 }
 
-function suggestedFact(
+export function suggestedFact(
   field: FactField,
   known: WrittenFact,
   suggestion: FamilySuggestion | null,

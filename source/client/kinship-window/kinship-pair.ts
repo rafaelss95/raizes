@@ -9,6 +9,11 @@ export function addressOf({ first, second }: KinshipPair): string {
   return [first, second].filter((id) => id != null).join(VALUE_SEPARATOR);
 }
 
+export function pairFrom(value: string): KinshipPair {
+  const [first = null, second = null] = value.split(VALUE_SEPARATOR).filter((id) => id.length > 0);
+  return pairOf(first, second);
+}
+
 export function pairOf(first: string | null, second: string | null): KinshipPair {
   return { choosing: emptySlot({ first, second }), first, second };
 }

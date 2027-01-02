@@ -4,16 +4,15 @@ import { viewTransform } from '#source/client/tree/layout-store';
 
 export const MARGIN_IN_PIXELS = 160;
 
-export function areaAttribute(points: ReadonlyArray<Point>): string {
+export function areaOf(points: ReadonlyArray<Point>): WorldArea {
   const across = points.map(({ x }) => x);
   const verticals = points.map(({ y }) => y);
-  const sides = [
-    Math.min(...across),
-    Math.min(...verticals),
-    Math.max(...across),
-    Math.max(...verticals),
-  ];
-  return `data-area="${sides.map((side) => Math.round(side)).join(' ')}"`;
+  return {
+    bottom: Math.round(Math.max(...verticals)),
+    left: Math.round(Math.min(...across)),
+    right: Math.round(Math.max(...across)),
+    top: Math.round(Math.min(...verticals)),
+  };
 }
 
 export function areaOnScreen(): WorldArea {

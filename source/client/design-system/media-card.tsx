@@ -8,6 +8,11 @@ export enum BadgeTone {
   WARNING = 'warning',
 }
 
+export enum MediaFrame {
+  LINE = 'line',
+  NONE = 'none',
+}
+
 export enum MediaState {
   LOCKED = 'locked',
   OPEN = 'open',
@@ -21,7 +26,13 @@ const badgeClasses = {
 
 export function MediaCard(props: MediaCardProps): ReactNode {
   return (
-    <button className="document-card" data-part={props.part} onClick={props.onPress} type="button">
+    <button
+      className="document-card"
+      data-frame={props.frame ?? MediaFrame.LINE}
+      data-part={props.part}
+      onClick={props.onPress}
+      type="button"
+    >
       <Thumbnail picture={props.thumbnail} />
       <span>
         <b className="document-name">
@@ -49,6 +60,7 @@ export function MediaLink(props: MediaLinkProps): ReactNode {
   return (
     <a
       className="document-card media-link"
+      data-frame={MediaFrame.LINE}
       data-part={props.part}
       href={props.address}
       rel="noopener"
@@ -132,6 +144,7 @@ type MediaBadgesProps = { badges: ReadonlyArray<MediaBadge> };
 
 type MediaCardProps = {
   badges?: ReadonlyArray<MediaBadge> | undefined;
+  frame?: MediaFrame | undefined;
   note: string;
   onPress: () => void;
   part?: string | undefined;

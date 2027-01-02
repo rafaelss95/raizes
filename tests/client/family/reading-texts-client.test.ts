@@ -93,9 +93,10 @@ function hastyParts(): ReadonlyArray<string> {
 }
 
 function pathOf(file: string): string {
-  const path = `source/${file}`;
+  const [name = ''] = file.split('?');
+  const path = `source/${name}`;
   const scriptPath = existsSync(`${path}.tsx`) ? `${path}.tsx` : `${path}.ts`;
-  return SCRIPT_END_PATTERN.test(file) ? path : scriptPath;
+  return SCRIPT_END_PATTERN.test(name) ? path : scriptPath;
 }
 
 function readersFrom(first: string, otherParts: ReadonlySet<string>): ReadonlyArray<string> {

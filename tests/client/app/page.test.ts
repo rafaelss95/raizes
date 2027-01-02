@@ -144,8 +144,6 @@ test('follows the back button to the person and the view before', () => {
 
 test.each([
   ['dates', 'dates-modal'],
-  ['journey', 'journey'],
-  ['kinship=child,aunt', 'kinship-modal'],
   ['stories=discoveries,cases', 'stories-modal'],
   ['stories=lago', 'stories-modal'],
   ['suggestion=aunt', 'suggestion-modal'],
@@ -169,6 +167,7 @@ test.each([
   { address: 'archive', name: WindowName.ARCHIVE },
   { address: 'document=book', name: WindowName.DOCUMENT },
   { address: 'glossary', name: WindowName.GLOSSARY },
+  { address: 'journey', name: WindowName.JOURNEY },
 ])('opens the $name of the address and leaves it with the back button', ({ address, name }) => {
   const { history } = openWholePage();
   history.pushState({ layers: [name] }, '', `?view=canopy&${address}`);

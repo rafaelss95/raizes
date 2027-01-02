@@ -2,7 +2,7 @@
   color: var(--text-soft);
 }
 
-[data-screen] .document-card {
+[data-screen] .document-card[data-frame='line'] {
   background-color: var(--document-card-fill, var(--plaque));
   border: 0.0625rem solid var(--document-card-border, var(--border-soft));
   padding: var(--space-8);

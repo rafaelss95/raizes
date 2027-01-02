@@ -1,7 +1,3 @@
-<template class="family-window photo-modal" data-window="photo" data-window-title="{page.photo}">
-  <div class="photo-body window-body" data-element="photo-body"></div>
-  <div data-element="photo-foot"></div>
-</template>
 <div
   aria-describedby="confirm-text"
   aria-labelledby="confirm-title"
@@ -116,25 +112,6 @@
   <div class="window-body" data-element="stories-body"></div>
 </template>
 <template
-  class="family-window kinship-modal steady-modal"
-  data-window="kinship"
-  data-window-title="{page.kinship}"
->
-  <header data-window-head>
-    <button
-      class="suggestions-back"
-      data-element="kinship-back"
-      data-label="{page.kinshipBack}"
-      data-page-aria-label="{page.kinshipBack}"
-      type="button"
-    >
-      {icon.back}
-    </button>
-    <h2 class="kinship-heading window-title" data-window-name>{page.kinship}</h2>
-  </header>
-  <div class="kinship-body window-body" data-element="kinship-body"></div>
-</template>
-<template
   class="correction-modal family-window steady-modal suggestions-modal"
   data-window="correction"
   data-window-title="{page.correction}"
@@ -144,38 +121,6 @@
   </header>
   <div aria-live="polite" class="window-body" data-element="correction-body"></div>
   <div class="suggestions-foot" data-element="correction-foot"></div>
-</template>
-<template
-  class="family-window steady-modal suggestions-modal"
-  data-window="edit"
-  data-window-title="{page.editPerson}"
->
-  <header data-window-head>
-    <div class="edit-head" data-element="edit-head"></div>
-  </header>
-  <div class="sheet-tabs" data-element="edit-tabs"></div>
-  <div aria-live="polite" class="window-body" data-element="edit-body"></div>
-  <div class="suggestions-foot" data-element="edit-foot"></div>
-</template>
-<template
-  class="family-window proposal-modal steady-modal suggestions-modal"
-  data-window="proposal"
-  data-window-title="{page.reviewDocument}"
->
-  <header data-window-head>
-    <div class="marked-head">
-      <h2 class="window-title">{page.reviewDocument}</h2>
-      <span data-element="proposal-mark"></span>
-    </div>
-  </header>
-  <div class="proposal-columns">
-    <div class="proposal-picture" data-element="proposal-picture"></div>
-    <div class="proposal-side">
-      <div class="window-body" data-element="proposal-body"></div>
-      <p aria-live="polite" class="hint proposal-status" data-element="proposal-status"></p>
-      <div class="proposal-foot sheet-foot" data-element="proposal-foot"></div>
-    </div>
-  </div>
 </template>
 <template
   class="family-window steady-modal suggestions-modal"

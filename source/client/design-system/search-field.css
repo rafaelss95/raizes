@@ -1,0 +1,6 @@
+.start-search[data-look='roomy'] {
+  flex: none;
+  font-size: var(--font-size-16);
+  min-height: 2.75rem;
+  padding: var(--space-8) var(--space-12);
+}

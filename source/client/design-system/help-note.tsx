@@ -8,6 +8,14 @@ const collisionAvoidance = { align: 'shift', fallbackAxisSide: 'none', side: 'fl
 const screenEdges = { bottom: 12, left: 12, right: 12, top: 12 } as const;
 const wordElement = <span />;
 
+function HelpNoteAction({ children, onPress }: HelpNoteLinkProps): ReactNode {
+  return (
+    <Popover.Close className="button" onClick={onPress}>
+      {children}
+    </Popover.Close>
+  );
+}
+
 function HelpNoteButton({ children, label, mark }: HelpNoteButtonProps): ReactNode {
   return (
     <HelpNoteRoot
@@ -141,6 +149,7 @@ function useNoteClosing(opener: Element | null, onClose: (opener: null) => void)
 }
 
 export const HelpNote = {
+  Action: HelpNoteAction,
   Button: HelpNoteButton,
   Link: HelpNoteLink,
   Row: HelpNoteRow,

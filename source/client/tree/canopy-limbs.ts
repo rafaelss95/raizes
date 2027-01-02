@@ -255,10 +255,10 @@ function siblingsFromAfar(
   parents: ReadonlyArray<PlacedPerson>,
   { placedPeople }: CanopyItems,
 ): ReadonlyArray<PlacedPerson> {
-  const beside = siblingsBeside(scope, id);
+  const beside = new Set(siblingsBeside(scope, id));
+  const knownParentIds = new Set(parents.map((parent) => parent.id));
   const isSibling = (other: PlacedPerson): boolean =>
-    beside.includes(other.id) &&
-    parentIds(other.id).some((one) => parents.some((parent) => parent.id === one));
+    beside.has(other.id) && parentIds(other.id).some((one) => knownParentIds.has(one));
   return placedPeople
     .filter(
       (other) =>

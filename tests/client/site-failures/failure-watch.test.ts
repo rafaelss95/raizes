@@ -12,6 +12,7 @@ import { failureNoticeTexts } from '#source/client/texts/failure-notice-texts';
 import { parsedJson } from '#source/infrastructure/json-values';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
 import { controlOf, fireOnWindow, pageRoot } from '#tests/client/controls/fakes/controls-page';
+import { leavePage } from '#tests/client/controls/fakes/leave-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 import { passTime } from '#tests/client/scenes/fakes/fake-page';
 
@@ -31,9 +32,7 @@ beforeEach(() => {
   watchFailures();
 });
 
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
+afterEach(leavePage);
 
 function brokenAt(line: number): Error {
   const failure = new TypeError(`The page lost ${PRIVATE_NAME}.`);

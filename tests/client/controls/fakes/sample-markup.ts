@@ -13,6 +13,7 @@ export const SAMPLE_MARKUP = `
   <div data-element="family-map"><div data-element="map-filters"></div><div data-element="map-area"></div></div>
   <div data-element="tree-3d"></div>
   <div data-element="viewport">
+    <div data-element="falling-leaves"></div>
     <div data-element="world"><div data-element="hit-card" class="card filter-hit" data-part="card"></div></div>
     <button data-element="focus-root-button"></button>
     <button data-element="legend-button"></button>
@@ -45,10 +46,8 @@ export const SAMPLE_MARKUP = `
 <div data-element="hint"></div>
 <div data-element="messages"></div>
 <button data-element="suggestion-button"></button>
-</div>
 <div data-element="document" hidden></div>
 <div data-element="dates-modal" hidden></div>
-<div data-element="kinship-modal" hidden></div>
 <div data-element="stories-modal" hidden></div>
 <div data-element="calendar-modal" hidden></div>
 <div data-element="suggestion-modal" class="suggestion-modal" hidden>
@@ -104,28 +103,13 @@ export const SAMPLE_MARKUP = `
   <div data-element="correction-body" class="window-body"></div>
   <div data-element="correction-foot"></div>
 </div>
-<div data-element="edit-modal" class="suggestion-modal" hidden>
-  <div data-element="edit-head"></div>
-  <button data-element="edit-close" data-dismiss data-part="close"></button>
-  <div data-element="edit-tabs"></div>
-  <div data-element="edit-body" class="window-body"></div>
-  <div data-element="edit-foot"></div>
-</div>
 <div data-element="week-summary-modal" class="suggestion-modal" hidden>
   <button data-element="week-summary-close" data-dismiss></button>
   <div data-element="week-summary-body" class="window-body"></div>
 </div>
 <div data-element="start-failure" hidden></div>
-<div data-element="proposal-modal" class="suggestion-modal" hidden>
-  <button data-element="proposal-close" data-dismiss></button>
-  <div data-element="proposal-picture"></div>
-  <span data-element="proposal-mark"></span>
-  <div data-element="proposal-body" class="window-body"></div>
-  <p data-element="proposal-status"></p>
-  <div data-element="proposal-foot"></div>
-</div>
-<div data-element="photo-modal" class="suggestion-modal" hidden></div>
 <div data-element="windows"></div>
+<div data-element="profile-preview"></div>
 <div data-element="recollection-card"></div>
 <div data-element="book-modal" class="suggestion-modal" hidden>
   <button data-element="book-close" data-dismiss data-part="close"></button>

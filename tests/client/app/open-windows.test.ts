@@ -15,10 +15,12 @@ const CLOSED_IN_MILLISECONDS = 2500;
 const LEAST_TEXT_LENGTH = 30;
 const TIMEOUT_IN_MILLISECONDS = 60_000;
 const withoutWindow = new Set([
+  WindowName.ACCESS,
   ...reactWindows.map(({ name }) => name),
   WindowName.ADMINISTRATION,
   WindowName.DOCUMENT,
   WindowName.FILTERS,
+  WindowName.JOURNEY,
   WindowName.NOTIFICATIONS,
   WindowName.OPENING,
   WindowName.SUGGESTION,

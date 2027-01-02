@@ -21,8 +21,6 @@ import { pageCopy } from '#source/client/texts/page-texts';
 import { isScrollLocked } from '#source/client/windows/scroll-lock';
 import {
   choose,
-  drawnTexts,
-  forgetDrawing,
   onClose,
   openFilm,
   openingActions,
@@ -33,6 +31,7 @@ import {
 import { passSeconds } from '#tests/client/support/drawn-frames';
 import { MotionPreference } from '#tests/client/support/motion-preference';
 import { pageButton } from '#tests/client/support/page-button';
+import { drawnTexts, forgetDrawing } from '#tests/client/support/page-drawing';
 import { settled, settledAtOnce } from '#tests/client/windows/screen-page';
 import { repeatedAncestors } from '#tests/support/repeated-ancestors';
 import { sceneFamily } from '#tests/support/scene-family';

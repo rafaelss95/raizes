@@ -6,7 +6,6 @@ import { controlOf } from '#tests/client/controls/fakes/controls-page';
 const EMPTIED_IN_MILLISECONDS = 400;
 const redrawnWindows = [
   { bodyId: 'dates-body', name: WindowName.DATES, windowId: 'dates-modal' },
-  { bodyId: 'kinship-body', name: WindowName.KINSHIP, windowId: 'kinship-modal' },
   { bodyId: 'stories-body', name: WindowName.STORIES, windowId: 'stories-modal' },
 ];
 
@@ -28,10 +27,10 @@ test.each(redrawnWindows)(
 
 test('keeps a window that opens again at once', () => {
   openWholePage();
-  showWindow(WindowName.KINSHIP, '');
-  closeWindow(WindowName.KINSHIP);
-  controlOf('kinship-modal').fire('mutation');
-  showWindow(WindowName.KINSHIP, '');
+  showWindow(WindowName.DATES, '');
+  closeWindow(WindowName.DATES);
+  controlOf('dates-modal').fire('mutation');
+  showWindow(WindowName.DATES, '');
   vi.advanceTimersByTime(EMPTIED_IN_MILLISECONDS);
-  expect(controlOf('kinship-body').textContent).not.toBe('');
+  expect(controlOf('dates-body').textContent).not.toBe('');
 });

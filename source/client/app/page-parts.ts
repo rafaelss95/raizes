@@ -5,7 +5,7 @@ import { viewInAddress } from '#source/client/app/page-address';
 import { doubts, levelMoves, levelNote } from '#source/client/app/panel-parts';
 import { filters, menu, messages, todayDates } from '#source/client/app/surface-parts';
 import { contextMenu, fileExport, searchDocuments } from '#source/client/app/tool-parts';
-import { map, tree3D, viewParts } from '#source/client/app/view-parts';
+import { map, tree3D, viewDrawings, viewParts } from '#source/client/app/view-parts';
 import { isFamilyWindow, windowNamesIn } from '#source/client/app/window-address';
 
 const glossaryWords: LazyPart = {
@@ -360,6 +360,7 @@ const windowParts = [
 ] as const satisfies ReadonlyArray<LazyPart>;
 export const pageParts = [
   filters,
+  viewDrawings,
   menu,
   messages,
   notifications,
@@ -379,7 +380,7 @@ export const pageParts = [
 export function firstScreenParts(search: string): ReadonlyArray<LazyPart> {
   const names = new Set<WindowName>(windowNamesIn(new URLSearchParams(search)));
   if (storedText(StorageKey.OPENING) == null) {
-    names.add(WindowName.OPENING).add(WindowName.EXPORT);
+    names.add(WindowName.OPENING);
   }
   const windows = windowParts.filter(({ windowName }) => names.has(windowName));
   const view = viewParts.get(viewInAddress(search));

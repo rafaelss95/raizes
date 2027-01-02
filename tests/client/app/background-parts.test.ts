@@ -9,3 +9,8 @@ test('leaves the heavy 3D tree for who opens it', () => {
   expect(actions).toContain('renderMap');
   expect(actions).not.toContain('openTree3D');
 });
+
+test('brings the falling leaves before everything else', async () => {
+  const [first] = backgroundParts();
+  await expect(first?.load()).resolves.toHaveProperty('name', 'startFallingLeaves');
+});

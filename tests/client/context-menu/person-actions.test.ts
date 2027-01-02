@@ -1,4 +1,5 @@
 import { expect, test, vi } from 'vitest';
+import { registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { PersonAction } from '#source/client/context-menu/person-action';
 import { runPersonAction, viewAs } from '#source/client/context-menu/person-actions';
@@ -12,7 +13,6 @@ import { controlOf } from '#tests/client/controls/fakes/controls-page';
 const FATHER_ADDRESS = 'https://tree.example.test/?person=father';
 
 test.each([
-  { action: PersonAction.KINSHIP, id: 'kinship-modal' },
   { action: PersonAction.PERSON, id: 'person-panel' },
   { action: PersonAction.SUGGEST, id: 'suggestion-modal' },
   { action: PersonAction.TREE_3D, id: 'tree-3d' },
@@ -22,6 +22,14 @@ test.each([
   runPersonAction(action, 'father');
   expect(controlOf(id).hidden).toBe(false);
   expect(controlOf('dates-modal').hidden).toBe(true);
+});
+
+test('opens the kinship of the person', () => {
+  const openKinship = vi.fn<(id: string | null) => void>();
+  openWholePage();
+  registerPageActions({ openKinship });
+  runPersonAction(PersonAction.KINSHIP, 'father');
+  expect(openKinship).toHaveBeenCalledExactlyOnceWith('father');
 });
 
 test('selects the person of the generations', () => {

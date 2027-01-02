@@ -12,6 +12,7 @@ import {
 import { apiTexts } from '#source/client/texts/api-texts';
 import { noticeTexts } from '#source/client/texts/controls-texts';
 import { controlOf } from '#tests/client/controls/fakes/controls-page';
+import { leavePage } from '#tests/client/controls/fakes/leave-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 import { passTime } from '#tests/client/scenes/fakes/fake-page';
 
@@ -20,9 +21,7 @@ const NOTICE_TIME = 2600;
 const NOTICE_WITH_UNDO_TIME = 7000;
 const TOAST_TIME = 4000;
 
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
+afterEach(leavePage);
 
 test('shows a notice for a moment', async () => {
   startSampleControls();

@@ -7,7 +7,7 @@ import { Proof } from '#source/client/family/family-types';
 import { canopyLayout } from '#source/client/tree/canopy-layout';
 import { budKey, chosenBuds } from '#source/client/tree/canopy-store';
 import { LimbKind, LimbPart, PersonRole } from '#source/client/tree/canopy-types';
-import { linesDrawingHtml } from '#source/client/tree/lines-drawing';
+import { linkLines } from '#source/client/tree/link-lines';
 import {
   familyAcrossUnions,
   familyOfCousins,
@@ -118,13 +118,13 @@ test('counts the siblings of the shared line in only one bud', () => {
 test('draws the lines of both sides to the shared ancestor, with dashes where a link is probable', () => {
   setFamily(withProofs(familyOfCousins(), new Map([['second-brother', Proof.PROBABLE]])));
   viewState.view = ViewId.LINES;
-  const html = linesDrawingHtml(wholeLayout());
+  const lines = linkLines(wholeLayout()).map(({ look }) => look);
   const [ofElder, ofWife] = ['elder', 'elder-wife'].map((id) =>
-    html.split('/>').filter((path) => path.includes(`data-parent="${id}"`)),
+    lines.filter(({ parentId }) => parentId === id),
   );
   expect(ofElder).toHaveLength(BROTHER_COUNT);
-  expect(ofElder?.map((path) => path.includes('stroke-dasharray'))).toStrictEqual(
-    ofElder?.map((path) => path.includes('data-child="second-brother"')),
+  expect(ofElder?.map(({ weakLevel }) => weakLevel != null)).toStrictEqual(
+    ofElder?.map(({ childId }) => childId === 'second-brother'),
   );
   expect(ofWife).toHaveLength(BROTHER_COUNT - 1);
 });
