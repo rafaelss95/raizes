@@ -11,7 +11,7 @@ type MultipleSelectTexts = { chosenText: string; onlyText: string };
 
 type SelectNames = { id: string; labelId: string };
 
-export type SelectOption = { count?: number; detail?: string; text: string; value: string };
+export type SelectOption = { count?: number; detail?: string | null; text: string; value: string };
 
 export type SelectProps = SelectNames & SelectSource & SingleChoice;
 

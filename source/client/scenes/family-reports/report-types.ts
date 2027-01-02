@@ -26,6 +26,6 @@ export type Report = {
   write: () => Promise<Uint8Array>;
 };
 
-export type ReportContent = DescendantsContent | FamilySheetContent;
+type ReportContent = DescendantsContent | FamilySheetContent;
 
-export type ReportOption = { label: string; value: string };
+export type ReportOption = { text: string; value: string };

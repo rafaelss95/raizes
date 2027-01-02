@@ -1,0 +1,86 @@
+.option-card {
+  align-items: center;
+  background-color: var(--option-card-background, var(--surface));
+  border: 0.0625rem solid var(--border);
+  border-radius: var(--radius-14);
+  color: var(--text);
+  display: flex;
+  gap: var(--space-14);
+  padding: var(--space-14);
+  text-align: start;
+}
+
+.option-card:active:not(:disabled) {
+  --option-card-background: var(--subtle);
+  transform: scale(0.98);
+}
+
+.option-card:disabled {
+  --option-card-background: var(--subtle);
+  --option-icon-background: var(--surface);
+  --option-icon-color: var(--text-soft);
+}
+
+.option-card:not(:disabled) {
+  cursor: pointer;
+}
+
+.option-cards {
+  align-content: start;
+  display: grid;
+  gap: var(--space-12);
+}
+
+.option-drawing {
+  fill: none;
+  height: 1.5rem;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+  width: 1.5rem;
+}
+
+.option-end {
+  color: var(--text-soft);
+  display: flex;
+  flex: none;
+}
+
+.option-icon {
+  align-items: center;
+  background-color: var(--option-icon-background, var(--accent-soft));
+  border-radius: var(--radius-12);
+  color: var(--option-icon-color, var(--accent));
+  display: flex;
+  flex: none;
+  height: 3rem;
+  justify-content: center;
+  width: 3rem;
+}
+
+.option-lock {
+  fill: none;
+  flex: none;
+  height: 1.25rem;
+  stroke: var(--text-soft);
+  stroke-linecap: round;
+  stroke-width: 1.8;
+  width: 1.25rem;
+}
+
+.option-name {
+  font-size: var(--font-size-17);
+}
+
+.option-note {
+  color: var(--text-soft);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-1-35);
+}
+
+.option-words {
+  display: grid;
+  flex: 1;
+  gap: var(--space-3);
+}

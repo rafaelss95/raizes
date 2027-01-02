@@ -65,7 +65,7 @@ export function removalFootHtml(id: string): string {
   return `<div class="sheet-foot photo-foot"><p class="photo-question">${escapedHtml(removeQuestionText(firstName(id)))}</p><button class="button danger" data-remove type="button">${photoTexts.remove}</button><button class="button" data-cancel type="button">${photoTexts.cancel}</button></div>`;
 }
 
-export function fileFieldHtml(label: string): string {
+function fileFieldHtml(label: string): string {
   const name = label.length === 0 ? '' : ` aria-label="${escapedHtml(label)}"`;
   return `<input accept="image/*"${name} class="photo-file" data-element="photo-file" type="file" />`;
 }

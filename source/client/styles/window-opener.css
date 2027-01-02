@@ -21,12 +21,12 @@
 
 .window-opener-arrow,
 .window-opener-icon {
+  display: flex;
   flex: none;
 }
 
 .window-opener-icon {
   color: var(--accent);
-  display: flex;
 }
 
 .window-opener-text {

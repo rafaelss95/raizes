@@ -1,5 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import { StorageKey, storedText, storeText } from '#source/client/app/browser-storage';
+import { openWindows, WindowName } from '#source/client/app/open-windows';
 import { registerPageActions } from '#source/client/app/page-actions';
 import { startMenu } from '#source/client/controls/menu';
 import { menuCopy } from '#source/client/texts/controls-texts';
@@ -73,7 +74,7 @@ test('opens the windows that belong to this page', () => {
   openItem('appearance');
   expect(controlOf('appearance-modal').hidden).toBe(false);
   openItem('archive');
-  expect(controlOf('archive-modal').hidden).toBe(false);
+  expect(openWindows().has(WindowName.ARCHIVE)).toBe(true);
 });
 
 test('keeps what an administrator sees when the server does not answer', async () => {

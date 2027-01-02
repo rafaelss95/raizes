@@ -6,7 +6,7 @@ import { cardCopy } from '#source/client/texts/card-texts';
 import { childrenTexts } from '#source/client/texts/children-texts';
 import { compareTexts } from '#source/client/texts/compare-texts';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
-import { adminMenuTexts, noticeTexts } from '#source/client/texts/controls-texts';
+import { adminMenuTexts, controlsCopy, noticeTexts } from '#source/client/texts/controls-texts';
 import { filiationTexts } from '#source/client/texts/filiation-texts';
 import { levelTexts } from '#source/client/texts/level-texts';
 import { newcomerTexts } from '#source/client/texts/newcomer-texts';
@@ -22,8 +22,7 @@ export const pageCopy = {
   allBranches: 'Todos',
   appearance: 'Aparência',
   approve: 'Aprovar como está',
-  archive: 'Acervo',
-  archiveSearch: 'Buscar no acervo',
+  archive: windowTitles.archive,
   attach: 'Anexar arquivo',
   attachHint: ({ maximumFileCount, maximumMegabyteCount }: PageValues): string =>
     `Foto ou PDF, até ${String(maximumFileCount)} arquivos de ${String(maximumMegabyteCount)} MB cada.`,
@@ -51,7 +50,6 @@ export const pageCopy = {
   clue: 'Pista',
   clueExplanation: 'O nome combina com alguém da família, mas falta provar que é a mesma pessoa.',
   clueHelp: 'Ajuda: Pista',
-  compareTwo: compareTexts.compare,
   compareWithOther: compareTexts.compareWithOther,
   confirmation: confidenceTexts.filter,
   confirmationDocumentTerm: 'Por documento:',
@@ -172,7 +170,7 @@ export const pageCopy = {
   linesView: 'Linhas',
   maintenance: adminMenuTexts.maintenance,
   mapBack: 'Voltar',
-  mapClear: 'Limpar filtros',
+  mapClear: controlsCopy.clearFilters,
   mapEmpty: 'Nenhum lugar conhecido com estes filtros.',
   mapJourney: 'Viagem pelos lugares',
   mapJumps: 'Ir para',

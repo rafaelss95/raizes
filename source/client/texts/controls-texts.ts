@@ -9,6 +9,7 @@ const MAXIMUM_BADGE_COUNT = 99;
 const MAXIMUM_NAMED_CHOICE_COUNT = 2;
 export const controlsCopy = {
   allBranches: 'Todos',
+  clearFilters: 'Limpar filtros',
   filters: 'Filtros',
   nobodyFound: 'Nenhuma pessoa encontrada.',
   nobodyMatches: 'Ninguém combina com estes filtros.',
