@@ -1,8 +1,10 @@
 import { PersonAction } from '#source/client/context-menu/person-action';
+import { absenceTexts } from '#source/client/texts/absence-texts';
 
 const SPACE_DIMENSION_COUNT = 3;
 export const contextMenuCopy = { linkCopied: 'Link copiado.' };
 const actionTexts = {
+  [PersonAction.ABSENCE]: (): string => absenceTexts.title,
   [PersonAction.DESCENDANTS]: (): string => 'Descendentes',
   [PersonAction.DOSSIER]: (): string => 'Baixar dossiê',
   [PersonAction.FAMILY_SHEET]: (): string => 'Folha de família',

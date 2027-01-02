@@ -4,6 +4,7 @@ import { viewState } from '#source/client/app/view-state';
 import { PersonAction } from '#source/client/context-menu/person-action';
 import { isGuest } from '#source/client/family/family-store';
 import { childIds, parentIds, partnerIds } from '#source/client/family/relatives';
+import { canBeAbsent } from '#source/client/scenes/absence/absent-family';
 import { currentTree } from '#source/client/scenes/tree-3d/open-tree';
 import { peopleInTree3D } from '#source/client/scenes/tree-3d/tree-shape';
 
@@ -13,6 +14,7 @@ export function panelActions(id: string): ReadonlyArray<PersonAction> {
   return [
     hasFamily ? PersonAction.FAMILY_SHEET : [],
     hasChildren ? PersonAction.DESCENDANTS : [],
+    canBeAbsent(id) ? PersonAction.ABSENCE : [],
     isGuest() ? [] : PersonAction.DOSSIER,
     PersonAction.LINK,
   ].flat();

@@ -3,13 +3,14 @@ import type { Lineage, LineageStep } from '#source/client/scenes/lineage/lineage
 import { pageAction } from '#source/client/app/page-actions';
 import { isViewer } from '#source/client/app/viewer';
 import { PaperStrip, PaperStripLook } from '#source/client/design-system/paper-strip';
-import { StoryFilm } from '#source/client/design-system/story-film';
+import { StoryActionLook, StoryFilm } from '#source/client/design-system/story-film';
 import { personOf } from '#source/client/family/family-store';
 import { firstName } from '#source/client/family/names';
 import { PortraitKind } from '#source/client/family/portrait';
 import { isFemale } from '#source/client/family/relatives';
 import { kinshipText } from '#source/client/panel/shown-kinship';
 import { photoAddress, shownPortrait } from '#source/client/photos/person-photos';
+import { absenceQuestion } from '#source/client/texts/absence-texts';
 import {
   generationCountText,
   inkDescription,
@@ -42,6 +43,14 @@ export function LineageEnd({ lineage, startId }: LineageEndProps): ReactNode {
         }))}
       />
       {isConfirmed ? <StoryFilm.Note>{lineageTexts.confirmed}</StoryFilm.Note> : null}
+      {oldest == null ? null : (
+        <StoryFilm.Action
+          look={StoryActionLook.PLAIN}
+          onPress={() => pageAction('openAbsence')(oldest.id)}
+        >
+          {absenceQuestion(firstName(oldest.id))}
+        </StoryFilm.Action>
+      )}
     </>
   );
 }

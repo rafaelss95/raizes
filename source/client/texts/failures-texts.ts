@@ -2,6 +2,7 @@ import { countedText } from '@rafaelss95/toolkit/counted-text';
 import type { ListedFailure } from '#source/client/site-failures/failures-client';
 import { WindowName } from '#source/client/app/open-windows';
 import { ViewId } from '#source/client/app/view-state';
+import { absenceTexts } from '#source/client/texts/absence-texts';
 import { adminMenuTexts, controlsCopy } from '#source/client/texts/controls-texts';
 import { lineageTexts } from '#source/client/texts/lineage-texts';
 import { fullMomentText } from '#source/client/texts/moment-texts';
@@ -59,6 +60,7 @@ const screenNames = new Map<string, string>([
   [WindowName.KINSHIP, pageCopy.kinship],
   [WindowName.LEVEL_CHANGES, pageCopy.levelChanges],
   [WindowName.NOTIFICATIONS, pageShellTexts.notifications],
+  [WindowName.ABSENCE, absenceTexts.title],
   [WindowName.LINEAGE, lineageTexts.title],
   [WindowName.OPENING, pageCopy.opening],
   [WindowName.ORIGINS, pageCopy.origins],

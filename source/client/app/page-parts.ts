@@ -7,6 +7,7 @@ import { personSheet } from '#source/client/app/panel-parts';
 import { filters, legend, menu, messages, todayDates } from '#source/client/app/surface-parts';
 import {
   about,
+  absence,
   contextMenu,
   fileExport,
   lineage,
@@ -18,6 +19,7 @@ import { isFamilyWindow, windowNamesIn } from '#source/client/app/window-address
 import { kinSteps } from '#source/client/people/kin-steps';
 
 const windowParts = [
+  absence,
   about,
   {
     actions: [],

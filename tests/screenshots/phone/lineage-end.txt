@@ -12,6 +12,7 @@ accessibility problems:
       - img "Nestor Lago Penedo"
     - listitem:
       - img "Saul Lago"
+  - button "E se Saul não existisse?"
   - button "Voltar"
   - button "Ver na árvore"
   - button "Fechar"

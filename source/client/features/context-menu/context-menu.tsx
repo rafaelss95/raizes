@@ -13,6 +13,7 @@ import { firstName } from '#source/client/family/names';
 import { actionText } from '#source/client/texts/context-menu-texts';
 
 const icons = {
+  [PersonAction.ABSENCE]: ActionIconName.BROKEN_TREE,
   [PersonAction.DESCENDANTS]: ActionIconName.TREE,
   [PersonAction.DOSSIER]: ActionIconName.FOLDER,
   [PersonAction.FAMILY_SHEET]: ActionIconName.SHEET,

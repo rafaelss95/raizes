@@ -40,6 +40,7 @@ export type PageActions = {
   moveView: (deltaX: number, deltaY: number, shouldAnimate: boolean) => void;
   offerRecollection: () => void;
   openAbout: () => void;
+  openAbsence: (personId: string) => void;
   openAccess: (shown?: string) => void;
   openAlerts: () => void;
   openAppearance: () => void;

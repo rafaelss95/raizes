@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import '#source/client/design-system/action-icon.css';
 
 export enum ActionIconName {
+  BROKEN_TREE = 'broken-tree',
   CUBE = 'cube',
   EYE = 'eye',
   FOLDER = 'folder',
@@ -14,6 +15,14 @@ export enum ActionIconName {
 }
 
 const shapes = {
+  [ActionIconName.BROKEN_TREE]: (
+    <>
+      <circle cx="12" cy="5.5" r="2.3" strokeDasharray="1.6 1.6" />
+      <circle cx="6.5" cy="18.5" r="2.3" />
+      <circle cx="17.5" cy="18.5" r="2.3" />
+      <path d="M6.5 16.2v-2.7M17.5 16.2v-2.7" />
+    </>
+  ),
   [ActionIconName.CUBE]: (
     <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5" />
   ),
