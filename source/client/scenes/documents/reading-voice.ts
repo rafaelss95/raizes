@@ -1,3 +1,6 @@
+import type { TextPlace } from '#source/client/family/family-types';
+import { noop } from '#source/client/design-system/noop';
+
 const ANSWER_LIMIT_IN_MILLISECONDS = 6000;
 const APPLE_VENDOR = 'Apple Computer, Inc.';
 const BRAZILIAN_PATTERN = /^pt[-_]BR/iu;
@@ -152,11 +155,14 @@ export function isVoiceChosenBySystem(): boolean {
   return navigator.vendor === APPLE_VENDOR;
 }
 
-export function watchVoices(onChange: () => void): void {
-  if ('speechSynthesis' in globalThis) {
-    speechSynthesis.addEventListener?.('voiceschanged', onChange);
-    deviceVoice();
+export function watchVoices(onChange: () => void): () => void {
+  if (!('speechSynthesis' in globalThis)) {
+    return noop;
   }
+  const voices = speechSynthesis;
+  voices.addEventListener?.('voiceschanged', onChange);
+  deviceVoice();
+  return (): void => voices.removeEventListener?.('voiceschanged', onChange);
 }
 
 function deviceVoice(): SpeechSynthesisVoice | null {
@@ -170,6 +176,11 @@ function deviceVoice(): SpeechSynthesisVoice | null {
   return voices.find(({ lang }) => BRAZILIAN_PATTERN.test(lang)) ?? first;
 }
 
-export type SpokenPhrase = { elements: ReadonlyArray<HTMLElement>; text: string };
+export type SpokenPhrase = {
+  firstItem: number;
+  itemCount: number;
+  places: ReadonlyArray<TextPlace>;
+  text: string;
+};
 
 type VoiceListeners = { onChange: () => void; onWord: () => void };

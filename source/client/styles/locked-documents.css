@@ -4,28 +4,6 @@
   padding-bottom: var(--space-18);
 }
 
-.document.locked .document-end,
-.document.locked .document-original,
-.document.locked .document-sheets,
-.document.locked .reading-bar,
-.document.locked .voice-help,
-.document.locked .voice-notice,
-.document.locked [data-element='document-link'],
-.document.locked [data-element='document-skip'][hidden],
-.document:not(.locked) .locked-note,
-.document:not(.locked) .locked-scene {
-  display: none;
-}
-
-.document.locked .locked-scene {
-  align-items: center;
-  display: flex;
-  inset: 0;
-  justify-content: center;
-  padding: var(--space-32);
-  position: absolute;
-}
-
 .level-choice {
   align-items: center;
   background-color: var(--level-fill, transparent);
@@ -57,14 +35,6 @@
   --level-ink: var(--pine);
 }
 
-.level-choices {
-  background-color: var(--ink);
-  border: 0.0625rem solid var(--umber);
-  border-radius: var(--radius-pill);
-  display: flex;
-  padding: var(--space-3);
-}
-
 .level-note,
 .level-legend {
   color: var(--sand-dim);
@@ -91,6 +61,15 @@
 .locked-page {
   fill: none;
   stroke-linecap: round;
+}
+
+.locked-scene {
+  align-items: center;
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: var(--space-32);
+  position: absolute;
 }
 
 .locked-scene .locked-page {

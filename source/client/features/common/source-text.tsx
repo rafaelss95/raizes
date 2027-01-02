@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 import { Fragment } from 'react';
 import { ChipButton } from '#source/client/design-system/chip-button';
-import { BadgeTone, NoteBadge } from '#source/client/design-system/note-badge';
+import { MediaBadges } from '#source/client/design-system/media-card';
 import { OutsideLink, TextLink } from '#source/client/design-system/text-link';
+import { clueBadges } from '#source/client/features/common/document-picture';
 import { useLinkActions } from '#source/client/features/common/link-actions';
 import { textWithTellers } from '#source/client/panel/people-in-text';
 import { sourceLink, SourceKind } from '#source/client/panel/source-links';
-import { documentTexts } from '#source/client/texts/documents-texts';
 
 export function SourceText({ source }: SourceTextProps): ReactNode {
   const { openDocument } = useLinkActions();
@@ -16,9 +16,7 @@ export function SourceText({ source }: SourceTextProps): ReactNode {
       return (
         <>
           <TextLink onPress={() => openDocument(link.document.id)}>{link.text}</TextLink>
-          {link.document.isClue === true ? (
-            <NoteBadge label={documentTexts.clue} tone={BadgeTone.WARNING} />
-          ) : null}
+          <MediaBadges badges={clueBadges(link.document)} />
         </>
       );
     case SourceKind.PAGE:

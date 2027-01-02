@@ -5,9 +5,7 @@ import { controlOf } from '#tests/client/controls/fakes/controls-page';
 
 const EMPTIED_IN_MILLISECONDS = 400;
 const redrawnWindows = [
-  { bodyId: 'archive-body', name: WindowName.ARCHIVE, windowId: 'archive-modal' },
   { bodyId: 'dates-body', name: WindowName.DATES, windowId: 'dates-modal' },
-  { bodyId: 'questions-body', name: WindowName.QUESTIONS, windowId: 'questions-modal' },
   { bodyId: 'stories-body', name: WindowName.STORIES, windowId: 'stories-modal' },
 ];
 
@@ -29,10 +27,10 @@ test.each(redrawnWindows)(
 
 test('keeps a window that opens again at once', () => {
   openWholePage();
-  showWindow(WindowName.ARCHIVE, '');
-  closeWindow(WindowName.ARCHIVE);
-  controlOf('archive-modal').fire('mutation');
-  showWindow(WindowName.ARCHIVE, '');
+  showWindow(WindowName.DATES, '');
+  closeWindow(WindowName.DATES);
+  controlOf('dates-modal').fire('mutation');
+  showWindow(WindowName.DATES, '');
   vi.advanceTimersByTime(EMPTIED_IN_MILLISECONDS);
-  expect(controlOf('archive-body').textContent).not.toBe('');
+  expect(controlOf('dates-body').textContent).not.toBe('');
 });

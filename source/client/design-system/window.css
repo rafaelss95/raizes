@@ -22,6 +22,10 @@
   z-index: calc(var(--layer-correction) + var(--window-order, 0));
 }
 
+.suggestion-modal[data-layer='top'] {
+  z-index: calc(var(--layer-export-modal) + var(--window-order, 0));
+}
+
 .suggestion-modal[data-width='large'] {
   --list-box-width: min(48rem, 100%);
 }

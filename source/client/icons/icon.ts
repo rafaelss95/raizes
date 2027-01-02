@@ -9,6 +9,7 @@ const usualLooks = {
   lock: { size: 13, width: 2 },
   pencil: { size: 18, width: 1.8 },
   people: { size: 22, width: 1.8 },
+  search: { size: 19, width: 1.8 },
   up: { size: 16, width: 2.2 },
 } satisfies Record<IconName, IconLook>;
 

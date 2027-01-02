@@ -15,7 +15,7 @@ export function GlossaryWords({ pieces }: GlossaryWordsProps): ReactNode {
   ));
 }
 
-function GlossaryWord({ entry: { id, meaning, word }, text }: GlossaryWordProps): ReactNode {
+export function GlossaryWord({ entry: { id, meaning, word }, text }: GlossaryWordProps): ReactNode {
   return (
     <HelpNote.Word label={word} word={text}>
       <HelpNote.Title>{word}</HelpNote.Title>
@@ -36,7 +36,7 @@ function placedPieces(pieces: ReadonlyArray<GlossaryPiece>): ReadonlyArray<Place
   });
 }
 
-type GlossaryWordProps = { entry: GlossaryEntry; text: string };
+type GlossaryWordProps = { entry: GlossaryEntry; text: ReactNode };
 
 type GlossaryWordsProps = { pieces: ReadonlyArray<GlossaryPiece> };
 

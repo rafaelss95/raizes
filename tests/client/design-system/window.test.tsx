@@ -6,13 +6,13 @@ import { closeWindow, openWindows, showWindow, WindowName } from '#source/client
 import { MotionScope } from '#source/client/design-system/motion-scope';
 import {
   Window,
-  WindowFocus,
   WindowHeight,
   WindowLayer,
   WindowTop,
   WindowWidth,
 } from '#source/client/design-system/window';
 import { useCloseGuard } from '#source/client/design-system/window-frame';
+import { WindowFocus } from '#source/client/design-system/window-shell';
 import { PageWindow } from '#source/client/features/common/page-window';
 import { elementOf } from '#source/client/page/dom';
 import { registerScreen } from '#source/client/windows/register-screen';

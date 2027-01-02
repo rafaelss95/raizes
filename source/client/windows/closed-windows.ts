@@ -3,10 +3,7 @@ import { elementOf } from '#source/client/page/dom';
 
 const PAUSE_IN_MILLISECONDS = 300;
 const redrawnBodies = [
-  { bodyId: 'archive-body', windowId: 'archive-modal' },
   { bodyId: 'dates-body', windowId: 'dates-modal' },
-  { bodyId: 'report-body', windowId: 'report-modal' },
-  { bodyId: 'questions-body', windowId: 'questions-modal' },
   { bodyId: 'stories-body', windowId: 'stories-modal' },
 ] as const;
 
