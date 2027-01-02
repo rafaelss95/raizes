@@ -150,6 +150,22 @@ test.each(textParts)('%s opens after the network comes back', async (name) => {
   expect(seen).toStrictEqual([sampleDocument.modernText]);
 });
 
+test.each([
+  ['guest', '/api/documents/guest-texts'],
+  ['family', '/api/documents/texts'],
+])('asks for the texts of the page of a %s', async (access, path) => {
+  const asked: string[] = [];
+  vi.stubGlobal('fetch', (address: string) => {
+    asked.push(address);
+    return Promise.resolve(answers.texts());
+  });
+  vi.resetModules();
+  vi.stubGlobal('document', { documentElement: { dataset: { access } } });
+  const { loadReadingTexts } = await import('#source/client/family/reading-texts-client');
+  await loadReadingTexts();
+  expect(asked).toStrictEqual([path]);
+});
+
 test('leaves the explanation to the notice of a session that ended', async () => {
   vi.stubGlobal('fetch', () =>
     Promise.resolve(Response.json({}, { status: HttpStatus.UNAUTHORIZED })),

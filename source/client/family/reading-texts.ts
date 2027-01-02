@@ -1,5 +1,6 @@
 import type {
   DocumentPassage,
+  Family,
   FamilyDocument,
   SummaryLink,
   TodayText,
@@ -45,8 +46,16 @@ export function readingTexts({
   };
 }
 
+export function guestTextsFile({ documents }: Family): string {
+  return readingTextsAnswer(documents.map((document) => pageJson(readingTexts(document))));
+}
+
 export function readingTextsFile(documents: ReadonlyArray<FamilyDocument>): string {
   return documents.map((document) => pageJson(readingTexts(document))).join(LINE_SEPARATOR);
+}
+
+export function readingTextsAnswer(lines: ReadonlyArray<string>): string {
+  return `{"documents":[${lines.join(',')}]}`;
 }
 
 export function readTextsOrNull(value: unknown): ReadingTexts | null {
@@ -60,6 +69,10 @@ export function withReadingTexts(
   const filled = { ...document };
   fillReadingTexts([filled], textsById);
   return filled;
+}
+
+export function familyWithoutTexts(family: Family): Family {
+  return { ...family, documents: family.documents.map((each) => withoutReadingTexts(each)) };
 }
 
 export function withoutReadingTexts(document: FamilyDocument): FamilyDocument {

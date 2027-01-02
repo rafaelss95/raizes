@@ -9,6 +9,7 @@ export const SITE_VERSION_FILE = 'site-version.txt';
 export const TREE_NEWS_FILE = 'email-news.json';
 export const TREE_WATCH_FILE = 'tree-watch.json';
 const DOCUMENT_TEXTS_FOLDER = 'document-texts';
+export const GUEST_TEXTS_FILE = `${DOCUMENT_TEXTS_FOLDER}/guests.json`;
 export const READING_TEXTS_FILE = `${DOCUMENT_TEXTS_FOLDER}/all.jsonl`;
 const closedRules: AccessRules = {
   branchesByPerson: new Map(),

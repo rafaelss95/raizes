@@ -2,9 +2,11 @@ import type { SiteFile } from '#source/checks/site-files';
 import type { Family } from '#source/client/family/family-types';
 import { GUEST_PAGE_PATH } from '#source/checks/site-rules';
 import { livingPeople } from '#source/client/guest/private-texts';
+import { GUEST_TEXTS_FILE } from '#source/infrastructure/access-rules';
 import { isOpenToGuests } from '#source/infrastructure/guest-files';
 
 const GUEST_MARK = 'data-access="guest"';
+const familyFiles: ReadonlySet<string> = new Set([GUEST_PAGE_PATH, GUEST_TEXTS_FILE]);
 const TEXT_FILE_PATTERN = /\.(?:css|html|json|m?[jt]s|map|svg|txt)$/u;
 
 export function guestProblems(
@@ -19,9 +21,9 @@ export function guestProblems(
     [birth, shortBirth, notes].flat().filter((text) => text.length > 0),
   );
   const names = family.people.flatMap(({ name }) => (name.includes(' ') ? [name] : []));
-  const problems: string[] = [];
+  const problems = lostTexts(files);
   for (const { content, path } of files) {
-    const isPage = path === GUEST_PAGE_PATH;
+    const isPage = familyFiles.has(path);
     if (!TEXT_FILE_PATTERN.test(path) || (!isPage && !isOpenToGuests(`/${path}`))) {
       continue;
     }
@@ -31,4 +33,10 @@ export function guestProblems(
     }
   }
   return problems;
+}
+
+function lostTexts(files: ReadonlyArray<SiteFile>): string[] {
+  return files.some(({ path }) => path === GUEST_TEXTS_FILE)
+    ? []
+    : [`${GUEST_TEXTS_FILE} is missing, so the guests would read no document`];
 }

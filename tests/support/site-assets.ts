@@ -5,6 +5,7 @@ import { sampleFamily } from '#tests/support/sample-family';
 
 const LOCKED_RECORD = '{"access":"locked","id":"record"}';
 const OPEN_RECORD = '{"id":"record","passages":[],"title":"Secret"}';
+export const GUEST_TEXTS = '{"documents":[{"id":"letter"}]}';
 export const LOCKED_LETTER = '{"access":"locked","id":"letter"}';
 export const OPEN_LETTER = '{"id":"letter","passages":[],"title":"Old letter"}';
 const HOME_PAGE = `<html>${LOCKED_RECORD}${OPEN_LETTER}</html>`;
@@ -57,6 +58,7 @@ export function siteAssets(
     ['/', HOME_PAGE],
     ['/access-rules.json', JSON.stringify(rules)],
     ['/document-texts/all.jsonl', READING_TEXTS],
+    ['/document-texts/guests.json', GUEST_TEXTS],
     ['/document-texts/letter.json', JSON.stringify({ locked: LOCKED_LETTER, open: OPEN_LETTER })],
     ['/document-texts/record.json', JSON.stringify({ locked: LOCKED_RECORD, open: OPEN_RECORD })],
     ['/documents/doc-02.webp', 'letter picture'],
