@@ -11,6 +11,7 @@ beforeEach(() => setFamily(sceneFamily));
 
 test.each([
   ['?about', 'about:'],
+  ['?about=sites', 'about:sites'],
   ['?archive', 'archive:'],
   ['?documents', 'archive:'],
   ['?documents&sources', 'archive:'],
@@ -73,6 +74,7 @@ test.each([
 });
 
 test.each([
+  '?about=nowhere',
   '?timeline=open',
   '?access=stranger',
   '?people=stranger',

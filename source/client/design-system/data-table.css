@@ -1,0 +1,60 @@
+.data-table {
+  --table-gap: 0;
+  border: 0.0625rem solid var(--border-soft);
+  border-radius: var(--radius-12);
+  border-spacing: var(--table-gap);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-1-4);
+  overflow: clip;
+  table-layout: fixed;
+  width: 100%;
+}
+
+.data-table-cell {
+  color: var(--data-table-ink, var(--text));
+  font-weight: var(--data-table-weight, 400);
+  overflow-wrap: break-word;
+  padding: var(--data-table-padding, var(--space-12) var(--space-10));
+  text-align: start;
+  vertical-align: top;
+}
+
+.data-table-cell[data-tone='best'] {
+  --data-table-ink: var(--accent);
+  --data-table-weight: 600;
+}
+
+.data-table-group {
+  border-top: 0.0625rem solid var(--border-soft);
+  font-family: var(--font-serif);
+  font-size: var(--font-size-16);
+  font-weight: 600;
+  padding: var(--space-12) var(--space-10) 0;
+  text-align: start;
+}
+
+.data-table-head {
+  background-color: var(--subtle);
+  color: var(--text);
+  font-size: var(--font-size-13);
+  font-weight: 600;
+  padding: var(--space-10);
+  text-align: start;
+}
+
+.data-table-name {
+  --data-table-weight: 600;
+}
+
+.data-table[data-look='grouped'] {
+  --data-table-ink: var(--text-soft);
+  --data-table-padding: var(--space-6) var(--space-10) var(--space-12);
+}
+
+.data-table[data-look='pairs'] .data-table-cell {
+  border-top: 0.0625rem solid var(--border-soft);
+}
+
+.data-table[data-look='pairs'] .data-table-head:first-child {
+  width: 38%;
+}

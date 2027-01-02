@@ -1,3 +1,14 @@
+export enum ComparedSite {
+  FAMILY_SEARCH = 'family-search',
+  MY_HERITAGE = 'my-heritage',
+  RAIZES = 'raizes',
+}
+
+export const comparedSites = [
+  ComparedSite.RAIZES,
+  ComparedSite.FAMILY_SEARCH,
+  ComparedSite.MY_HERITAGE,
+] as const;
 export const otherSites: OtherSites = {
   billionNameCount: 13,
   billionRecordCount: 40,
