@@ -1,17 +1,14 @@
 import { beforeEach, expect, test, vi } from 'vitest';
+import type { FactDate } from '#source/client/family/fact-dates';
 import type { Family, Person } from '#source/client/family/family-types';
-import type { FactDate } from '#source/client/scenes/timeline/timeline-facts';
 import { closeWindow, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
+import { readFactDate } from '#source/client/family/fact-dates';
 import { setFamily } from '#source/client/family/family-store';
 import { isNight } from '#source/client/scenes/timeline/fireflies';
-import {
-  collectFacts,
-  FactKind,
-  readFactDate,
-} from '#source/client/scenes/timeline/timeline-facts';
+import { collectFacts, FactKind } from '#source/client/scenes/timeline/timeline-facts';
 import { timelineList } from '#source/client/scenes/timeline/timeline-rows';
 import { timelineCopy } from '#source/client/texts/timeline-texts';
 import { treeInks } from '#source/client/tree/tree-ink';
@@ -54,7 +51,11 @@ test.each([
   ['março/1930', '', '0/3/1930 '],
   ['', '~1932', '0/0/~1932 '],
   ['', 'n. 01/02/1930', '1/2/1930 '],
-  ['', '~01/02/1930', '0/0/1930 '],
+  ['', '~1930', '0/0/~1930 '],
+  ['1930, Vila Nova/XX', '', '0/0/1930 Vila Nova/XX'],
+  ['Antes de 1930', '', 'none'],
+  ['Entre 01/02/1930 e 03/02/1930', '', '0/2/1930 '],
+  ['Entre 1930 e 1932', '', 'none'],
   ['desconhecida', '', 'none'],
 ])('reads the date %s %s', (text, card, expected) =>
   expect(writtenFact(readFactDate(text, card))).toBe(expected),

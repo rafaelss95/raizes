@@ -1,3 +1,4 @@
+import type { PersonPlace } from '#source/client/family/family-types';
 import type { Marriage } from '#source/client/family/marriages';
 import type { Fact } from '#source/client/panel/facts';
 import { HelpTopic, withHelpHtml } from '#source/client/controls/help-button';
@@ -6,7 +7,7 @@ import { escapedHtml } from '#source/client/page/dom';
 import { chipsHtml } from '#source/client/panel/chips';
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { factOf, factWithOrigin } from '#source/client/panel/facts';
-import { factPlaceHtml } from '#source/client/panel/place-lines';
+import { factPlace } from '#source/client/panel/place-lines';
 import { factSourceHtml } from '#source/client/panel/source-links';
 import { placedText } from '#source/client/panel/text-without-places';
 import { shownDocuments } from '#source/client/scenes/documents/shown-documents';
@@ -21,7 +22,7 @@ import { panelCopy } from '#source/client/texts/panel-texts';
 
 export function marriageFacts(marriages: ReadonlyArray<Marriage>): ReadonlyArray<Fact> {
   return marriages.map((marriage) => {
-    const fact = dateFact(marriage);
+    const fact = weddingFact(marriage);
     return { ...fact, originsHtml: `${fact.originsHtml}${documentsHtml(marriage)}` };
   });
 }
@@ -42,7 +43,7 @@ function childrenHtml({ childIds, isChildless, otherChildren }: Marriage): strin
   return `<div class="link-reason">${withHelpHtml(HelpTopic.CHILDREN, children)}</div>${chipsHtml(childIds)}${noteHtml(rest)}`;
 }
 
-function dateFact({ label, places, proof, text }: Marriage): Fact {
+export function weddingFact({ label, places, proof, text }: Wedding): Fact {
   const names = places.map(({ place }) => place);
   const [place = null] = names;
   const isEmpty = text.length + names.length === 0;
@@ -50,7 +51,7 @@ function dateFact({ label, places, proof, text }: Marriage): Fact {
   const placed = placedText(isEmpty ? marriageListTexts.unknownDate : text, place, names);
   const fact = factOf(label, {
     ...placed,
-    placeHtml: factPlaceHtml(places, panelCopy.marriage, placed.text),
+    place: factPlace(places, panelCopy.marriage, placed.text),
     source: null,
   });
   return factWithOrigin(fact, proof ?? told);
@@ -69,7 +70,7 @@ function marriageHtml(marriage: Marriage): string {
   const { end, note } = marriage;
   return [
     partnerHtml(marriage),
-    `<div>${dateFact(marriage).valueHtml}</div>`,
+    `<div>${weddingFact(marriage).valueHtml}</div>`,
     noteHtml(end == null || end === marriageListTexts.unknownEnd ? null : endLine(end)),
     childrenHtml(marriage),
     noteHtml(note),
@@ -87,3 +88,10 @@ function partnerHtml({ isUnion, name, partnerId, partnerWord }: Marriage): strin
   const union = isUnion ? `<div class="partnership-note">${panelCopy.partnershipNote}</div>` : '';
   return `${chipsHtml([partnerId])}${noteHtml(partnerWord == null ? null : capitalized(partnerWord))}${union}`;
 }
+
+type Wedding = {
+  label: string;
+  places: ReadonlyArray<PersonPlace>;
+  proof: Proof | null;
+  text: string;
+};

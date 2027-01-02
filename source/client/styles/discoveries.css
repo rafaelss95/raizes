@@ -109,7 +109,7 @@
 }
 
 .discovery-warning {
-  color: var(--warning);
+  color: var(--warning-text);
   font-size: var(--font-size-13);
   font-weight: 600;
   line-height: var(--line-height-1-4);

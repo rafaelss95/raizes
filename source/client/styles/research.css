@@ -12,7 +12,7 @@
 
 .badge.warning {
   border-color: var(--warning);
-  color: var(--warning);
+  color: var(--warning-text);
 }
 
 .badge:not(.warning) {
@@ -113,7 +113,7 @@
 }
 
 .row .lead {
-  color: var(--text-faint);
+  color: var(--text-quiet);
   font-size: var(--font-size-12);
 
   @media (--desktop) {
@@ -192,5 +192,5 @@
 }
 
 .source {
-  color: var(--text-faint);
+  color: var(--text-quiet);
 }

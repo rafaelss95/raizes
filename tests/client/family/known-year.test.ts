@@ -54,6 +54,19 @@ test('tells which document has the oldest mention', () => {
   expect(oldestMention(person)?.title).toBe('Will');
 });
 
+test.each([{ shortBirth: '~1750' }, { baptism: '1750', shortBirth: '' }])(
+  'hides a mention that is later than the child of %o',
+  (child) => {
+    const changes = { father: { isDeceased: true, ...child }, grandmother: undated };
+    setFamily({ ...familyWith(changes), documents: [record('1791')] });
+    const person = personOf('grandmother');
+    expect(oldestMention(person)).toBeNull();
+    expect(cardYears(person)).toBe(cardCopy.full.deceasedWithoutDate);
+    setFamily({ ...familyWith(changes), documents: [record('1740')] });
+    expect(knownYear(person)).toBe('1740');
+  },
+);
+
 test('counts a record that has no picture on the site', () => {
   const mentions = [{ title: 'Summary', year: '1693' }];
   const person = show({ mentions }, [record('1796')]);

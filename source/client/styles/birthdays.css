@@ -206,7 +206,7 @@
 }
 
 .without-date .day {
-  color: var(--text-faint);
+  color: var(--text-quiet);
 }
 
 .without-date-hint {

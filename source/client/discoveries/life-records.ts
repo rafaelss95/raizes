@@ -1,12 +1,13 @@
 import type { DiscoveryCard } from '#source/client/discoveries/discovery-card';
+import type { FactDate } from '#source/client/family/fact-dates';
 import type { Person } from '#source/client/family/family-types';
-import type { FactDate } from '#source/client/scenes/timeline/timeline-facts';
 import { cardOf } from '#source/client/discoveries/discovery-card';
 import { withRemark } from '#source/client/discoveries/record-remarks';
+import { ageBetween } from '#source/client/family/ages';
+import { readFactDate } from '#source/client/family/fact-dates';
 import { family } from '#source/client/family/family-store';
 import { LifeFact, Proof, RecordName } from '#source/client/family/family-types';
 import { isWeakLevel, levelOf, LinkLevel } from '#source/client/family/link-level';
-import { ageBetween, readFactDate } from '#source/client/scenes/timeline/timeline-facts';
 import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
 import { listedText } from '#source/client/texts/joined-text';
 

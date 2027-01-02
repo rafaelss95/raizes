@@ -1,5 +1,5 @@
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
-import { monthNames } from '#source/client/texts/birthdays-texts';
+import { monthNames } from '#source/client/texts/month-names';
 import { dateWords } from '#source/client/texts/written-fact-texts';
 
 const DAY_AND_MONTH_PATTERN = /^(\d{1,2})\/(\d{1,2})$/u;

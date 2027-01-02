@@ -1,10 +1,11 @@
 import type { Person, Proof } from '#source/client/family/family-types';
 import type { LifeEvent } from '#source/client/family/life-events';
+import { ageBetween } from '#source/client/family/ages';
+import { readFactDate } from '#source/client/family/fact-dates';
 import { family, personOf } from '#source/client/family/family-store';
 import { LifeFact } from '#source/client/family/family-types';
 import { lifeEvents, momentOf } from '#source/client/family/life-events';
 import { levelOf, LinkLevel } from '#source/client/family/link-level';
-import { ageBetween, readFactDate } from '#source/client/scenes/timeline/timeline-facts';
 import { panelCopy } from '#source/client/texts/panel-texts';
 import { storiesTexts } from '#source/client/texts/stories-texts';
 
@@ -40,7 +41,8 @@ export function factOf(id: string, fact: LifeFact): StoryFact | null {
 }
 
 export function isNative(id: string): boolean {
-  return storiesTexts.isNative(eventOf(id, LifeFact.BIRTH)?.label ?? '');
+  const { places = [] } = personOf(id);
+  return storiesTexts.isNative(places.find(({ fact }) => fact === LifeFact.BIRTH)?.label ?? '');
 }
 
 export function occupationsOf({ details = [] }: Person): ReadonlyArray<Occupation> {

@@ -14,7 +14,7 @@ test('finds the longest marriage only when both deaths are known', () => {
     warnings: [],
   });
   expect(cardLabeled(DiscoveryTopic.LIFE, records.longestMarriage)).toBeUndefined();
-  const approximate = { ...deaths, traveler: { death: '', shortDeath: '† ~1920' } };
+  const approximate = { ...deaths, traveler: { death: '', shortDeath: '~1920' } };
   expect(
     cardLabeled(DiscoveryTopic.LIFE, records.longestMarriage, approximate)?.warnings,
   ).toStrictEqual([discoveriesTexts.approximateMarriage]);

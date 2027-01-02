@@ -4,11 +4,14 @@ import { dirname } from 'node:path';
 import { build } from 'vite';
 import { BUILT_FOLDER, FAMILY_FILE } from '#scripts/site-folders';
 import { computedFieldProblems } from '#source/checks/computed-field-rules';
+import { contrastProblems } from '#source/checks/contrast-rules';
 import { curlyQuoteProblems } from '#source/checks/data-rules';
 import { familyProblems } from '#source/checks/family-rules';
+import { formatProblems } from '#source/checks/format-rules';
 import { guestProblems } from '#source/checks/guest-rules';
 import { levelProblems } from '#source/checks/level-rules';
 import { reportProblems } from '#source/checks/report';
+import { sameDataProblems } from '#source/checks/same-data-rules';
 import { siteFiles } from '#source/checks/site-files';
 import {
   PLACEHOLDER_ALLOWED,
@@ -23,6 +26,7 @@ const family = familyFromFile(FAMILY_TEXT);
 await build({ configFile: 'vite.config.ts' });
 const builtFiles = siteFiles(BUILT_FOLDER);
 const problems = [
+  contrastProblems(builtFiles),
   curlyQuoteProblems(siteFiles(dirname(FAMILY_FILE))),
   placeholderProblems(family != null, process.env[PLACEHOLDER_VARIABLE] === PLACEHOLDER_ALLOWED),
   family == null
@@ -32,6 +36,8 @@ const problems = [
         guestProblems(builtFiles, family),
         familyProblems(family),
         levelProblems(FAMILY_TEXT, family),
+        formatProblems(family),
+        sameDataProblems(family),
       ].flat(),
 ].flat();
 const EXIT_CODE = reportProblems(problems);

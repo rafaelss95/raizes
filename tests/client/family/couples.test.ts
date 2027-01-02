@@ -4,10 +4,11 @@ import {
   childrenOfCouple,
   coupleIn,
   couplesOf,
-  inBirthOrder,
   parentsOf,
 } from '#source/client/family/couples';
 import { setFamily } from '#source/client/family/family-store';
+import { idsInBirthOrder } from '#source/client/family/relatives';
+import { sampleFamily } from '#tests/support/sample-family';
 import { familyWithPerson, sceneFamily } from '#tests/support/scene-family';
 
 beforeEach(() => setFamily(sceneFamily));
@@ -46,7 +47,13 @@ test('keeps a parent whose partner is unknown', () => {
 });
 
 test('puts the oldest first and whoever has no date at the end', () => {
-  setFamily(familyWithPerson('aunt', { baptism: '05/05/1950' }));
-  const ordered = inBirthOrder(['half', 'child', 'grandfather', 'aunt']);
+  const births = new Map([
+    ['aunt', { baptism: '05/05/1950' }],
+    ['child', { birth: '02/03/2001' }],
+    ['grandfather', { birth: '01/02/1930' }],
+  ]);
+  const people = sampleFamily.people.map((person) => ({ ...person, ...births.get(person.id) }));
+  setFamily({ ...sampleFamily, people });
+  const ordered = idsInBirthOrder(['half', 'child', 'grandfather', 'aunt']);
   expect(ordered).toStrictEqual(['grandfather', 'aunt', 'child', 'half']);
 });

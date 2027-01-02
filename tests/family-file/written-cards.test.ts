@@ -11,7 +11,7 @@ test.each([
   ['Aniversário em 19/12', 'n. 19/12'],
   ['Aniversário em dezembro', ''],
   ['1907 (tinha três dias)', 'n. 1907'],
-  ['março/1950, Porto', 'n. 1950'],
+  ['março/1950, Porto', 'n. 03/1950'],
   ['Natural de Porto (casamento de 1863)', ''],
   ['', ''],
 ])('writes the birth "%s" on the card as "%s"', (birth, card) =>

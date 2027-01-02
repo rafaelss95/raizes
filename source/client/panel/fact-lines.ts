@@ -1,5 +1,6 @@
 import type { Person, PersonDetail, PersonPlace } from '#source/client/family/family-types';
 import type { Fact } from '#source/client/panel/facts';
+import type { FactPlace } from '#source/client/panel/place-lines';
 import type { PlacedText } from '#source/client/panel/text-without-places';
 import { twinBirthplace } from '#source/client/family/birth-origin';
 import { LifeFact } from '#source/client/family/family-types';
@@ -10,7 +11,7 @@ import { escapedHtml } from '#source/client/page/dom';
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { birthLabel, factOf, factSource, factWithOrigin } from '#source/client/panel/facts';
 import { godparentLines } from '#source/client/panel/godparent-lines';
-import { factPlaceHtml } from '#source/client/panel/place-lines';
+import { factPlace } from '#source/client/panel/place-lines';
 import { sourceHtml } from '#source/client/panel/source-links';
 import { placedText } from '#source/client/panel/text-without-places';
 import { cardCopy } from '#source/client/texts/card-texts';
@@ -33,7 +34,7 @@ export function factLines(person: Person, hasMarriages = true): ReadonlyArray<st
   ].flat();
 }
 
-export function factsOf(person: Person, hasMarriages = true): ReadonlyArray<Fact> {
+export function factsOf(person: Person, hasMarriages = true): ReadonlyArray<LifeFactText> {
   return [firstFacts(person), laterFacts(person, hasMarriages)].flat();
 }
 
@@ -46,14 +47,13 @@ export function isToldInFact(person: Person, { fact }: PersonDetail): boolean {
   );
 }
 
-function birthFact(person: Person): Fact {
+function birthFact(person: Person): LifeFactText {
   const { birth } = person;
   const places = placesOf(person, LifeFact.BIRTH);
   const [firstPlace] = places;
   if (birth == null) {
     const label = firstPlace?.label ?? panelCopy.birth;
-    const valueHtml = firstPlace == null ? panelCopy.unknownDate : factPlaceHtml(places, label);
-    return { label, originsHtml: '', valueHtml };
+    return { ...placeAlone(label, factPlace(places, label)), fact: LifeFact.BIRTH };
   }
   const placed = placedTextOf(person, LifeFact.BIRTH, birth);
   const text = `${placed.text}${placed.after}`.trim();
@@ -62,15 +62,14 @@ function birthFact(person: Person): Fact {
   const source = factSource(person, LifeFact.BIRTH);
   const fact = factOf(label, {
     ...placed,
-    placeHtml:
-      twinPlaceHtml(person, label, placed.text) ?? factPlaceHtml(places, label, placed.text),
+    place: twinPlace(person, label, placed.text) ?? factPlace(places, label, placed.text),
     source,
     sources: sourcesOf(person, LifeFact.BIRTH),
   });
-  return factWithOrigin(fact, source);
+  return { ...factWithOrigin(fact, source), fact: LifeFact.BIRTH };
 }
 
-function citationFacts(person: Person): ReadonlyArray<Fact> {
+function citationFacts(person: Person): ReadonlyArray<LifeFactText> {
   const isDated = person.shortBirth.length > 0 || (person.shortDeath ?? '').length > 0;
   const mention = isDated ? null : oldestMention(person);
   if (mention == null) {
@@ -79,56 +78,62 @@ function citationFacts(person: Person): ReadonlyArray<Fact> {
   const words = cardCopy.citedIn(byGender(person.id, cardCopy.citedWords), mention.year);
   return [
     {
+      fact: null,
       label: panelCopy.firstMention,
+      note: mention.title,
       originsHtml: `<div class="origin">${sourceHtml(mention.title)}</div>`,
+      text: words,
       valueHtml: escapedHtml(words),
     },
   ];
 }
 
-function deathFacts(person: Person): ReadonlyArray<Fact> {
+function deathFacts(person: Person): ReadonlyArray<LifeFactText> {
   const { death, isDeceased } = person;
-  const { death: label, unknownDate } = panelCopy;
+  const { death: label } = panelCopy;
   const places = placesOf(person, LifeFact.DEATH);
   if (death != null) {
     const placed = placedTextOf(person, LifeFact.DEATH, death);
     const source = factSource(person, LifeFact.DEATH);
     const fact = factOf(label, {
       ...placed,
-      placeHtml: factPlaceHtml(places, label, placed.text),
+      place: factPlace(places, label, placed.text),
       source,
       sources: sourcesOf(person, LifeFact.DEATH),
     });
-    return [factWithOrigin(fact, source)];
+    return [{ ...factWithOrigin(fact, source), fact: LifeFact.DEATH }];
   }
-  const placeHtml = factPlaceHtml(places, label);
   return isDeceased === true
-    ? [{ label, originsHtml: '', valueHtml: placeHtml.length === 0 ? unknownDate : placeHtml }]
+    ? [{ ...placeAlone(label, factPlace(places, label)), fact: LifeFact.DEATH }]
     : [];
 }
 
-function firstFacts(person: Person): ReadonlyArray<Fact> {
+export function firstFacts(person: Person): ReadonlyArray<LifeFactText> {
   const { baptism, registry } = person;
   return [
     registry == null
       ? []
-      : [{ label: panelCopy.registry, originsHtml: '', valueHtml: escapedHtml(registry) }],
+      : [
+          {
+            fact: null,
+            label: panelCopy.registry,
+            note: '',
+            originsHtml: '',
+            text: registry,
+            valueHtml: escapedHtml(registry),
+          },
+        ],
     birthFact(person),
     citationFacts(person),
     writtenFacts(person, LifeFact.BAPTISM, panelCopy.baptism, baptism),
   ].flat();
 }
 
-function laterFacts(person: Person, hasMarriages: boolean): ReadonlyArray<Fact> {
+export function laterFacts(person: Person, hasMarriages: boolean): ReadonlyArray<LifeFactText> {
   return [
     hasMarriages
       ? [
-          writtenFacts(person, LifeFact.MARRIAGE, panelCopy.marriage, person.marriage).map((fact) =>
-            factWithOrigin(
-              fact,
-              person.marriage == null ? null : factSource(person, LifeFact.MARRIAGE),
-            ),
-          ),
+          writtenFacts(person, LifeFact.MARRIAGE, panelCopy.marriage, person.marriage),
           toldFactsOf(person, LifeFact.LATER_MARRIAGE, panelCopy.laterMarriage),
         ].flat()
       : [],
@@ -137,10 +142,15 @@ function laterFacts(person: Person, hasMarriages: boolean): ReadonlyArray<Fact> 
   ].flat();
 }
 
-function linesOf(facts: ReadonlyArray<Fact>): ReadonlyArray<string> {
+function linesOf(facts: ReadonlyArray<LifeFactText>): ReadonlyArray<string> {
   return facts.flatMap(({ label, valueHtml }) =>
     valueHtml.length === 0 ? [] : [detailLineHtml(label, valueHtml)],
   );
+}
+
+function placeAlone(label: string, { html, text }: FactPlace): Fact {
+  const valueHtml = html.length === 0 ? panelCopy.unknownDate : html;
+  return { label, note: '', originsHtml: '', text, valueHtml };
 }
 
 function placedTextOf(person: Person, fact: LifeFact, text: string): PlacedText {
@@ -156,44 +166,51 @@ function placesOf({ places = [] }: Person, fact: LifeFact): ReadonlyArray<Person
   return places.filter((place) => place.fact === fact);
 }
 
-function sourcedFact(person: Person, fact: LifeFact, label: string, text: string): Fact {
+function sourcedFact(person: Person, fact: LifeFact, label: string, text: string): LifeFactText {
   const placed = placedTextOf(person, fact, text);
-  return factOf(label, {
+  const content = factOf(label, {
     ...placed,
-    placeHtml: factPlaceHtml(placesOf(person, fact), label, placed.text),
+    place: factPlace(placesOf(person, fact), label, placed.text),
     source: null,
     sources: sourcesOf(person, fact),
   });
+  return { ...content, fact };
 }
 
 function sourcesOf({ factSources }: Person, fact: LifeFact): ReadonlyArray<string> {
   return factSources?.[fact] ?? [];
 }
 
-function toldFactsOf(person: Person, fact: LifeFact, label: string): ReadonlyArray<Fact> {
+function toldFactsOf(person: Person, fact: LifeFact, label: string): ReadonlyArray<LifeFactText> {
   const details = (person.details ?? []).filter((detail) => detail.fact === fact);
   const text = details.map((detail) => detail.text).join('; ');
   return [sourcedFact(person, fact, label, text)];
 }
 
-function twinPlaceHtml(person: Person, label: string, textBefore: string): string | null {
+function twinPlace(person: Person, label: string, textBefore: string): FactPlace | null {
   const known = twinBirthplace(person);
   if (known == null) {
     return null;
   }
   const { places, twinId } = known;
   const words = twinTexts.likeTwin(byGender(twinId, twinTexts.likeSibling), twinWord(twinId) ?? '');
-  return `${factPlaceHtml(places, label, textBefore)}<div class="twin-reason">${escapedHtml(words)}</div>`;
+  const { html, text } = factPlace(places, label, textBefore);
+  return { html: `${html}<div class="twin-reason">${escapedHtml(words)}</div>`, text };
 }
 
 function writtenFacts(
   person: Person,
-  fact: LifeFact,
+  fact: LifeFact.BAPTISM | LifeFact.MARRIAGE,
   label: string,
   text: string | undefined,
-): ReadonlyArray<Fact> {
+): ReadonlyArray<LifeFactText> {
   if (text == null) {
     return toldFactsOf(person, fact, label);
   }
-  return [sourcedFact(person, fact, label, text)];
+  const written = sourcedFact(person, fact, label, text);
+  return [{ ...factWithOrigin(written, factSource(person, fact)), fact }];
 }
+
+export type LifeFactText = Fact & ToldFact;
+
+type ToldFact = { fact: LifeFact | null };

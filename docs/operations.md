@@ -39,6 +39,9 @@ The build fails, and leaves no `dist` behind, in these cases. `scripts/build.ts`
 - `_headers`, `robots.txt`, or the page stops telling search engines to stay away.
 - `data/family.json` is missing or still encrypted. The build can then write a placeholder page from `source/client/placeholder-page.ts`, and that page must never replace the live site. So the build writes it only with `PLACEHOLDER_PAGE=allowed`, which `scripts/dev.ts` and the build job of CI set, and a deploy never does.
 - `data/family.json` writes a field that the site computes, or has someone with no link to the rest of the tree.
+- `data/family.json` writes a date, an hour, a sheet, or the end of a sentence out of the standard. `source/checks/format-rules.ts` names the place and shows how to write it.
+- The card, the panel, the family sheet, and the book do not say the same about someone. `source/checks/same-data-rules.ts` reads every person, so a new reader of a date or a place must use `source/client/family/written-moment.ts` and `source/client/panel/facts.ts`.
+- A text color has too little contrast on its background. `source/checks/contrast-rules.ts` reads the colors of both themes.
 - The script or the style of the page, or the script of the book, passes its compressed size in `builtSizeLimits`.
 
 ### What the site computes
@@ -566,7 +569,7 @@ Where to look for the next record does not go in the notes. `searchHint` of the 
 
 The years of a card follow one pattern in every view. Someone alive has the year of the birth and an open dash, as in "1969 –". Someone who has died always has a cross, and a year still to be found stays out: "1965 – † 2022", "~1805 – †", "† 2026".
 
-With neither year, the card shows the oldest baptism, marriage, or document that names the person, such as "† Citado em 1796". `source/client/family/known-year.ts` reads that year, and leaves out the documents that are only a clue. A record with no picture on the site counts when `mentions` of the person has its `title` and `year`. It is not a fact of the life of the person, so the dates, the journey, and the GEDCOM file do not use it.
+With neither year, the card shows the oldest baptism, marriage, or document that names the person, such as "† Citado em 1796". `source/client/family/known-year.ts` reads that year, and leaves out the documents that are only a clue. A record with no picture on the site counts when `mentions` of the person has its `title` and `year`. It is not a fact of the life of the person, so the dates, the journey, and the GEDCOM file do not use it. A mention later than a child of the person is left out.
 
 ## Progress
 

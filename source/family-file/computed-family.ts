@@ -24,6 +24,7 @@ import { withRecordedFacts } from '#source/family-file/recorded-facts';
 import { citedPeople } from '#source/family-file/recorded-people';
 import { storedFamilyOrNull } from '#source/family-file/stored-family';
 import { birthCard, deathCard } from '#source/family-file/written-cards';
+import { withWrittenPlaces } from '#source/family-file/written-places';
 
 const PICTURE_PATTERN = /(?=\.webp$)/u;
 const THUMBNAIL_MARK = '-thumb';
@@ -180,6 +181,9 @@ function peopleBySide({
 function recordedPeople({ documents, people, places }: StoredFamily): ReadonlyArray<StoredPerson> {
   const citations = citationsByPerson(documents);
   return people.map((person) =>
-    withRecordedFacts(person, { citations: citations.get(person.id) ?? [], places }),
+    withWrittenPlaces(
+      withRecordedFacts(person, { citations: citations.get(person.id) ?? [], places }),
+      places,
+    ),
   );
 }

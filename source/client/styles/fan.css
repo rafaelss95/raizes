@@ -70,7 +70,7 @@
 }
 
 .fan-family[aria-pressed='false'] {
-  color: var(--text-faint);
+  color: var(--text-quiet);
 }
 
 .fan-slice {

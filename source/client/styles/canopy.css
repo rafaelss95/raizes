@@ -154,7 +154,7 @@
 }
 
 .card.on-the-way {
-  color: var(--text-faint);
+  color: var(--text-quiet);
 }
 
 .card.on-the-way:not(.mini)::after {

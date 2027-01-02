@@ -30,14 +30,14 @@ test('computes the children, the generation, and who is outside the direct line'
   expect(personIn(people, 'half')).toMatchObject({ generation: 1, isCollateral: true });
 });
 
-test('puts the children in the order of birth, and leaves who has no date in place', () => {
+test('puts the children in the order of birth, and whoever has no date at the end', () => {
   const people = [
     storedPerson('start'),
     storedPerson('second', { birth: '02/03/1951', father: 'start' }),
     storedPerson('undated', { father: 'start' }),
     storedPerson('first', { birth: 'Por volta de 1950', father: 'start' }),
   ];
-  expect(personIn(people, 'start')).toMatchObject({ children: ['first', 'undated', 'second'] });
+  expect(personIn(people, 'start')).toMatchObject({ children: ['first', 'second', 'undated'] });
 });
 
 test('fills the texts of the family from the branches, the start person, and the last news', () => {

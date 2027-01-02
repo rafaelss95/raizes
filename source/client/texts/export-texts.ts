@@ -23,7 +23,6 @@ const proofs: Readonly<Record<Proof, string>> = {
   [Proof.PROBABLE]: 'provável, por indícios',
 };
 export const exportTexts = {
-  beforePattern: /^Antes de (?<limit>(?:\d\d\/\d\d\/)?\d{4})/u,
   birthdayPattern: /^Aniversário em \d\d\/\d\d/u,
   clue: 'Pista, ainda sem prova. Não confirma nada sobre esta pessoa.',
   documentKinds,

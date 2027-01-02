@@ -5,7 +5,7 @@
 }
 
 .page-footer {
-  color: var(--text-faint);
+  color: var(--text-quiet);
   margin-inline: auto;
   max-width: 87.5rem;
 

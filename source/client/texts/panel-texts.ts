@@ -35,6 +35,7 @@ export const panelCopy = {
   proofIndexed: 'Indexado (imagem restrita)',
   proofOriginal: 'Imagem original lida',
   proofProbable: 'Provável, por indícios',
+  questionMark: '?',
   registry: 'Registro',
   seeMore: (count: number): string => `Ver mais ${String(count)}`,
   severalPartners: (word: string): string => `${word}s`,

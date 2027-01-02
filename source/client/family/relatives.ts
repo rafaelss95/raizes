@@ -1,3 +1,4 @@
+import { inBirthOrder } from '#source/client/family/birth-order';
 import { rememberedByFamily, rememberedByPerson } from '#source/client/family/family-memory';
 import { family, findPerson, isKnownPerson, personOf } from '#source/client/family/family-store';
 import { RelationshipKind, Sex } from '#source/client/family/family-types';
@@ -6,7 +7,7 @@ import { groupedBy } from '#source/client/family/grouped';
 const UNKNOWN_PARENTS_PREFIX = 'parents of ';
 const childIdsByParent = rememberedByFamily(() => {
   const children = new Map<string, string[]>();
-  for (const { father, id, mother } of family().people) {
+  for (const { father, id, mother } of inBirthOrder(family().people)) {
     for (const parent of new Set([father, mother])) {
       if (parent == null) {
         continue;
@@ -53,6 +54,10 @@ export const coupleIds = rememberedByPerson((id): ReadonlyArray<string> => {
   const otherParents = childIds(id).flatMap((child) => parentIds(child));
   return [...new Set([partnerIds(id), otherParents].flat())].filter((other) => other !== id);
 });
+
+export function idsInBirthOrder(ids: ReadonlyArray<string>): ReadonlyArray<string> {
+  return inBirthOrder(ids.map((id) => personOf(id))).map(({ id }) => id);
+}
 
 export function areCompanions(first: string, second: string): boolean {
   return hasRelationship(first, second, RelationshipKind.COMPANION);
