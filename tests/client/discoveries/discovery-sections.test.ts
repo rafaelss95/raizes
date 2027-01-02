@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import type { DiscoveryCard } from '#source/client/discoveries/discovery-card';
 import type { Family, Person } from '#source/client/family/family-types';
 import { setViewer } from '#source/client/app/viewer';
-import { discoverySections } from '#source/client/discoveries/discovery-sections';
+import { discoverySections, discoverySteps } from '#source/client/discoveries/discovery-sections';
 import { DiscoveryTab } from '#source/client/discoveries/discovery-tabs';
 import { setFamily } from '#source/client/family/family-store';
 import { DiscoveryTopic, Proof } from '#source/client/family/family-types';
@@ -127,4 +127,24 @@ test('names who has a kinship without proof when the others have it', () => {
   const personIds = ['founder', 'son'];
   expect(workWarnings('son', personIds)).toStrictEqual([weakKinshipWithViewerOf('Abel Lago')]);
   expect(workWarnings(null, personIds)).toStrictEqual([weakKinshipOf('Abel Lago')]);
+});
+
+test('works out every tab before the window opens, and only once', () => {
+  setFamily(discoveryFamilyWith());
+  setViewer(null);
+  for (const step of discoverySteps()) {
+    step();
+  }
+  const known = discoverySections(DiscoveryTab.RECORDS);
+  expect(discoverySections(DiscoveryTab.RECORDS)).toBe(known);
+  setFamily(discoveryFamilyWith());
+  expect(discoverySections(DiscoveryTab.RECORDS)).not.toBe(known);
+});
+
+test('writes the discoveries again for another viewer', () => {
+  setFamily(discoveryFamilyWith());
+  setViewer(null);
+  const ofNobody = discoverySections(DiscoveryTab.RECORDS);
+  setViewer('founder');
+  expect(discoverySections(DiscoveryTab.RECORDS)).not.toBe(ofNobody);
 });

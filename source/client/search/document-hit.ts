@@ -20,7 +20,8 @@ export function documentHit(
   if (searched.length === 0) {
     return null;
   }
-  for (const { part, places, text, words } of searchedTexts(familyDocument)) {
+  for (const { words, written } of searchedTexts(familyDocument)) {
+    const { part, places, text } = written;
     const found = foundWords(words, searched);
     if (found != null) {
       const start = found.closest.at(0)?.start ?? 0;
@@ -39,40 +40,39 @@ function placeAt(places: ReadonlyArray<TextPlace>, start: number): FoundPlace | 
   return { lineIndex, passageIndex };
 }
 
-function searchedText(
-  part: FoundPart,
-  text: string,
-  places: ReadonlyArray<TextPlace> = [],
-): SearchedText {
-  return { part, places, text, words: wordsOf(text) };
-}
-
-export function searchedTexts(familyDocument: FamilyDocument): ReadonlyArray<SearchedText> {
+function searchedTexts(familyDocument: FamilyDocument): ReadonlyArray<SearchedText> {
   const known = readTexts.get(familyDocument);
   if (known != null) {
     return known;
   }
-  const texts = [
-    transcription(familyDocument),
-    todayText(familyDocument),
-    summary(familyDocument),
-    searchedText(FoundPart.TITLE, familyDocument.title),
-  ];
+  const texts = writtenTexts(familyDocument).map((written) => ({
+    words: wordsOf(written.text),
+    written,
+  }));
   readTexts.set(familyDocument, texts);
   return texts;
 }
 
-function summary({ modernText, summaryLinks = [] }: FamilyDocument): SearchedText {
+export function writtenTexts(familyDocument: FamilyDocument): ReadonlyArray<WrittenText> {
+  return [
+    transcription(familyDocument),
+    todayText(familyDocument),
+    summary(familyDocument),
+    { part: FoundPart.TITLE, places: [], text: familyDocument.title },
+  ];
+}
+
+function summary({ modernText, summaryLinks = [] }: FamilyDocument): WrittenText {
   const places = summaryLinks.flatMap(({ firstLine, passage, text }) => {
     const start = modernText.indexOf(text);
     return start === -1
       ? []
       : [{ end: start + text.length, lineIndex: firstLine, passageIndex: passage, start }];
   });
-  return searchedText(FoundPart.SUMMARY, modernText, places);
+  return { part: FoundPart.SUMMARY, places, text: modernText };
 }
 
-function todayText({ todayText: today }: FamilyDocument): SearchedText {
+function todayText({ todayText: today }: FamilyDocument): WrittenText {
   const places: TextPlace[] = [];
   let text = '';
   for (const sentence of today?.sentences ?? []) {
@@ -84,10 +84,10 @@ function todayText({ todayText: today }: FamilyDocument): SearchedText {
       places.push({ end: text.length, lineIndex: firstLine, passageIndex: passage, start });
     }
   }
-  return searchedText(FoundPart.TODAY, text.trimEnd(), places);
+  return { part: FoundPart.TODAY, places, text: text.trimEnd() };
 }
 
-function transcription({ passages }: FamilyDocument): SearchedText {
+function transcription({ passages }: FamilyDocument): WrittenText {
   const places: TextPlace[] = [];
   let text = '';
   for (const [passageIndex, { lines }] of passages.entries()) {
@@ -98,7 +98,7 @@ function transcription({ passages }: FamilyDocument): SearchedText {
       places.push({ end: text.length, lineIndex, passageIndex, start });
     }
   }
-  return searchedText(FoundPart.TRANSCRIPTION, text.trimEnd(), places);
+  return { part: FoundPart.TRANSCRIPTION, places, text: text.trimEnd() };
 }
 
 export type DocumentHit = {
@@ -110,11 +110,8 @@ export type DocumentHit = {
 
 type FoundPlace = { lineIndex: number; passageIndex: number };
 
-type SearchedText = {
-  part: FoundPart;
-  places: ReadonlyArray<TextPlace>;
-  text: string;
-  words: ReadonlyArray<Word>;
-};
+type SearchedText = { words: ReadonlyArray<Word>; written: WrittenText };
 
 type TextPlace = { end: number; lineIndex: number; passageIndex: number; start: number };
+
+type WrittenText = { part: FoundPart; places: ReadonlyArray<TextPlace>; text: string };
