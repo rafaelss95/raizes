@@ -1,9 +1,10 @@
 import type { LazyPart, StartPart } from '#source/client/app/lazy-parts';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
+import { notifications, todayDates } from '#source/client/app/notification-parts';
 import { WindowName } from '#source/client/app/open-windows';
 import { viewInAddress } from '#source/client/app/page-address';
 import { doubts, levelMoves, levelNote } from '#source/client/app/panel-parts';
-import { map, tree3D, viewParts } from '#source/client/app/view-parts';
+import { map, tree3D, viewDrawings, viewParts } from '#source/client/app/view-parts';
 import { isFamilyWindow, windowNamesIn } from '#source/client/app/window-address';
 
 const contextMenu: LazyPart = {
@@ -22,28 +23,11 @@ const glossaryWords: LazyPart = {
   },
   windowName: null,
 };
-const notifications: LazyPart = {
-  actions: ['seeNews', 'showNews', 'toggleNotifications'],
-  load: async (): Promise<StartPart> => {
-    const { startNotifications } =
-      await import('#source/client/notifications/notifications-window');
-    return startNotifications;
-  },
-  windowName: WindowName.NOTIFICATIONS,
-};
 const searchDocuments: LazyPart = {
   actions: ['showFoundDocuments'],
   load: async (): Promise<StartPart> => {
     const { startSearchDocuments } = await import('#source/client/search/search-documents');
     return startSearchDocuments;
-  },
-  windowName: null,
-};
-const todayDates: LazyPart = {
-  actions: [],
-  load: async (): Promise<StartPart> => {
-    const { startTodayDates } = await import('#source/client/notifications/today-dates');
-    return startTodayDates;
   },
   windowName: null,
 };
@@ -371,6 +355,7 @@ const windowParts = [
   },
 ] as const satisfies ReadonlyArray<LazyPart>;
 export const pageParts = [
+  viewDrawings,
   notifications,
   doubts,
   levelMoves,

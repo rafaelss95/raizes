@@ -1,7 +1,6 @@
 import type { BirthOrigin } from '#source/client/family/birth-origin';
 import type { Person } from '#source/client/family/family-types';
 import { birthOrigin } from '#source/client/family/birth-origin';
-import { escapedHtml } from '#source/client/page/dom';
 import { Country, originCopy } from '#source/client/texts/origin-texts';
 
 const PROBABLE_OPACITY = 0.6;
@@ -52,16 +51,6 @@ const stateDrawings: ReadonlyMap<string, string> = new Map([
     '<path fill="#fff" d="M0 0h20v14H0z"/><path fill="#003087" d="M0 0h13L0 9.500z"/><path fill="#ffcb00" d="M20 14H7L20 4.500z"/><circle cx="10" cy="7" r="2.400" fill="#f5a800"/>',
   ],
 ]);
-
-export function cardFlagHtml(person: Person): string | null {
-  const origin = birthOrigin(person);
-  if (origin == null) {
-    return null;
-  }
-  const { isProbable, state } = origin;
-  const code = state == null ? '' : `<span class="card-flag-state">${state}</span>`;
-  return `<span aria-hidden="true" class="card-flag${isProbable ? ' probable' : ''}" data-part="card-flag" title="${escapedHtml(originCopy.sentence(origin))}"><img alt="" class="card-flag-picture" src="${flagPicture(origin)}" />${code}</span>`;
-}
 
 export function flagPicture({ country, isProbable, state }: BirthOrigin): string {
   const opacity = isProbable ? PROBABLE_OPACITY : 1;

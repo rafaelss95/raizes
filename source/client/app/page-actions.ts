@@ -81,6 +81,7 @@ export type PageActions = {
   openTree3D: (id: string) => void;
   openUnlink: (personId: string) => void;
   openWeekSummary: () => void;
+  redrawView: () => void;
   redrawWithMotion: (change: () => void) => void;
   render: (shouldRefit: boolean) => void;
   renderMap: () => void;

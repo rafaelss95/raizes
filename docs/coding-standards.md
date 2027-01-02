@@ -46,7 +46,7 @@ The site is moving to React and Motion, as in knockdown. New screens follow thes
 - A component of a list does not search the whole family for each item. Build a `Map` before the list.
 - The page reads its state through the hooks of `source/client/app/use-page-state.ts`.
 - A window is a screen that `registerScreen` of `source/client/windows/register-screen.ts` registers. It gets a row in `tests/client/windows/react-windows.ts`, which checks its name, its focus, and every way to close it.
-- React stays out of the first load until a part of the first screen needs it.
+- The tree needs React in the first load. Base UI, and every window, stay out of it.
 
 `source/checks/handmade-markup.json` lists the files that still write markup in text or create elements by hand, with how many times each one does. A test fails when a file passes its number or a new file appears, and when a file is done and still listed. A canvas that never enters the page is left out.
 

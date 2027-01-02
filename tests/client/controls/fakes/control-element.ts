@@ -327,6 +327,14 @@ export class ControlElement extends FakeElement {
     this.fire('submit');
   }
 
+  override setAttribute(name: string, value: unknown): void {
+    const text = String(value);
+    super.setAttribute(name, text);
+    if (name === 'class') {
+      this.className = text;
+    }
+  }
+
   showModal(): void {
     this.setAttribute('open', '');
   }

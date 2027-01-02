@@ -24,7 +24,7 @@ function rowLevels(): ReadonlyArray<number> {
 test('names each generation with the years of its births', () => {
   openWholePage({ family: familyWithPerson('grandmother', { baptism: '05/06/1934' }) });
   const [grandparents, parents, own] = bandTexts();
-  expect(grandparents).toContain('Avós1930 a 1934');
+  expect(grandparents).toContain('Avós 1930 a 1934');
   expect(parents).toContain('Pais');
   expect(own).toContain('2001');
 });
@@ -32,7 +32,7 @@ test('names each generation with the years of its births', () => {
 test('writes one year once', () => {
   openWholePage();
   const [grandparents] = bandTexts();
-  expect(grandparents).toBe('Avós19300%');
+  expect(grandparents).toBe('Avós 19300%');
 });
 
 test('names the generations below the start person', () => {
