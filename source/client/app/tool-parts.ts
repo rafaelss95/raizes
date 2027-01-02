@@ -25,6 +25,14 @@ export const contextMenu: LazyPart = {
   },
   windowName: null,
 };
+export const dots = {
+  actions: ['openDots'],
+  load: async (): Promise<StartPart> => {
+    const { startDots } = await import('#source/client/scenes/family-dots/dots-window');
+    return startDots;
+  },
+  windowName: WindowName.DOTS,
+} satisfies LazyPart;
 export const fileExport: LazyPart = {
   actions: ['showFileExport'],
   load: async (): Promise<StartPart> => {
@@ -50,6 +58,14 @@ export const notifications = {
     return startNotifications;
   },
   windowName: WindowName.NOTIFICATIONS,
+} satisfies LazyPart;
+export const origins = {
+  actions: ['openOrigins'],
+  load: async (): Promise<StartPart> => {
+    const { startOrigins } = await import('#source/client/origins/origins-window');
+    return startOrigins;
+  },
+  windowName: WindowName.ORIGINS,
 } satisfies LazyPart;
 export const searchDocuments: LazyPart = {
   actions: ['showFoundDocuments'],

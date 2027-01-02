@@ -16,6 +16,7 @@ export enum WindowName {
   DATES = 'dates',
   DOCUMENT = 'document',
   DOSSIER = 'dossier',
+  DOTS = 'dots',
   EDIT = 'edit',
   EXPORT = 'export',
   FAILURES = 'failures',

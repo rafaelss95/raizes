@@ -68,6 +68,7 @@ export const pageCopy = {
     'Tem certeza que deseja descartar as alterações? As informações preenchidas ainda não foram enviadas e serão perdidas.',
   discardTitle: 'Descartar alterações',
   dossier: 'Baixar dossiê',
+  dots: 'A família em pontos',
   editPerson: 'Editar',
   emailNews: 'Resumo por e-mail',
   emailNewsHint: 'Uma vez por semana, só quando há novidade.',

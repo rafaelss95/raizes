@@ -12,6 +12,7 @@ const openers = new Map<string, () => void>([
   ['backups', (): void => pageAction('openBackups')()],
   ['dates', (): void => pageAction('openDates')()],
   ['book', (): void => pageAction('openBook')()],
+  ['dots', (): void => pageAction('openDots')()],
   ['export', (): void => pageAction('openExport')()],
   ['failures', (): void => pageAction('openFailures')()],
   ['glossary', (): void => pageAction('openGlossary')()],

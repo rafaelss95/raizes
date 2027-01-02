@@ -9,9 +9,11 @@ import {
   about,
   absence,
   contextMenu,
+  dots,
   fileExport,
   lineage,
   notifications,
+  origins,
   searchDocuments,
 } from '#source/client/app/tool-parts';
 import { fireflies, map, tree3D, viewDrawings, viewParts } from '#source/client/app/view-parts';
@@ -20,6 +22,8 @@ import { kinSteps } from '#source/client/people/kin-steps';
 
 const windowParts = [
   absence,
+  dots,
+  origins,
   about,
   {
     actions: [],
@@ -153,14 +157,6 @@ const windowParts = [
     windowName: WindowName.LEVEL_CHANGES,
   },
   lineage,
-  {
-    actions: ['openOrigins'],
-    load: async (): Promise<StartPart> => {
-      const { startOrigins } = await import('#source/client/origins/origins-window');
-      return startOrigins;
-    },
-    windowName: WindowName.ORIGINS,
-  },
   {
     actions: ['openProgress'],
     load: async (): Promise<StartPart> => {
