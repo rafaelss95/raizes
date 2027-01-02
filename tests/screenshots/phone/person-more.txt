@@ -91,6 +91,7 @@ aria-required-children: 1
     - banner: Fausto Lago Avô
     - menuitem "Folha de família"
     - menuitem "Descendentes"
+    - menuitem "E se não existisse?"
     - menuitem "Baixar dossiê"
     - menuitem "Copiar link"
   - complementary "Você lembra?":
