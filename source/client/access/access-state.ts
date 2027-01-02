@@ -4,15 +4,21 @@ import type { StatusTone } from '#source/client/design-system/settings-window';
 import type { AccessChange } from '#source/infrastructure/access-log';
 import type { Profiles } from '#source/infrastructure/profile-permissions';
 
+export enum AccessReach {
+  ALL = 'all',
+  GUESTS = 'guests',
+  NONE = 'none',
+}
+
 export type AccessState = {
   changes: ReadonlyArray<AccessChange>;
   emails: ReadonlyMap<string, AccessEmail>;
   hasFailed: boolean;
-  isAllowed: boolean;
   isBusy: boolean;
   isClosed: boolean;
   isLoaded: boolean;
   profiles: Profiles;
+  reach: AccessReach;
   status: VisitStatus;
 };
 

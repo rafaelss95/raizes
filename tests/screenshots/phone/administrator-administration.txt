@@ -12,6 +12,7 @@ accessibility problems:
     - group "Só administradores veem":
       - button "Voltar ao menu": Administração Só administradores veem
       - button "Sugestões recebidas 2 avisos novos"
+      - button "Adicionar visitante"
       - button "Avisos"
       - button "Histórico"
   - main:

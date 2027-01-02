@@ -81,15 +81,15 @@ test('joins what only an administrator sees behind one item', async () => {
 test('keeps what only the owner opens out of the menu of the other administrators', async () => {
   await becomes(roleAs(AccessProfile.ADMINISTRATOR));
   await openPage();
-  expect(openedNames()).toStrictEqual(['suggestions', 'alerts', 'history']);
+  expect(openedNames()).toStrictEqual(['suggestions', 'access', 'alerts', 'history']);
+  const page = within(screen.getByTestId('admin-page'));
+  expect(page.getByRole('button', { name: adminMenuTexts.addGuest })).toBeInTheDocument();
+  expect(page.queryByRole('button', { name: adminMenuTexts.access })).not.toBeInTheDocument();
 });
 
 test('shows the only item of a profile directly, with its lock', async () => {
-  const role = roleAs(AccessProfile.ADMINISTRATOR);
-  await becomes({
-    ...role,
-    permissions: { ...role.permissions, canEdit: false, canReview: false },
-  });
+  const role = roleAs(AccessProfile.FAMILY);
+  await becomes({ ...role, permissions: { ...role.permissions, canSeeHistory: true } });
   await openDrawnMenu();
   expect(screen.queryByTestId('administration')).toBeNull();
   const [item] = within(screen.getByTestId('admin-menu')).getAllByRole('button');

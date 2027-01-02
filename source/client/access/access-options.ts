@@ -13,6 +13,7 @@ import { AccessProfile } from '#source/infrastructure/access-profile';
 
 export const DEFAULT_DAY_COUNT = 1;
 export const KEPT_TERM = 'kept';
+export const guestProfiles = [AccessProfile.GUEST] as const;
 export const newProfiles = [AccessProfile.FAMILY, AccessProfile.GUEST] as const;
 const DAYS_IN_LONG_WEEKEND = 3;
 const DAYS_IN_WEEK = 7;

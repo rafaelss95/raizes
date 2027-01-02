@@ -1,4 +1,4 @@
-import type { SentAccess, StoredAccess } from '#source/infrastructure/access-profile';
+import type { GivenProfile, SentAccess, StoredAccess } from '#source/infrastructure/access-profile';
 import type { Administrator } from '#source/infrastructure/administrators';
 import type { Environment } from '#source/infrastructure/cloudflare';
 import type { NewsReach } from '#source/infrastructure/family-updates';
@@ -71,15 +71,18 @@ export async function listAccessEmails(environment: Environment): Promise<Respon
 export async function allowEmail(
   environment: Environment,
   request: Request,
-  administrator: string,
+  adder: EmailAdder,
 ): Promise<Response> {
   const body = await sentBody(request);
   const email = requiredEmail(cleanText(valueAt(body, 'email'), EMAIL_LENGTH + 1));
-  if (isOwner(environment, email) || (await isListed(environment, email))) {
+  if (isOwner(environment, email) || (await hasAccess(environment, email))) {
     throw new RefusalError(HttpStatus.BAD_REQUEST, copy.access.alreadyAllowed);
   }
   const access = requiredAccess(body);
-  const entry = { addedAt: new Date().toISOString(), addedBy: administrator, ...access };
+  if (!adder.profiles.includes(access.profile)) {
+    throw new RefusalError(HttpStatus.FORBIDDEN, copy.access.profileRefusal);
+  }
+  const entry = { addedAt: new Date().toISOString(), addedBy: adder.email, ...access };
   const sentId = isGuestProfile(access.profile) ? null : valueAt(body, 'personId');
   requirePerson(access, sentId);
   await requireFreePerson(environment, email, sentId);
@@ -87,7 +90,7 @@ export async function allowEmail(
   await environment.SUGESTOES.put(`${KeyPrefix.ACCESS}${email}`, JSON.stringify(entry));
   await recordAccessChange(environment, {
     action: AccessAction.ADDED,
-    by: administrator,
+    by: adder.email,
     email,
     value: access.profile,
   });
@@ -260,6 +263,10 @@ function addition(entry: unknown): Addition {
   };
 }
 
+async function hasAccess(environment: Environment, email: string): Promise<boolean> {
+  return (await accessProfileOf(environment, email)) != null;
+}
+
 async function idFor(email: string): Promise<string> {
   const digest = await digestOf(email);
   return digest.slice(0, ID_LENGTH);
@@ -267,10 +274,6 @@ async function idFor(email: string): Promise<string> {
 
 function isAdministratorEntry(text: string | null): boolean {
   return text != null && isAdministratorProfile(storedAccess(text).profile);
-}
-
-async function isListed(environment: Environment, email: string): Promise<boolean> {
-  return (await environment.SUGESTOES.get(`${KeyPrefix.ACCESS}${email}`)) != null;
 }
 
 async function listedEmail(environment: Environment, name: string): Promise<AccessEmail> {
@@ -357,6 +360,8 @@ type AccessEmail = AccessFields & JsonRecord & Presence;
 type AccessFields = { email: string; profile: AccessProfile };
 
 type Addition = { addedAt: string; addedBy: string };
+
+export type EmailAdder = { email: string; profiles: ReadonlyArray<GivenProfile> };
 
 export type FamilyMember = {
   administrator: Administrator | null;

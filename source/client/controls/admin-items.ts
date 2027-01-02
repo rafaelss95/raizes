@@ -2,7 +2,7 @@ import type { MenuIconName } from '#source/client/design-system/menu-icon-paths'
 import { currentPermissions, currentProfile } from '#source/client/access/access-role';
 import { WindowName } from '#source/client/app/open-windows';
 import { adminMenuTexts } from '#source/client/texts/controls-texts';
-import { isOwnerProfile } from '#source/infrastructure/access-profile';
+import { isAdministratorProfile, isOwnerProfile } from '#source/infrastructure/access-profile';
 
 const items = [
   {
@@ -21,6 +21,12 @@ const items = [
     icon: 'key',
     isShown: (): boolean => isOwnerProfile(currentProfile()),
     label: adminMenuTexts.access,
+    windows: [WindowName.ACCESS],
+  },
+  {
+    icon: 'key',
+    isShown: (): boolean => isAdministratorProfile(currentProfile()),
+    label: adminMenuTexts.addGuest,
     windows: [WindowName.ACCESS],
   },
   {
