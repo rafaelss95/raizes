@@ -22,7 +22,20 @@
 .union-line {
   fill: none;
   stroke: var(--union-ink);
-  stroke-width: 1.5;
+  stroke-width: 2;
+}
+
+.union-line[data-level='probable'] {
+  stroke-dasharray: 2 4;
+}
+
+.union-line[data-level='very-probable'] {
+  stroke-dasharray: 6 4;
+}
+
+.union-line[data-level]:not([data-level='probable']),
+.union-sign[data-level]:not([data-level='probable']) {
+  --union-ink: var(--confirmed-edge);
 }
 
 .union-sign {

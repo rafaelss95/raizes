@@ -11,6 +11,7 @@ import { kinLineOf } from '#source/client/family/kin-couples';
 import { nameWithSurname } from '#source/client/family/names';
 import { parentIds } from '#source/client/family/relatives';
 import { UnionKind } from '#source/client/family/union-kind';
+import { unionLevel } from '#source/client/family/union-level';
 import { escapedHtml } from '#source/client/page/dom';
 import { inRem } from '#source/client/page/text-scale';
 import { kinCoupleTexts } from '#source/client/texts/kin-couple-texts';
@@ -74,7 +75,7 @@ export function unionLinesHtml(layout: CanopyLayout): string {
       }
       const { first, second } = couple;
       return [
-        `<path class="union-line" ${areaAttribute([first, second])} data-link="${union.firstId}${VALUE_SEPARATOR}${union.secondId}" data-spouse="${Math.abs(first.level)}" d="M ${first.x + first.width / 2} ${signCenterY(first)} H ${second.x - second.width / 2}"/>`,
+        `<path class="union-line"${levelAttribute(union.firstId, union.secondId)} ${areaAttribute([first, second])} data-link="${union.firstId}${VALUE_SEPARATOR}${union.secondId}" data-spouse="${Math.abs(first.level)}" d="M ${first.x + first.width / 2} ${signCenterY(first)} H ${second.x - second.width / 2}"/>`,
       ];
     })
     .join('');
@@ -109,7 +110,7 @@ export function unionMarksHtml(layout: CanopyLayout): string {
       const kinLine = kinLineOf(firstId, secondId);
       const names = treeCopy.unionLabels[kind](nameWithSurname(firstId), nameWithSurname(secondId));
       const label = escapedHtml(`${names}${kinCoupleTexts.signNotes[kinLine]}`);
-      return `<button aria-label="${label}" class="union-sign${isMini ? ' mini' : ''}${isBetweenCards ? ' between-cards' : ''}" data-kin="${kinLine}" data-kind="${kind}" data-link="${firstId}${VALUE_SEPARATOR}${secondId}" data-spouse="${level}" data-union="${key}" ${areaAttribute([{ x, y }])} style="left:${inRem(x)};top:${inRem(y)}" title="${label}" type="button"><svg aria-hidden="true" class="union-sign-drawing" viewBox="0 6 24 12">${signs[kind]}</svg></button>`;
+      return `<button aria-label="${label}" class="union-sign${isMini ? ' mini' : ''}${isBetweenCards ? ' between-cards' : ''}" data-kin="${kinLine}" data-kind="${kind}"${levelAttribute(firstId, secondId)} data-link="${firstId}${VALUE_SEPARATOR}${secondId}" data-spouse="${level}" data-union="${key}" ${areaAttribute([{ x, y }])} style="left:${inRem(x)};top:${inRem(y)}" title="${label}" type="button"><svg aria-hidden="true" class="union-sign-drawing" viewBox="0 6 24 12">${signs[kind]}</svg></button>`;
     })
     .join('');
 }
@@ -141,6 +142,11 @@ export function markPlaces({ first, second }: Couple, layout: CanopyLayout): Rea
         { x: second.x, y: edge },
       ]
     : [{ x, y: signCenterY(first) }];
+}
+
+function levelAttribute(firstId: string, secondId: string): string {
+  const level = unionLevel(firstId, secondId);
+  return level == null ? '' : ` data-level="${level}"`;
 }
 
 export function rowCouple(
