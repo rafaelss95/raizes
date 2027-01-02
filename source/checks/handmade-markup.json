@@ -51,7 +51,6 @@
   "source/client/kinship-window/kinship-window.ts": 3,
   "source/client/kinship-window/pair-proof.ts": 15,
   "source/client/levels/level-arrow.ts": 5,
-  "source/client/levels/level-changes-markup.ts": 10,
   "source/client/levels/levels-markup.ts": 14,
   "source/client/levels/told-level.ts": 6,
   "source/client/motion/falling-leaves.ts": 9,

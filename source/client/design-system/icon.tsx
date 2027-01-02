@@ -31,6 +31,10 @@ export function CloseIcon(props: IconProps): ReactNode {
   return <IconPath path={iconPaths.close} size={props.size} weight={props.weight} />;
 }
 
+export function DownIcon(props: IconProps): ReactNode {
+  return <IconPath path={iconPaths.down} size={props.size} weight={props.weight} />;
+}
+
 export function ForwardIcon(props: IconProps): ReactNode {
   return <IconPath path={iconPaths.forward} size={props.size} weight={props.weight} />;
 }
@@ -39,6 +43,10 @@ export function PencilIcon(props: IconProps): ReactNode {
   return (
     <IconPath path={iconPaths.pencil} size={props.size} weight={props.weight ?? PENCIL_WEIGHT} />
   );
+}
+
+export function UpIcon(props: IconProps): ReactNode {
+  return <IconPath path={iconPaths.up} size={props.size} weight={props.weight} />;
 }
 
 function IconPath(props: IconPathProps): ReactNode {
