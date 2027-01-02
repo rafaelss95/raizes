@@ -28,10 +28,10 @@ test.each([
 test('suggests something about the person', () => {
   openWholePage();
   const opening = watchSuggestionOpening();
-  controlOf('dates-modal').hidden = false;
+  openedWindow(WindowName.DATES);
   runPersonAction(PersonAction.SUGGEST, 'father');
   expect(opening).toHaveBeenCalledExactlyOnceWith('father');
-  expect(controlOf('dates-modal').hidden).toBe(true);
+  expect(openWindows().has(WindowName.DATES)).toBe(false);
 });
 
 test('opens the kinship of the person', () => {

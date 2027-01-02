@@ -99,7 +99,7 @@ test('zooms with the buttons and stops at the limits', () => {
 
 test('stays still under an open window', () => {
   const preventDefault = vi.fn<() => void>();
-  controlOf('hypothesis-modal').hidden = false;
+  controlOf('book-modal').hidden = false;
   syncScrollLock();
   controlOf('viewport').fire('wheel', { clientX: 0, clientY: 0, deltaY: -1, preventDefault });
   controlOf('viewport').fire('pointerdown', { button: 0, cancelable: false, pointerId: 1 });

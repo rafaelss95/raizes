@@ -6,13 +6,8 @@ import { MotionScope } from '#source/client/design-system/motion-scope';
 import { showerLeaves } from '#source/client/motion/falling-leaves';
 import { startFallingLeaves } from '#source/client/motion/leaves-start';
 import { elementOf } from '#source/client/page/dom';
+import { MotionPreference, preferMotion } from '#tests/client/support/motion-preference';
 import { settled, showScreenPage } from '#tests/client/windows/screen-page';
-
-const preference = vi.hoisted(() => ({ isReduced: false }));
-vi.mock(import('motion/react'), async (importOriginal) => ({
-  ...(await importOriginal()),
-  useReducedMotion: (): boolean => preference.isReduced,
-}));
 
 const BACKGROUND_LEAF_COUNT = 9;
 const HEIGHT_IN_PIXELS = 600;
@@ -37,7 +32,7 @@ async function showLeaves(): Promise<void> {
 
 beforeEach(() => {
   vi.restoreAllMocks();
-  preference.isReduced = false;
+  preferMotion(MotionPreference.FREE);
 });
 
 test('drops the leaves and cleans them afterwards', async () => {
@@ -66,7 +61,7 @@ test('drops the leaves and cleans them afterwards', async () => {
 });
 
 test('drops no leaf for who prefers less motion', () => {
-  preference.isReduced = true;
+  preferMotion(MotionPreference.REDUCED);
   render(<LeafShower leaves={showerLeaves(LEAF_COUNT)} />);
   expect(screen.queryByTestId('leaf-shower')).toBeNull();
 });
