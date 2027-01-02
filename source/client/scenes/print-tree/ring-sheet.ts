@@ -25,6 +25,7 @@ import {
   rectanglePath,
   roundLinePath,
 } from '#source/client/scenes/print-tree/print-shapes';
+import { singleSheet } from '#source/client/scenes/print-tree/print-types';
 import { ringPlates, ringShape, ringStart } from '#source/client/scenes/print-tree/ring-plates';
 import { printTexts, ringSentence } from '#source/client/texts/print-texts';
 
@@ -59,6 +60,7 @@ export function ringSheet(rootId: string): PrintSheet {
   return {
     ...paper,
     background: '#0f1d17',
+    grid: singleSheet,
     personCount: new Set(rings.plates.map(({ id }) => id)).size + 1,
     shapes: [
       barkShapes(noise),

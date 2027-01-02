@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import type { BadgeProps } from '#source/client/design-system/badge';
-import { Badge } from '#source/client/design-system/badge';
+import type { NoteBadgeProps } from '#source/client/design-system/note-badge';
+import { NoteBadge } from '#source/client/design-system/note-badge';
 import '#source/client/design-system/media-card.css';
 
 export enum MediaFrame {
@@ -31,7 +31,7 @@ export function MediaCard(props: MediaCardProps): ReactNode {
         <b className="document-name">
           {props.title}
           {props.badges?.map(({ label, tone }) => (
-            <Badge key={label} label={label} tone={tone} />
+            <NoteBadge key={label} label={label} tone={tone} />
           ))}
         </b>
         <small className="document-note">{props.note}</small>
@@ -113,7 +113,7 @@ function LockDrawing({ label }: LockDrawingProps): ReactNode {
 type LockDrawingProps = { label?: string | undefined };
 
 type MediaCardProps = {
-  badges?: ReadonlyArray<BadgeProps> | undefined;
+  badges?: ReadonlyArray<NoteBadgeProps> | undefined;
   frame?: MediaFrame | undefined;
   note: string;
   onPress: () => void;

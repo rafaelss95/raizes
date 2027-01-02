@@ -1,6 +1,6 @@
 import { isMotionReduced } from '#source/client/page/dom';
 
-export const SMOOTH_EASING = 'cubic-bezier(.22,1,.36,1)';
+const SMOOTH_EASING = 'cubic-bezier(.22,1,.36,1)';
 
 export function clearAnimatedText(element: HTMLElement): void {
   replaceText(element, '');

@@ -1,24 +1,25 @@
 import type { ReactNode } from 'react';
-
-export enum BadgeTone {
-  PLAIN = 'plain',
-  WARNING = 'warning',
-}
-
-const toneClasses = {
-  [BadgeTone.PLAIN]: 'badge',
-  [BadgeTone.WARNING]: 'badge warning',
-} satisfies Record<BadgeTone, string>;
+import type { IconComponent } from '#source/client/design-system/icon';
+import '#source/client/design-system/spoken-text.css';
 
 export function Badge(props: BadgeProps): ReactNode {
   return (
-    <>
-      {' '}
-      <span className="badge-slot">
-        <span className={toneClasses[props.tone]}>{props.label}</span>
-      </span>
-    </>
+    <span className="admin-badge" data-part={props.part}>
+      <props.icon />
+      {props.children}
+    </span>
   );
 }
 
-export type BadgeProps = { label: string; tone: BadgeTone };
+export function NamedIcon(props: NamedIconProps): ReactNode {
+  return (
+    <span className="admin-lock">
+      <props.icon />
+      <span className="spoken-text">{props.label}</span>
+    </span>
+  );
+}
+
+type BadgeProps = { children: ReactNode; icon: IconComponent; part?: string | undefined };
+
+type NamedIconProps = { icon: IconComponent; label: string };

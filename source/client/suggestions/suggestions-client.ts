@@ -117,9 +117,4 @@ type LoadedSuggestions = { failure: string | null; suggestions: ReadonlyArray<Fa
 
 export type SentFile = { byteCount: number; id: string; kind: string; name: string };
 
-export type ShownEvent = {
-  createdAt: string;
-  id: string;
-  kind: SuggestionEventKind;
-  message: string;
-};
+type ShownEvent = { createdAt: string; id: string; kind: SuggestionEventKind; message: string };

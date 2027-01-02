@@ -2,7 +2,6 @@
 @import '#source/client/styles/appearance.css';
 @import '#source/client/styles/archive.css';
 @import '#source/client/styles/attachments.css';
-@import '#source/client/styles/backups.css';
 @import '#source/client/styles/birthdays.css';
 @import '#source/client/styles/book-film.css';
 @import '#source/client/styles/book-picker.css';
@@ -21,7 +20,6 @@
 @import '#source/client/styles/covering-windows.css';
 @import '#source/client/styles/document-reader.css';
 @import '#source/client/styles/documents.css';
-@import '#source/client/styles/email-news.css';
 @import '#source/client/styles/empty-list.css';
 @import '#source/client/styles/export.css';
 @import '#source/client/styles/failures.css';
@@ -49,9 +47,6 @@
 @import '#source/client/styles/minimap.css';
 @import '#source/client/styles/newcomers.css';
 @import '#source/client/styles/notices.css';
-@import '#source/client/styles/notifications.css';
-@import '#source/client/styles/opening-strokes.css';
-@import '#source/client/styles/opening.css';
 @import '#source/client/styles/page-tiles.css';
 @import '#source/client/styles/page-viewer.css';
 @import '#source/client/styles/page.css';
@@ -82,7 +77,6 @@
 @import '#source/client/styles/tokens.css';
 @import '#source/client/styles/tree-3d.css';
 @import '#source/client/styles/tree-changes.css';
-@import '#source/client/styles/tree-watch.css';
 @import '#source/client/styles/unlink.css';
 @import '#source/client/styles/viewport.css';
 @import '#source/client/styles/views.css';

@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
-import type { BadgeProps } from '#source/client/design-system/badge';
 import type { MediaFrame } from '#source/client/design-system/media-card';
+import type { NoteBadgeProps } from '#source/client/design-system/note-badge';
 import type { FamilyDocument } from '#source/client/family/family-types';
 import { pageAction } from '#source/client/app/page-actions';
-import { BadgeTone } from '#source/client/design-system/badge';
 import { MediaCard, MediaState } from '#source/client/design-system/media-card';
+import { BadgeTone } from '#source/client/design-system/note-badge';
 import { isLockedDocument, isReservedDocument } from '#source/client/family/document-access';
 import { ownerAndYear } from '#source/client/scenes/documents/document-owner';
 import { documentTexts, reservedDocumentText } from '#source/client/texts/documents-texts';
@@ -32,7 +32,7 @@ export function DocumentCard(props: DocumentCardProps): ReactNode {
   );
 }
 
-function badgesOf({ badge, familyDocument }: DocumentCardProps): ReadonlyArray<BadgeProps> {
+function badgesOf({ badge, familyDocument }: DocumentCardProps): ReadonlyArray<NoteBadgeProps> {
   const clues =
     familyDocument.isClue === true ? [{ label: documentTexts.clue, tone: BadgeTone.WARNING }] : [];
   return badge == null ? clues : [...clues, { label: badge, tone: BadgeTone.PLAIN }];

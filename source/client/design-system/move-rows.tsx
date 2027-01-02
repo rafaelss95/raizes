@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
 import { DownIcon, UpIcon } from '#source/client/design-system/icon';
+import { RowName } from '#source/client/design-system/row-name';
 import '#source/client/design-system/move-rows.css';
 
 export enum MoveDirection {
@@ -33,10 +34,7 @@ function MoveRow(props: MoveRowProps): ReactNode {
       >
         <MoveArrow direction={props.direction} />
         <span>
-          <b className="suggestion-title">{props.title}</b>
-          {props.detail.length === 0 ? null : (
-            <small className="suggestion-detail">{props.detail}</small>
-          )}
+          <RowName detail={props.detail} title={props.title} />
           {props.steps.map((step) => (
             <small className="move-row-step" key={step}>
               {step}

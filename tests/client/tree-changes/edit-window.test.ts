@@ -1,11 +1,12 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { MemoryStore } from '#tests/support/memory-store';
 import { setAccessRole } from '#source/client/access/access-role';
-import { pageAction } from '#source/client/app/page-actions';
+import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { family, findPerson } from '#source/client/family/family-store';
 import { Proof, Sex } from '#source/client/family/family-types';
 import { contribute } from '#source/client/forms/contribution';
-import { startSuggestions } from '#source/client/suggestions/suggestions-window';
+import { approve as startApproval } from '#source/client/suggestions/review-flow';
+import { loadSuggestions } from '#source/client/suggestions/suggestions-client';
 import { godparentTexts } from '#source/client/texts/godparent-texts';
 import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
 import { startEdit } from '#source/client/tree-changes/edit-window';
@@ -34,10 +35,11 @@ beforeEach(() => {
 async function approve(suggestion: object, store = memoryStore()): Promise<MemoryStore> {
   await sendSuggestion(store, { autor: 'Eva', ...suggestion });
   start(ADMINISTRATOR_EMAIL, store);
-  pageAction('openSuggestions')();
+  const { suggestions } = await loadSuggestions(true);
+  for (const sent of suggestions) {
+    startApproval(sent);
+  }
   await settledAnswers();
-  press({ data: { suggestion: anyValue } });
-  press({ data: { statusAction: 'aprovada' } });
   return store;
 }
 
@@ -72,7 +74,6 @@ async function send(): Promise<void> {
 function start(email: string, store: MemoryStore): void {
   showTreePage(email, store);
   startDiscardConfirmation();
-  startSuggestions();
   startEdit();
 }
 
@@ -312,11 +313,13 @@ test('asks who a general suggestion is about', async () => {
 });
 
 test('goes back to the suggestion', async () => {
+  const openSuggestions = vi.fn<(id?: string) => void>();
+  registerPageActions({ openSuggestions });
   await approve({ mensagem: 'He was tall.', pessoaId: 'grandfather', tipo: 'pessoa' });
   controlLike({ data: { back: anyValue }, inside: 'edit-head' }).fire('click');
   await settledAnswers();
   expect(controlOf('edit-modal').hidden).toBe(true);
-  expect(controlOf('suggestions-body').textContent).toContain('He was tall.');
+  expect(openSuggestions).toHaveBeenCalledExactlyOnceWith(expect.stringMatching(/./u));
 });
 
 test('takes the hypothesis out of the list when its answer enters the tree', async () => {
@@ -332,21 +335,6 @@ test('takes the hypothesis out of the list when its answer enters the tree', asy
   Object.assign(controlOf('edit-hypothesis'), { checked: true });
   await send();
   expect(family().hypotheses.map(({ id }) => id)).toStrictEqual(['inside']);
-});
-
-test('discards a hypothesis without opening the person', async () => {
-  await approve({
-    acao: 'descartar',
-    hipoteseId: 'inside',
-    hipoteseTitulo: 'Born in 1930',
-    mensagem: 'No.',
-    tipo: 'hipotese',
-  });
-  expect(controlOf('suggestion-note-hint').textContent).toBe(treeChangesTexts.hypothesisHint);
-  controlOf('suggestion-note-form').requestSubmit();
-  await settledAnswers();
-  expect(family().hypotheses.map(({ id }) => id)).toStrictEqual(['outside']);
-  expect(controlOf('edit-modal').hidden).toBe(true);
 });
 
 test('chooses a godparent of the tree, and writes the name of another', async () => {

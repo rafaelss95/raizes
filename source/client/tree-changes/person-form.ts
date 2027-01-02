@@ -1,4 +1,5 @@
 import type { Person } from '#source/client/family/family-types';
+import type { WrittenForm } from '#source/client/forms/written-form';
 import type { FamilySuggestion } from '#source/client/suggestions/suggestions-client';
 import type { Edit, PersonEdit, PersonValues } from '#source/client/tree-changes/change-types';
 import type { EditContext } from '#source/client/tree-changes/edit-context';
@@ -8,6 +9,7 @@ import { personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { parentsNote } from '#source/client/family/link-doubt';
 import { parentIds, partnerIds } from '#source/client/family/relatives';
+import { isMarkedIn } from '#source/client/forms/written-form';
 import { parentageProofNames, treeChangesTexts } from '#source/client/texts/tree-changes-texts';
 import { ChangeKind, FactField } from '#source/client/tree-changes/change-types';
 import { valuesOf } from '#source/client/tree-changes/changed-family';
@@ -28,7 +30,6 @@ import {
   nameHtml,
   notesHtml,
   proofFieldHtml,
-  readChecked,
   readNotes,
   readProof,
   readSex,
@@ -37,7 +38,7 @@ import {
 import { godparentFieldsHtml, readGodparents } from '#source/client/tree-changes/godparent-fields';
 import { noteChanges } from '#source/client/tree-changes/note-changes';
 import { factOf } from '#source/client/tree-changes/person-facts';
-import { readFacts, readName } from '#source/client/tree-changes/read-facts';
+import { readNamedFacts } from '#source/client/tree-changes/read-facts';
 import { toldFactField, withToldAnswer } from '#source/client/tree-changes/told-answer';
 import { readFact } from '#source/client/tree-changes/written-facts';
 
@@ -65,9 +66,16 @@ export function personFormHtml({ person, suggestion }: EditContext): string {
   ].join('');
 }
 
-export function readPersonForm({ person, suggestion }: EditContext, today: Date): FormAnswer {
-  const { name, problem: nameProblem } = readName();
-  const { facts, problem: factProblem } = readFacts({
+export function readPersonForm(
+  form: WrittenForm,
+  { person, suggestion }: EditContext,
+  today: Date,
+): FormAnswer {
+  const {
+    facts,
+    name,
+    problem: writtenProblem,
+  } = readNamedFacts(form, {
     beforeOf: (field) => factOf(person, field),
     fields: shownFields,
     suggestion,
@@ -75,15 +83,15 @@ export function readPersonForm({ person, suggestion }: EditContext, today: Date)
   });
   const hasParents = parentIds(person.id).length > 0;
   const { notes: writtenNotes, problem: doubtProblem } = hasParents
-    ? readNotesWithDoubt(person)
-    : { notes: readNotes(), problem: null };
-  const { godparents, problem: godparentProblem } = readGodparents(person);
-  const problem = nameProblem ?? factProblem ?? godparentProblem ?? doubtProblem;
+    ? readNotesWithDoubt(form, person)
+    : { notes: readNotes(form), problem: null };
+  const { godparents, problem: godparentProblem } = readGodparents(form, person);
+  const problem = writtenProblem ?? godparentProblem ?? doubtProblem;
   if (problem != null) {
     return problem;
   }
   const values = {
-    ...changedDetails(person, name),
+    ...changedDetails(form, person, name),
     ...(godparents != null && { godparents }),
     facts,
   };
@@ -101,10 +109,14 @@ function birthdayFact(known: WrittenFact, date: string, source: string): Written
   return { ...known, date, proof: Proof.FAMILY, source };
 }
 
-function changedDetails(person: Person, name: string): Omit<PersonValues, 'facts'> {
-  const isDeceased = person.isDeceased !== true && readChecked('edit-deceased');
-  const parentage = parentIds(person.id).length === 0 ? null : readProof(PARENTAGE_FIELD);
-  const sex = readSex();
+function changedDetails(
+  form: WrittenForm,
+  person: Person,
+  name: string,
+): Omit<PersonValues, 'facts'> {
+  const isDeceased = person.isDeceased !== true && isMarkedIn(form, 'edit-deceased');
+  const parentage = parentIds(person.id).length === 0 ? null : readProof(form, PARENTAGE_FIELD);
+  const sex = readSex(form);
   return {
     ...(isDeceased && { isDeceased }),
     ...(name !== person.name && { name }),

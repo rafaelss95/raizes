@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Fragment } from 'react';
-import { Badge, BadgeTone } from '#source/client/design-system/badge';
 import { ChipButton } from '#source/client/design-system/chip-button';
+import { BadgeTone, NoteBadge } from '#source/client/design-system/note-badge';
 import { OutsideLink, TextLink } from '#source/client/design-system/text-link';
 import { useLinkActions } from '#source/client/features/common/link-actions';
 import { textWithTellers } from '#source/client/panel/people-in-text';
@@ -17,7 +17,7 @@ export function SourceText({ source }: SourceTextProps): ReactNode {
         <>
           <TextLink onPress={() => openDocument(link.document.id)}>{link.text}</TextLink>
           {link.document.isClue === true ? (
-            <Badge label={documentTexts.clue} tone={BadgeTone.WARNING} />
+            <NoteBadge label={documentTexts.clue} tone={BadgeTone.WARNING} />
           ) : null}
         </>
       );
