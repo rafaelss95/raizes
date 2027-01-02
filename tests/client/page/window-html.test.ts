@@ -11,19 +11,22 @@ function written(head: string, attributes = ''): string {
   );
 }
 
+function isIncomplete(element: WindowElement): boolean {
+  return (
+    element.getAttribute('tabindex') !== '-1' ||
+    (element.getAttribute('aria-label') ?? element.getAttribute('aria-labelledby')) == null ||
+    controlsLike({ inside: element, part: 'close' }).length === 0
+  );
+}
+
 test('lets every window of the page take the focus, say its name and close', () => {
   openWholePage();
   const windowElements = controlsLike({ role: 'dialog' }).filter(({ classList }) =>
     classList.contains('list-window'),
   );
-  const incomplete = windowElements.filter(
-    (element) =>
-      element.getAttribute('tabindex') !== '-1' ||
-      (element.getAttribute('aria-label') ?? element.getAttribute('aria-labelledby')) == null ||
-      controlsLike({ inside: element, part: 'close' }).length === 0,
-  );
+  const incompleteWindows = windowElements.filter((element) => isIncomplete(element));
   expect(windowElements.length).toBeGreaterThan(LEAST_WINDOW_COUNT);
-  expect(incomplete.map(({ dataset }) => dataset.element)).toStrictEqual([]);
+  expect(incompleteWindows.map(({ dataset }) => dataset.element)).toStrictEqual([]);
 });
 
 test('names a window by its text when its head has no title of its own', () => {
@@ -43,3 +46,5 @@ test('keeps the other attributes of a window', () =>
   expect(written('', ' aria-describedby="sample-text"')).toContain(
     'aria-describedby="sample-text"',
   ));
+
+type WindowElement = ReturnType<typeof controlsLike>[number];

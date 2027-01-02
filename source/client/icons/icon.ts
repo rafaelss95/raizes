@@ -5,6 +5,13 @@ const iconShapes = {
   forward: '<path d="M9 5l7 7-7 7"/>',
   pencil: '<path d="M4 20l1.100-4.300L16.300 4.500a2.200 2.200 0 0 1 3.200 3.200L8.300 18.900z"/>',
 } as const;
+const usualLooks = {
+  back: { size: 20, width: 2 },
+  clip: { size: 15, width: 1.8 },
+  close: { size: 18, width: 2 },
+  forward: { size: 18, width: 2 },
+  pencil: { size: 18, width: 1.8 },
+} satisfies Record<IconName, IconLook>;
 
 export function drawingHtml(shape: string, { className, size, width }: IconLook): string {
   const classAttribute = className == null ? '' : ` class="${className}"`;
@@ -18,14 +25,6 @@ export function iconHtml(name: IconName, look: Partial<IconLook> = {}): string {
 export function iconShape(name: IconName): string {
   return iconShapes[name];
 }
-
-const usualLooks = {
-  back: { size: 20, width: 2 },
-  clip: { size: 15, width: 1.8 },
-  close: { size: 18, width: 2 },
-  forward: { size: 18, width: 2 },
-  pencil: { size: 18, width: 1.8 },
-} satisfies Record<IconName, IconLook>;
 
 type IconLook = { className?: string; size: number; width: number };
 

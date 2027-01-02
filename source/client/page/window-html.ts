@@ -10,14 +10,14 @@ export function withWindows(html: string): string {
   return html
     .replaceAll(
       WINDOW_PATTERN,
-      (
-        match,
-        classes: string,
-        attributes: string,
-        name: string,
-        title?: string,
-        content?: string,
-      ) => windowHtml({ attributes, classes, content: content ?? '', name, title: title ?? '' }),
+      (...[, classes, attributes, name, title, content]: ReadonlyArray<string>) =>
+        windowHtml({
+          attributes: attributes ?? '',
+          classes: classes ?? '',
+          content: content ?? '',
+          name: name ?? '',
+          title: title ?? '',
+        }),
     )
     .replaceAll(CLOSE_BUTTON_MARK, CLOSE_BUTTON_HTML);
 }
