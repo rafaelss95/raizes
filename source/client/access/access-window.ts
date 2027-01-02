@@ -15,19 +15,17 @@ import {
   accessHtml,
   addFootHtml,
   addFormHtml,
-  DEFAULT_DAY_COUNT,
   emailListHtml,
   entryFootHtml,
   entryHtml,
-  KEPT_TERM,
   listFootHtml,
   loadingHtml,
-  nameOf,
   NEW_SCREEN,
   retryHtml,
   screenTitleHtml,
   titleHtml,
 } from '#source/client/access/access-markup';
+import { DEFAULT_DAY_COUNT, KEPT_TERM } from '#source/client/access/access-options';
 import {
   emailsById,
   readersFrom,
@@ -49,6 +47,7 @@ import {
   StatusTone,
 } from '#source/client/access/access-shell';
 import { switchBranch } from '#source/client/access/branch-choice';
+import { nameOf } from '#source/client/access/entry-name';
 import { askAboutEntry } from '#source/client/access/entry-questions';
 import {
   changeDraft,

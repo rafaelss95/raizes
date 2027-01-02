@@ -3,10 +3,10 @@ import type { Journal } from '#source/client/journal/journal-client';
 import type { JournalDay } from '#source/client/journal/journal-days';
 import type { JournalRow } from '#source/client/journal/journal-row';
 import { SearchOutcome } from '#source/client/family/family-types';
-import { inquiryRow } from '#source/client/journal/inquiry-markup';
+import { inquiryRow } from '#source/client/journal/inquiry-row';
 import { isPending } from '#source/client/journal/inquiry-status';
 import { journalDays } from '#source/client/journal/journal-days';
-import { ChipTone, chipHtml, foldHtml, journalRowsHtml } from '#source/client/journal/journal-row';
+import { ChipTone, foldHtml, journalRowsHtml } from '#source/client/journal/journal-row';
 import { escapedHtml } from '#source/client/page/dom';
 import {
   agentRequestsText,
@@ -94,7 +94,7 @@ function dayHtml({ asked, day, dayCount, emptySearches, notes, sent }: JournalDa
           '',
           journalRowsHtml(
             sent.map(({ inquiry, step }) => ({
-              chipHtml: '',
+              chip: null,
               details: [],
               inquiryId: inquiry.id,
               text: step.text ?? '',
@@ -123,7 +123,7 @@ function searchRow(search: Search): JournalRow {
   const { address = '', names = [], outcome, text, years = '' } = search;
   return {
     address,
-    chipHtml: chipHtml(outcomeTexts[outcome], toneOfOutcome[outcome]),
+    chip: { text: outcomeTexts[outcome], tone: toneOfOutcome[outcome] },
     details: [
       [journalTexts.years, years],
       [journalTexts.names, names.join(', ')],

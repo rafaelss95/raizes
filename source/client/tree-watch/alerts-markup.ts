@@ -1,18 +1,13 @@
 import type { AlertSide, ShownAlert } from '#source/client/tree-watch/alert-types';
-import { family, findPerson } from '#source/client/family/family-store';
 import { SubjectKind } from '#source/client/family/family-types';
 import { escapedHtml } from '#source/client/page/dom';
 import { shortMomentText } from '#source/client/texts/moment-texts';
-import { openSideText, sideLabel, treeWatchTexts } from '#source/client/texts/tree-watch-texts';
-import { SideKind } from '#source/client/tree-watch/alert-types';
+import { treeWatchTexts } from '#source/client/texts/tree-watch-texts';
+import { shownSide } from '#source/client/tree-watch/alert-side';
 import { EmptyDrawing, emptyListHtml } from '#source/client/windows/empty-list';
 
 const ARROW_ICON =
   '<svg aria-hidden="true" class="alert-arrow" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16"><path d="M9 5l7 7-7 7"/></svg>';
-const emptyTexts: Readonly<Partial<Record<SideKind, string>>> = {
-  [SideKind.PERSON]: treeWatchTexts.withoutDates,
-  [SideKind.STILL_ALIVE]: treeWatchTexts.withoutDeath,
-};
 
 export function alertsHtml(alerts: ReadonlyArray<ShownAlert>, now: Date): string {
   const open = alerts.filter(({ isSettled }) => !isSettled);
@@ -43,13 +38,18 @@ function listHtml(alerts: ReadonlyArray<ShownAlert>, now: Date): string {
   return `<ul class="alert-cards">${alerts.map((alert) => alertHtml(alert, now)).join('')}</ul>`;
 }
 
-function sideHtml({ kind, subject, text }: AlertSide): string {
-  const { id } = subject;
-  const isDocument = subject.kind === SubjectKind.DOCUMENT;
-  const document = family().documents.find((each) => each.id === id);
-  const place = (isDocument ? document?.title : findPerson(id)?.name) ?? '';
-  const target = `${isDocument ? 'data-open-document' : 'data-open-person'}="${escapedHtml(id)}"`;
-  const label = escapedHtml(sideLabel(kind, isDocument));
-  const value = text.length === 0 ? (emptyTexts[kind] ?? '') : text;
-  return `<button aria-label="${label}: ${escapedHtml(`${value}. ${openSideText(place)}`)}" class="alert-side" ${target} type="button"><small class="alert-label">${label}</small><b>${escapedHtml(value)}</b><span class="alert-place"><span>${escapedHtml(place)}</span>${ARROW_ICON}</span></button>`;
+function sideHtml(side: AlertSide): string {
+  const { description, label, place, value } = shownSide(side);
+  return `<button aria-label="${escapedHtml(description)}" class="alert-side" ${targetHtml(side)} type="button"><small class="alert-label">${escapedHtml(label)}</small><b>${escapedHtml(value)}</b><span class="alert-place"><span>${escapedHtml(place)}</span>${ARROW_ICON}</span></button>`;
+}
+
+function targetHtml({ subject: { id, kind } }: AlertSide): string {
+  switch (kind) {
+    case SubjectKind.DOCUMENT:
+      return `data-open-document="${escapedHtml(id)}"`;
+    case SubjectKind.HYPOTHESIS:
+    case SubjectKind.LEVELS:
+    case SubjectKind.PERSON:
+      return `data-open-person="${escapedHtml(id)}"`;
+  }
 }

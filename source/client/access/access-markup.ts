@@ -1,44 +1,41 @@
-import { instantOrNull } from '@rafaelss95/toolkit/parsed-date';
 import type { AccessEmail } from '#source/client/access/access-client';
 import type { Profiles } from '#source/infrastructure/profile-permissions';
-import { FORWARD_ICON, fieldHtml, optionHtml } from '#source/client/access/access-parts';
+import {
+  DEFAULT_DAY_COUNT,
+  newProfiles,
+  newTermOptions,
+  personOptions,
+  profileOptions,
+  savedTermOptions,
+  KEPT_TERM,
+} from '#source/client/access/access-options';
+import { FORWARD_ICON, fieldHtml, optionsHtml } from '#source/client/access/access-parts';
 import { managementLinksHtml } from '#source/client/access/access-profiles';
 import { adminBadgeHtml } from '#source/client/access/admin-badge';
 import { branchSwitchesHtml } from '#source/client/access/branch-switches';
+import {
+  additionText,
+  detailTexts,
+  inviteTexts,
+  presenceText,
+  sessionText,
+  visitText,
+} from '#source/client/access/entry-moments';
+import { nameOf } from '#source/client/access/entry-name';
 import { findPerson } from '#source/client/family/family-store';
-import { peopleWithAccess } from '#source/client/family/people-list';
 import { escapedHtml } from '#source/client/page/dom';
 import { accessProfileTexts } from '#source/client/texts/access-role-texts';
-import {
-  accessTexts,
-  endsInText,
-  inviteEndsInText,
-  onlineCountText,
-  onlineNoteText,
-  renewedTermText,
-  savedTermText,
-  seenText,
-  sessionEndsInText,
-  termText,
-} from '#source/client/texts/access-texts';
+import { accessTexts, onlineCountText, onlineNoteText } from '#source/client/texts/access-texts';
 import { profileSummary, profileTexts } from '#source/client/texts/profile-texts';
 import { waitingHtml } from '#source/client/windows/loading';
 import {
   AccessProfile,
   givenProfiles,
-  isGuestProfile,
   isOwnerProfile,
 } from '#source/infrastructure/access-profile';
 import { ONLINE_WINDOW_IN_MINUTES } from '#source/infrastructure/online-window';
 
-export const DEFAULT_DAY_COUNT = 1;
-export const KEPT_TERM = 'kept';
 export const NEW_SCREEN = 'new';
-const SITE_LANGUAGE = 'pt-BR';
-const DAYS_IN_LONG_WEEKEND = 3;
-const DAYS_IN_WEEK = 7;
-const dayCounts = [DEFAULT_DAY_COUNT, DAYS_IN_LONG_WEEKEND, DAYS_IN_WEEK] as const;
-const newProfiles = [AccessProfile.FAMILY, AccessProfile.GUEST] as const;
 const BACK_ICON =
   '<svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="20"><path d="M15 5l-7 7 7 7" /></svg>';
 
@@ -68,9 +65,9 @@ export function addFormHtml(takenPersonIds: ReadonlySet<string>): string {
         <label class="access-label" for="access-email">${accessTexts.email}</label>
         <input aria-describedby="access-hint access-status" autocapitalize="none" autocomplete="off" class="access-input" data-element="access-email" id="access-email" inputmode="email" maxlength="254" name="email" placeholder="${accessTexts.emailPlaceholder}" spellcheck="false" type="email" />
       </div>
-      ${fieldHtml('profile', accessTexts.profile, profileOptionsHtml(newProfiles, AccessProfile.FAMILY))}
-      ${fieldHtml('person', accessTexts.person, personOptionsHtml(null, takenPersonIds))}
-      ${fieldHtml('term', accessTexts.term, newTermOptionsHtml(), true)}
+      ${fieldHtml('profile', accessTexts.profile, optionsHtml(profileOptions(newProfiles), AccessProfile.FAMILY))}
+      ${fieldHtml('person', accessTexts.person, optionsHtml(personOptions(null, takenPersonIds), ''))}
+      ${fieldHtml('term', accessTexts.term, optionsHtml(newTermOptions(), String(DEFAULT_DAY_COUNT)), true)}
       <p class="access-note" data-element="access-hint" id="access-hint">${accessTexts.familyNote}</p>
     </form>`;
 }
@@ -106,7 +103,8 @@ export function entryHtml(
   takenPersonIds: ReadonlySet<string>,
   profiles: Profiles,
 ): string {
-  return `<dl class="access-facts">${factsHtml(entry)}</dl>${entryFieldsHtml(entry, takenPersonIds, profiles)}${calendarHtml(entry)}${additionHtml(entry) ?? ''}`;
+  const addition = additionText(entry);
+  return `<dl class="access-facts">${factsHtml(entry)}</dl>${entryFieldsHtml(entry, takenPersonIds, profiles)}${calendarHtml(entry)}${addition == null ? '' : messageHtml(escapedHtml(addition))}`;
 }
 
 export function listFootHtml(): string {
@@ -115,10 +113,6 @@ export function listFootHtml(): string {
 
 export function loadingHtml(): string {
   return waitingHtml(accessTexts.loading);
-}
-
-export function nameOf({ email, personId }: AccessEmail): string {
-  return findPerson(personId)?.name ?? email;
 }
 
 export function retryHtml(): string {
@@ -133,36 +127,10 @@ export function titleHtml(): string {
   return `${headingHtml(accessTexts.title)}${adminBadgeHtml(true)}`;
 }
 
-function additionHtml({ addedAt, addedBy }: AccessEmail): string | null {
-  const date = instantOrNull(addedAt);
-  if (date == null) {
-    return null;
-  }
-  const author = addedBy == null ? '' : ` ${accessTexts.addedBy} ${escapedHtml(addedBy)}`;
-  return `<p class="access-note">${accessTexts.addedAt} ${dayText(date)}${author}</p>`;
-}
-
 function calendarHtml({ hasCalendarLink }: AccessEmail): string {
   return hasCalendarLink
     ? `<div class="access-field"><span class="access-label">${accessTexts.calendar}</span><p class="access-note">${accessTexts.calendarNote}</p><button class="access-button" data-access-calendar data-tone="secondary" type="button">${accessTexts.cancelCalendar}</button></div>`
     : '';
-}
-
-function dayText(date: Date): string {
-  return date.toLocaleDateString(SITE_LANGUAGE);
-}
-
-function detailTexts(entry: AccessEmail): ReadonlyArray<string> {
-  const { expiresAt, lastSeenAt, profile, sessionEndsAt } = entry;
-  const inviteLeft = timeLeft(expiresAt);
-  const sessionLeft = timeLeft(sessionEndsAt) ?? 0;
-  const hasEnded = inviteLeft != null && inviteLeft <= 0;
-  const texts = [
-    isGuestProfile(profile) && inviteLeft != null && !hasEnded ? inviteEndsInText(inviteLeft) : '',
-    hasEnded && lastSeenAt != null ? accessTexts.inviteEnded : '',
-    sessionLeft > 0 ? sessionEndsInText(sessionLeft) : '',
-  ];
-  return texts.filter((text) => text.length > 0);
 }
 
 function entryFieldsHtml(
@@ -171,11 +139,11 @@ function entryFieldsHtml(
   profiles: Profiles,
 ): string {
   const { expiresAt, personId, profile } = entry;
-  const person = `${fieldHtml('person', accessTexts.person, personOptionsHtml(personId, takenPersonIds))}<p class="access-note">${accessTexts.personNote}</p>`;
+  const person = `${fieldHtml('person', accessTexts.person, optionsHtml(personOptions(personId, takenPersonIds), findPerson(personId)?.id ?? ''))}<p class="access-note">${accessTexts.personNote}</p>`;
   const choice = fieldHtml(
     'profile',
     accessTexts.profile,
-    profileOptionsHtml(givenProfiles, profile),
+    optionsHtml(profileOptions(givenProfiles), profile),
   );
   switch (profile) {
     case AccessProfile.ADMINISTRATOR:
@@ -183,7 +151,7 @@ function entryFieldsHtml(
     case AccessProfile.FAMILY:
       return `${choice}${messageHtml(profileSummary(profile, profiles[profile]))}${person}`;
     case AccessProfile.GUEST:
-      return `${choice}${messageHtml(profileTexts.guestNote)}${fieldHtml('term', accessTexts.term, savedTermOptionsHtml(expiresAt))}`;
+      return `${choice}${messageHtml(profileTexts.guestNote)}${fieldHtml('term', accessTexts.term, optionsHtml(savedTermOptions(expiresAt), KEPT_TERM))}`;
     case AccessProfile.OWNER:
       return findPerson(personId) == null ? person : '';
   }
@@ -194,21 +162,15 @@ function factHtml(name: string, text: string, isOnline = false): string {
 }
 
 function factsHtml(entry: AccessEmail): string {
-  const { isOnline, lastSeenAt, profile, sessionEndsAt } = entry;
-  const seenAt = instantOrNull(lastSeenAt);
-  const sessionLeft = timeLeft(sessionEndsAt) ?? 0;
-  const lastVisit = seenAt == null ? '' : seenText(timeSince(seenAt));
-  const visit = isOnline ? accessTexts.online : lastVisit;
+  const { email, isOnline, profile } = entry;
+  const visit = visitText(entry);
   return [
-    factHtml(accessTexts.email, escapedHtml(entry.email)),
+    factHtml(accessTexts.email, escapedHtml(email)),
     isOwnerProfile(profile)
       ? factHtml(accessTexts.profile, accessProfileTexts[profile])
-      : factHtml(accessTexts.invite, inviteText(entry)),
-    visit.length === 0 ? '' : factHtml(accessTexts.visit, visit, isOnline),
-    factHtml(
-      accessTexts.session,
-      sessionLeft > 0 ? endsInText(sessionLeft) : accessTexts.closedSession,
-    ),
+      : factHtml(accessTexts.invite, inviteTexts(entry).join('<br />')),
+    visit == null ? '' : factHtml(accessTexts.visit, visit, isOnline),
+    factHtml(accessTexts.session, sessionText(entry)),
   ].join('');
 }
 
@@ -216,52 +178,8 @@ function headingHtml(title: string): string {
   return `<h2 autofocus class="access-title" data-element="access-title" id="access-title" tabindex="-1">${escapedHtml(title)}</h2>`;
 }
 
-function inviteText({ expiresAt, lastSeenAt, profile }: AccessEmail): string {
-  const left = timeLeft(expiresAt);
-  const answer = lastSeenAt == null ? accessTexts.waiting : accessTexts.accepted;
-  if (!isGuestProfile(profile)) {
-    return answer;
-  } else if (left == null) {
-    return `${answer}<br />${accessTexts.openTerm}`;
-  }
-  return `${answer}<br />${left > 0 ? endsInText(left) : accessTexts.inviteEnded}`;
-}
-
 function messageHtml(text: string): string {
   return `<p class="access-note">${text}</p>`;
-}
-
-function newTermOptionsHtml(): string {
-  return dayCounts
-    .map((count) =>
-      optionHtml(String(count), termText(count, count === 1), count === DEFAULT_DAY_COUNT),
-    )
-    .join('');
-}
-
-function personOptionsHtml(personId: string | null, takenPersonIds: ReadonlySet<string>): string {
-  const linked = findPerson(personId);
-  const people = peopleWithAccess().filter(({ id }) => id === personId || !takenPersonIds.has(id));
-  const listed = linked == null || people.includes(linked) ? people : [linked, ...people];
-  const options = listed.map(({ id, name }) => optionHtml(id, name, id === personId));
-  const emptyText = linked == null ? accessTexts.choosePerson : accessTexts.nobody;
-  return `<option value="">${emptyText}</option>${options.join('')}`;
-}
-
-function presenceText({ expiresAt, isOnline, lastSeenAt }: AccessEmail): string {
-  const seenAt = instantOrNull(lastSeenAt);
-  if (isOnline) {
-    return accessTexts.online;
-  } else if (seenAt != null) {
-    return seenText(timeSince(seenAt));
-  }
-  return (timeLeft(expiresAt) ?? 1) > 0 ? accessTexts.pendingInvite : accessTexts.inviteEnded;
-}
-
-function profileOptionsHtml(offered: ReadonlyArray<AccessProfile>, chosen: AccessProfile): string {
-  return offered
-    .map((profile) => optionHtml(profile, accessProfileTexts[profile], profile === chosen))
-    .join('');
 }
 
 function rowHtml(entry: AccessEmail): string {
@@ -270,23 +188,4 @@ function rowHtml(entry: AccessEmail): string {
   const address = name === email ? '' : `<span class="access-detail">${escapedHtml(email)}</span>`;
   const details = detailTexts(entry).map((text) => `<span class="access-detail">${text}</span>`);
   return `<li class="access-item"><button class="access-row" data-access-open="${escapedHtml(id)}" id="access-row-${escapedHtml(id)}" type="button"><span class="access-about"><span class="access-name">${escapedHtml(name)}</span>${address}<span class="access-presence" data-online="${String(isOnline)}">${presenceText(entry)}</span>${details.join('')}</span><span class="access-badge" data-profile="${profile}">${accessProfileTexts[profile]}</span>${FORWARD_ICON}</button></li>`;
-}
-
-function savedTermOptionsHtml(expiresAt: string | null): string {
-  const end = instantOrNull(expiresAt);
-  const savedText =
-    end == null ? accessTexts.openTerm : savedTermText(dayText(end), end.getTime() <= Date.now());
-  const options = dayCounts.map((count) =>
-    optionHtml(String(count), renewedTermText(count, count === 1), false),
-  );
-  return [optionHtml(KEPT_TERM, savedText, true), ...options].join('');
-}
-
-function timeLeft(text: string | null): number | null {
-  const end = instantOrNull(text);
-  return end == null ? null : end.getTime() - Date.now();
-}
-
-function timeSince(date: Date): number {
-  return Math.max(0, Date.now() - date.getTime());
 }
