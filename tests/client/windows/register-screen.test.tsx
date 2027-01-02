@@ -33,6 +33,11 @@ async function open({ family, name, start, value }: ReactWindow): Promise<HTMLEl
   return screen.getByRole('dialog');
 }
 
+function focusedElement(): HTMLElement | null {
+  const { activeElement } = document;
+  return activeElement instanceof HTMLElement ? activeElement : null;
+}
+
 beforeEach(() => {
   viewState.rootId = 'child';
   showScreenPage();
@@ -56,7 +61,7 @@ test.each(reactWindows)(
   async (shown) => {
     const element = await open(shown);
     expect(element).toHaveAccessibleName();
-    await waitFor(() => expect(element).toHaveFocus());
+    await waitFor(() => expect(element).toContainElement(focusedElement()));
     expect(element.textContent.length).toBeGreaterThan(LEAST_TEXT_LENGTH);
     expect(isScrollLocked()).toBe(true);
     await settled(() => closeWindow(shown.name));

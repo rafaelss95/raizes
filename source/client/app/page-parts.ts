@@ -31,14 +31,6 @@ const notifications: LazyPart = {
   },
   windowName: WindowName.NOTIFICATIONS,
 };
-const searchDocuments: LazyPart = {
-  actions: ['showFoundDocuments'],
-  load: async (): Promise<StartPart> => {
-    const { startSearchDocuments } = await import('#source/client/search/search-documents');
-    return startSearchDocuments;
-  },
-  windowName: null,
-};
 const todayDates: LazyPart = {
   actions: [],
   load: async (): Promise<StartPart> => {
@@ -56,6 +48,14 @@ const traitFields: LazyPart = {
   windowName: null,
 };
 const windowParts = [
+  {
+    actions: [],
+    load: async (): Promise<StartPart> => {
+      const { startSearch } = await import('#source/client/search/search-window');
+      return startSearch;
+    },
+    windowName: WindowName.SEARCH,
+  },
   {
     actions: ['openAppearance'],
     load: async (): Promise<StartPart> => {
@@ -376,7 +376,6 @@ export const pageParts = [
   levelMoves,
   glossaryWords,
   levelNote,
-  searchDocuments,
   contextMenu,
   map,
   todayDates,

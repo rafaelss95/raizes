@@ -32,9 +32,6 @@
   "source/client/design-system/film-picture.tsx": [
     "p"
   ],
-  "source/client/design-system/filter-group.tsx": [
-    "button"
-  ],
   "source/client/design-system/fold.tsx": [
     "b",
     "small"
@@ -44,9 +41,6 @@
   ],
   "source/client/design-system/form.tsx": [
     "p"
-  ],
-  "source/client/design-system/help-note.tsx": [
-    "b"
   ],
   "source/client/design-system/line-button.tsx": [
     "button"
@@ -109,10 +103,6 @@
   ],
   "source/client/design-system/select-field.tsx": [
     "input"
-  ],
-  "source/client/design-system/select-parts.tsx": [
-    "button",
-    "small"
   ],
   "source/client/design-system/spotlight-note.tsx": [
     "button",

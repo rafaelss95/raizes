@@ -73,6 +73,39 @@ export function ButtonRow(props: ButtonRowProps): ReactNode {
   );
 }
 
+export function Pressable(props: PressableProps): ReactNode {
+  return (
+    <button
+      aria-expanded={props.isExpanded}
+      aria-label={props.label}
+      aria-pressed={props.isPressed}
+      className={props.className}
+      data-part={props.part}
+      onClick={props.onPress}
+      type="button"
+    >
+      {props.children}
+    </button>
+  );
+}
+
+export function SidePressable(props: SidePressableProps): ReactNode {
+  return (
+    <button
+      className={props.className}
+      onClick={(event) => {
+        event.stopPropagation();
+        props.onPress();
+      }}
+      onMouseUp={(event) => event.stopPropagation()}
+      tabIndex={-1}
+      type="button"
+    >
+      {props.children}
+    </button>
+  );
+}
+
 type ButtonContent = {
   children: ReactNode;
   icon?: IconComponent | undefined;
@@ -98,3 +131,15 @@ type ButtonRowProps = { children: ReactNode; look?: ButtonRowLook | undefined };
 type IconButtonProps = ButtonPress & IconContent;
 
 type IconContent = { icon: IconComponent; label: string };
+
+type PressableProps = {
+  children: ReactNode;
+  className: string;
+  isExpanded?: boolean | undefined;
+  isPressed?: boolean | undefined;
+  label?: string | undefined;
+  onPress: () => void;
+  part?: string | undefined;
+};
+
+type SidePressableProps = { children: ReactNode; className: string; onPress: () => void };

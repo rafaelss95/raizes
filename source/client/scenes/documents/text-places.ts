@@ -37,8 +37,12 @@ export function placesAttribute(places: ReadonlyArray<TextPlace>): string {
 }
 
 export function placesOf(elements: ReadonlyArray<HTMLElement>): ReadonlyArray<TextPlace> {
+  return joinedPlaces(elements.flatMap(({ dataset }) => writtenPlaces(dataset.places)));
+}
+
+export function joinedPlaces(places: ReadonlyArray<TextPlace>): ReadonlyArray<TextPlace> {
   const byPassage = new Map<number, TextPlace>();
-  for (const place of elements.flatMap(({ dataset }) => writtenPlaces(dataset.places))) {
+  for (const place of places) {
     const { firstLine, lastLine, passage } = place;
     const known = byPassage.get(passage) ?? place;
     byPassage.set(passage, {
