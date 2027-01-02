@@ -113,6 +113,10 @@ export function MoonIcon(props: IconProps): ReactNode {
   );
 }
 
+export function PadlockIcon(props: IconProps): ReactNode {
+  return <IconPath path={screenIconPaths.padlock} size={props.size} weight={props.weight} />;
+}
+
 export function PeopleIcon(props: IconProps): ReactNode {
   return (
     <IconPath

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { useLayoutEffect } from 'react';
+import { useLayoutEffect, useMemo } from 'react';
+import type { GrowingSection } from '#source/client/design-system/growing-list';
 import type { AlertSide, ShownAlert } from '#source/client/tree-watch/alert-types';
 import type { ScreenProps } from '#source/client/windows/window-screens';
 import { pageAction } from '#source/client/app/page-actions';
@@ -9,9 +10,9 @@ import { Button, ButtonRow, ButtonRowLook, ButtonSize } from '#source/client/des
 import { Disclosure, DisclosureLook } from '#source/client/design-system/disclosure';
 import { EmptyPicture, EmptyState } from '#source/client/design-system/empty-state';
 import { FactTile, FactTiles } from '#source/client/design-system/fact-tile';
+import { GrowingList } from '#source/client/design-system/growing-list';
 import { Space, Stack } from '#source/client/design-system/layout';
 import { List, ListLook } from '#source/client/design-system/list';
-import { LiveRegion } from '#source/client/design-system/live-region';
 import { WaitingArea } from '#source/client/design-system/loading';
 import {
   Heading,
@@ -46,10 +47,13 @@ export function AlertsScreen({ onClose }: ScreenProps): ReactNode {
     readAlerts().catch(ignoreFailure);
   }, []);
   return (
-    <PageWindow height={WindowHeight.STEADY} mark={<AdminBadge />} title={pageCopy.treeAlerts}>
-      <LiveRegion>
-        <AlertsBody onLeave={onClose} />
-      </LiveRegion>
+    <PageWindow
+      height={WindowHeight.STEADY}
+      isLive
+      mark={<AdminBadge />}
+      title={pageCopy.treeAlerts}
+    >
+      <AlertsBody onLeave={onClose} />
     </PageWindow>
   );
 }
@@ -97,45 +101,45 @@ function AlertsBody({ onLeave }: AlertsBodyProps): ReactNode {
   );
 }
 
-function AlertCards({ alerts, onLeave }: AlertCardsProps): ReactNode {
+function AlertCard({ alert, onLeave }: AlertCardProps): ReactNode {
+  const { foundAt, id, isSettled, sides, title } = alert;
+  const label = isSettled ? treeWatchTexts.reopen : treeWatchTexts.settle;
   return (
-    <List.Root look={ListLook.CARDS}>
-      {alerts.map(({ foundAt, id, isSettled, sides, title }) => {
-        const label = isSettled ? treeWatchTexts.reopen : treeWatchTexts.settle;
-        return (
-          <List.Item key={id}>
-            <Heading
-              font={TextFont.SERIF}
-              leading={Leading.SNUG}
-              level={HeadingLevel.THREE}
-              size={TextSize.SIZE_17}
-            >
-              {title}
-            </Heading>
-            <FactTiles>
-              {sides.map((side) => (
-                <Side key={`${side.kind} ${side.subject.id}`} onLeave={onLeave} side={side} />
-              ))}
-            </FactTiles>
-            <ButtonRow look={ButtonRowLook.SPLIT}>
-              <Time moment={foundAt} size={TextSize.SIZE_13} tone={TextTone.SOFT}>
-                {shortMomentText(foundAt, new Date()) ?? ''}
-              </Time>
-              <Button
-                label={`${label}: ${title}`}
-                onPress={() => {
-                  settleAlert(id, !isSettled).catch(ignoreFailure);
-                }}
-                size={ButtonSize.TALL}
-              >
-                {label}
-              </Button>
-            </ButtonRow>
-          </List.Item>
-        );
-      })}
-    </List.Root>
+    <List.Item>
+      <Heading
+        font={TextFont.SERIF}
+        leading={Leading.SNUG}
+        level={HeadingLevel.THREE}
+        size={TextSize.SIZE_17}
+      >
+        {title}
+      </Heading>
+      <FactTiles>
+        {sides.map((side) => (
+          <Side key={`${side.kind} ${side.subject.id}`} onLeave={onLeave} side={side} />
+        ))}
+      </FactTiles>
+      <ButtonRow look={ButtonRowLook.SPLIT}>
+        <Time moment={foundAt} size={TextSize.SIZE_13} tone={TextTone.SOFT}>
+          {momentNow(foundAt)}
+        </Time>
+        <Button
+          label={`${label}: ${title}`}
+          onPress={() => {
+            settleAlert(id, !isSettled).catch(ignoreFailure);
+          }}
+          size={ButtonSize.TALL}
+        >
+          {label}
+        </Button>
+      </ButtonRow>
+    </List.Item>
   );
+}
+
+function AlertCards({ alerts, onLeave }: AlertCardsProps): ReactNode {
+  const sections = useMemo(() => [cardSection(alerts, onLeave)], [alerts, onLeave]);
+  return <GrowingList sections={sections} />;
 }
 
 function Side({ onLeave, side }: SideProps): ReactNode {
@@ -151,6 +155,26 @@ function Side({ onLeave, side }: SideProps): ReactNode {
   );
 }
 
+function cardOf(alert: ShownAlert, onLeave: () => void): ReactNode {
+  return <AlertCard alert={alert} key={alert.id} onLeave={onLeave} />;
+}
+
+function cardSection(alerts: ReadonlyArray<ShownAlert>, onLeave: () => void): GrowingSection {
+  return {
+    frame: cardsFrame,
+    key: 'alerts',
+    rows: alerts.map((alert) => () => cardOf(alert, onLeave)),
+  };
+}
+
+function cardsFrame(cards: ReadonlyArray<ReactNode>): ReactNode {
+  return <List.Root look={ListLook.CARDS}>{cards}</List.Root>;
+}
+
+function momentNow(foundAt: string): string {
+  return shortMomentText(foundAt, new Date()) ?? '';
+}
+
 function openSubject({ subject: { id, kind } }: AlertSide, onLeave: () => void): void {
   switch (kind) {
     case SubjectKind.DOCUMENT:
@@ -164,6 +188,8 @@ function openSubject({ subject: { id, kind } }: AlertSide, onLeave: () => void):
       break;
   }
 }
+
+type AlertCardProps = { alert: ShownAlert; onLeave: () => void };
 
 type AlertCardsProps = { alerts: ReadonlyArray<ShownAlert>; onLeave: () => void };
 
