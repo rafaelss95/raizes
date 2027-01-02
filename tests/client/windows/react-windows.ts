@@ -10,6 +10,7 @@ import { startGlossary } from '#source/client/glossary/glossary-window';
 import { godparentKey } from '#source/client/godparents/godparent-key';
 import { startGodparent } from '#source/client/godparents/godparent-window';
 import { startPeople } from '#source/client/people/people-window';
+import { startProposal } from '#source/client/proposals/proposal-window';
 import { startQuestions } from '#source/client/questions/questions-window';
 import { startRecollections } from '#source/client/recollections/recollection-window';
 import { startReports } from '#source/client/scenes/family-reports/report-window';
@@ -48,6 +49,7 @@ export const reactWindows = [
   },
   { family: sampleFamily, name: WindowName.HISTORY, start: startHistory, value: '' },
   { family: sampleFamily, name: WindowName.EDIT, start: startEdit, value: 'grandfather' },
+  servedWindow(WindowName.PROPOSAL, startProposal),
   servedWindow(WindowName.QUESTIONS, startQuestions),
   { family: sampleFamily, name: WindowName.RECOLLECTION, start: startRecollections, value: '' },
   { family: sampleFamily, name: WindowName.SUGGESTIONS, start: startSuggestions, value: '' },

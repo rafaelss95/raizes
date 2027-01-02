@@ -58,6 +58,21 @@ export function OptionalFields(props: OptionalFieldsProps): ReactNode {
   return <div hidden={!props.isShown}>{props.children}</div>;
 }
 
+export function RowForm(props: RowFormProps): ReactNode {
+  return (
+    <form
+      className="button-row"
+      onSubmit={(event) => {
+        event.preventDefault();
+        props.onSubmit(event.currentTarget);
+      }}
+      ref={props.reference}
+    >
+      {props.children}
+    </form>
+  );
+}
+
 type FormProps = {
   children: ReactNode;
   id?: string | undefined;
@@ -78,3 +93,9 @@ type HiddenFieldProps = { name: string; value: string };
 type HintProps = { children: ReactNode; id?: string | undefined };
 
 type OptionalFieldsProps = { children: ReactNode; isShown: boolean };
+
+type RowFormProps = {
+  children: ReactNode;
+  onSubmit: (form: HTMLFormElement) => void;
+  reference: RefCallback<HTMLFormElement>;
+};
