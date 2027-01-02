@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useStyleProperties } from '#source/client/design-system/style-properties';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export enum BandParity {
   EVEN = 'even',
@@ -21,7 +22,9 @@ export function BandLabel(props: BandLabelProps): ReactNode {
         {props.years == null ? null : (
           <>
             {' '}
-            <small className="generation-years">{props.years}</small>
+            <Words className="generation-years" tag={WordsTag.NOTE}>
+              {props.years}
+            </Words>
           </>
         )}
       </span>
@@ -46,11 +49,17 @@ export function BandStripe(props: BandPlace): ReactNode {
 
 function BandTitle({ farName, name }: BandTitleProps): ReactNode {
   return farName === name ? (
-    <b className="generation-name">{name}</b>
+    <Words className="generation-name" tag={WordsTag.NAME}>
+      {name}
+    </Words>
   ) : (
     <>
-      <b className="generation-name near-name">{name}</b>
-      <b className="far-name generation-name">{farName}</b>
+      <Words className="generation-name near-name" tag={WordsTag.NAME}>
+        {name}
+      </Words>
+      <Words className="far-name generation-name" tag={WordsTag.NAME}>
+        {farName}
+      </Words>
     </>
   );
 }

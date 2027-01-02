@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { LineDash } from '#source/client/design-system/level-line';
 import { LevelLine } from '#source/client/design-system/level-line';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 function LevelListItem(props: LevelListItemProps): ReactNode {
   return (
@@ -11,8 +12,12 @@ function LevelListItem(props: LevelListItemProps): ReactNode {
     >
       <LevelLine dash={props.dash} />
       <div>
-        <b className="level-name">{props.name}</b>
-        <p className="level-meaning">{props.meaning}</p>
+        <Words className="level-name" tag={WordsTag.NAME}>
+          {props.name}
+        </Words>
+        <Words className="level-meaning" tag={WordsTag.PARAGRAPH}>
+          {props.meaning}
+        </Words>
         {props.children}
       </div>
     </li>
@@ -21,10 +26,12 @@ function LevelListItem(props: LevelListItemProps): ReactNode {
 
 function LevelListReason(props: LevelListReasonProps): ReactNode {
   return (
-    <p className="level-reason">
-      <b className="link-reason-title">{props.title}</b>
+    <Words className="level-reason" tag={WordsTag.PARAGRAPH}>
+      <Words className="link-reason-title" tag={WordsTag.NAME}>
+        {props.title}
+      </Words>
       {props.text.length === 0 ? '' : ` ${props.text}`}
-    </p>
+    </Words>
   );
 }
 
@@ -33,7 +40,11 @@ function LevelListRoot(props: LevelListProps): ReactNode {
 }
 
 function LevelListText(props: LevelListProps): ReactNode {
-  return <p className="level-intro">{props.children}</p>;
+  return (
+    <Words className="level-intro" tag={WordsTag.PARAGRAPH}>
+      {props.children}
+    </Words>
+  );
 }
 
 export const LevelList = {

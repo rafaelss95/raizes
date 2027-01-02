@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export function LinkReason(props: LinkReasonProps): ReactNode {
   return (
     <div className="link-reason">
       {props.label == null ? null : (
         <>
-          <b className="link-reason-title">{props.label}:</b>{' '}
+          <Words className="link-reason-title" tag={WordsTag.NAME}>
+            {props.label}:
+          </Words>{' '}
         </>
       )}
       {props.children}

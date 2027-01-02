@@ -4,6 +4,7 @@ import type { SelectOption, SelectSearch } from '#source/client/design-system/se
 import { Select } from '#source/client/design-system/select';
 import { SettingsAbout } from '#source/client/design-system/settings-list';
 import '#source/client/design-system/settings.css';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export function SettingsEmail(props: SettingsEmailProps): ReactNode {
   const id = useId();
@@ -69,9 +70,9 @@ export function SettingsGroup(props: SettingsGroupProps): ReactNode {
 
 export function SettingsHint(props: SettingsHintProps): ReactNode {
   return (
-    <p className="settings-note" id={props.id}>
+    <Words className="settings-note" id={props.id} tag={WordsTag.PARAGRAPH}>
       {props.children}
-    </p>
+    </Words>
   );
 }
 

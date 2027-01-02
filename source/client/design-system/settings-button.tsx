@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ButtonKind, ButtonLook } from '#source/client/design-system/button';
+import { ButtonKind, ButtonLook, Pressable } from '#source/client/design-system/button';
 import { BackIcon, CloseIcon } from '#source/client/design-system/icon';
 import '#source/client/design-system/settings.css';
 
@@ -27,15 +27,9 @@ export function SettingsIconButton({ label, look, onPress }: SettingsIconButtonP
   switch (look) {
     case IconButtonLook.BACK:
       return (
-        <button
-          aria-label={label}
-          className="settings-back"
-          data-part="back"
-          onClick={() => onPress()}
-          type="button"
-        >
+        <Pressable className="settings-back" label={label} onPress={() => onPress()} part="back">
           <BackIcon />
-        </button>
+        </Pressable>
       );
     case IconButtonLook.CLOSE:
       return (

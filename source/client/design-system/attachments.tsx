@@ -2,11 +2,12 @@ import type { ReactNode } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { li as MovingItem } from 'motion/react-m';
 import { useRef } from 'react';
-import { IconButton } from '#source/client/design-system/button';
+import { IconButton, Pressable } from '#source/client/design-system/button';
 import { smoothEasing } from '#source/client/design-system/easing';
 import { ClipIcon, RemoveIcon } from '#source/client/design-system/icon';
-import { useMotionReduced } from '#source/client/design-system/use-screen';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 import '#source/client/design-system/attachments.css';
+import { useMotionReduced } from '#source/client/design-system/use-screen';
 
 const arriving = { duration: 0.26, ease: smoothEasing } as const;
 const folding = { duration: 0.2, ease: 'easeIn' } as const;
@@ -28,14 +29,10 @@ export function AttachmentField(props: AttachmentFieldProps): ReactNode {
         ref={input}
         type="file"
       />
-      <button
-        className="button suggestion-attach"
-        onClick={() => input.current?.click()}
-        type="button"
-      >
+      <Pressable className="button suggestion-attach" onPress={() => input.current?.click()}>
         <ClipIcon size={17} />
         <span>{props.label}</span>
-      </button>
+      </Pressable>
       <span className="small">{props.hint}</span>
       <ul className="attachment-list">
         <AnimatePresence initial={false}>{props.children}</AnimatePresence>
@@ -63,7 +60,9 @@ export function AttachmentRow(props: AttachmentRowProps): ReactNode {
       </span>
       <span className="attachment-name">
         {props.name}
-        <small className="attachment-size">{props.detail}</small>
+        <Words className="attachment-size" tag={WordsTag.NOTE}>
+          {props.detail}
+        </Words>
       </span>
       <IconButton icon={RemoveIcon} label={props.removeLabel} onPress={props.onRemove} />
     </MovingItem>

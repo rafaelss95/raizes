@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import '#source/client/design-system/reading.css';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export enum ReadingLook {
   PLAIN = 'plain',
@@ -12,7 +13,11 @@ export const Reading = { Section, Text };
 function Section(props: ReadingSectionProps): ReactNode {
   return (
     <section className="reading">
-      {props.title.length === 0 ? null : <h3 className="reading-title">{props.title}</h3>}
+      {props.title.length === 0 ? null : (
+        <Words className="reading-title" tag={WordsTag.HEADING_3}>
+          {props.title}
+        </Words>
+      )}
       {props.children}
     </section>
   );

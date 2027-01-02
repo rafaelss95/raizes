@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Button } from '@base-ui/react/button';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export enum ReviewWordLook {
   ANSWERED = 'answered',
@@ -36,7 +37,11 @@ function Mark(props: TextPartProps): ReactNode {
 }
 
 function Root(props: TextPartProps): ReactNode {
-  return <p className="review-text">{props.children}</p>;
+  return (
+    <Words className="review-text" tag={WordsTag.PARAGRAPH}>
+      {props.children}
+    </Words>
+  );
 }
 
 function Word(props: WordProps): ReactNode {

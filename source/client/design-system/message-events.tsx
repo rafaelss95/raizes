@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export const MessageEvents = { Item, Root };
 
@@ -7,13 +8,17 @@ function Item(props: MessageEventProps): ReactNode {
     <li className="suggestion-event">
       {props.title == null ? null : (
         <>
-          <b>{props.title}</b>{' '}
+          <Words tag={WordsTag.NAME}>{props.title}</Words>{' '}
         </>
       )}
       <time className="suggestion-event-time" dateTime={props.date}>
         {props.moment}
       </time>
-      {props.text.length === 0 ? null : <p className="suggestion-event-text">{props.text}</p>}
+      {props.text.length === 0 ? null : (
+        <Words className="suggestion-event-text" tag={WordsTag.PARAGRAPH}>
+          {props.text}
+        </Words>
+      )}
       {props.children}
     </li>
   );

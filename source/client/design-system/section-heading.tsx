@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import '#source/client/design-system/section-heading.css';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export enum HeadingSpace {
   ABOVE = 'above',
@@ -11,9 +12,12 @@ export enum HeadingSpace {
 export function PinnedSection(props: PinnedSectionProps): ReactNode {
   return (
     <section className="question-section">
-      <h3 className="question-section-title">
-        {props.title} <small className="question-count">{props.count}</small>
-      </h3>
+      <Words className="question-section-title" tag={WordsTag.HEADING_3}>
+        {props.title}{' '}
+        <Words className="question-count" tag={WordsTag.NOTE}>
+          {props.count}
+        </Words>
+      </Words>
       {props.children}
     </section>
   );

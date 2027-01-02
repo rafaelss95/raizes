@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import type { BarSegment } from '#source/client/design-system/segment-bar';
 import '#source/client/design-system/meter-list.css';
 import { SegmentBar } from '#source/client/design-system/segment-bar';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export enum MeterSide {
   FIRST = 'first',
@@ -29,7 +30,9 @@ function MeterListItem(props: MeterListItemProps): ReactNode {
       ref={item}
     >
       <div className="meter-list-line">
-        <b className="meter-list-title">{props.title}</b>
+        <Words className="meter-list-title" tag={WordsTag.NAME}>
+          {props.title}
+        </Words>
         <span className="meter-list-count">{props.count}</span>
       </div>
       <div className="meter-list-halves">{props.children}</div>
@@ -41,7 +44,7 @@ function MeterListHalf(props: MeterListHalfProps): ReactNode {
   return (
     <div className="meter-list-half">
       <SegmentBar segments={props.segments} />
-      <small className="meter-list-text">
+      <Words className="meter-list-text" tag={WordsTag.NOTE}>
         <b className="meter-list-side" data-side={props.side}>
           {props.label}
         </b>{' '}
@@ -52,7 +55,7 @@ function MeterListHalf(props: MeterListHalfProps): ReactNode {
             <i className="meter-list-note">{props.note}</i>
           </>
         )}
-      </small>
+      </Words>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export enum SectionLook {
   PINNED = 'pinned',
@@ -14,16 +15,18 @@ export function Section(props: SectionProps): ReactNode {
   const { section, title } = classes[props.look];
   return (
     <section className={section}>
-      <h3 className={title}>
+      <Words className={title} tag={WordsTag.HEADING_3}>
         {props.title}
         {props.count == null ? null : (
           <>
             {' '}
-            <small className="question-count">{props.count}</small>
+            <Words className="question-count" tag={WordsTag.NOTE}>
+              {props.count}
+            </Words>
           </>
         )}
         {props.mark}
-      </h3>
+      </Words>
       {props.children}
     </section>
   );

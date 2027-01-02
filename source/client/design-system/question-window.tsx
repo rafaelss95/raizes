@@ -3,7 +3,7 @@ import { AlertDialog } from '@base-ui/react/alert-dialog';
 import { useIsPresent } from 'motion/react';
 import { div as Moving } from 'motion/react-m';
 import { useLayoutEffect, useRef } from 'react';
-import { lookClasses, ButtonLook } from '#source/client/design-system/button';
+import { lookClasses, ButtonLook, Pressable } from '#source/client/design-system/button';
 import { gentleEasing } from '#source/client/design-system/easing';
 import { useMotionReduced } from '#source/client/design-system/use-screen';
 import { WindowPlace } from '#source/client/design-system/window-body';
@@ -61,13 +61,9 @@ function QuestionBox({ question, refusal }: QuestionBoxProps): ReactNode {
       <AlertDialog.Title className="confirm-title">{question.title}</AlertDialog.Title>
       <AlertDialog.Description className="confirm-text">{question.text}</AlertDialog.Description>
       <div className="button-row">
-        <button
-          className={lookClasses[ButtonLook.DANGER]}
-          onClick={() => question.onAccept()}
-          type="button"
-        >
+        <Pressable className={lookClasses[ButtonLook.DANGER]} onPress={() => question.onAccept()}>
           {question.acceptText}
-        </button>
+        </Pressable>
         <button
           className={lookClasses[ButtonLook.PLAIN]}
           onClick={() => question.onRefuse()}

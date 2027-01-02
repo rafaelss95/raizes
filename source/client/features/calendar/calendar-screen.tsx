@@ -17,7 +17,7 @@ import { Button, ButtonLook, ButtonRow, ButtonSize } from '#source/client/design
 import { Guide } from '#source/client/design-system/guide';
 import { LinkButton, LinkTarget } from '#source/client/design-system/link-button';
 import { WaitingArea } from '#source/client/design-system/loading';
-import { SwitchField } from '#source/client/design-system/switch-field';
+import { Switch, SwitchPlace } from '#source/client/design-system/switch';
 import { Tabs } from '#source/client/design-system/tabs';
 import { WindowHeight } from '#source/client/design-system/window';
 import { WindowMessage } from '#source/client/design-system/window-message';
@@ -136,7 +136,7 @@ function CalendarBody({ device }: CalendarBodyProps): ReactNode {
 function MemoriesChoice(): ReactNode {
   const { link, savingMemories } = useStore(calendarStore);
   return (
-    <SwitchField
+    <Switch
       hint={calendarTexts.memoriesHint}
       isDisabled={link == null || savingMemories != null}
       isOn={savingMemories ?? link?.hasMemories === true}
@@ -144,6 +144,7 @@ function MemoriesChoice(): ReactNode {
       onChange={(hasMemories) => {
         chooseMemories(hasMemories).catch(ignoreFailure);
       }}
+      place={SwitchPlace.FOOT}
     />
   );
 }
