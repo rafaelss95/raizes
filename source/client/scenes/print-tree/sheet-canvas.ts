@@ -1,4 +1,5 @@
 import type { PrintSheet, ShapeLook } from '#source/client/scenes/print-tree/print-types';
+import { shapePath } from '#source/client/scenes/print-tree/shape-path';
 
 const seamLook: ShapeLook = { dash: [14, 9], opacity: 0.75, stroke: '#7a6444', width: 2.4 };
 
@@ -17,7 +18,7 @@ export function drawSheet(canvas: HTMLCanvasElement, sheet: PrintSheet, width: n
     if (place != null) {
       context.transform(place.scale, 0, 0, place.scale, place.x, place.y);
     }
-    drawPath(context, new Path2D(shape.path), shape);
+    drawPath(context, new Path2D(shapePath(shape)), shape);
   }
   const seams = seamsPath(sheet);
   if (seams.length > 0) {

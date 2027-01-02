@@ -1,5 +1,6 @@
 import type { Point } from '#source/client/motion/curves';
 import type { PrintShape } from '#source/client/scenes/print-tree/print-types';
+import { shapePath } from '#source/client/scenes/print-tree/shape-path';
 
 const COMMAND_PATTERN = /(?<command>[A-Za-z])(?<numbers>[^A-Za-z]*)/gu;
 const STRIP_IN_MILLIMETERS = 6;
@@ -30,10 +31,11 @@ function isTouching(one: DrawnBox, other: DrawnBox, room: number): boolean {
   );
 }
 
-export function pointsOf({ path, place }: PrintShape): ReadonlyArray<Point> {
+export function pointsOf(shape: PrintShape): ReadonlyArray<Point> {
+  const { place } = shape;
   const { scale, x: left, y: top } = place ?? { scale: 1, x: 0, y: 0 };
   let at = { x: 0, y: 0 };
-  return [...path.matchAll(COMMAND_PATTERN)].flatMap(({ groups }) => {
+  return [...shapePath(shape).matchAll(COMMAND_PATTERN)].flatMap(({ groups }) => {
     const { command = '', numbers: text = '' } = groups ?? {};
     const numbers = text.length === 0 ? [] : text.split(' ').map(Number);
     const points = placesOf(command, numbers, at);

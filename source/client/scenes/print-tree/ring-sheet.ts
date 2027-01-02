@@ -1,4 +1,5 @@
 import type { Point } from '#source/client/motion/curves';
+import type { WrittenLetter } from '#source/client/scenes/print-tree/letter-outlines';
 import type { Noise } from '#source/client/scenes/print-tree/print-shapes';
 import type { PrintShape, PrintSheet } from '#source/client/scenes/print-tree/print-types';
 import type { RingPlate, RingPlates } from '#source/client/scenes/print-tree/ring-plates';
@@ -8,10 +9,10 @@ import { firstName } from '#source/client/family/names';
 import { childIds } from '#source/client/family/relatives';
 import { wordmarkShape } from '#source/client/scenes/print-tree/brand-marks';
 import {
-  curvedTextPath,
+  curvedText,
   LetterStyle,
   TextAlign,
-  textPath,
+  straightText,
   textWidth,
 } from '#source/client/scenes/print-tree/letter-outlines';
 import {
@@ -144,11 +145,9 @@ function heartShapes(rootId: string): ReadonlyArray<PrintShape> {
     { opacity: 0.28, path: grainPaths.join(''), stroke: '#7a4c1c', width: 0.25 },
     {
       fill: '#2a1a0c',
-      path: lines
-        .map((line, index) =>
-          textPath(line, { ...wanted, size, x: middle.x, y: first + index * size * LINE_SCALE }),
-        )
-        .join(''),
+      letters: lines.flatMap((line, index) =>
+        straightText(line, { ...wanted, size, x: middle.x, y: first + index * size * LINE_SCALE }),
+      ),
     },
   ];
 }
@@ -186,7 +185,12 @@ function legendShapes({ plates }: RingPlates, hasWeak: boolean): ReadonlyArray<P
       { ...shape, path: rectanglePath(left, 785, 11, 6.4) },
       {
         fill: '#e9dcbd',
-        path: textPath(text, { align: TextAlign.LEFT, ...legendStyle, x: left + 14, y: 790.2 }),
+        letters: straightText(text, {
+          align: TextAlign.LEFT,
+          ...legendStyle,
+          x: left + 14,
+          y: 790.2,
+        }),
       },
     ];
   });
@@ -229,8 +233,13 @@ function plateTexts(plate: RingPlate, band: number): ReadonlyArray<PrintShape> {
   const isReadFromOutside = Math.sin(turn) <= 0.02;
   const dateSize = size * DATE_SCALE;
   const height = lines.length * size * LINE_SCALE + (dates.length === 0 ? 0 : dateSize * 1.12);
-  const written = (text: string, style: LetterStyle, textSize: number, base: number): string =>
-    curvedTextPath(text, {
+  const written = (
+    text: string,
+    style: LetterStyle,
+    textSize: number,
+    base: number,
+  ): ReadonlyArray<WrittenLetter> =>
+    curvedText(text, {
       isReadFromOutside,
       middle: turn,
       pointAt,
@@ -242,15 +251,13 @@ function plateTexts(plate: RingPlate, band: number): ReadonlyArray<PrintShape> {
   return [
     {
       fill: '#fdf6e4',
-      path: lines
-        .map((line, index) =>
-          written(line, LetterStyle.REGULAR, size, first + index * size * LINE_SCALE),
-        )
-        .join(''),
+      letters: lines.flatMap((line, index) =>
+        written(line, LetterStyle.REGULAR, size, first + index * size * LINE_SCALE),
+      ),
     },
     {
       fill: sideInks[side ?? FamilySide.FATHER].date,
-      path: written(dates, LetterStyle.ITALIC, dateSize, height / 2 - dateSize * 0.27),
+      letters: written(dates, LetterStyle.ITALIC, dateSize, height / 2 - dateSize * 0.27),
     },
   ];
 }
@@ -283,7 +290,7 @@ function titleShapes(rootId: string, { ringCount }: RingPlates): ReadonlyArray<P
     wordmarkShape({ scale: 0.082, x: middle.x, y: 614 }, '#eec677'),
     {
       fill: '#f3e4c2',
-      path: textPath(line, {
+      letters: straightText(line, {
         size: 11.2,
         spacing: 2.8,
         style: LetterStyle.REGULAR,
@@ -293,7 +300,7 @@ function titleShapes(rootId: string, { ringCount }: RingPlates): ReadonlyArray<P
     },
     {
       fill: '#d9c79d',
-      path: textPath(ringSentence(name, ringCount - 1), {
+      letters: straightText(ringSentence(name, ringCount - 1), {
         size: 7.8,
         style: LetterStyle.ITALIC,
         x: middle.x,
@@ -325,8 +332,7 @@ function unknownShapes({ band, plates, ringCount }: RingPlates): ReadonlyArray<P
   return [
     {
       fill: '#f0cf92',
-      opacity: 0.85,
-      path: curvedTextPath(printTexts.stillUnknown, {
+      letters: curvedText(printTexts.stillUnknown, {
         isReadFromOutside,
         middle: widest.angle,
         pointAt,
@@ -335,6 +341,7 @@ function unknownShapes({ band, plates, ringCount }: RingPlates): ReadonlyArray<P
         spacing: 0.5,
         style: LetterStyle.ITALIC,
       }),
+      opacity: 0.85,
     },
   ];
 }

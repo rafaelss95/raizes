@@ -26,7 +26,7 @@ import { FamilyVines } from '#source/client/scenes/print-tree/family-vines';
 import {
   LetterStyle,
   TextAlign,
-  textPath,
+  straightText,
   textWidth,
 } from '#source/client/scenes/print-tree/letter-outlines';
 import {
@@ -92,7 +92,7 @@ function bandShapes(layout: FamilyLayout, rootId: string): ReadonlyArray<PrintSh
     const share = Math.min(1, (height - LABEL_ROOM_IN_MILLIMETERS) / textWidth(text, labelStyle));
     const label = {
       fill: '#7a5c33',
-      path: textPath(text, {
+      letters: straightText(text, {
         ...labelStyle,
         isUpright: true,
         size: labelStyle.size * share,
@@ -117,7 +117,13 @@ function legendShapes(
   const left = titleMiddle - (branches.length * LEGEND_COLUMN) / 2;
   const written = (text: string, x: number, y: number): PrintShape => ({
     fill: colors.ink,
-    path: textPath(text, { align: TextAlign.LEFT, size: 4.3, style: LetterStyle.REGULAR, x, y }),
+    letters: straightText(text, {
+      align: TextAlign.LEFT,
+      size: 4.3,
+      style: LetterStyle.REGULAR,
+      x,
+      y,
+    }),
   });
   const named = branches.flatMap(({ name }, index) => {
     const ink = branchInks[index % branchInks.length] ?? colors.neutral;
@@ -161,12 +167,17 @@ function listShapes(
   const nameStyle = { size: listSizes.name * scale, style: LetterStyle.REGULAR };
   const dateStyle = { size: listSizes.date * scale, style: LetterStyle.ITALIC };
   const names = entries.map(({ left, line, name }) =>
-    textPath(name, { ...nameStyle, align: TextAlign.LEFT, x: start + left, y: lineAt(line) }),
+    straightText(name, { ...nameStyle, align: TextAlign.LEFT, x: start + left, y: lineAt(line) }),
   );
   const dates = entries.map(({ dateLeft, dates: text, line }) =>
-    textPath(text, { ...dateStyle, align: TextAlign.LEFT, x: start + dateLeft, y: lineAt(line) }),
+    straightText(text, {
+      ...dateStyle,
+      align: TextAlign.LEFT,
+      x: start + dateLeft,
+      y: lineAt(line),
+    }),
   );
-  const heading = textPath(title, {
+  const headingLetters = straightText(title, {
     size: listSizes.title * scale,
     style: LetterStyle.ITALIC,
     x: middle,
@@ -186,9 +197,9 @@ function listShapes(
   });
   return [
     ...chosen,
-    { fill: colors.quiet, path: heading },
-    { fill: colors.ink, path: names.join('') },
-    { fill: colors.quiet, path: dates.join('') },
+    { fill: colors.quiet, letters: headingLetters },
+    { fill: colors.ink, letters: names.flat() },
+    { fill: colors.quiet, letters: dates.flat() },
   ];
 }
 
@@ -230,14 +241,14 @@ function personShapes(
   const { below, dates, id, lines, size } = tile;
   const first = top + size * 0.72;
   const names = lines.map((line, index) =>
-    textPath(line, {
+    straightText(line, {
       size,
       style: LetterStyle.REGULAR,
       x: middle,
       y: first + index * size * NAME_LINE,
     }),
   );
-  const date = textPath(dates, {
+  const dateLetters = straightText(dates, {
     size: size * DATE_SCALE,
     style: LetterStyle.ITALIC,
     x: middle,
@@ -249,8 +260,8 @@ function personShapes(
   const halo = ellipsePath({ x: middle, y: middleHeight }, tile.width / 2 + 5, height / 2 + 4);
   return [
     id === rootId ? { fill: colors.chosen, path: halo } : [],
-    { fill: colors.ink, path: names.join('') },
-    { fill: ink, path: date },
+    { fill: colors.ink, letters: names.flat() },
+    { fill: ink, letters: dateLetters },
     below == null ? [] : listShapes(below, { middle, top: listTop }, rootId),
   ].flat();
 }
@@ -298,8 +309,8 @@ function unionLegend(titleMiddle: number): ReadonlyArray<PrintShape> {
   return entries.flatMap(({ ink, kind }, index) => {
     const x = titleMiddle - 44 + index * UNION_LEGEND_COLUMN;
     const place = { align: TextAlign.LEFT, size: 4.3, style: LetterStyle.REGULAR };
-    const words = textPath(printTexts.unionLegend[kind], { ...place, x: x + 6, y: y + 1.4 });
-    return [unionShape(kind, { scale: 1, x, y }, ink), { fill: colors.ink, path: words }];
+    const words = straightText(printTexts.unionLegend[kind], { ...place, x: x + 6, y: y + 1.4 });
+    return [unionShape(kind, { scale: 1, x, y }, ink), { fill: colors.ink, letters: words }];
   });
 }
 
@@ -327,7 +338,7 @@ function unionWord(kind: UnionKind, { scale, x, y }: UnionPlace): ReadonlyArray<
     case UnionKind.MARRIED:
       return [];
     case UnionKind.SEPARATED:
-      return [{ fill: colors.ink, path: textPath(treeCopy.separatedSign, style) }];
+      return [{ fill: colors.ink, letters: straightText(treeCopy.separatedSign, style) }];
     case UnionKind.UNMARRIED:
       return [];
   }
@@ -355,7 +366,7 @@ function titleShapes(titleMiddle: number): ReadonlyArray<PrintShape> {
     wordmarkShape({ scale: 0.078, x: titleMiddle, y: 112 }, colors.title),
     lines.map((lineNames, index) => ({
       fill: '#4a3320',
-      path: textPath(printTexts.branchLine(lineNames, ''), {
+      letters: straightText(printTexts.branchLine(lineNames, ''), {
         size: 8.6,
         spacing: 2.2,
         style: LetterStyle.REGULAR,
