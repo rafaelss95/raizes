@@ -5,7 +5,7 @@ import {
   peopleWithoutBirthday,
   upcomingBirthdays,
 } from '#source/client/birthdays/upcoming-birthdays';
-import { dayKey } from '#source/client/controls/menu';
+import { dayKey } from '#source/client/controls/day-key';
 import { setFamily } from '#source/client/family/family-store';
 import { sampleFamily } from '#tests/support/sample-family';
 

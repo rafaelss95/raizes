@@ -1,0 +1,118 @@
+@import '#source/client/styles/breakpoints.css';
+
+.point-menu {
+  background-color: var(--surface);
+  border: 0.0625rem solid var(--border);
+  border-radius: var(--radius-14);
+  box-shadow: 0 0.75rem 2.25rem var(--black-32);
+  color: var(--text);
+  max-height: calc(100dvh - 1.25rem);
+  outline: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-6);
+  width: min(16.5rem, calc(100vw - 1.25rem));
+}
+
+.point-menu-action {
+  align-items: center;
+  background-color: var(--point-menu-action-background, transparent);
+  border-radius: var(--radius-8);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  gap: var(--space-12);
+  min-height: 2.75rem;
+  padding: var(--space-12);
+  text-align: start;
+  user-select: none;
+  -webkit-user-select: none;
+  width: 100%;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: background-color var(--duration-160) ease;
+  }
+}
+
+.point-menu-action,
+.point-menu-title {
+  font-size: var(--font-size-15);
+  line-height: var(--line-height-19-pixels);
+}
+
+.point-menu-action:active {
+  transform: scale(0.99);
+}
+
+.point-menu-action:focus-visible {
+  --point-menu-action-background: var(--subtle);
+}
+
+.point-menu-action:hover:not(:focus-visible) {
+  @media (hover: hover) {
+    --point-menu-action-background: var(--subtle);
+  }
+}
+
+.point-menu-backdrop {
+  inset: 0;
+  position: fixed;
+  touch-action: none;
+  z-index: var(--layer-context-menu);
+}
+
+.point-menu-backdrop[data-closed],
+.point-menu-place[data-closed],
+.point-menu[data-closed] {
+  pointer-events: none;
+}
+
+.point-menu-detail {
+  color: var(--text-soft);
+  display: block;
+  font-size: var(--font-size-13);
+  line-height: var(--line-height-17-pixels);
+  padding-top: var(--space-1);
+}
+
+.point-menu-head {
+  display: block;
+  padding-bottom: calc(var(--space-16) + 0.0625rem);
+  padding-top: var(--space-8);
+  position: relative;
+
+  @media (--desktop) {
+    padding-left: var(--space-12);
+    padding-right: var(--space-12);
+  }
+
+  @media (--phone) {
+    padding-left: var(--space-8);
+    padding-right: var(--space-8);
+  }
+}
+
+.point-menu-head::after {
+  border-bottom: 0.0625rem solid var(--border-soft);
+  bottom: 0.375rem;
+  content: '';
+  left: 0;
+  position: absolute;
+  right: 0;
+}
+
+.point-menu-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.point-menu-place {
+  z-index: var(--layer-context-menu);
+}
+
+.point-menu-title {
+  display: block;
+  text-wrap: balance;
+}

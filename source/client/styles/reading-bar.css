@@ -65,10 +65,11 @@
 
 .voice-notice {
   color: var(--sand);
+  display: var(--notice-display, block);
   font-size: var(--font-size-13-5);
   line-height: var(--line-height-1-4);
 }
 
 .voice-notice:empty {
-  display: none;
+  --notice-display: none;
 }

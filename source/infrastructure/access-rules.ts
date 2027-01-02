@@ -9,6 +9,7 @@ export const SITE_VERSION_FILE = 'site-version.txt';
 export const TREE_NEWS_FILE = 'email-news.json';
 export const TREE_WATCH_FILE = 'tree-watch.json';
 const DOCUMENT_TEXTS_FOLDER = 'document-texts';
+export const READING_TEXTS_FILE = `${DOCUMENT_TEXTS_FOLDER}/all.jsonl`;
 const closedRules: AccessRules = {
   branchesByPerson: new Map(),
   documents: [],
@@ -41,9 +42,13 @@ export async function accessRules(environment: Environment): Promise<AccessRules
   return rules;
 }
 
-export async function builtText(environment: Environment, file: string): Promise<string | null> {
+export function builtFile(environment: Environment, file: string): Promise<Response> {
   const address = new URL(file, environment.SITE_ADDRESS ?? 'http://localhost');
-  const response = await environment.ASSETS.fetch(new Request(address));
+  return environment.ASSETS.fetch(new Request(address));
+}
+
+export async function builtText(environment: Environment, file: string): Promise<string | null> {
+  const response = await builtFile(environment, file);
   return response.ok ? response.text() : null;
 }
 

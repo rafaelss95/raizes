@@ -10,11 +10,8 @@ const lockingWindowIds = [
   'edit-modal',
   'hypothesis-modal',
   'kinship-modal',
-  'origins-modal',
   'photo-modal',
-  'progress-modal',
   'proposal-modal',
-  'questions-modal',
   'suggestion-modal',
 ] as const;
 const screens = { openCount: 0 };

@@ -4,7 +4,6 @@ import {
   closeWindow,
   openedWindow,
   registerWindow,
-  showWindow,
   WindowName,
 } from '#source/client/app/open-windows';
 import { registerPageActions } from '#source/client/app/page-actions';
@@ -22,6 +21,7 @@ import {
 } from '#source/client/forms/sender';
 import { postSuggestion, submitForm } from '#source/client/forms/submission';
 import { elementOf } from '#source/client/page/dom';
+import { returnToQuestion } from '#source/client/questions/returned-hypothesis';
 import { formCopy, hypothesisCopy } from '#source/client/texts/forms-texts';
 import { confirmDiscard, rememberFormValues } from '#source/client/windows/discard-confirmation';
 import { syncScrollLock } from '#source/client/windows/scroll-lock';
@@ -87,12 +87,7 @@ function closeReview(): void {
   closedWindow(WindowName.HYPOTHESIS);
   returnFocus(reviewWindow());
   if (review.questionId != null) {
-    showWindow(WindowName.QUESTIONS, review.questionId);
-    document
-      .querySelector<HTMLElement>(
-        `[data-element="questions-body"] [data-hypothesis-id="${review.hypothesis?.id ?? ''}"]`,
-      )
-      ?.focus();
+    returnToQuestion(review.questionId, review.hypothesis?.id ?? null);
   }
   syncScrollLock();
 }

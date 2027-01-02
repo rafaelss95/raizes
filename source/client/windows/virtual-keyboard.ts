@@ -11,7 +11,6 @@ const formWindowIds = [
   'edit-modal',
   'hypothesis-modal',
   'proposal-modal',
-  'questions-modal',
   'suggestion-modal',
 ] as const;
 

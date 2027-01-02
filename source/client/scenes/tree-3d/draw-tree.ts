@@ -1,16 +1,21 @@
 import type { Badge } from '#source/client/scenes/tree-3d/badges';
 import type { CameraView, Size } from '#source/client/scenes/tree-3d/camera';
-import type { PartName, UniformValues } from '#source/client/scenes/tree-3d/graphics';
 import type { OpenTree } from '#source/client/scenes/tree-3d/open-tree';
 import type { Sky } from '#source/client/scenes/tree-3d/sky';
 import type { NamePlace, PersonSpot } from '#source/client/scenes/tree-3d/tree-names';
+import type { UniformValues } from '#source/client/scenes/tree-3d/tree-parts';
 import type { TreePerson } from '#source/client/scenes/tree-3d/tree-types';
 import { clamp, smoothStep } from '#source/client/motion/easing';
 import { isMotionReduced } from '#source/client/page/dom';
 import { badgeSize, drawnBadge } from '#source/client/scenes/tree-3d/badges';
 import { HALF_VIEW_TANGENT, cameraView } from '#source/client/scenes/tree-3d/camera';
-import { GLOW_VALUE_COUNT, setUniforms } from '#source/client/scenes/tree-3d/graphics';
-import { currentTree, treeScreen, treeViewer } from '#source/client/scenes/tree-3d/open-tree';
+import {
+  currentTree,
+  namesCanvas,
+  rememberSpots,
+  treeScreen,
+  treeSharpness,
+} from '#source/client/scenes/tree-3d/open-tree';
 import { skyAt } from '#source/client/scenes/tree-3d/sky';
 import { treeLights } from '#source/client/scenes/tree-3d/tree-lights';
 import { FACE_IN_PIXELS, personSpots, shownNames } from '#source/client/scenes/tree-3d/tree-names';
@@ -23,18 +28,18 @@ const SHARPEST_NAMES = 2.5;
 
 export function drawTree(): void {
   const opened = currentTree();
-  if (opened == null) {
-    return;
+  if (opened != null) {
+    paintTree(opened);
+    opened.redraw?.();
   }
+}
+
+export function paintTree(opened: OpenTree): void {
   const screen = treeScreen();
   const view = cameraView(opened.camera, screen.width / screen.height);
   drawScene(opened, screen, view);
-  opened.spots = personSpots({ ...opened, screen, view });
+  rememberSpots(personSpots({ ...opened, screen, view }));
   drawNames(opened, screen);
-}
-
-export function namesCanvas(): HTMLCanvasElement | null {
-  return treeViewer().querySelector<HTMLCanvasElement>('.tree-names');
 }
 
 function badgeOf({ badges }: OpenTree, person: TreePerson): Badge {
@@ -87,23 +92,6 @@ function drawBadgeName(
   );
 }
 
-function drawLights(opened: OpenTree, uniforms: UniformValues, warmth: number): void {
-  const { graphics, meshes } = opened.graphics;
-  const lights = treeLights({ ...opened, warmth });
-  graphics.enable(graphics.BLEND);
-  graphics.blendFunc(graphics.ONE, graphics.ONE);
-  graphics.depthMask(false);
-  setUniforms(opened.graphics, 'glows', {
-    ...uniforms,
-    uHeight: graphics.drawingBufferHeight / (2 * HALF_VIEW_TANGENT),
-  });
-  graphics.bindVertexArray(meshes.glows.vertexArray);
-  graphics.bindBuffer(graphics.ARRAY_BUFFER, meshes.glows.buffer);
-  graphics.bufferSubData(graphics.ARRAY_BUFFER, 0, new Float32Array(lights));
-  graphics.drawArrays(graphics.POINTS, 0, lights.length / GLOW_VALUE_COUNT);
-  graphics.bindVertexArray(null);
-}
-
 function drawNames(opened: OpenTree, screen: Size): void {
   const canvas = namesCanvas();
   const context = canvas?.getContext('2d');
@@ -133,34 +121,13 @@ function drawNames(opened: OpenTree, screen: Size): void {
   context.globalAlpha = 1;
 }
 
-function drawPart(opened: OpenTree, name: PartName, uniforms: UniformValues): void {
-  const { graphics, meshes } = opened.graphics;
-  const { vertexArray, vertexCount } = meshes[name];
-  setUniforms(opened.graphics, name, uniforms);
-  graphics.bindVertexArray(vertexArray);
-  graphics.drawArrays(graphics.TRIANGLES, 0, vertexCount);
-}
-
 function drawScene(opened: OpenTree, screen: Size, view: CameraView): void {
-  const { graphics, leafCount, meshes } = opened.graphics;
-  const { canvas } = graphics;
   const sky = skyAt(new Date());
-  fitCanvas(canvas, screen, Math.min(opened.sharpness, devicePixelRatio));
-  graphics.viewport(0, 0, canvas.width, canvas.height);
-  graphics.disable(graphics.BLEND);
-  graphics.enable(graphics.DEPTH_TEST);
-  graphics.depthMask(true);
-  graphics.depthFunc(graphics.LEQUAL);
-  graphics.disable(graphics.CULL_FACE);
-  graphics.clear(graphics.DEPTH_BUFFER_BIT | graphics.COLOR_BUFFER_BIT);
-  const uniforms = sceneUniforms(opened, sky, view);
-  drawPart(opened, 'ground', uniforms);
-  drawPart(opened, 'wood', uniforms);
-  setUniforms(opened.graphics, 'foliage', uniforms);
-  graphics.bindVertexArray(meshes.foliage.vertexArray);
-  graphics.drawArraysInstanced(graphics.TRIANGLES, 0, meshes.foliage.vertexCount, leafCount);
-  drawPart(opened, 'background', uniforms);
-  drawLights(opened, uniforms, sky.warmth);
+  opened.parts.showUniforms({
+    ...sceneUniforms(opened, sky, view),
+    uHeight: (screen.height * treeSharpness()) / (2 * HALF_VIEW_TANGENT),
+  });
+  opened.parts.showLights(treeLights({ ...opened, warmth: sky.warmth }));
 }
 
 function fitCanvas(canvas: Size, screen: Size, scale: number): void {

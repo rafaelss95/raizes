@@ -10,6 +10,7 @@ export enum LinkTarget {
 
 const lookClasses = {
   [ButtonLook.DANGER]: 'button danger link-button',
+  [ButtonLook.MARKED]: 'button button-marked link-button',
   [ButtonLook.PLAIN]: 'button link-button',
   [ButtonLook.PRIMARY]: 'button link-button primary',
 } satisfies Record<ButtonLook, string>;

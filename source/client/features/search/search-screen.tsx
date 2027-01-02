@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useState } from 'react';
 import type { Person } from '#source/client/family/family-types';
 import type { FoundDocument } from '#source/client/search/found-documents';
 import type { ScreenProps } from '#source/client/windows/window-screens';
 import { pageAction } from '#source/client/app/page-actions';
 import { useFamily } from '#source/client/app/use-page-state';
+import { useStore } from '#source/client/app/use-store';
 import { viewState } from '#source/client/app/view-state';
 import { foundPeople } from '#source/client/controls/search-hits';
 import { EmptyPicture, EmptyState } from '#source/client/design-system/empty-state';
@@ -13,8 +14,7 @@ import { SearchWindow } from '#source/client/design-system/search-window';
 import { kinshipWithName } from '#source/client/family/kinship';
 import { clueBadges, documentPicture } from '#source/client/features/common/document-picture';
 import { ownerAndYear } from '#source/client/scenes/documents/document-owner';
-import { foundDocuments } from '#source/client/search/found-documents';
-import { searchedWords } from '#source/client/search/found-words';
+import { foundList } from '#source/client/search/found-list';
 import { commonTexts } from '#source/client/texts/common-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { searchTexts } from '#source/client/texts/search-texts';
@@ -38,7 +38,8 @@ export function SearchScreen({ onClose }: ScreenProps): ReactNode {
   const [jump, setJump] = useState(nowhere);
   const searchText = query.trim();
   const people = useMemo(() => foundPeople(everyone, searchText), [everyone, searchText]);
-  const documents = useMemo(() => foundDocuments(searchedWords(searchText)), [searchText]);
+  const list = useFoundList(searchText);
+  const documents = list ?? [];
   const hasBoth = people.length > 0 && documents.length > 0;
   return (
     <SearchWindow.Root
@@ -68,7 +69,7 @@ export function SearchScreen({ onClose }: ScreenProps): ReactNode {
           ))}
         </SearchWindow.Group>
       )}
-      {people.length + documents.length === 0 ? <NothingFound /> : null}
+      {people.length === 0 && list?.length === 0 ? <NothingFound /> : null}
     </SearchWindow.Root>
   );
 }
@@ -162,6 +163,12 @@ function personRow({ id, name }: Person, leave: () => void): ReactNode {
       }}
     />
   );
+}
+
+function useFoundList(searchText: string): ReadonlyArray<FoundDocument> | null {
+  const found = useStore(foundList);
+  useLayoutEffect(() => pageAction('showFoundDocuments')(searchText), [searchText]);
+  return found?.searchText === searchText ? found.documents : null;
 }
 
 type FoundPeopleProps = { jump: Jump; onLeave: () => void; people: ReadonlyArray<Person> };

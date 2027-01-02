@@ -7,12 +7,21 @@ import { LifeFact } from '#source/client/family/family-types';
 import { oldestMention } from '#source/client/family/known-year';
 import { byGender } from '#source/client/family/relatives';
 import { twinWord } from '#source/client/family/twins';
-import { escapedHtml } from '#source/client/page/dom';
 import { detailLineHtml } from '#source/client/panel/detail-line';
-import { birthLabel, factOf, factSource, factWithOrigin } from '#source/client/panel/facts';
+import { valueHtml } from '#source/client/panel/fact-markup';
+import {
+  birthLabel,
+  factOf,
+  factSource,
+  factWithOrigin,
+  isEmptyValue,
+  OriginLayout,
+  plainValue,
+  valueOfPlace,
+} from '#source/client/panel/facts';
 import { godparentLines } from '#source/client/panel/godparent-lines';
 import { factPlace } from '#source/client/panel/place-lines';
-import { sourceHtml } from '#source/client/panel/source-links';
+import { sourceLink } from '#source/client/panel/source-links';
 import { placedText } from '#source/client/panel/text-without-places';
 import { cardCopy } from '#source/client/texts/card-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
@@ -81,9 +90,9 @@ function citationFacts(person: Person): ReadonlyArray<LifeFactText> {
       fact: null,
       label: panelCopy.firstMention,
       note: mention.title,
-      originsHtml: `<div class="origin">${sourceHtml(mention.title)}</div>`,
+      origins: [{ layout: OriginLayout.PLAIN, proof: null, source: sourceLink(mention.title) }],
       text: words,
-      valueHtml: escapedHtml(words),
+      value: plainValue(words),
     },
   ];
 }
@@ -118,9 +127,9 @@ export function firstFacts(person: Person): ReadonlyArray<LifeFactText> {
             fact: null,
             label: panelCopy.registry,
             note: '',
-            originsHtml: '',
+            origins: [],
             text: registry,
-            valueHtml: escapedHtml(registry),
+            value: plainValue(registry),
           },
         ],
     birthFact(person),
@@ -143,14 +152,14 @@ export function laterFacts(person: Person, hasMarriages: boolean): ReadonlyArray
 }
 
 function linesOf(facts: ReadonlyArray<LifeFactText>): ReadonlyArray<string> {
-  return facts.flatMap(({ label, valueHtml }) =>
-    valueHtml.length === 0 ? [] : [detailLineHtml(label, valueHtml)],
+  return facts.flatMap(({ label, value }) =>
+    isEmptyValue(value) ? [] : [detailLineHtml(label, valueHtml(value))],
   );
 }
 
-function placeAlone(label: string, { html, text }: FactPlace): Fact {
-  const valueHtml = html.length === 0 ? panelCopy.unknownDate : html;
-  return { label, note: '', originsHtml: '', text, valueHtml };
+function placeAlone(label: string, place: FactPlace): Fact {
+  const value = place.places.length === 0 ? plainValue(panelCopy.unknownDate) : valueOfPlace(place);
+  return { label, note: '', origins: [], text: place.text, value };
 }
 
 function placedTextOf(person: Person, fact: LifeFact, text: string): PlacedText {
@@ -194,8 +203,7 @@ function twinPlace(person: Person, label: string, textBefore: string): FactPlace
   }
   const { places, twinId } = known;
   const words = twinTexts.likeTwin(byGender(twinId, twinTexts.likeSibling), twinWord(twinId) ?? '');
-  const { html, text } = factPlace(places, label, textBefore);
-  return { html: `${html}<div class="twin-reason">${escapedHtml(words)}</div>`, text };
+  return { ...factPlace(places, label, textBefore), reason: words };
 }
 
 function writtenFacts(

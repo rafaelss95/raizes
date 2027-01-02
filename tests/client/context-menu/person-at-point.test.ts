@@ -33,7 +33,7 @@ test('finds no one outside the people', () => {
   openWholePage();
   expect(personAt({ data: { element: 'zoom-in' } })).toBeNull();
   expect(personAtPoint(null, 0, 0)).toBeNull();
-  expect(personAt({ data: { element: 'tree-names' }, inside: 'tree-3d' })).toBeNull();
+  expect(personAt({ data: { element: 'tree-3d' } })).toBeNull();
   controlOf('world').innerHTML = '<div data-id="stranger"></div>';
   expect(personAt({ data: { id: 'stranger' }, inside: 'world' })).toBeNull();
 });

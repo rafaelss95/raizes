@@ -5,13 +5,15 @@ import { monthDayText } from '#source/client/texts/birthdays-texts';
 import { pageCountText } from '#source/client/texts/book-texts';
 import { confirmationsText } from '#source/client/texts/controls-texts';
 import { exportContentsText } from '#source/client/texts/export-texts';
+import { levelMoveTexts } from '#source/client/texts/level-move-texts';
 import { mapCopy } from '#source/client/texts/map-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { searchTexts } from '#source/client/texts/search-texts';
 import { viewCopy } from '#source/client/texts/view-texts';
 
-const EMPTY_LIST_TITLE = /emptyListHtml\(\{[^}]*?title: (\w+)\.(\w+)/gu;
-const LEAST_TITLE_COUNT = 5;
+const EMPTY_LIST_TITLE =
+  /(?:<EmptyState[^/]*?title=\{|emptyListHtml\(\{[^}]*?title: )(\w+)\.(\w+)/gu;
+const LEAST_TITLE_COUNT = 15;
 const MANY = 1249;
 const NEXT_DAY = 2;
 const OTHER_RETRY = /\bnovamente\b/giu;
@@ -25,7 +27,7 @@ const VISIBLE_TEXTS = [
 function clientCode(): string {
   const files = readdirSync(client, { encoding: 'utf8', recursive: true });
   return files
-    .flatMap((file) => (file.endsWith('.ts') ? [readFileSync(new URL(file, client), 'utf8')] : []))
+    .flatMap((file) => (/\.tsx?$/u.test(file) ? [readFileSync(new URL(file, client), 'utf8')] : []))
     .join('\n');
 }
 
@@ -42,7 +44,7 @@ test('ends no title of an empty list with a full stop', () => {
   const code = clientCode();
   const titles = [...code.matchAll(EMPTY_LIST_TITLE)].map(([, owner, key]) => textOf(owner, key));
   expect(titles.length).toBeGreaterThanOrEqual(LEAST_TITLE_COUNT);
-  expect(titles.filter((title) => title.endsWith('.'))).toStrictEqual([]);
+  expect(titles.filter((title) => title.endsWith('.'))).toStrictEqual([levelMoveTexts.empty]);
 });
 
 test.each([

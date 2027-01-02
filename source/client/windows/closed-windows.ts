@@ -2,12 +2,7 @@ import { isHidden } from '#source/client/controls/elements';
 import { elementOf } from '#source/client/page/dom';
 
 const PAUSE_IN_MILLISECONDS = 300;
-const redrawnBodies = [
-  { bodyId: 'kinship-body', windowId: 'kinship-modal' },
-  { bodyId: 'origins-body', windowId: 'origins-modal' },
-  { bodyId: 'progress-body', windowId: 'progress-modal' },
-  { bodyId: 'questions-body', windowId: 'questions-modal' },
-] as const;
+const redrawnBodies = [{ bodyId: 'kinship-body', windowId: 'kinship-modal' }] as const;
 
 export function startEmptyingWindows(): void {
   for (const { bodyId, windowId } of redrawnBodies) {

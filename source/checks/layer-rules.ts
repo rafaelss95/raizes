@@ -30,6 +30,8 @@ const allowedPackages = {
     'react',
     'react-dom',
     'react-router',
+    '@react-three/fiber',
+    'three',
     'valibot',
   ],
   [Layer.CONTRACT]: ['valibot'],

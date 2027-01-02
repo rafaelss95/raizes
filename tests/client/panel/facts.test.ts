@@ -1,7 +1,11 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import type { Fact } from '#source/client/panel/facts';
+import type { FactPlace } from '#source/client/panel/place-lines';
 import { personOf, setFamily } from '#source/client/family/family-store';
 import { LifeFact, Proof } from '#source/client/family/family-types';
 import { proofColor } from '#source/client/family/proof-color';
+import { plainHtml } from '#source/client/page/plain-html';
+import { originsHtml, valueHtml } from '#source/client/panel/fact-markup';
 import {
   birthLabel,
   factOf,
@@ -9,6 +13,7 @@ import {
   factWithOrigin,
   proofText,
 } from '#source/client/panel/facts';
+import { factPlace } from '#source/client/panel/place-lines';
 import { panelCopy } from '#source/client/texts/panel-texts';
 import { sampleRecord } from '#tests/support/sample-document';
 import { sampleFamily } from '#tests/support/sample-family';
@@ -26,7 +31,18 @@ afterEach(() => {
 });
 
 function originsOf(content: Parameters<typeof factOf>[1]): string {
-  return factOf(panelCopy.birth, content).originsHtml;
+  return originsHtml(factOf(panelCopy.birth, content));
+}
+
+function valueOf(fact: Fact): string {
+  return plainHtml(valueHtml(fact.value));
+}
+
+function placeIn(isProbable: boolean): FactPlace {
+  return factPlace(
+    [{ isProbable, label: panelCopy.birth, place: 'Porto, Brasil' }],
+    panelCopy.birth,
+  );
 }
 
 test.each([
@@ -41,27 +57,16 @@ test.each([
 
 test('shows where a fact comes from', () => {
   const text = '02/03/2001 (caderno <1>)';
-  expect(factOf(panelCopy.birth, { source: null, text })).toStrictEqual({
-    label: panelCopy.birth,
-    note: 'Caderno <1>',
-    originsHtml: '<div class="origin"><span>Caderno &lt;1&gt;</span></div>',
-    text: '02/03/2001',
-    valueHtml: '02/03/2001',
-  });
-  expect(
-    factOf(panelCopy.birth, {
-      place: { html: '<i></i>', text: 'Porto' },
-      source: Proof.INDEXED,
-      text,
-    }),
-  ).toStrictEqual({
-    label: panelCopy.birth,
-    note: 'Caderno <1>',
-    originsHtml:
-      '<div class="origin"><span class="fact-dot" style="background:var(--warning)"></span><span>Caderno &lt;1&gt;</span></div>',
-    text: '02/03/2001, Porto',
-    valueHtml: '02/03/2001, <i></i>',
-  });
+  const told = factOf(panelCopy.birth, { source: null, text });
+  expect(told).toMatchObject({ label: panelCopy.birth, note: 'Caderno <1>', text: '02/03/2001' });
+  expect(valueOf(told)).toBe('02/03/2001');
+  expect(originsHtml(told)).toBe('<div class="origin"><span>Caderno &lt;1&gt;</span></div>');
+  const indexed = factOf(panelCopy.birth, { place: placeIn(false), source: Proof.INDEXED, text });
+  expect(indexed.text).toBe('02/03/2001, Porto, Brasil');
+  expect(valueOf(indexed)).toBe('02/03/2001, Porto, Brasil');
+  expect(originsHtml(indexed)).toBe(
+    '<div class="origin"><span class="fact-dot" style="background:var(--warning)"></span><span>Caderno &lt;1&gt;</span></div>',
+  );
   expect(originsOf({ source: null, text: '02/03/2001' })).toBe('');
   expect(originsOf({ source: Proof.FAMILY, text: '1999' })).toContain(panelCopy.proofFamily);
   expect(originsOf({ source: Proof.FAMILY, text: '' })).toBe('');
@@ -76,7 +81,7 @@ test('knows the proof of a fact', () => {
 
 test('keeps a text with a second note whole', () => {
   const text = 'Vila (livro 1), conforme o caderno (livro 2)';
-  expect(factOf(panelCopy.birth, { source: null, text }).valueHtml).toBe(text);
+  expect(valueOf(factOf(panelCopy.birth, { source: null, text }))).toBe(text);
 });
 
 test.each([
@@ -106,10 +111,19 @@ test('opens the record of a fact from the words that tell it', () => {
 });
 
 test('joins the origin to the note that the fact already has', () => {
-  const place = { html: '<a>Porto (provável)</a>', text: 'Porto (provável)' };
-  const fact = factOf(panelCopy.birth, { place, source: null, text: '1901' });
-  const { text, valueHtml } = factWithOrigin(fact, Proof.FAMILY);
-  expect(text).toBe('1901, Porto (provável; informado pela família)');
-  expect(valueHtml).toBe('1901, <a>Porto (provável; informado pela família)</a>');
+  const fact = factOf(panelCopy.birth, { place: placeIn(true), source: null, text: '1901' });
+  const told = '1901, Porto, Brasil (provável; informado pela família)';
+  const noted = factWithOrigin(fact, Proof.FAMILY);
+  expect(noted.text).toBe(told);
+  expect(valueOf(noted)).toBe(told);
+  const later = factOf(panelCopy.birth, {
+    after: ', à noite',
+    place: placeIn(true),
+    source: null,
+    text: '1901',
+  });
+  expect(valueOf(factWithOrigin(later, Proof.FAMILY))).toBe(
+    '1901, Porto, Brasil (provável), à noite (informado pela família)',
+  );
   expect(factWithOrigin(fact, Proof.PROBABLE)).toStrictEqual(fact);
 });
