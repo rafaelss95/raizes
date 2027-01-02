@@ -3,10 +3,11 @@ import { Autocomplete } from '@base-ui/react/autocomplete';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { TextPiece } from '#source/client/design-system/marked-text';
 import type { MediaBadge, MediaPicture } from '#source/client/design-system/media-card';
-import { IconButton } from '#source/client/design-system/button';
+import { IconButton, Pressable } from '#source/client/design-system/button';
 import { CloseIcon, SearchIcon } from '#source/client/design-system/icon';
 import { MarkedText } from '#source/client/design-system/marked-text';
 import { MediaBadges, Thumbnail } from '#source/client/design-system/media-card';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 import { useKeyboardSpace } from '#source/client/design-system/use-keyboard-space';
 import { useStartOfList } from '#source/client/design-system/window-body';
 import { useWindowFrame, WindowBodyContext } from '#source/client/design-system/window-frame';
@@ -29,11 +30,13 @@ function Document(props: DocumentProps): ReactNode {
     >
       <Thumbnail picture={props.picture} />
       <span className="found-text">
-        <b className="found-title">
+        <Words className="found-title" tag={WordsTag.NAME}>
           <MarkedText pieces={props.titlePieces} />
           <MediaBadges badges={props.badges} />
-        </b>
-        <small className="found-year">{props.note}</small>
+        </Words>
+        <Words className="found-year" tag={WordsTag.NOTE}>
+          {props.note}
+        </Words>
         <span className="found-excerpt">
           <MarkedText pieces={props.excerptPieces} />
         </span>
@@ -59,9 +62,9 @@ function Group(props: GroupProps): ReactNode {
 
 function Heading(props: TextProps): ReactNode {
   return (
-    <h3 className="search-heading" role="presentation">
+    <Words className="search-heading" role="presentation" tag={WordsTag.HEADING_3}>
       {props.children}
-    </h3>
+    </Words>
   );
 }
 
@@ -80,9 +83,9 @@ function Hint(props: HintProps): ReactNode {
 
 function Jump(props: JumpProps): ReactNode {
   return (
-    <button className="search-jump" data-part="jump" onClick={props.onPress} type="button">
+    <Pressable className="search-jump" onPress={props.onPress} part="jump">
       {props.children}
-    </button>
+    </Pressable>
   );
 }
 
@@ -100,7 +103,9 @@ function Person(props: PersonProps): ReactNode {
     >
       <span>{props.name}</span>
       {props.detail.length === 0 ? null : (
-        <small className="search-result-kinship">{props.detail}</small>
+        <Words className="search-result-kinship" tag={WordsTag.NOTE}>
+          {props.detail}
+        </Words>
       )}
     </Autocomplete.Item>
   );
@@ -163,17 +168,16 @@ function SearchHead({ field, popup, search }: SearchHeadProps): ReactNode {
         type="search"
       />
       {query.length === 0 ? null : (
-        <button
+        <Pressable
           className="search-clear"
-          data-part="clear"
-          onClick={() => {
+          onPress={() => {
             onSearch('');
             field.current?.focus();
           }}
-          type="button"
+          part="clear"
         >
           {texts.clear}
-        </button>
+        </Pressable>
       )}
       <IconButton icon={CloseIcon} label={texts.close} onPress={onClose} part="close" />
     </div>

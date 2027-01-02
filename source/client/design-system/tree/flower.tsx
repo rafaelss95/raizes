@@ -10,9 +10,9 @@ export function Flower({ moment, size, x, y }: FlowerProps): ReactNode {
     '--size': size,
   });
   return (
-    <i aria-hidden="true" className="flower" ref={flower}>
+    <span aria-hidden="true" className="flower" ref={flower}>
       <FlowerDrawing />
-    </i>
+    </span>
   );
 }
 

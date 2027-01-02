@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { Pressable } from '#source/client/design-system/button';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 import '#source/client/design-system/card-grid.css';
 
 function CardGridItem(props: CardGridItemProps): ReactNode {
@@ -6,15 +8,9 @@ function CardGridItem(props: CardGridItemProps): ReactNode {
     <div data-part="card-item">
       {props.children}
       {props.excerpts?.map(({ content, key, onPress }) => (
-        <button
-          className="card-excerpt"
-          data-part="excerpt"
-          key={key}
-          onClick={onPress}
-          type="button"
-        >
+        <Pressable className="card-excerpt" key={key} onPress={onPress} part="excerpt">
           {content}
-        </button>
+        </Pressable>
       ))}
     </div>
   );
@@ -23,7 +19,9 @@ function CardGridItem(props: CardGridItemProps): ReactNode {
 function CardGridSection(props: CardGridSectionProps): ReactNode {
   return (
     <section data-part="card-section">
-      <h3 className="card-grid-title">{props.title}</h3>
+      <Words className="card-grid-title" tag={WordsTag.HEADING_3}>
+        {props.title}
+      </Words>
       <div className="card-grid">{props.children}</div>
     </section>
   );

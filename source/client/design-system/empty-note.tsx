@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 import '#source/client/design-system/empty-note.css';
 
 export function EmptyNote(props: EmptyNoteProps): ReactNode {
   return (
-    <p className="empty-note" data-part="empty">
+    <Words className="empty-note" part="empty" tag={WordsTag.PARAGRAPH}>
       {props.children}
-    </p>
+    </Words>
   );
 }
 

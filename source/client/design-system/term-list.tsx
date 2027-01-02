@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
+import { Pressable } from '#source/client/design-system/button';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 import '#source/client/design-system/term-list.css';
 
 export const TermList = { Links, Places, Root, Sources, Term };
@@ -7,13 +9,15 @@ export const TermList = { Links, Places, Root, Sources, Term };
 function Links(props: LinksProps): ReactNode {
   return (
     <>
-      <h4 className="term-links-title">{props.title}</h4>
+      <Words className="term-links-title" tag={WordsTag.HEADING_4}>
+        {props.title}
+      </Words>
       <ul className="term-links">
         {props.links.map(({ key, label, onPress }) => (
           <li className="term-link-item" key={key}>
-            <button className="term-link" data-part="term-link" onClick={onPress} type="button">
+            <Pressable className="term-link" onPress={onPress} part="term-link">
               {label}
-            </button>
+            </Pressable>
           </li>
         ))}
       </ul>
@@ -25,14 +29,13 @@ function Places(props: PlacesProps): ReactNode {
   const [isOpen, setIsOpen] = useState(false);
   return (
     <dd>
-      <button
-        aria-expanded={isOpen}
+      <Pressable
         className="disclosure-button"
-        onClick={() => setIsOpen(!isOpen)}
-        type="button"
+        isExpanded={isOpen}
+        onPress={() => setIsOpen(!isOpen)}
       >
         {props.label}
-      </button>
+      </Pressable>
       {isOpen ? <div className="term-places">{props.children}</div> : null}
     </dd>
   );
@@ -43,7 +46,11 @@ function Root(props: RootProps): ReactNode {
 }
 
 function Sources(props: RootProps): ReactNode {
-  return <p className="term-sources">{props.children}</p>;
+  return (
+    <Words className="term-sources" tag={WordsTag.PARAGRAPH}>
+      {props.children}
+    </Words>
+  );
 }
 
 function Term(props: TermProps): ReactNode {
