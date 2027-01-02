@@ -29,6 +29,7 @@ import {
   noiseFrom,
   roundLinePath,
 } from '#source/client/scenes/print-tree/print-shapes';
+import { singleSheet } from '#source/client/scenes/print-tree/print-types';
 import { printTexts } from '#source/client/texts/print-texts';
 
 const DATE_SCALE = 0.72;
@@ -81,6 +82,7 @@ export function canopySheet(rootId: string): PrintSheet {
   return {
     ...paper,
     background: colors.background,
+    grid: singleSheet,
     personCount: new Set(medallions.map(({ personId }) => personId)).size,
     shapes: [
       branchShapes(nodes, false),

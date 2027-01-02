@@ -6,7 +6,14 @@ const LENGTH = 150;
 const LENGTH_BEFORE = 45;
 const SPACE_PATTERN = /\s+/gu;
 
-export function excerptHtml(text: string, { closest, allWords }: FoundWords): string {
+export function excerptHtml(text: string, found: FoundWords): string {
+  return piecesHtml(excerptPieces(text, found));
+}
+
+export function excerptPieces(
+  text: string,
+  { allWords, closest }: FoundWords,
+): ReadonlyArray<TextPiece> {
   const first = closest.at(0)?.start ?? 0;
   const last = closest.at(-1)?.end ?? 0;
   const start = first <= LENGTH_BEFORE ? 0 : text.indexOf(' ', first - LENGTH_BEFORE) + 1;
@@ -14,26 +21,48 @@ export function excerptHtml(text: string, { closest, allWords }: FoundWords): st
   const end =
     wantedEnd >= text.length ? text.length : Math.max(last, text.lastIndexOf(' ', wantedEnd));
   const shown = allWords.filter((word) => word.start >= start && word.end <= end);
-  const html = markedHtml(text, shown, { end, start });
-  return `${start === 0 ? '' : ELLIPSIS}${html}${end === text.length ? '' : ELLIPSIS}`;
+  return [
+    unmarkedPiece(start === 0 ? '' : ELLIPSIS),
+    ...markedPieces(text, shown, { end, start }),
+    unmarkedPiece(end === text.length ? '' : ELLIPSIS),
+  ].filter((piece) => piece.text.length > 0);
 }
 
-export function markedHtml(
+export function markedPieces(
   text: string,
   words: ReadonlyArray<Word>,
   { end = text.length, start = 0 }: TextSpan = {},
-): string {
-  let html = '';
+): ReadonlyArray<TextPiece> {
+  const pieces: TextPiece[] = [];
   let place = start;
   for (const word of words.toSorted((one, other) => one.start - other.start)) {
-    html += `${plainHtml(text.slice(place, word.start))}<mark class="found-word">${plainHtml(text.slice(word.start, word.end))}</mark>`;
+    pieces.push(unmarkedPiece(text.slice(place, word.start)), {
+      isFound: true,
+      text: spaced(text.slice(word.start, word.end)),
+    });
     place = word.end;
   }
-  return `${html}${plainHtml(text.slice(place, end))}`;
+  return [...pieces, unmarkedPiece(text.slice(place, end))].filter(
+    (piece) => piece.text.length > 0,
+  );
 }
 
-function plainHtml(text: string): string {
-  return escapedHtml(text.replaceAll(SPACE_PATTERN, ' '));
+export function piecesHtml(pieces: ReadonlyArray<TextPiece>): string {
+  return pieces
+    .map(({ isFound, text }) =>
+      isFound ? `<mark class="found-word">${escapedHtml(text)}</mark>` : escapedHtml(text),
+    )
+    .join('');
 }
+
+function spaced(text: string): string {
+  return text.replaceAll(SPACE_PATTERN, ' ');
+}
+
+function unmarkedPiece(text: string): TextPiece {
+  return { isFound: false, text: spaced(text) };
+}
+
+export type TextPiece = { isFound: boolean; text: string };
 
 type TextSpan = { end?: number; start?: number };

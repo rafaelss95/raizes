@@ -173,6 +173,7 @@ function fakeDocument(): object {
     nodeType: NodeKind.DOCUMENT,
     querySelector: (selector: string): FakeElement | null => root.firstMatch(selector),
     querySelectorAll: (selector: string): ReadonlyArray<FakeElement> => root.allMatches(selector),
+    removeEventListener: (): void => {},
   };
 }
 

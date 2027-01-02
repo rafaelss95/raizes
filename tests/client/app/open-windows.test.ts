@@ -18,6 +18,7 @@ const withoutWindow = new Set([
   ...reactWindows.map(({ name }) => name),
   WindowName.ADMINISTRATION,
   WindowName.FILTERS,
+  WindowName.NOTIFICATIONS,
   WindowName.OPENING,
   WindowName.SUGGESTION,
   WindowName.TOUR,

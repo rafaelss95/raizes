@@ -159,12 +159,12 @@
   padding-top: var(--space-6);
 }
 
-.suggestion-status[data-status='aguardando'] {
-  --suggestion-status: var(--warning);
+.suggestion-status[data-tone='quiet'] {
+  --suggestion-status: var(--text-soft);
 }
 
-.suggestion-status[data-status='recusada'] {
-  --suggestion-status: var(--text-soft);
+.suggestion-status[data-tone='waiting'] {
+  --suggestion-status: var(--warning);
 }
 
 .suggestion-tab {
