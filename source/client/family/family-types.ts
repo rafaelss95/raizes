@@ -389,7 +389,7 @@ export type TextPlace = { firstLine: number; lastLine: number; passage: number }
 
 export type TodaySentence = { places: ReadonlyArray<TextPlace>; text: string };
 
-type TodayText = {
+export type TodayText = {
   isPartial?: boolean;
   sentences: ReadonlyArray<TodaySentence>;
   terms?: ReadonlyArray<OldWord>;

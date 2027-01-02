@@ -45,6 +45,7 @@
   "source/client/design-system/record-row.tsx": ["b", "button", "small"],
   "source/client/design-system/report.tsx": ["button", "h3", "p"],
   "source/client/design-system/ring-rows.tsx": ["b", "button", "small"],
+  "source/client/design-system/scene-caption.tsx": ["b", "button"],
   "source/client/design-system/section-heading.tsx": ["h3", "p", "small"],
   "source/client/design-system/section.tsx": ["h3", "small"],
   "source/client/design-system/select-field.tsx": ["input"],

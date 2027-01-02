@@ -1,4 +1,5 @@
 import type { Person } from '#source/client/family/family-types';
+import { rememberedByPerson } from '#source/client/family/family-memory';
 import { findPerson, isGuest } from '#source/client/family/family-store';
 import { Evidence, Proof } from '#source/client/family/family-types';
 import { parentIds } from '#source/client/family/relatives';
@@ -16,6 +17,15 @@ const evidenceLevels = {
   [Evidence.MATCH]: LinkLevel.VERY_PROBABLE,
   [Evidence.PAPERS]: LinkLevel.PROBABLE,
 } satisfies Record<Evidence, WeakLevel>;
+export const parentageLevel = rememberedByPerson((id): LinkLevel | null => {
+  const person = findPerson(id);
+  const isClosed = isGuest() && person?.isDeceased !== true;
+  if (person == null || isClosed || parentIds(id).length === 0) {
+    return null;
+  }
+  const levels = parentIds(id).map((parentId) => writtenParentLevel(person, parentId));
+  return weakestLevel(levels.filter((level) => isWeakLevel(level))) ?? levels.at(0) ?? null;
+});
 
 export function firmLevel(childId: string): LinkLevel {
   return parentageLevel(childId) ?? LinkLevel.DOCUMENT;
@@ -62,16 +72,6 @@ export function weakSiblingLevel(oneId: string, otherId: string): WeakLevel | nu
     return isWeakLevel(level) ? [level] : [];
   });
   return levels.at(0) ?? null;
-}
-
-export function parentageLevel(id: string): LinkLevel | null {
-  const person = findPerson(id);
-  const isClosed = isGuest() && person?.isDeceased !== true;
-  if (person == null || isClosed || parentIds(id).length === 0) {
-    return null;
-  }
-  const levels = parentIds(id).map((parentId) => writtenParentLevel(person, parentId));
-  return weakestLevel(levels.filter((level) => isWeakLevel(level))) ?? levels.at(0) ?? null;
 }
 
 export function parentLevel(parentId: string, childId: string): LinkLevel | null {

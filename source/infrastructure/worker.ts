@@ -15,6 +15,7 @@ import { HttpStatus } from '#source/infrastructure/http-status';
 import { isAccessConfigured, lastSignIn, signedVisitor } from '#source/infrastructure/identity';
 import { withKeySummaries } from '#source/infrastructure/key-summaries';
 import { failurePage, refusalPage, sessionEndedPage } from '#source/infrastructure/refusal-page';
+import { withRequestMemory } from '#source/infrastructure/request-memory';
 import { failureResponse } from '#source/infrastructure/responses';
 import { runSchedule } from '#source/infrastructure/schedule';
 import { keepServerFailure, serverScreen } from '#source/infrastructure/site-failures';
@@ -30,7 +31,7 @@ const ODD_PATH_PATTERN = /%|\/\//u;
 const PAGE_TYPE = 'text/html';
 const worker = {
   fetch: async (request: Request, bindings: Environment): Promise<Response> => {
-    const environment = withKeySummaries(bindings);
+    const environment = withRequestMemory(withKeySummaries(bindings));
     const { pathname } = new URL(request.url);
     if (pathname === CALENDAR_PATH) {
       return sendCalendar(environment, request);

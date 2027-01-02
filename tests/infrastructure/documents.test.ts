@@ -81,6 +81,7 @@ test.each([
   '/access-rules.json',
   '/email-news.json',
   '/tree-watch.json',
+  '/document-texts/all.jsonl',
   '/document-texts/record.json',
   '/documents/%64oc-90.webp',
   '//documents/doc-90.webp',

@@ -3,6 +3,7 @@ import { registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { PersonAction } from '#source/client/context-menu/person-action';
 import { runPersonAction, viewAs } from '#source/client/context-menu/person-actions';
+import { treeLook } from '#source/client/scenes/tree-3d/open-tree';
 import { contextMenuCopy, viewingAsText } from '#source/client/texts/context-menu-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { controlOf } from '#tests/client/controls/fakes/controls-page';
@@ -62,5 +63,5 @@ test('moves inside the 3D tree that is already open', () => {
   openWholePage();
   runPersonAction(PersonAction.TREE_3D, 'father');
   runPersonAction(PersonAction.TREE_3D, 'mother');
-  expect(controlOf('tree-3d-name').textContent).toBe('Clara do Bosque');
+  expect(treeLook.current().captionId).toBe('mother');
 });

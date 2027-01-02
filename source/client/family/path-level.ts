@@ -2,7 +2,7 @@ import type { Family, Person, Proof } from '#source/client/family/family-types';
 import type { PathLink } from '#source/client/family/proven-path';
 import { viewState } from '#source/client/app/view-state';
 import { currentViewerId } from '#source/client/app/viewer';
-import { rememberedByFamily } from '#source/client/family/family-memory';
+import { rememberedByFamily, rememberedByPerson } from '#source/client/family/family-memory';
 import { family, findPerson, isGuest, isKnownPerson } from '#source/client/family/family-store';
 import { groupedBy } from '#source/client/family/grouped';
 import {
@@ -32,6 +32,25 @@ const listingPeople = rememberedByFamily(() => {
   );
   return groupedBy(listed, ({ sibling }) => sibling);
 });
+const levelsToParents = rememberedByPerson(
+  (childId): ReadonlyMap<string, LinkLevel> =>
+    new Map(parentIds(childId).map((parentId) => [parentId, readLinkLevel({ childId, parentId })])),
+);
+const relativesOf = rememberedByPerson((id): ReadonlyArray<Relative> =>
+  [
+    partnerIds(id).map((partnerId) => ({ id: partnerId, level: unionLevel(id, partnerId) })),
+    parentIds(id).map((parentId) => ({
+      id: parentId,
+      level: linkLevel({ childId: id, parentId }),
+    })),
+    childIds(id).map((childId) => ({ id: childId, level: linkLevel({ childId, parentId: id }) })),
+    siblingIds(id).flatMap((siblingId) => {
+      const levels = siblingLevels(id, siblingId);
+      const isHidden = isGuest() && levels.length === 0;
+      return isHidden ? [] : [{ id: siblingId, level: weakestOf(levels) }];
+    }),
+  ].flat(),
+);
 let known: KnownLevels | null = null;
 
 export function isUnproven(id: string): boolean {
@@ -53,9 +72,7 @@ export function pathStartId(): string {
 }
 
 export function linkLevel({ childId, parentId }: PathLink): LinkLevel {
-  return (
-    weakLevelBetween(parentId, childId) ?? parentLevel(parentId, childId) ?? LinkLevel.DOCUMENT
-  );
+  return levelsToParents(childId).get(parentId) ?? readLinkLevel({ childId, parentId });
 }
 
 export function weakestOf(levels: ReadonlyArray<LinkLevel>): LinkLevel {
@@ -78,6 +95,12 @@ function onlyMarriageProof(person: Person | null): Proof | null {
   return isOnlyUnion ? (person.marriageProof ?? null) : null;
 }
 
+function readLinkLevel({ childId, parentId }: PathLink): LinkLevel {
+  return (
+    weakLevelBetween(parentId, childId) ?? parentLevel(parentId, childId) ?? LinkLevel.DOCUMENT
+  );
+}
+
 function readLevels(startId: string): ReadonlyMap<string, LinkLevel> {
   const pathTo = pathsFrom(startId);
   const levels = new Map<string, LinkLevel>();
@@ -92,22 +115,6 @@ function readLevels(startId: string): ReadonlyMap<string, LinkLevel> {
     spreadLevel(levels, level);
   }
   return levels;
-}
-
-function relativesOf(id: string): ReadonlyArray<Relative> {
-  return [
-    partnerIds(id).map((partnerId) => ({ id: partnerId, level: unionLevel(id, partnerId) })),
-    parentIds(id).map((parentId) => ({
-      id: parentId,
-      level: linkLevel({ childId: id, parentId }),
-    })),
-    childIds(id).map((childId) => ({ id: childId, level: linkLevel({ childId, parentId: id }) })),
-    siblingIds(id).flatMap((siblingId) => {
-      const levels = siblingLevels(id, siblingId);
-      const isHidden = isGuest() && levels.length === 0;
-      return isHidden ? [] : [{ id: siblingId, level: weakestOf(levels) }];
-    }),
-  ].flat();
 }
 
 function siblingIds(id: string): ReadonlyArray<string> {

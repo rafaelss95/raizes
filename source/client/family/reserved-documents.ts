@@ -1,6 +1,7 @@
 import type { Family, Person } from '#source/client/family/family-types';
 import { isOpenToFamily, reservedAccess } from '#source/client/family/document-access';
 import { lockedDocument } from '#source/client/family/locked-document';
+import { withoutReadingTexts } from '#source/client/family/reading-texts';
 import { livingPeople } from '#source/client/guest/private-texts';
 
 export function reservedIdsOf({ documents, people }: Family): ReadonlySet<string> {
@@ -25,7 +26,7 @@ export function memberFamily(family: Family): Family {
   return {
     ...family,
     documents: documents.map((document) =>
-      reservedIds.has(document.id) ? lockedDocument(document) : document,
+      reservedIds.has(document.id) ? lockedDocument(document) : withoutReadingTexts(document),
     ),
     indexRecords: indexRecords.filter(({ address }) => !addresses.has(address)),
     inquiries: [],

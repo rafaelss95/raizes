@@ -135,16 +135,15 @@ function newPerson(
 }
 
 function parentRoles({ people }: Family, parents: ReadonlyArray<Person>): Parents {
+  const fathers = new Set(people.map((person) => person.father));
+  const mothers = new Set(people.map((person) => person.mother));
   const knownMother = parents.find(
-    ({ id, sex }) =>
-      sex === Sex.FEMALE || (sex == null && people.some((person) => person.mother === id)),
+    ({ id, sex }) => sex === Sex.FEMALE || (sex == null && mothers.has(id)),
   );
   const others = parents.filter((parent) => parent !== knownMother);
   const father =
-    others.find(
-      ({ id, sex }) =>
-        sex === Sex.MALE || (sex == null && people.some((person) => person.father === id)),
-    ) ?? others.at(0);
+    others.find(({ id, sex }) => sex === Sex.MALE || (sex == null && fathers.has(id))) ??
+    others.at(0);
   return { father, mother: knownMother ?? others.find((parent) => parent !== father) };
 }
 
