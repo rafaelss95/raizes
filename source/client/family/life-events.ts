@@ -1,5 +1,6 @@
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { Family, Person, PersonPlace } from '#source/client/family/family-types';
+import type { WrittenMoment } from '#source/client/family/written-moment';
 import { family, findPerson } from '#source/client/family/family-store';
 import { LifeFact } from '#source/client/family/family-types';
 import { knownPlace } from '#source/client/family/known-places';
@@ -127,11 +128,9 @@ function inLifeOrder(one: LifeEvent, other: LifeEvent): number {
 }
 
 export function momentOf(person: Person, fact: LifeFact): Moment {
-  for (const text of factTexts(person, fact)) {
-    const moment = momentIn(text?.replace(cardCopy.birthPrefix, ''));
-    if (moment != null) {
-      return { text: momentText(moment), year: String(yearOf(moment)) };
-    }
+  const moment = writtenMomentOf(person, fact);
+  if (moment != null) {
+    return { text: momentText(moment), year: String(yearOf(moment)) };
   }
   const isAfterDeath = fact === LifeFact.BURIAL;
   return { text: '', year: isAfterDeath ? momentOf(person, LifeFact.DEATH).year : null };
@@ -151,6 +150,13 @@ function shownLabel({ fact, label }: PersonPlace, date: string): string {
   const isBirth = fact === LifeFact.BIRTH;
   const birthLabel = date.length === 0 ? panelCopy.birthplace : panelCopy.birth;
   return isBirth ? birthLabel : label;
+}
+
+export function writtenMomentOf(person: Person, fact: LifeFact): WrittenMoment | null {
+  const [moment = null] = factTexts(person, fact).flatMap(
+    (text) => momentIn(text?.replace(cardCopy.birthPrefix, '')) ?? [],
+  );
+  return moment;
 }
 
 export type LifeEvent = {

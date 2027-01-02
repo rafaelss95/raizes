@@ -15,6 +15,7 @@ export const escapeWindows = [
   'dates',
   'document=doc-01',
   'dots',
+  'lives',
   'dossier',
   'edit=line4',
   'export',

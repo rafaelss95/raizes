@@ -63,6 +63,7 @@ const screenNames = new Map<string, string>([
   [WindowName.ABSENCE, absenceTexts.title],
   [WindowName.DOTS, pageCopy.dots],
   [WindowName.LINEAGE, lineageTexts.title],
+  [WindowName.LIVES, pageCopy.lives],
   [WindowName.OPENING, pageCopy.opening],
   [WindowName.ORIGINS, pageCopy.origins],
   [WindowName.PEOPLE, pageCopy.people],

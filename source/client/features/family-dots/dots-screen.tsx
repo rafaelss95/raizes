@@ -1,14 +1,14 @@
 import type { ReactNode } from 'react';
 import { useRef, useState } from 'react';
 import type { ScreenProps } from '#source/client/windows/window-screens';
+import { closeWindow, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { currentStartPersonId } from '#source/client/app/start-person';
 import { FilmCorner } from '#source/client/design-system/film-corner';
 import { FilmLook, FilmWindow } from '#source/client/design-system/film-window';
-import { ScrollStage } from '#source/client/design-system/scroll-stage';
+import { ScrollStage, StagePace } from '#source/client/design-system/scroll-stage';
 import { StoryActionLook, StoryFilm } from '#source/client/design-system/story-film';
 import { personOf } from '#source/client/family/family-store';
-import { shortPersonName } from '#source/client/family/names';
 import { useDots } from '#source/client/features/family-dots/use-dots';
 import { dotChapters } from '#source/client/scenes/family-dots/dot-chapters';
 import { dotTexts } from '#source/client/texts/family-dots-texts';
@@ -34,43 +34,63 @@ function DotsFilm({ onClose }: DotsFilmProps): ReactNode {
     onChoose: setChosenId,
     personId,
   });
+  const { note = '', title = '' } = chapters[index] ?? {};
   const isAtEnd = index === chapters.length - 1;
-  const handlePerson = (): void => {
-    onClose();
-    if (chosenId != null) {
-      pageAction('openPerson')(chosenId);
-    }
-  };
   return (
     <>
       <StoryFilm.Progress count={chapters.length} index={index} />
       <ScrollStage
         canvas={canvas}
-        count={chapters.length}
+        count={chapters.length - 1}
         label={pageCopy.dots}
         onPoint={onPoint}
         onScroll={onScroll}
+        pace={StagePace.PAGES}
         scroller={scroller}
       >
-        <StoryFilm.Title>{chapters[index]?.title ?? ''}</StoryFilm.Title>
-        <StoryFilm.Note>
-          {chosenId == null ? (chapters[index]?.note ?? '') : shortPersonName(personOf(chosenId))}
-        </StoryFilm.Note>
+        <StoryFilm.Title>{title}</StoryFilm.Title>
+        <StoryFilm.Note>{chosenId == null ? note : personOf(chosenId).name}</StoryFilm.Note>
       </ScrollStage>
       <StoryFilm.Actions>
+        {chosenId == null ? (
+          <StoryFilm.Action
+            isHidden={index === 0}
+            look={StoryActionLook.PLAIN}
+            onPress={() => goTo(index - 1)}
+          >
+            {dotTexts.back}
+          </StoryFilm.Action>
+        ) : (
+          <PersonAction id={chosenId} onClose={onClose} />
+        )}
         <StoryFilm.Action
-          isHidden={chosenId == null && index === 0}
-          look={StoryActionLook.PLAIN}
-          onPress={chosenId == null ? (): void => goTo(index - 1) : handlePerson}
+          look={StoryActionLook.MAIN}
+          onPress={isAtEnd ? showLives : (): void => goTo(index + 1)}
         >
-          {chosenId == null ? dotTexts.back : dotTexts.person}
-        </StoryFilm.Action>
-        <StoryFilm.Action look={StoryActionLook.MAIN} onPress={() => goTo(isAtEnd ? 0 : index + 1)}>
-          {isAtEnd ? dotTexts.watchAgain : dotTexts.ahead}
+          {isAtEnd ? dotTexts.lives : dotTexts.ahead}
         </StoryFilm.Action>
       </StoryFilm.Actions>
     </>
   );
 }
 
+function PersonAction({ id, onClose }: PersonActionProps): ReactNode {
+  const handlePress = (): void => {
+    onClose();
+    pageAction('openPerson')(id);
+  };
+  return (
+    <StoryFilm.Action look={StoryActionLook.PLAIN} onPress={handlePress}>
+      {dotTexts.person}
+    </StoryFilm.Action>
+  );
+}
+
+function showLives(): void {
+  closeWindow(WindowName.DOTS);
+  pageAction('openLives')();
+}
+
 type DotsFilmProps = { onClose: () => void };
+
+type PersonActionProps = { id: string; onClose: () => void };

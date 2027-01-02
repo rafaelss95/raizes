@@ -1,0 +1,9 @@
+accessibility problems:
+
+
+- dialog "Quem viveu junto":
+  - region "Quem viveu junto":
+    - text: "1802"
+    - paragraph: Cada linha é uma vida. Cada ponto é alguém com uma data só. Role a tela.
+  - button "Ver o tempo passar"
+  - button "Fechar"

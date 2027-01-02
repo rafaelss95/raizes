@@ -15,6 +15,7 @@ accessibility problems:
       - button "Histórias"
       - button "Origens"
       - button "A família em pontos"
+      - button "Quem viveu junto"
       - button "Datas"
       - button "Glossário"
       - button "Exportar"
