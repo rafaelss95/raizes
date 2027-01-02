@@ -11,6 +11,7 @@ import type { SpokenView } from '#source/client/scenes/documents/spoken-reading'
 import { pageAction } from '#source/client/app/page-actions';
 import { Store } from '#source/client/app/store';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
+import { noop } from '#source/client/design-system/noop';
 import { isLockedDocument } from '#source/client/family/document-access';
 import { TextPart } from '#source/client/family/document-text';
 import { family } from '#source/client/family/family-store';
@@ -43,6 +44,7 @@ export class ReadingSession {
   readonly isLockedForOther: boolean;
   readonly scrolls = new Store<ReadingScroll | null>(null);
   readonly view: Store<ReadingView>;
+  #asked: Promise<SheetImage> | null = null;
   readonly #images: SheetImage[] = [];
   #live: LiveReading | null = null;
   readonly #searchText: string;
@@ -58,6 +60,14 @@ export class ReadingSession {
     this.#searchText = searchText;
     this.#start = readingStart(familyDocument, { isFromEnd, passageIndex, searchText });
     this.view = new Store(firstView(readingTexts(familyDocument, [])));
+  }
+
+  askPicture(): void {
+    const [first] = this.familyDocument.sheets;
+    if (!this.isLocked && first != null) {
+      this.#asked ??= loadedPicture(first.file);
+      this.#asked.catch(noop);
+    }
   }
 
   changeSpeed(speed: ReadingSpeed): void {
@@ -93,6 +103,7 @@ export class ReadingSession {
     for (const images of this.#images.splice(0)) {
       releasePicture(images);
     }
+    this.#forgetPicture().catch(noop);
   }
 
   compare(): void {
@@ -206,6 +217,14 @@ export class ReadingSession {
     }
   }
 
+  async #forgetPicture(): Promise<void> {
+    const asked = this.#asked;
+    this.#asked = null;
+    if (asked != null) {
+      releasePicture(await asked);
+    }
+  }
+
   #goToStart(reader: DocumentReader): void {
     const { hit, isFromEnd, passageIndex, searched, sheetIndex } = this.#start;
     if (isFromEnd) {
@@ -245,7 +264,9 @@ export class ReadingSession {
 
   async #loadSheets(reader: DocumentReader): Promise<void> {
     for (const [index, { file }] of this.familyDocument.sheets.entries()) {
-      const sheetImages = await loadedPicture(file);
+      const asked = this.#asked ?? loadedPicture(file);
+      this.#asked = null;
+      const sheetImages = await asked;
       if (this.#live?.reader !== reader) {
         releasePicture(sheetImages);
         return;
