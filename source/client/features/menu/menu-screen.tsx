@@ -12,13 +12,14 @@ import { menuCopy } from '#source/client/texts/controls-texts';
 export function MenuScreen(): ReactNode {
   const { hasNews, isOpen, page } = useStore(menuState);
   const focused = useRef<HTMLButtonElement>(null);
-  const shownPage = useRef(page);
+  const openPage = isOpen ? page : MenuPage.MAIN;
+  const shownPage = useRef(MenuPage.MAIN);
   useEffect(() => {
-    if (shownPage.current !== page && isOpen) {
+    if (shownPage.current !== openPage && isOpen) {
       focused.current?.focus({ preventScroll: true });
     }
-    shownPage.current = page;
-  }, [isOpen, page]);
+    shownPage.current = openPage;
+  }, [isOpen, openPage]);
   return (
     <DropMenu.Root
       hasNews={hasNews}
