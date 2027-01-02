@@ -60,12 +60,6 @@
   }
 }
 
-:is(.drop-panel, .list-box) > :has(~ .window-body),
-.settings-box > :has(~ .settings-body) {
-  background-color: inherit;
-  z-index: var(--layer-window-head);
-}
-
 .list-window {
   outline: 0;
 
@@ -99,12 +93,14 @@
 
 .window-head {
   align-items: center;
+  background-color: inherit;
   border-bottom: 0.0625rem solid var(--border-soft);
   display: flex;
   flex: none;
   gap: var(--space-12);
   justify-content: space-between;
   padding: var(--space-12) var(--space-16);
+  z-index: var(--layer-window-head);
 }
 
 .window-title {

@@ -25,11 +25,13 @@
 }
 
 .people-tools {
+  background-color: inherit;
   border-bottom: 0.0625rem solid var(--border-soft);
   display: grid;
   flex: none;
   gap: var(--space-8);
   padding: var(--space-12) var(--space-16) var(--space-4);
+  z-index: var(--layer-window-head);
 }
 
 .people-total {

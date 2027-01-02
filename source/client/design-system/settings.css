@@ -233,10 +233,12 @@
 
 .settings-head {
   align-items: center;
+  background-color: inherit;
   display: flex;
   gap: var(--space-12);
   justify-content: space-between;
   padding: var(--space-16) var(--space-16) var(--space-8);
+  z-index: var(--layer-window-head);
 }
 
 .settings-heading {
@@ -418,12 +420,14 @@
 }
 
 .settings-status {
+  background-color: inherit;
   color: var(--settings-status);
   flex: none;
   font-size: var(--font-size-13);
   line-height: var(--line-height-normal);
   overflow-wrap: anywhere;
   padding: 0 var(--space-16) var(--space-8);
+  z-index: var(--layer-window-head);
 }
 
 .settings-status:empty {
