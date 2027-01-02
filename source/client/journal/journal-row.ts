@@ -1,11 +1,6 @@
+import type { ChipTone } from '#source/client/design-system/tone-chip';
 import { escapedHtml } from '#source/client/page/dom';
 import { journalTexts, moreText } from '#source/client/texts/journal-texts';
-
-export enum ChipTone {
-  FOUND = 'found',
-  QUIET = 'quiet',
-  WAITING = 'waiting',
-}
 
 export function chipHtml({ text, tone }: JournalChip): string {
   return `<span class="journal-chip" data-tone="${tone}">${text}</span>`;
