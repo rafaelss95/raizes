@@ -22,19 +22,6 @@ export const SAMPLE_MARKUP = `
   </div>
 </div>
 <div data-element="filters-place"></div>
-<aside>
-  <div data-element="reach-field">
-    <select data-element="reach-select" aria-labelledby="reach-label">
-      <option value="direct">Direct</option>
-      <option value="siblings">Siblings</option>
-      <option value="complete">Complete</option>
-    </select>
-  </div>
-  <button aria-label="Alcance" data-element="help-reach" class="help-button" data-help="reach"></button>
-  <div data-element="help-text-reach" hidden>Quem aparece.</div>
-  <button data-element="help-branches" class="help-button" data-help="branches"></button>
-  <div data-element="help-text-branches" hidden>Cada ramo.</div>
-</aside>
 <aside data-element="person-panel" class="panel" hidden></aside>
 <div data-element="hint"></div>
 <div data-element="messages"></div>
@@ -47,12 +34,6 @@ export const SAMPLE_MARKUP = `
   </div>
 </div>
 <div data-element="discard"></div>
-<div data-element="start-modal" hidden>
-  <button data-element="start-close" data-dismiss></button>
-  <p data-element="start-text"></p><div data-element="start-viewer"><p data-element="start-viewer-text"></p><button data-element="start-correction"></button></div><input data-element="start-search"/><div data-element="start-list"></div>
-  <button data-element="start-dismiss" data-dismiss data-part="close"></button>
-</div>
-</div>
 <div data-element="start-failure" hidden></div>
 <div data-element="windows"></div>
 <div data-element="profile-preview"></div>

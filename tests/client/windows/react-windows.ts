@@ -42,6 +42,7 @@ import { startUnlink } from '#source/client/tree-changes/unlink-window';
 import { startAlerts } from '#source/client/tree-watch/alerts-window';
 import { treeWatchFile } from '#source/client/tree-watch/tree-watch-file';
 import { startWeekSummary } from '#source/client/week-summary/week-summary';
+import { startStartPicker } from '#source/client/windows/start-picker';
 import { AccessProfile } from '#source/infrastructure/access-profile';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { drawOnFakeCanvases } from '#tests/client/support/drawn-canvases';
@@ -133,6 +134,7 @@ export const reactWindows = [
     },
     value: 'aunt',
   },
+  { family: sceneFamily, name: WindowName.VIEW_AS, start: startStartPicker, value: '' },
   { family: questionFamily(), name: WindowName.PROGRESS, start: startProgress, value: '' },
 ] as const satisfies ReadonlyArray<ReactWindow>;
 

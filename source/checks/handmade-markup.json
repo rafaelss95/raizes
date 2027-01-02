@@ -1,22 +1,9 @@
 {
   "source/client/access/admin-badge.ts": 6,
-  "source/client/controls/help-note.ts": 3,
-  "source/client/controls/select-elements.ts": 6,
-  "source/client/controls/select-options.ts": 8,
-  "source/client/family/monogram.ts": 2,
-  "source/client/family/people-list.ts": 4,
-  "source/client/icons/icon.ts": 3,
-  "source/client/page/window-html.ts": 7,
-  "source/client/photos/person-photos.ts": 2,
   "source/client/placeholder-page.ts": 15,
   "source/client/proposals/proposal-reading.ts": 1,
   "source/client/scenes/share/share-card.ts": 3,
   "source/client/texts/moment-words.ts": 8,
   "source/client/texts/place-texts.ts": 1,
-  "source/client/texts/tree-texts.ts": 1,
-  "source/client/tree/flower.ts": 9,
-  "source/client/windows/growing-list.ts": 4,
-  "source/client/windows/loading.ts": 19,
-  "source/client/windows/start-picker.ts": 6,
-  "source/client/windows/tab-count.ts": 2
+  "source/client/texts/tree-texts.ts": 1
 }

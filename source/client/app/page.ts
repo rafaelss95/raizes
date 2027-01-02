@@ -16,7 +16,6 @@ import { hasChosenStart, loadStartPerson } from '#source/client/app/start-person
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
 import { startLongPress } from '#source/client/context-menu/long-press';
-import { hideHelpNote } from '#source/client/controls/help-note';
 import { startControls } from '#source/client/controls/start-controls';
 import { isTreeSearched } from '#source/client/controls/tree-matches';
 import { familyOrNull } from '#source/client/family/family-file';
@@ -71,9 +70,7 @@ function closeFamilyActions(): void {
   }
 }
 
-function ignorePress(): void {
-  hideHelpNote();
-}
+function ignorePress(): void {}
 
 function loadFamily({ documents, linkedPersonId, loaded, updates }: FamilyAnswers): void {
   const family = familyOrNull(elementOf('family-data', HTMLScriptElement).text);
@@ -151,7 +148,6 @@ function showPlace(): void {
   const person = applyAddress();
   const isSameTree = rootId === viewState.rootId && view === viewState.view;
   applyViewLayout();
-  pageAction('syncControls')();
   if (isFamilyView()) {
     setFamilyFocus(viewState.rootId);
   }
@@ -201,7 +197,6 @@ export function startPage(answers: Partial<StartAnswers> = {}): void {
   startAddress(showAddress);
   readAddress(() => {
     applyViewLayout();
-    pageAction('syncControls')();
     render(true);
     setTimeout(frameView, FIRST_FRAME_DELAY_IN_MILLISECONDS);
     openFirstScreen(person);

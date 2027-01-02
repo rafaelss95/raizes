@@ -3,6 +3,11 @@ import { useRef } from 'react';
 import '#source/client/design-system/pick-list.css';
 import { WindowBodyContext } from '#source/client/design-system/window-frame';
 
+export enum PickListHeight {
+  FILLING = 'filling',
+  STEADY = 'steady',
+}
+
 const CHECK_MARK = '✓';
 
 function PickListOption(props: PickListOptionProps): ReactNode {
@@ -27,11 +32,16 @@ function PickListOption(props: PickListOptionProps): ReactNode {
   );
 }
 
-function PickListRoot(props: PickListProps): ReactNode {
+function PickListRoot(props: PickListRootProps): ReactNode {
   const list = useRef<HTMLDivElement>(null);
   return (
     <WindowBodyContext value={list}>
-      <div className="person-list pick-list" data-scroll-area="" ref={list}>
+      <div
+        className="person-list pick-list"
+        data-height={props.height}
+        data-scroll-area=""
+        ref={list}
+      >
         {props.children}
       </div>
     </WindowBodyContext>
@@ -47,3 +57,5 @@ export const PickList = { Option: PickListOption, Root: PickListRoot, Rows: Pick
 type PickListOptionProps = { detail: string; isChosen: boolean; name: string; onPress: () => void };
 
 type PickListProps = { children: ReactNode };
+
+type PickListRootProps = { children: ReactNode; height: PickListHeight };

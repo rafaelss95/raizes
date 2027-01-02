@@ -4,6 +4,7 @@ import { viewState } from '#source/client/app/view-state';
 import { selectPerson } from '#source/client/panel/person-panel';
 import { focusFamily, renderFamily } from '#source/client/views/family-view';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
+import { ControlElement } from '#tests/client/controls/fakes/control-element';
 import {
   controlLike,
   controlOf,
@@ -45,7 +46,9 @@ test('moves between the siblings with the arrows, the oldest first', () => {
 });
 
 test('leaves the arrows to a text field and to an open panel', () => {
-  controlOf('start-search').fire('keydown', { key: 'ArrowRight' });
+  const field = new ControlElement('input');
+  controlOf('page-header').append(field);
+  field.fire('keydown', { key: 'ArrowRight' });
   expect(viewState.focusedId).toBe('child');
   selectPerson('child');
   pressPageKey('ArrowRight');

@@ -58,7 +58,6 @@ function filterActions(): FilterActions {
     redrawWithMotion: vi.fn<(change: () => void) => void>((change) => change()),
     renderPanel: vi.fn<() => void>(),
     showToast: vi.fn<(text: string) => void>(),
-    syncControls: vi.fn<() => void>(),
     updateHighlight: vi.fn<() => void>(),
   };
 }
@@ -74,6 +73,5 @@ type FilterActions = {
   redrawWithMotion: Mock<(change: () => void) => void>;
   renderPanel: Mock<() => void>;
   showToast: Mock<(text: string) => void>;
-  syncControls: Mock<() => void>;
   updateHighlight: Mock<() => void>;
 };

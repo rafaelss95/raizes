@@ -1,7 +1,6 @@
 .legend-popup,
 .panel,
 .select-list,
-.select-popup,
 .suggestion-box {
   overscroll-behavior: contain;
 }

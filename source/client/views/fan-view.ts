@@ -71,7 +71,6 @@ export function startFanView(): void {
       return;
     }
     toggleFanFamily(grandparent);
-    pageAction('syncControls')();
     highlightFanFamilies();
     pageAction('updateFiltersBadge')();
     updateAddress();

@@ -5,7 +5,6 @@ import { setAccessRole } from '#source/client/access/access-role';
 import { registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { personOf, setFamily } from '#source/client/family/family-store';
-import { monogramHtml } from '#source/client/family/monogram';
 import { PortraitKind } from '#source/client/family/portrait';
 import { guestFamily } from '#source/client/guest/guest-family';
 import { setPhotos } from '#source/client/photos/person-photos';
@@ -50,7 +49,6 @@ function face(): string {
 test('shows a portrait on the face and says that it is imagined', () => {
   setFamily(familyWith('grandfather', imagined));
   showSheet('grandfather');
-  expect(monogramHtml('grandfather')).toContain(FILE);
   expect(face()).toContain(FILE);
   expect(screen.getByTestId('portrait-credit')).toHaveTextContent(
     `${photoTexts.imagined} ${CREDIT}`,

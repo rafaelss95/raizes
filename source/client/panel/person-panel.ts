@@ -1,7 +1,6 @@
 import { updateAddress } from '#source/client/app/address';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
-import { hideHelpNote } from '#source/client/controls/help-note';
 import { findPerson } from '#source/client/family/family-store';
 import { elementOf, isPhone } from '#source/client/page/dom';
 import { meetPerson } from '#source/client/tree/newcomers';
@@ -11,7 +10,6 @@ const CLOSE_MILLISECONDS = 280;
 
 function closePanel(): void {
   const panel = panelElement();
-  hideHelpNote();
   restoreViewAfterPanel();
   panel.hidden = true;
   if (panel.childElementCount > 0) {
@@ -30,7 +28,6 @@ export function renderPanel(): void {
   if (person == null) {
     closePanel();
   } else {
-    hideHelpNote();
     pageAction('drawSheet')(person.id);
     meetPerson(person.id);
   }

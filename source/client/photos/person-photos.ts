@@ -36,13 +36,6 @@ export function photoAddress(id: string): string | null {
     : `${PERSON_PHOTOS_PATH}/${encodeURIComponent(id)}?version=${encodeURIComponent(version)}`;
 }
 
-export function photoHtml(id: string): string {
-  const address = photoAddress(id);
-  return address == null
-    ? ''
-    : `<span class="person-photo" data-part="person-photo" style="background-image:url('${address}')"></span>`;
-}
-
 export function rememberPhoto({ personId, version }: PersonPhoto): void {
   photoVersions.change(new Map(photoVersions.current()).set(personId, version));
 }

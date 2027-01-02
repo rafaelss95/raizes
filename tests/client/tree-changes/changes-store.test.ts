@@ -36,7 +36,6 @@ beforeEach(() => {
   registerPageActions({
     render,
     renderPanel: vi.fn<() => void>(),
-    syncControls: vi.fn<() => void>(),
     updateFiltersBadge: vi.fn<() => void>(),
   });
   store.entries.clear();

@@ -22,13 +22,20 @@ export function registerScene({ close, name, open, screen }: RegisteredScene): v
   startWindowLayer();
 }
 
-export function registerScreen({ canOpen, name, screen, shownValue }: RegisteredScreen): void {
+export function registerScreen({
+  afterClose,
+  canOpen,
+  name,
+  screen,
+  shownValue,
+}: RegisteredScreen): void {
   screens.change(new Map(screens.current()).set(name, screen));
   registerWindow(name, {
     close: () => {
       if (openWindows().has(name) && mayCloseWindow(name)) {
         instantWindows.change(new Set());
         closedWindow(name);
+        afterClose?.();
       }
     },
     open: (value) => {
@@ -53,6 +60,7 @@ type RegisteredScene = {
 };
 
 type RegisteredScreen = {
+  afterClose?: () => void;
   canOpen?: (value: string) => boolean;
   name: WindowName;
   screen: WindowScreen;

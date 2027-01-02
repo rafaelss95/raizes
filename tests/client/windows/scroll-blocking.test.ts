@@ -4,7 +4,7 @@ import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { selectPerson } from '#source/client/panel/person-panel';
 import { coverPage } from '#source/client/windows/scroll-lock';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import { controlLike, controlOf } from '#tests/client/controls/fakes/controls-page';
+import { controlOf } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 
 function didBlock(
@@ -85,25 +85,15 @@ test('goes on with the form when a field inside it reached its end', () => {
   expect(didBlock(field, 'wheel', { deltaX: 0, deltaY: 10 })).toBe(true);
 });
 
-test('scrolls a list over the open panel of a phone', () => {
+test('scrolls inside the open panel of a phone', () => {
   openWholePage({ isPhone: true });
   selectPerson('father');
   controlOf('person-panel').fire('mutation');
-  const area = controlOf('start-list');
+  const area = controlOf('person-panel');
   Object.assign(area.style, { overflowY: 'auto' });
   Object.assign(area, { clientHeight: 300, scrollHeight: 900 });
   expect(didBlock(area, 'wheel', { deltaX: 0, deltaY: 10 })).toBe(false);
   expect(didBlock(controlOf('world'), 'wheel', { deltaX: 0, deltaY: 10 })).toBe(true);
-});
-
-test('scrolls the note of a word over the open panel of a phone', () => {
-  openWholePage({ isPhone: true });
-  selectPerson('father');
-  controlOf('person-panel').fire('mutation');
-  const note = controlLike({ part: 'help-note' });
-  Object.assign(note.style, { overflowY: 'auto' });
-  Object.assign(note, { clientHeight: 100, scrollHeight: 300 });
-  expect(didBlock(note, 'wheel', { deltaX: 0, deltaY: 10 })).toBe(false);
 });
 
 type TouchPoint = { clientX: number; clientY: number };

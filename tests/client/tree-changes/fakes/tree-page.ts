@@ -13,7 +13,6 @@ export const treePageActions = {
   renderPanel: vi.fn<() => void>(),
   showNotice: vi.fn<(text: string, undo?: () => void) => void>(),
   showToast: vi.fn<(text: string) => void>(),
-  syncControls: vi.fn<() => void>(),
   updateFiltersBadge: vi.fn<() => void>(),
 };
 

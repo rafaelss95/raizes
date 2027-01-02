@@ -89,7 +89,6 @@ export function switchView(view: ViewId, isFlightSkipped = false): void {
   closePanel();
   keepInFocus(personId);
   applyViewLayout();
-  pageAction('syncControls')();
   drawView(personId);
   if (!isGenerationsView()) {
     readingPane().scrollTop = 0;

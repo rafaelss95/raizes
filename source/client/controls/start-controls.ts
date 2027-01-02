@@ -5,7 +5,6 @@ import { startDrawerSpace } from '#source/client/controls/drawer-space';
 import { updateFiltersBadge } from '#source/client/controls/filters-badge';
 import { startFiltersDrawer } from '#source/client/controls/filters-drawer';
 import { startFullScreen } from '#source/client/controls/full-screen';
-import { startHelpNote } from '#source/client/controls/help-note';
 import { startIconTooltips } from '#source/client/controls/icon-tooltips';
 import { startLegendPopup } from '#source/client/controls/legend-popup';
 import { startMenu } from '#source/client/controls/menu';
@@ -16,7 +15,6 @@ import {
   showToast,
   startMessages,
 } from '#source/client/controls/messages';
-import { closeSelects, startSelects, syncSelects } from '#source/client/controls/select-menu';
 import { startTheme } from '#source/client/controls/theme';
 import { startHeaderSize, startTopSearch } from '#source/client/controls/top-search';
 import { startTreeGestures, startViewResize } from '#source/client/controls/tree-gestures';
@@ -34,14 +32,7 @@ export function startControls(): void {
 }
 
 function registerControlActions(): void {
-  registerPageActions({
-    closeSelects,
-    showHint,
-    showNotice,
-    showToast,
-    syncControls,
-    updateFiltersBadge,
-  });
+  registerPageActions({ showHint, showNotice, showToast, updateFiltersBadge });
 }
 
 function startFilters(): void {
@@ -49,8 +40,6 @@ function startFilters(): void {
   measureTextScale();
   addEventListener('resize', measureTextScale);
   startViewResize();
-  startHelpNote();
-  startSelects();
 }
 
 function startSurfaces(): void {
@@ -73,8 +62,4 @@ function startSurfaces(): void {
   elementOf('suggestion-button', HTMLElement).addEventListener('click', () =>
     pageAction('openSuggestion')(null),
   );
-}
-
-function syncControls(): void {
-  syncSelects();
 }

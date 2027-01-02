@@ -1,4 +1,4 @@
-.pick-list.person-list {
+.pick-list.person-list[data-height='filling'] {
   flex: 1;
   height: auto;
   min-height: 7.5rem;

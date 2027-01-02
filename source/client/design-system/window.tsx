@@ -32,6 +32,7 @@ export enum WindowValue {
 
 export enum WindowWidth {
   LARGE = 'large',
+  SLIM = 'slim',
   SMALL = 'small',
   USUAL = 'usual',
   WIDE = 'wide',

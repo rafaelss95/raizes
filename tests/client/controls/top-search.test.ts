@@ -29,7 +29,7 @@ test.each([
 
 test('leaves the shortcut alone in a field or under another window', () => {
   const open = startSearchOpening();
-  controlOf('start-search').fire('keydown', { key: '/' });
+  controlOf('sample-message').fire('keydown', { key: '/' });
   openedWindow(WindowName.ARCHIVE);
   controlOf('world').fire('keydown', { ctrlKey: true, key: 'k' });
   expect(open).not.toHaveBeenCalled();

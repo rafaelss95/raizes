@@ -10,6 +10,7 @@ import { messageState } from '#source/client/controls/message-state';
 import { LifeState, anyTrait, TraitKind } from '#source/client/family/person-traits';
 import { openPersonOf } from '#source/client/scenes/documents/read-person';
 import { openingPersonId } from '#source/client/scenes/opening/opening-film';
+import { choosePerson, StartQuestion } from '#source/client/windows/start-choice';
 import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
 import { openWholePage, personIdsIn } from '#tests/client/app/fakes/whole-page';
 import { controlLike, controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
@@ -91,7 +92,7 @@ test('opens no filters from an address of the family view', () => {
 
 test('asks a new visitor of the published site who they are', () => {
   openWholePage({ hostname: PUBLISHED_HOST });
-  expect(controlOf('start-modal').hidden).toBe(false);
+  expect(openWindows().has(WindowName.VIEW_AS)).toBe(true);
   expect(currentViewerId()).toBeNull();
 });
 
@@ -116,7 +117,7 @@ test.each(['map', 'family', 'fan'])('keeps a first visit on the linked view %s',
 
 test('keeps the linked view after the visitor says who they are', async () => {
   openWholePage({ hostname: PUBLISHED_HOST, search: '?view=map', stored: {} });
-  controlLike({ data: { start: 'child' }, inside: 'start-modal' }).fire('click');
+  choosePerson('child', StartQuestion.VIEWER);
   await vi.advanceTimersByTimeAsync(OPENING_END_IN_MILLISECONDS);
   expect(viewState.view).toBe(ViewId.MAP);
   expect(openWindows().has(WindowName.OPENING)).toBe(false);
@@ -142,22 +143,6 @@ test('follows the back button to the person and the view before', () => {
   expect(history).toHaveLength(ENTRY_COUNT);
 });
 
-test.each([['view-as', 'start-modal']])(
-  'opens the window of ?%s and leaves it with the back button',
-  async (parameter, id) => {
-    const { history } = openWholePage();
-    history.pushState({ layers: [parameter.replace(/=.*/u, '')] }, '', `?view=canopy&${parameter}`);
-    history.go(0);
-    vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
-    expect(controlOf(id).hidden).toBe(false);
-    expect(history.address.search).toBe(`?view=canopy&${parameter}`);
-    history.go(-1);
-    await vi.advanceTimersByTimeAsync(OPENING_END_IN_MILLISECONDS);
-    expect(controlOf(id).hidden).toBe(true);
-    expect(history.address.search).toBe('?view=canopy');
-  },
-);
-
 test.each([
   { address: 'appearance', name: WindowName.APPEARANCE },
   { address: 'archive', name: WindowName.ARCHIVE },
@@ -167,6 +152,7 @@ test.each([
   { address: 'stories=discoveries,cases', name: WindowName.STORIES },
   { address: 'stories=lago', name: WindowName.STORIES },
   { address: 'timeline', name: WindowName.TIMELINE },
+  { address: 'view-as', name: WindowName.VIEW_AS },
   { address: 'journey', name: WindowName.JOURNEY },
   { address: 'suggestion=aunt', name: WindowName.SUGGESTION },
 ])('opens the $name of the address and leaves it with the back button', ({ address, name }) => {

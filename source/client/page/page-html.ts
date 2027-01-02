@@ -1,9 +1,7 @@
 import type { Family } from '#source/client/family/family-types';
-import { iconHtml } from '#source/client/icons/icon';
 import { escapedHtml } from '#source/client/page/dom';
 import { pageJson } from '#source/client/page/page-json';
 import { pageValues } from '#source/client/page/page-values';
-import { withWindows } from '#source/client/page/window-html';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { MissingTextError } from '#source/errors/missing-text-error';
 import { AccessProfile } from '#source/infrastructure/access-profile';
@@ -32,7 +30,7 @@ export function pageHtml(
     MARKUP_PATTERN,
     (match, name: string) => markup.get(name) ?? match,
   );
-  return withWindows(html)
+  return html
     .replaceAll(PAGE_ATTRIBUTE_PATTERN, ' ')
     .replaceAll(ATTRIBUTE_PATTERN, (match, key: string) => `="${escapedHtml(valueOf(key))}"`)
     .replaceAll(TEXT_PATTERN, (match, key: string) => valueOf(key));
@@ -51,8 +49,6 @@ function markupTexts(family: Family): ReadonlyMap<string, string> {
     ['family.description', family.description],
     ['family.reviewerName', family.reviewerName],
     ['family.updateText', family.updateText],
-    ['icon.back', iconHtml('back')],
-    ['icon.close', iconHtml('close')],
     ['wire.adjust', SuggestionAction.ADJUST],
     ['wire.approve', SuggestionAction.APPROVE],
     ['wire.discard', SuggestionAction.DISCARD],

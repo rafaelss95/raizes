@@ -27,7 +27,6 @@ export const mapActions = {
   openJourney: vi.fn<() => void>(),
   redrawWithMotion: vi.fn<(change: () => void) => void>(),
   selectPerson: vi.fn<(id: string) => void>(),
-  syncControls: vi.fn<() => void>(),
 };
 
 export async function click(element: Element): Promise<void> {

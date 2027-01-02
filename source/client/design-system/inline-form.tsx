@@ -9,6 +9,10 @@ export function FormActions(props: FormActionsProps): ReactNode {
   return <div className="button-row suggestion-actions">{props.children}</div>;
 }
 
+export function FormLines(props: FormLinesProps): ReactNode {
+  return <div>{props.children}</div>;
+}
+
 export function InlineForm(props: InlineFormProps): ReactNode {
   return (
     <form
@@ -36,6 +40,8 @@ export function NameChanger(props: NameChangerProps): ReactNode {
 type FieldPairProps = { children: ReactNode };
 
 type FormActionsProps = { children: ReactNode };
+
+type FormLinesProps = { children: ReactNode };
 
 type InlineFormProps = {
   children: ReactNode;
