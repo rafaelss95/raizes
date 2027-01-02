@@ -5,6 +5,7 @@ import { viewState } from '#source/client/app/view-state';
 import { viewTransform } from '#source/client/tree/layout-store';
 import { hasMapMoved } from '#source/client/tree/pointer';
 import { syncScrollLock } from '#source/client/windows/scroll-lock';
+import { watchSuggestionOpening } from '#tests/client/app/fakes/suggestion-opening';
 import {
   markedPersonIds,
   openWholePage,
@@ -137,11 +138,11 @@ test('opens the siblings with a tap on their bud', () => {
 
 test('asks for the missing parent with a tap on the empty place', () => {
   openWholePage({ search: '?view=lines' });
+  const opening = watchSuggestionOpening();
   tap(controlLike({ data: { suggest: 'mother' }, inside: 'world' }));
-  expect(controlOf('suggestion-modal').hidden).toBe(true);
+  expect(opening).not.toHaveBeenCalled();
   vi.advanceTimersByTime(100);
-  expect(controlOf('suggestion-modal').hidden).toBe(false);
-  expect(controlOf('suggestion-person').value).toBe('mother');
+  expect(opening).toHaveBeenCalledExactlyOnceWith('mother');
 });
 
 test('closes the panel with a tap on the empty tree only on a phone', () => {
@@ -183,8 +184,9 @@ test('opens a bud and an empty place with the keyboard', () => {
   expect(PageElement.focused?.dataset.bud).toBe('siblings:child');
   controlOf('viewport').fire('keydown', { key: 'Enter' });
   openWholePage({ search: '?view=lines' });
+  const opening = watchSuggestionOpening();
   controlLike({ data: { suggest: 'mother' }, inside: 'world' }).fire('keydown', { key: ' ' });
-  expect(controlOf('suggestion-modal').hidden).toBe(false);
+  expect(opening).toHaveBeenCalledExactlyOnceWith('mother');
 });
 
 test('lights the family line of the person under the mouse', () => {

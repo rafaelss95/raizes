@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { useLayoutEffect, useRef } from 'react';
+import type { Draw } from '#source/client/design-system/drawing';
+import { Drawing } from '#source/client/design-system/drawing';
 import '#source/client/design-system/print-desk.css';
 
 export enum DeskShape {
@@ -18,7 +20,7 @@ function Choice(props: ChoiceProps): ReactNode {
       type="button"
     >
       <span className="print-thumbnail">
-        <Drawing className="print-miniature" draw={props.draw} label={null} />
+        <Drawing className="print-miniature" draw={props.draw} />
       </span>
       <b className="print-model-name">{props.name}</b>
       <small className="print-count">{props.count}</small>
@@ -65,26 +67,6 @@ function Stage(props: StageProps): ReactNode {
   );
 }
 
-function Drawing({ className, draw, label }: DrawingProps): ReactNode {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  useLayoutEffect(() => {
-    if (canvas.current != null) {
-      draw?.(canvas.current);
-    }
-  }, [draw]);
-  return (
-    <canvas
-      aria-hidden={label == null}
-      aria-label={label ?? undefined}
-      className={className}
-      height={0}
-      ref={canvas}
-      role={label == null ? undefined : 'img'}
-      width={0}
-    />
-  );
-}
-
 export const PrintDesk = { Choice, Choices, Explanation, Note, Root, Stage };
 
 type ChoiceProps = {
@@ -94,10 +76,6 @@ type ChoiceProps = {
   name: string;
   onChoose: () => void;
 };
-
-export type Draw = (canvas: HTMLCanvasElement) => void;
-
-type DrawingProps = { className: string; draw: Draw | null; label: string | null };
 
 type Place = { across: number; down: number };
 

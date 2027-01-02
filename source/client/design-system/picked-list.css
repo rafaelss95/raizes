@@ -1,0 +1,75 @@
+@import '#source/client/styles/breakpoints.css';
+
+.picked-group {
+  border-bottom: 0.0625rem solid var(--border-soft);
+}
+
+.picked-group-chevron {
+  color: var(--text-soft);
+  display: flex;
+  flex: none;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform var(--duration-200) ease;
+  }
+}
+
+.picked-group-head {
+  align-items: center;
+  background-color: var(--picked-head-fill, var(--surface));
+  box-shadow: calc(-1 * var(--space-16)) 0 0 var(--picked-head-fill, var(--surface)), var(--space-16) 0 0 var(--picked-head-fill, var(--surface));
+  display: flex;
+  position: sticky;
+  top: 0;
+  z-index: var(--layer-round);
+}
+
+.picked-group-head:has(.picked-group-name[aria-expanded='true']) {
+  --picked-head-fill: var(--pinned-title);
+}
+
+.picked-group-name {
+  align-items: center;
+  background-color: transparent;
+  border: 0;
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex: 1;
+  font-size: var(--font-size-16);
+  gap: var(--space-8);
+  min-height: 3.25rem;
+  min-width: 0;
+  padding: 0;
+  text-align: start;
+}
+
+.picked-group-name:active {
+  opacity: 0.7;
+}
+
+.picked-group-name[aria-expanded='true'] .picked-group-chevron {
+  transform: rotate(90deg);
+}
+
+.picked-item .document-thumbnail {
+  height: 2.75rem;
+  width: 3.5rem;
+}
+
+.suggestion-box .picked-item {
+  align-items: center;
+  border-top: 0.0625rem solid var(--border-soft);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: row;
+  font-size: var(--font-size-14);
+  gap: var(--space-12);
+  min-height: 3.25rem;
+  padding: var(--space-6) 0 var(--space-6) var(--space-4);
+}
+
+.suggestion-box .picked-item:active {
+  opacity: 0.7;
+}

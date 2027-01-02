@@ -122,7 +122,7 @@ type TimeProps = TextProps & TimeMoment;
 
 type WordsProps = {
   children: ReactNode;
-  className: string;
+  className?: string | undefined;
   id?: string | undefined;
   isLive?: boolean | undefined;
   part?: string | undefined;

@@ -4,7 +4,7 @@ import letters from '#source/client/scenes/print-tree/letters.json';
 const ACCENT_PATTERN = /\p{Mark}/gu;
 const COMMAND_PATTERN = /(?<letter>[HLMQVZ])(?<places>[^HLMQVZ]*)/gu;
 const NUMBER_PATTERN = /-?\d+/gu;
-const UNITS_PER_EM = 1000;
+export const UNITS_PER_EM = 1000;
 
 export enum LetterStyle {
   ITALIC = 'italic',
@@ -34,64 +34,43 @@ const outlines: Readonly<Record<LetterStyle, ReadonlyMap<string, LetterOutline>>
   [LetterStyle.REGULAR]: outlinesOf(letters.regular.glyphs),
 };
 
-export function curvedTextPath(text: string, style: CurvedStyle): string {
-  const { isReadFromOutside, middle, pointAt, radius } = style;
+export function curvedText(text: string, style: CurvedStyle): ReadonlyArray<WrittenLetter> {
+  const { isReadFromOutside, middle, pointAt, radius, size } = style;
   const width = textWidth(text, style);
   const direction = isReadFromOutside ? 1 : -1;
-  return placedLetters(text, style)
-    .map(({ advance, commands, start }) => {
-      const along = start + advance / 2 - width / 2;
-      const angle = middle + (direction * along) / radius;
-      const turn = angle + (direction * Math.PI) / 2;
-      const { x, y } = pointAt(radius, angle);
-      const cosine = Math.cos(turn);
-      const sine = Math.sin(turn);
-      return commandsPath(
-        commands,
-        (across, up) => [
-          x + (across - advance / 2) * cosine + up * sine,
-          y + (across - advance / 2) * sine - up * cosine,
-        ],
-        style.size,
-      );
-    })
-    .join('');
+  return placedLetters(text, style).map(({ advance, commands, start }) => {
+    const along = start + advance / 2 - width / 2;
+    const angle = middle + (direction * along) / radius;
+    const turn = angle + (direction * Math.PI) / 2;
+    const { x, y } = pointAt(radius, angle);
+    return {
+      commands,
+      size,
+      turn,
+      x: x - (advance / 2) * Math.cos(turn),
+      y: y - (advance / 2) * Math.sin(turn),
+    };
+  });
 }
 
-export function textPath(text: string, style: StraightStyle): string {
+export function lettersPath(written: ReadonlyArray<WrittenLetter>): string {
+  return written.map((letter) => letterPath(letter)).join('');
+}
+
+export function straightText(text: string, style: StraightStyle): ReadonlyArray<WrittenLetter> {
   const { align = TextAlign.CENTER, isUpright = false, size, x, y } = style;
   const first = -textWidth(text, style) * alignShares[align];
-  return placedLetters(text, style)
-    .map(({ commands, start }) =>
-      commandsPath(
-        commands,
-        (across, up) =>
-          isUpright ? [x - up, y - first - start - across] : [x + first + start + across, y - up],
-        size,
-      ),
-    )
-    .join('');
+  return placedLetters(text, style).map(({ commands, start }) => {
+    const along = first + start;
+    return isUpright
+      ? { commands, size, turn: -Math.PI / 2, x, y: y - along }
+      : { commands, size, turn: 0, x: x + along, y };
+  });
 }
 
 export function textWidth(text: string, style: LetterSize): number {
   const last = placedLetters(text, style).at(-1);
   return last == null ? 0 : last.start + last.advance;
-}
-
-function commandsPath(
-  commands: ReadonlyArray<DrawnCommand>,
-  placed: (across: number, up: number) => Place,
-  size: number,
-): string {
-  const scale = size / UNITS_PER_EM;
-  return commands
-    .map(({ letter, points }) => {
-      const places = points.flatMap(([across, up]) =>
-        placed(across * scale, up * scale).map((place) => place.toFixed(2)),
-      );
-      return `${letter}${places.join(' ')}`;
-    })
-    .join('');
 }
 
 function drawnCommands(
@@ -119,6 +98,20 @@ function drawnCommands(
 function knownCharacter(character: string, style: LetterStyle): string | null {
   const plain = character.normalize('NFD').replaceAll(ACCENT_PATTERN, '');
   return [character, plain].find((option) => outlines[style].has(option)) ?? null;
+}
+
+function letterPath({ commands, size, turn, x, y }: WrittenLetter): string {
+  const cosine = (Math.cos(turn) * size) / UNITS_PER_EM;
+  const sine = (Math.sin(turn) * size) / UNITS_PER_EM;
+  return commands
+    .map(({ letter, points }) => {
+      const places = points.flatMap(([across, up]) => [
+        (x + across * cosine + up * sine).toFixed(2),
+        (y + across * sine - up * cosine).toFixed(2),
+      ]);
+      return `${letter}${places.join(' ')}`;
+    })
+    .join('');
 }
 
 function outlinesOf(
@@ -178,7 +171,7 @@ type CurvedPlace = {
 
 type CurvedStyle = CurvedPlace & LetterSize;
 
-type DrawnCommand = { letter: string; points: ReadonlyArray<Place> };
+export type DrawnCommand = { letter: string; points: ReadonlyArray<Place> };
 
 type LetterOutline = { advance: number; outline: string };
 
@@ -193,3 +186,11 @@ type PrintPoint = { x: number; y: number };
 type StraightPlace = { align?: TextAlign; isUpright?: boolean; x: number; y: number };
 
 type StraightStyle = LetterSize & StraightPlace;
+
+export type WrittenLetter = {
+  commands: ReadonlyArray<DrawnCommand>;
+  size: number;
+  turn: number;
+  x: number;
+  y: number;
+};

@@ -7,6 +7,7 @@ import { setFamily } from '#source/client/family/family-store';
 import { familySheet } from '#source/client/scenes/print-tree/family-sheet';
 import { isLegible, sheetCount } from '#source/client/scenes/print-tree/print-paper';
 import { PaperSize } from '#source/client/scenes/print-tree/print-types';
+import { shapePath } from '#source/client/scenes/print-tree/shape-path';
 import { boxOf, pointsOf, touchedBy } from '#tests/client/scenes/fakes/drawn-boxes';
 import { FakePage } from '#tests/client/scenes/fakes/fake-brand-page';
 import { crowdedFamily } from '#tests/support/crowded-family';
@@ -28,17 +29,17 @@ function drawn(family = manyPeople): PrintSheet {
 
 function lettersOf({ shapes }: PrintSheet): ReadonlyArray<DrawnBox> {
   return shapes.flatMap((shape) => {
-    const { fill, path } = shape;
-    return path.length > 0 && letterInks.has(fill ?? '') ? [boxOf(shape)] : [];
+    const { fill, letters = [] } = shape;
+    return letters.length > 0 && letterInks.has(fill ?? '') ? [boxOf(shape)] : [];
   });
 }
 
 function stemBoxes({ shapes }: PrintSheet): ReadonlyArray<DrawnBox> {
   const stems = shapes.filter(
-    ({ path, stroke, width = 1 }) => stroke != null && isStem(path, width),
+    ({ path = '', stroke, width = 1 }) => stroke != null && isStem(path, width),
   );
   return stems.flatMap((stem) => {
-    const points = pointsOf({ ...stem, path: firstLine(stem.path) });
+    const points = pointsOf({ ...stem, path: firstLine(shapePath(stem)) });
     return points.slice(1).map((point, index) => {
       const before = points[index] ?? point;
       return {
@@ -63,7 +64,7 @@ function isStem(path: string, width: number): boolean {
 function outside({ grid, height, shapes, width }: PrintSheet): ReadonlyArray<PrintShape> {
   expect(grid.across * grid.down).toBeGreaterThan(0);
   return shapes.filter((shape) => {
-    if (shape.fill === BAND_INK || shape.path.length === 0) {
+    if (shape.fill === BAND_INK || shapePath(shape).length === 0) {
       return false;
     }
     const { bottom, left, right, top } = boxOf(shape);

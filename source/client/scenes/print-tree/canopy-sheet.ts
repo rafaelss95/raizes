@@ -13,7 +13,7 @@ import { trunkShapes } from '#source/client/scenes/print-tree/canopy-trunk';
 import {
   LetterStyle,
   TextAlign,
-  textPath,
+  straightText,
   textWidth,
 } from '#source/client/scenes/print-tree/letter-outlines';
 import {
@@ -212,7 +212,12 @@ function medallionShapes(medallion: Medallion): ReadonlyArray<PrintShape> {
   const stroke = side == null ? colors.root : sideColors[side];
   const first = y - height / 2 + size * 0.8;
   const names = lines.map((line, index) =>
-    textPath(line, { size, style: LetterStyle.REGULAR, x, y: first + index * size * LINE_SCALE }),
+    straightText(line, {
+      size,
+      style: LetterStyle.REGULAR,
+      x,
+      y: first + index * size * LINE_SCALE,
+    }),
   );
   const dateSize = size * DATE_SCALE;
   const dateLine = first + lines.length * size * LINE_SCALE - size * 0.02;
@@ -226,10 +231,10 @@ function medallionShapes(medallion: Medallion): ReadonlyArray<PrintShape> {
       width: isWeak ? 0.8 : 0.55,
     },
     { path: ellipsePath({ x, y }, across - 1.15, down - 1.15), stroke, width: 0.22 },
-    { fill: colors.ink, path: names.join('') },
+    { fill: colors.ink, letters: names.flat() },
     {
       fill: stroke,
-      path: textPath(dates, { size: dateSize, style: LetterStyle.ITALIC, x, y: dateLine }),
+      letters: straightText(dates, { size: dateSize, style: LetterStyle.ITALIC, x, y: dateLine }),
     },
   ];
 }
@@ -240,7 +245,7 @@ function titleShapes(rootId: string): ReadonlyArray<PrintShape> {
   const { x } = canopyShape.middle;
   return [
     wordmarkShape({ scale: 0.032, x, y: 535 }, colors.title),
-    { fill: '#4a3320', path: textPath(line, { ...style, x, y: 577 }) },
+    { fill: '#4a3320', letters: straightText(line, { ...style, x, y: 577 }) },
   ];
 }
 
@@ -253,7 +258,7 @@ function weakLegend(): ReadonlyArray<PrintShape> {
     { dash: weakDash, path: `M${start} ${y - 1.4}h12`, stroke: colors.root, width: 0.8 },
     {
       fill: colors.root,
-      path: textPath(printTexts.probableLegend, {
+      letters: straightText(printTexts.probableLegend, {
         ...style,
         align: TextAlign.LEFT,
         x: start + 15,

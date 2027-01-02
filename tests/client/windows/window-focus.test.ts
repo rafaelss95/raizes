@@ -7,10 +7,10 @@ import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 
 test('returns the focus to what was in use before the window', () => {
   openWholePage({ isMotionReduced: true });
-  const book = elementOf('book-modal', HTMLElement);
+  const picker = elementOf('start-modal', HTMLElement);
   controlOf('zoom-in').focus();
-  focusWindow(book);
-  expect(FakeElement.focused).toBe(controlOf('book-modal'));
-  returnFocus(book);
+  focusWindow(picker);
+  expect(FakeElement.focused).toBe(controlOf('start-modal'));
+  returnFocus(picker);
   expect(FakeElement.focused).toBe(controlOf('zoom-in'));
 });

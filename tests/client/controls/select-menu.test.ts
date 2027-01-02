@@ -2,9 +2,11 @@ import { expect, test } from 'vitest';
 import type { ControlElement } from '#tests/client/controls/fakes/control-element';
 import type { ElementLook } from '#tests/client/scenes/fakes/element-look';
 import { Reach } from '#source/client/app/view-state';
-import { enhanceSelect } from '#source/client/controls/select-menu';
+import { enhanceSelect, syncSelects } from '#source/client/controls/select-menu';
+import { family } from '#source/client/family/family-store';
 import { elementOf } from '#source/client/page/dom';
 import { controlsCopy } from '#source/client/texts/controls-texts';
+import { suggestionCopy } from '#source/client/texts/forms-texts';
 import {
   controlLike,
   controlOf,
@@ -25,9 +27,18 @@ function partOf(field: string, look: ElementLook): FakeElement {
 }
 
 function personOptions(): ReadonlyArray<string> {
-  return controlsLike({ inside: 'suggestion-person-field', part: 'select-option' }).map(
+  return controlsLike({ inside: 'sample-field', part: 'select-option' }).map(
     ({ dataset }) => dataset.value ?? '',
   );
+}
+
+function sampleButton(): ControlElement {
+  const select = elementOf('sample-person', HTMLSelectElement);
+  const people = family().people.map(({ id, name }) => new Option(name, id));
+  select.replaceChildren(new Option(suggestionCopy.generalPerson, ''), ...people);
+  enhanceSelect(select, true);
+  syncSelects();
+  return controlOf('sample-person-button');
 }
 
 async function openReach(): Promise<ControlElement> {
@@ -138,9 +149,9 @@ test('aligns to the right a list that would leave the screen', async () => {
 test('searches people by name or kinship', async () => {
   startSampleControls();
   enhanceSelect(elementOf('reach-select', HTMLSelectElement), false);
-  controlOf('suggestion-person-button').click();
+  sampleButton().click();
   await passTime(FRAME_TIME + FRAME_TIME);
-  const search = partOf('suggestion-person-field', { tag: 'input' });
+  const search = partOf('sample-field', { tag: 'input' });
   expect(FakeElement.focused).toBe(search);
   Object.assign(search, { value: 'beto' });
   search.fire('input');
@@ -151,7 +162,7 @@ test('searches people by name or kinship', async () => {
   search.fire('input');
   search.fire('keydown', { key: 'ArrowDown' });
   search.fire('keydown', { key: 'Enter' });
-  expect(partOf('suggestion-person-field', { part: 'select-empty' }).textContent).toBe(
+  expect(partOf('sample-field', { part: 'select-empty' }).textContent).toBe(
     controlsCopy.nobodyFound,
   );
   Object.assign(search, { value: 'família toda' });
@@ -163,10 +174,10 @@ test('keeps one list open at a time', async () => {
   startSampleControls({ isPhone: true });
   enhanceSelect(elementOf('reach-select', HTMLSelectElement), false);
   await openReach();
-  controlOf('suggestion-person-button').click();
+  sampleButton().click();
   await passTime(CLOSING_TIME);
   expect(partOf('reach-field', { part: 'select-popup' }).hidden).toBe(true);
-  expect(partOf('suggestion-person-field', { part: 'select-popup' }).hidden).toBe(false);
+  expect(partOf('sample-field', { part: 'select-popup' }).hidden).toBe(false);
 });
 
 test('moves and chooses while the focus stays on the button', async () => {

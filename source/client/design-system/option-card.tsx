@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { OptionSubject } from '#source/client/design-system/option-drawing';
-import { ForwardIcon } from '#source/client/design-system/icon';
+import { iconPaths } from '#source/client/design-system/icon-paths';
 import { OptionDrawing } from '#source/client/design-system/option-drawing';
 import '#source/client/design-system/option-card.css';
 
@@ -18,8 +18,16 @@ export function OptionCard(props: OptionCardProps): ReactNode {
         <b className="option-name">{props.name}</b>
         <small className="option-note">{props.note}</small>
       </span>
-      <span className="option-end">{props.isLocked ? <LockDrawing /> : <ForwardIcon />}</span>
+      <span className="option-end">{props.isLocked ? <LockDrawing /> : <ArrowDrawing />}</span>
     </button>
+  );
+}
+
+function ArrowDrawing(): ReactNode {
+  return (
+    <svg aria-hidden="true" className="option-arrow" viewBox="0 0 24 24">
+      <path d={iconPaths.forward} />
+    </svg>
   );
 }
 

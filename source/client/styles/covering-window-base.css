@@ -1,32 +1,3 @@
-.form-box {
-  @media (--desktop) {
-    max-height: calc(100dvh - 1.5rem);
-    padding: var(--space-12) var(--space-16) var(--space-16);
-    width: min(32.5rem, 100%);
-  }
-
-  @media (--phone) {
-    max-height: 92dvh;
-    padding: var(--space-8) var(--space-14) calc(var(--space-12) + env(safe-area-inset-bottom));
-    width: 100%;
-  }
-}
-
-.form-box.fits-screen {
-  overflow: auto hidden;
-}
-
-.form-box:not(.fits-screen) {
-  overflow: auto;
-}
-
-.hypothesis-modal,
-.suggestion-form-window,
-.list-window,
-.suggestion-modal {
-  z-index: calc(var(--layer-suggestion-modal) + var(--window-order, 0));
-}
-
 .legend-popup,
 .panel,
 .panel-body,
@@ -34,6 +5,11 @@
 .select-popup,
 .suggestion-box {
   overscroll-behavior: contain;
+}
+
+.list-window,
+.suggestion-modal {
+  z-index: calc(var(--layer-suggestion-modal) + var(--window-order, 0));
 }
 
 .suggestion-box {

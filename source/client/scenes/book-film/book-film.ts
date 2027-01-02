@@ -23,12 +23,12 @@ const seconds = { closing: 1.9, frame: 0.03, hold: 0.5, opening: 2.3, rest: 0.7,
 
 export class BookFilm {
   #age = 0;
-  readonly #canvas: HTMLCanvasElement;
+  #canvas: HTMLCanvasElement;
   readonly #cover: CoverFace;
   #end: (() => void) | null = null;
   #ending = -seconds.hold;
   #growth = 0;
-  readonly #isStill = isMotionReduced();
+  readonly #isStill: boolean;
   #isSettled = false;
   #lastFrame: number | null = null;
   readonly #pages: PageWindow;
@@ -38,7 +38,8 @@ export class BookFilm {
   #share = 0;
   readonly #size: ScreenSize;
 
-  constructor(canvas: HTMLCanvasElement, { names, titleLines }: FilmLook) {
+  constructor(canvas: HTMLCanvasElement, { isFinished, names, titleLines }: FilmLook) {
+    this.#isStill = isFinished || isMotionReduced();
     const { fontFamily } = getComputedStyle(canvas);
     this.#size = canvasSize(canvas);
     const { open } = zoomsFor(this.#size);
@@ -60,6 +61,13 @@ export class BookFilm {
       this.#end = resolve;
       this.tell(1);
     });
+  }
+
+  showOn(canvas: HTMLCanvasElement): void {
+    if (this.#canvas !== canvas) {
+      this.#canvas = canvas;
+      this.#draw(0);
+    }
   }
 
   stop(): void {
@@ -190,4 +198,8 @@ function zoomsFor({ height, width }: ScreenSize): BookZooms {
 
 type BookZooms = { closed: number; open: number };
 
-export type FilmLook = { names: ReadonlyArray<FilmName>; titleLines: ReadonlyArray<string> };
+export type FilmLook = {
+  isFinished: boolean;
+  names: ReadonlyArray<FilmName>;
+  titleLines: ReadonlyArray<string>;
+};

@@ -11,6 +11,7 @@ import { ViewId, viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
 import { DocumentAccess } from '#source/client/family/document-access';
 import { PictureState } from '#source/client/scenes/documents/picture-state';
+import { listenToFailures } from '#source/client/site-failures/failure-listener';
 import { commonTexts } from '#source/client/texts/common-texts';
 import { documentTexts, sheetPlaceText } from '#source/client/texts/documents-texts';
 import { startScrollBlocking } from '#source/client/windows/scroll-blocking';
@@ -113,9 +114,12 @@ test('opens a person from the text', async () => {
 });
 
 test('tells when a picture does not open and tries again', async () => {
+  const tell = vi.fn<(failure: unknown) => void>();
+  listenToFailures(tell);
   const sheets = sampleDocument.sheets.map((sheet) => ({ ...sheet, file: 'broken.webp' }));
   await openReader({ ...sampleDocument, isClue: true, sheets });
   await passTime(100);
+  expect(tell).not.toHaveBeenCalled();
   expect(screen.getByTestId('document-status')).toHaveTextContent(documentTexts.failure);
   expect(reader.layer).toHaveAttribute('data-picture', PictureState.BROKEN);
   expect(screen.getByTestId('document-clue')).toBeVisible();
@@ -124,6 +128,20 @@ test('tells when a picture does not open and tries again', async () => {
   expect(reader.layer).toHaveAttribute('data-picture', PictureState.WAITING);
   await pressKey('Escape');
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+test('asks for the picture at the tap, without waiting for the window to be painted', async () => {
+  const decode = vi.spyOn(FakeImage.prototype, 'decode');
+  vi.stubGlobal('requestAnimationFrame', vi.fn<() => number>());
+  await openReader(sampleDocument);
+  expect(reader.layer).toHaveAttribute('data-picture', PictureState.WAITING);
+  expect(decode).toHaveBeenCalledOnce();
+});
+
+test('asks for no picture of a locked document', async () => {
+  const decode = vi.spyOn(FakeImage.prototype, 'decode');
+  await openReader({ ...sampleDocument, access: DocumentAccess.LOCKED });
+  expect(decode).not.toHaveBeenCalled();
 });
 
 test('shows that it is loading only when the picture takes long', async () => {

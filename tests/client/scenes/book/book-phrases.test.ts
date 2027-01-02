@@ -1,7 +1,10 @@
 import { beforeEach, expect, test, vi } from 'vitest';
-import { hidePhrases, showLastPhrase, showPhrase } from '#source/client/scenes/book/book-phrases';
-import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import { controlOf } from '#tests/client/controls/fakes/controls-page';
+import {
+  bookPhrases,
+  hidePhrases,
+  showLastPhrase,
+  showPhrase,
+} from '#source/client/scenes/book/book-phrases';
 
 const LONG_ENOUGH_IN_MILLISECONDS = 3000;
 const waiting = new Map<number, () => void>();
@@ -16,14 +19,11 @@ function endWait(): void {
 }
 
 function shownPhrases(): ReadonlyArray<string> {
-  return ['book-phrase-first', 'book-phrase-second'].flatMap((name) => {
-    const { dataset, textContent } = controlOf(name);
-    return dataset.shown === 'true' ? [textContent] : [];
-  });
+  const { shown, ...texts } = bookPhrases.current();
+  return shown == null ? [] : [texts[shown]];
 }
 
 beforeEach(() => {
-  openWholePage();
   waiting.clear();
   vi.stubGlobal('setTimeout', (run: () => void) => {
     waiting.set(waiting.size + 1, run);

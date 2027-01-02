@@ -23,7 +23,7 @@ export const pageCopy = {
   approve: 'Aprovar como está',
   archive: windowTitles.archive,
   attach: 'Anexar arquivo',
-  attachHint: ({ maximumFileCount, maximumMegabyteCount }: PageValues): string =>
+  attachHint: ({ maximumFileCount, maximumMegabyteCount }: FileLimits): string =>
     `Foto ou PDF, até ${String(maximumFileCount)} arquivos de ${String(maximumMegabyteCount)} MB cada.`,
   backups: 'Cópias de segurança',
   beginning: 'Início',
@@ -94,7 +94,7 @@ export const pageCopy = {
   glossarySearch: 'Buscar palavra',
   hypothesisAction: 'O que fazer com esta hipótese',
   hypothesisDetails: 'Detalhes ou correção (opcional)',
-  hypothesisExample: ({ exampleYear }: PageValues): string =>
+  hypothesisExample: ({ exampleYear }: ExampleYear): string =>
     `Ex.: Confirmado por uma tia, nasceu no interior por volta de ${String(exampleYear)}`,
   journey: 'Viagem',
   keyDown: '↓',
@@ -272,10 +272,10 @@ export const pageCopy = {
   zoomOut: 'Diminuir zoom',
 };
 
-export type PageValues = {
-  dimensionCount: number;
-  exampleDeathYear: number;
-  exampleYear: number;
-  maximumFileCount: number;
-  maximumMegabyteCount: number;
-};
+type ExampleYear = { exampleYear: number };
+
+type FileLimits = { maximumFileCount: number; maximumMegabyteCount: number };
+
+export type PageValues = ExampleYear & FileLimits & SampleNumbers;
+
+type SampleNumbers = { dimensionCount: number; exampleDeathYear: number };

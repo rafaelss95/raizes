@@ -142,21 +142,21 @@ test('follows the back button to the person and the view before', () => {
   expect(history).toHaveLength(ENTRY_COUNT);
 });
 
-test.each([
-  ['suggestion=aunt', 'suggestion-modal'],
-  ['view-as', 'start-modal'],
-])('opens the window of ?%s and leaves it with the back button', async (parameter, id) => {
-  const { history } = openWholePage();
-  history.pushState({ layers: [parameter.replace(/=.*/u, '')] }, '', `?view=canopy&${parameter}`);
-  history.go(0);
-  vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
-  expect(controlOf(id).hidden).toBe(false);
-  expect(history.address.search).toBe(`?view=canopy&${parameter}`);
-  history.go(-1);
-  await vi.advanceTimersByTimeAsync(OPENING_END_IN_MILLISECONDS);
-  expect(controlOf(id).hidden).toBe(true);
-  expect(history.address.search).toBe('?view=canopy');
-});
+test.each([['view-as', 'start-modal']])(
+  'opens the window of ?%s and leaves it with the back button',
+  async (parameter, id) => {
+    const { history } = openWholePage();
+    history.pushState({ layers: [parameter.replace(/=.*/u, '')] }, '', `?view=canopy&${parameter}`);
+    history.go(0);
+    vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
+    expect(controlOf(id).hidden).toBe(false);
+    expect(history.address.search).toBe(`?view=canopy&${parameter}`);
+    history.go(-1);
+    await vi.advanceTimersByTimeAsync(OPENING_END_IN_MILLISECONDS);
+    expect(controlOf(id).hidden).toBe(true);
+    expect(history.address.search).toBe('?view=canopy');
+  },
+);
 
 test.each([
   { address: 'appearance', name: WindowName.APPEARANCE },
@@ -168,6 +168,7 @@ test.each([
   { address: 'stories=lago', name: WindowName.STORIES },
   { address: 'timeline', name: WindowName.TIMELINE },
   { address: 'journey', name: WindowName.JOURNEY },
+  { address: 'suggestion=aunt', name: WindowName.SUGGESTION },
 ])('opens the $name of the address and leaves it with the back button', ({ address, name }) => {
   const { history } = openWholePage();
   history.pushState({ layers: [name] }, '', `?view=canopy&${address}`);
@@ -243,17 +244,12 @@ test.each(['access', 'alerts', 'history'])('never offers %s to a guest', async (
   expect(controlsLike({ data: { opens: name } })).toHaveLength(0);
 });
 
-test.each([['the book', 'openBook', 'book-modal']] as const)(
-  'opens nothing when a guest asks for %s',
-  (_name, action, windowElement) => {
-    openGuestPage();
-    pageAction(action)();
-    expect(controlOf(windowElement).hidden).toBe(true);
-  },
-);
-
-test('opens no suggestions when a guest asks for them', () => {
+test.each([
+  ['the book', 'openBook'],
+  ['the calendar', 'openCalendar'],
+  ['the suggestions', 'openSuggestions'],
+] as const)('opens no window when a guest asks for %s', (_name, action) => {
   openGuestPage();
-  pageAction('openSuggestions')();
+  pageAction(action)();
   expect(openWindows().size).toBe(0);
 });

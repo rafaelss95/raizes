@@ -6,10 +6,10 @@ import { BackIcon, CloseIcon } from '#source/client/design-system/icon';
 
 const pressedTitle = <span />;
 
-export function WindowHead({ frame, head }: WindowHeadProps): ReactNode {
+export function WindowHead({ frame, head, isCovered }: WindowHeadProps): ReactNode {
   const { back } = head;
   return (
-    <div className="window-head">
+    <div className="window-head" inert={isCovered}>
       {back == null ? null : (
         <button
           aria-label={back.label}
@@ -81,6 +81,10 @@ export type WindowHeadParts = {
   title: string;
 };
 
-type WindowHeadProps = { frame: WindowFrame; head: WindowHeadParts };
+type WindowHeadProps = {
+  frame: WindowFrame;
+  head: WindowHeadParts;
+  isCovered?: boolean | undefined;
+};
 
 type WindowTitleProps = { head: WindowHeadParts };
