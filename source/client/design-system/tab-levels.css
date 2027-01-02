@@ -1,0 +1,8 @@
+.tab-levels {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.tab-levels .suggestion-tabs {
+  grid-auto-columns: minmax(0, auto);
+}

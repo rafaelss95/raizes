@@ -1,0 +1,96 @@
+@import '#source/client/styles/breakpoints.css';
+
+.page-message {
+  background-color: var(--text);
+  border-radius: var(--radius-12);
+  color: var(--background);
+  left: 50%;
+  line-height: var(--line-height-1-35);
+}
+
+.page-message:not([data-kind='toast']) {
+  font-size: var(--font-size-13);
+  max-width: calc(100% - 1.5rem);
+  width: max-content;
+}
+
+.page-message:not([data-shown]) {
+  visibility: hidden;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: visibility var(--duration-240);
+  }
+}
+
+.page-message:not([data-shown]),
+.page-message[data-kind='hint'] {
+  pointer-events: none;
+}
+
+.page-message[data-kind='hint'] {
+  padding: var(--space-9) var(--space-14);
+  position: absolute;
+  text-align: center;
+  text-wrap: balance;
+  z-index: var(--layer-hint-bubble);
+
+  @media (--desktop) {
+    bottom: 0.875rem;
+  }
+
+  @media (--phone) {
+    bottom: 6.875rem;
+  }
+}
+
+.page-message[data-kind='notice'] {
+  align-items: center;
+  display: flex;
+  gap: var(--space-12);
+  padding: var(--space-10) var(--space-14);
+  position: fixed;
+  top: calc(4rem + env(safe-area-inset-top));
+  z-index: var(--layer-notice);
+}
+
+.page-message[data-kind='toast'] {
+  bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  box-shadow: 0 0.5rem 1.75rem var(--black-28);
+  cursor: pointer;
+  font-size: var(--font-size-14-5);
+  font-weight: 600;
+  max-width: calc(100% - 2rem);
+  padding: var(--space-12) var(--space-18);
+  position: fixed;
+  text-align: center;
+  z-index: var(--layer-toast);
+}
+
+.page-message[data-kind='toast']:active {
+  scale: 0.98;
+}
+
+.undo-button {
+  background-color: transparent;
+  border: 0;
+  border-radius: var(--radius-6);
+  color: inherit;
+  cursor: pointer;
+  flex: none;
+  font-weight: 700;
+  min-height: 2rem;
+  padding: var(--space-4) var(--space-6);
+  text-decoration: underline;
+  text-underline-offset: 0.1875rem;
+  transition: opacity var(--duration-160) ease;
+}
+
+.undo-button:active {
+  transform: scale(0.97);
+}
+
+.undo-button:hover {
+  @media (hover: hover) {
+    opacity: 0.75;
+  }
+}

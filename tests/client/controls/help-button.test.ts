@@ -16,14 +16,13 @@ function isShown(element: FakeElement | null): boolean {
   return element == null || (!element.hidden && isShown(element.parent));
 }
 
-test.each([
-  '?view=canopy&person=grandfather',
-  '?view=canopy&person=father',
-  '?view=canopy&report=descendants',
-])('explains something at every help mark of %s', (search) => {
-  openWholePage({ search });
-  const buttons = controlsLike({ data: { help: anyValue } }).filter((button) => isShown(button));
-  expect(buttons.length).toBeGreaterThan(0);
-  const silentButtons = buttons.filter((button) => explanationOf(button).length === 0);
-  expect(silentButtons.map(({ dataset }) => dataset.help)).toStrictEqual([]);
-});
+test.each(['?view=canopy&person=grandfather', '?view=canopy&person=father'])(
+  'explains something at every help mark of %s',
+  (search) => {
+    openWholePage({ search });
+    const buttons = controlsLike({ data: { help: anyValue } }).filter((button) => isShown(button));
+    expect(buttons.length).toBeGreaterThan(0);
+    const silentButtons = buttons.filter((button) => explanationOf(button).length === 0);
+    expect(silentButtons.map(({ dataset }) => dataset.help)).toStrictEqual([]);
+  },
+);

@@ -1,4 +1,6 @@
 import { expect, test, vi } from 'vitest';
+import { messageState } from '#source/client/controls/message-state';
+import { undoFromNotice } from '#source/client/controls/messages';
 import { apiTexts } from '#source/client/texts/api-texts';
 import { shareFileName } from '#source/client/texts/share-texts';
 import { HttpStatus } from '#source/infrastructure/http-status';
@@ -36,7 +38,7 @@ test.each([
   expect(share).toHaveBeenCalledExactlyOnceWith({
     files: [expect.objectContaining({ name: sentName })],
   });
-  expect(controlOf('notice-text').textContent).toBe('');
+  expect(messageState.current().notice.text).toBe('');
 });
 
 test('leaves the link to the browser outside the app', async () => {
@@ -51,29 +53,29 @@ test.each([
 ])('tells when the file $name', async ({ answer, canShare }) => {
   const { share } = await pressLink({ answer, canShare });
   expect(share).not.toHaveBeenCalled();
-  expect(controlOf('notice-text').textContent).toBe(apiTexts.fileFailure);
+  expect(messageState.current().notice.text).toBe(apiTexts.fileFailure);
 });
 
 test('offers the file again when the tap was too long ago', async () => {
   const failures = [new DOMException('', 'NotAllowedError')];
   const { share } = await pressLink({ failures });
-  expect(controlOf('notice-text').textContent).toBe(apiTexts.fileReady);
-  expect(controlOf('notice-undo').textContent).toBe(apiTexts.openFile);
+  expect(messageState.current().notice.text).toBe(apiTexts.fileReady);
+  expect(messageState.current().notice.undoLabel).toBe(apiTexts.openFile);
   share.mockClear();
-  controlOf('notice-undo').click();
+  undoFromNotice();
   expect(share).toHaveBeenCalledOnce();
 });
 
 test('tells when the device refuses the file', async () => {
   await pressLink({ failures: [new DOMException('', 'DataError')] });
-  expect(controlOf('notice-text').textContent).toBe(apiTexts.fileFailure);
+  expect(messageState.current().notice.text).toBe(apiTexts.fileFailure);
 });
 
 test('offers to sign in again when the session has ended', async () => {
   const answer = Object.defineProperty(new Response(''), 'type', { value: 'opaqueredirect' });
   const { share } = await pressLink({ answer });
   expect(share).not.toHaveBeenCalled();
-  expect(controlOf('notice-text').textContent).toBe(apiTexts.sessionEnded);
+  expect(messageState.current().notice.text).toBe(apiTexts.sessionEnded);
 });
 
 type LinkLook = {

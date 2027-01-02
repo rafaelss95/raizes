@@ -6,8 +6,10 @@ import { registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { startArchive } from '#source/client/archive/archive-window';
 import { startBackups } from '#source/client/backups/backups-window';
+import { startCalendar } from '#source/client/calendar/calendar-window';
 import { startAppearance } from '#source/client/controls/appearance-window';
 import { startExport } from '#source/client/export/export-window';
+import { startDates } from '#source/client/family-dates/dates-window';
 import { setFamily } from '#source/client/family/family-store';
 import { startGlossary } from '#source/client/glossary/glossary-window';
 import { godparentKey } from '#source/client/godparents/godparent-key';
@@ -28,12 +30,14 @@ import { startReports } from '#source/client/scenes/family-reports/report-window
 import { startSearchDocuments } from '#source/client/search/search-documents';
 import { startSearch } from '#source/client/search/search-window';
 import { startFailures } from '#source/client/site-failures/failures-window';
+import { startStories } from '#source/client/stories/stories-window';
 import { startSuggestions } from '#source/client/suggestions/suggestions-window';
 import { startEdit } from '#source/client/tree-changes/edit-window';
 import { startHistory } from '#source/client/tree-changes/history-window';
 import { startUnlink } from '#source/client/tree-changes/unlink-window';
 import { startAlerts } from '#source/client/tree-watch/alerts-window';
 import { treeWatchFile } from '#source/client/tree-watch/tree-watch-file';
+import { startWeekSummary } from '#source/client/week-summary/week-summary';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { drawOnFakeCanvases } from '#tests/client/support/drawn-canvases';
 import { FakeSizeObserver } from '#tests/client/support/fake-size-observer';
@@ -43,6 +47,7 @@ import { memoryStore } from '#tests/support/memory-store';
 import { questionFamily } from '#tests/support/question-family';
 import { sampleFamily } from '#tests/support/sample-family';
 import { familyWithPerson, sceneFamily } from '#tests/support/scene-family';
+import { storyFamily } from '#tests/support/story-family';
 import { ADMINISTRATOR_EMAIL } from '#tests/support/worker-calls';
 
 const siteFiles = { 'tree-watch.json': treeWatchFile(sampleFamily) };
@@ -51,13 +56,15 @@ export const reactWindows = [
   { family: sceneFamily, name: WindowName.APPEARANCE, start: startAppearance, value: '' },
   servedWindow(WindowName.ALERTS, startAlerts),
   servedWindow(WindowName.BACKUPS, startBackups),
+  servedWindow(WindowName.CALENDAR, startCalendar),
+  { family: sceneFamily, name: WindowName.DATES, start: startDatesOfChild, value: '' },
   servedWindow(WindowName.FAILURES, startFailures),
-  { family: sceneFamily, name: WindowName.ARCHIVE, start: startArchive, value: '' },
   { family: sceneFamily, name: WindowName.BOOK, start: startDrawnBook, value: '' },
   { family: sceneFamily, name: WindowName.COMPARE, start: startCompare, value: '' },
-  { family: sceneFamily, name: WindowName.EXPORT, start: startExport, value: '' },
   { family: glossaryFamily(), name: WindowName.GLOSSARY, start: startGlossary, value: 'dito' },
   { family: sceneFamily, name: WindowName.PEOPLE, start: startPeopleOfChild, value: 'lago' },
+  { family: sceneFamily, name: WindowName.ARCHIVE, start: startArchive, value: '' },
+  { family: sceneFamily, name: WindowName.EXPORT, start: startExport, value: '' },
   { family: sceneFamily, name: WindowName.SEARCH, start: startWholeSearch, value: '' },
   {
     family: familyWithPerson('aunt', { godparents: [{ name: GODPARENT_NAME }] }),
@@ -66,6 +73,8 @@ export const reactWindows = [
     value: godparentKey({ baptismId: 'aunt', name: GODPARENT_NAME }),
   },
   { family: sampleFamily, name: WindowName.HISTORY, start: startHistory, value: '' },
+  servedWindow(WindowName.WEEK_SUMMARY, startWeekSummary),
+  { family: storyFamily, name: WindowName.STORIES, start: startStories, value: 'lago' },
   { family: sceneFamily, name: WindowName.KINSHIP, start: startKinship, value: 'child,aunt' },
   { family: sampleFamily, name: WindowName.EDIT, start: startEdit, value: 'grandfather' },
   servedWindow(WindowName.PROPOSAL, startProposal),
@@ -125,6 +134,11 @@ function startDrawnBook(): void {
   drawOnFakeCanvases();
   vi.stubGlobal('ResizeObserver', FakeSizeObserver);
   startBook();
+}
+
+function startDatesOfChild(): void {
+  viewState.rootId = 'child';
+  startDates();
 }
 
 function startPeopleOfChild(): void {

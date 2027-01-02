@@ -9,9 +9,9 @@ export function startFitWindows(): void {
     setTimeout(fitWindows, 0);
     setTimeout(fitWindows, OPENING_TIME_IN_MILLISECONDS);
   });
-  for (const id of ['filters-drawer', 'suggestion-modal', 'hypothesis-modal']) {
+  for (const id of ['filters-place', 'suggestion-modal', 'hypothesis-modal']) {
     observer.observe(elementOf(id, HTMLElement), {
-      attributeFilter: ['class', 'hidden'],
+      attributeFilter: ['class', 'data-open', 'hidden'],
       attributes: true,
       childList: true,
       subtree: true,

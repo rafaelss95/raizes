@@ -19,9 +19,6 @@ import { LifeFact } from '#source/client/family/family-types';
 import { godparentGroups, groupText } from '#source/client/family/godparent-groups';
 import { firstName } from '#source/client/family/names';
 import { parentIds } from '#source/client/family/relatives';
-import { escapedHtml } from '#source/client/page/dom';
-import { detailLineHtml } from '#source/client/panel/detail-line';
-import { factSourceHtml } from '#source/client/panel/source-links';
 import { FactKind } from '#source/client/scenes/timeline/timeline-facts';
 import {
   ageAtText,
@@ -41,11 +38,11 @@ const lifeFacts = {
   [FactKind.MARRIAGE]: LifeFact.MARRIAGE,
 } satisfies Record<FactKind, LifeFact>;
 
-export function dateDetailsHtml(key: string, now: Date): string {
+export function dateDetails(key: string, now: Date): DateDetails | null {
   const { birthdays, memories } = datesOf(now, everyDate);
   const memory = memories.find((each) => memoryKey(each) === key);
   if (memory != null) {
-    return detailsHtml({
+    return detailsOf({
       ...memory,
       isToldOnCard: isOfToday(memory),
       timeTexts: timeUntilDate(memory, now),
@@ -53,8 +50,8 @@ export function dateDetailsHtml(key: string, now: Date): string {
   }
   const birthday = birthdays.find((each) => birthdayKey(each) === key);
   return birthday == null
-    ? ''
-    : detailsHtml({
+    ? null
+    : detailsOf({
         ...birthdayFact(birthday),
         isToldOnCard: false,
         timeTexts: timeUntilDate(birthday, now),
@@ -74,13 +71,12 @@ export function lifeLength(birth: FactDate | null, date: FactDate): LifeLength |
   return { dayCount, monthCount, yearCount };
 }
 
-function actionsHtml(people: ReadonlyArray<string>): string {
+function actionsOf(people: ReadonlyArray<string>): ReadonlyArray<DateAction> {
   const isAlone = people.length === 1;
-  const buttons = people.map((id) => {
-    const text = isAlone ? dateDetailsTexts.openPerson : openPersonText(firstName(id));
-    return `<button class="button" type="button" data-go-to-person="${id}">${escapedHtml(text)}</button>`;
-  });
-  return `<div class="button-row date-actions">${buttons.join('')}</div>`;
+  return people.map((personId) => ({
+    personId,
+    text: isAlone ? dateDetailsTexts.openPerson : openPersonText(firstName(personId)),
+  }));
 }
 
 function agesText(fact: DetailedFact): string | null {
@@ -114,43 +110,32 @@ function birthdayFact({ date, person, remainingDayCount }: UpcomingBirthday): Da
   };
 }
 
-function detailsHtml(fact: DetailedFact): string {
+function detailsOf(fact: DetailedFact): DateDetails {
   const { isToldOnCard, kind, people, place } = fact;
-  const { age, kinship, parents, place: placeLabel, time } = dateDetailsTexts;
+  const { age, godparents, kinship, parents, place: placeLabel, time } = dateDetailsTexts;
   const isNew = !isOfToday(fact);
   const [person] = people.map((id) => personOf(id));
   const lines = [
-    isNew ? [lineHtml(dateDetailsTexts.people, fullNames(people))] : [],
-    lineHtml(kinship, kinshipText(people)),
-    isNew ? [lineHtml(time, timeText(fact))] : [],
-    isToldOnCard ? [] : [lineHtml(placeLabel, place)],
-    lineHtml(age, agesText(fact)),
-    person == null || !childKinds.has(kind)
-      ? []
-      : [lineHtml(parents, fullNames(parentIds(person.id)))],
-    person != null && kind === FactKind.BAPTISM
-      ? [lineHtml(dateDetailsTexts.godparents, godparentsText(person))]
-      : [],
-    documentsHtml(fact),
-  ].flat();
-  const sentence = isToldOnCard
-    ? ''
-    : `<p class="date-sentence">${escapedHtml(pastSentence(fact))}</p>`;
-  return `${sentence}${lines.join('')}${actionsHtml(people)}`;
-}
-
-function documentsHtml({ kind, people }: DetailedFact): string {
-  const sources = new Set(
-    people.flatMap((id) => personOf(id).factSources?.[lifeFacts[kind]] ?? []),
-  );
-  const links = [...sources].flatMap((source) => {
-    const link = factSourceHtml(source);
-    return link.length === 0 ? [] : [`<div>${link}</div>`];
-  });
-  const { document, documents } = dateDetailsTexts;
-  return links.length === 0
-    ? ''
-    : detailLineHtml(links.length === 1 ? document : documents, links.join(''));
+    { label: dateDetailsTexts.people, text: isNew ? fullNames(people) : '' },
+    { label: kinship, text: kinshipText(people) },
+    { label: time, text: isNew ? timeText(fact) : '' },
+    { label: placeLabel, text: isToldOnCard ? '' : place },
+    { label: age, text: agesText(fact) ?? '' },
+    {
+      label: parents,
+      text: person == null || !childKinds.has(kind) ? '' : fullNames(parentIds(person.id)),
+    },
+    {
+      label: godparents,
+      text: person == null || kind !== FactKind.BAPTISM ? '' : godparentsText(person),
+    },
+  ];
+  return {
+    actions: actionsOf(people),
+    lines: lines.filter(({ text }) => text.length > 0),
+    sentence: isToldOnCard ? '' : pastSentence(fact),
+    sources: sourcesOf(fact),
+  };
 }
 
 function godparentsText({ godparents = [] }: Person): string {
@@ -169,8 +154,8 @@ function kinshipText(people: ReadonlyArray<string>): string {
   return kinships.join(LIST_SEPARATOR);
 }
 
-function lineHtml(label: string, text: string | null): string {
-  return text == null || text.length === 0 ? '' : detailLineHtml(label, escapedHtml(text));
+function sourcesOf({ kind, people }: DetailedFact): ReadonlyArray<string> {
+  return [...new Set(people.flatMap((id) => personOf(id).factSources?.[lifeFacts[kind]] ?? []))];
 }
 
 function timeText({ date, timeTexts, year }: DetailedFact): string {
@@ -179,6 +164,17 @@ function timeText({ date, timeTexts, year }: DetailedFact): string {
     ? capitalized(timeTexts.join(' '))
     : yearsUntilText(yearCount, timeTexts.join(' '));
 }
+
+type DateAction = { personId: string; text: string };
+
+export type DateDetails = {
+  actions: ReadonlyArray<DateAction>;
+  lines: ReadonlyArray<DateLine>;
+  sentence: string;
+  sources: ReadonlyArray<string>;
+};
+
+type DateLine = { label: string; text: string };
 
 type DatedFact = Anniversary & ToldFact;
 

@@ -1,13 +1,10 @@
 import type { Branch, Family } from '#source/client/family/family-types';
-import { optionsHtml } from '#source/client/controls/multiselect-markup';
 import { FamilySide, Proof } from '#source/client/family/family-types';
-import { firmestFirst } from '#source/client/family/path-level';
 import { iconHtml } from '#source/client/icons/icon';
 import { crossIconsIn } from '#source/client/page/cross-icon';
 import { escapedHtml } from '#source/client/page/dom';
 import { pageJson } from '#source/client/page/page-json';
 import { withWindows } from '#source/client/page/window-html';
-import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { MissingTextError } from '#source/errors/missing-text-error';
 import { AccessProfile } from '#source/infrastructure/access-profile';
@@ -19,7 +16,6 @@ import { SuggestionAction } from '#source/infrastructure/wire-format';
 
 const ATTRIBUTE_PATTERN = /="?\{(?<key>[\w.-]+)\}"?/gu;
 const BRANCH_SEPARATOR = ' / ';
-const collator = new Intl.Collator('pt-BR');
 const exampleOrigin = { flag: '/tree/flags/minas-gerais.svg', state: 'MG' } as const;
 const MARKUP_PATTERN = /\{markup\.(?<name>[\w-]+)\}/gu;
 const PAGE_ATTRIBUTE_PATTERN = /\sdata-page-(?=[\w-]+=)/gu;
@@ -56,14 +52,6 @@ function branchNames(branches: ReadonlyArray<Branch>, side: FamilySide): string 
   return escapedHtml(names.join(BRANCH_SEPARATOR));
 }
 
-function confirmationOptionsHtml(): string {
-  const options = firmestFirst.map((level) => ({
-    text: confidenceTexts.shortLevels[level],
-    value: level,
-  }));
-  return optionsHtml(options);
-}
-
 function pageValues(family: Family): ReadonlyMap<string, string> {
   const { branches } = family;
   const values = {
@@ -77,20 +65,10 @@ function pageValues(family: Family): ReadonlyMap<string, string> {
     `${PAGE_PREFIX}${key}`,
     typeof text === 'string' ? text : text(values),
   ]);
-  const sorted = branches.toSorted((one, other) => collator.compare(one.name, other.name));
   return new Map([
     ...texts,
     ['family.access', family.isGuest === true ? AccessProfile.GUEST : AccessProfile.FAMILY],
     ['family.brandLabel', family.brandLabel],
-    [
-      'family.branchOptions',
-      optionsHtml(sorted.map(({ id, name }) => ({ text: name, value: id }))),
-    ],
-    [
-      'family.branchTooltips',
-      branches.map(({ explanation, name }) => `<li><b>${name}:</b> ${explanation}</li>`).join(''),
-    ],
-    ['family.confirmationOptions', confirmationOptionsHtml()],
     ['family.data', pageJson(family)],
     ['family.description', family.description],
     ['family.exampleFlag', exampleOrigin.flag],

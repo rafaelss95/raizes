@@ -20,12 +20,10 @@ import { startControls } from '#source/client/controls/start-controls';
 import { isTreeSearched } from '#source/client/controls/tree-matches';
 import { familyOrNull } from '#source/client/family/family-file';
 import { isGuest } from '#source/client/family/family-store';
-import { viewportElement } from '#source/client/page/areas';
 import { elementOf } from '#source/client/page/dom';
 import { renderPanel, selectPerson, startPersonPanel } from '#source/client/panel/person-panel';
 import { withLoadedDocuments } from '#source/client/scenes/documents/documents-client';
 import { startThumbnails } from '#source/client/scenes/documents/picture-state';
-import { startFireflies } from '#source/client/scenes/timeline/fireflies';
 import { CHANGES_FAILURE_TEXT } from '#source/client/texts/tree-news-texts';
 import { expectVisitor, isLinkToView, welcomeVisitor } from '#source/client/tour/tour-memory';
 import { setBuiltFamily } from '#source/client/tree-changes/changes-store';
@@ -40,7 +38,6 @@ import { startGenerationsView } from '#source/client/views/generations-view';
 import { isFamilyView, isFocusView, isMapView } from '#source/client/views/shown-view';
 import { applyViewLayout, startViewSwitch, switchView } from '#source/client/views/switch-view';
 import { enterView, redrawWithMotion } from '#source/client/views/view-motion';
-import { startEmptyingWindows } from '#source/client/windows/closed-windows';
 import { isScrollLocked } from '#source/client/windows/scroll-lock';
 import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
 
@@ -163,7 +160,6 @@ function showPlace(): void {
 
 function startFamilyWindows(): void {
   startPersonPanel();
-  startEmptyingWindows();
   if (!isGuest()) {
     elementOf('notifications-button', HTMLElement).addEventListener('click', () =>
       pageAction('toggleNotifications')(),
@@ -182,7 +178,6 @@ export function startPage(answers: Partial<StartAnswers> = {}): void {
   expectVisitor(visitor);
   loadFamily({ documents, linkedPersonId, loaded, updates });
   registerActions();
-  const viewport = viewportElement();
   startCanopy();
   startFamilyView();
   startGenerationsView();
@@ -191,7 +186,6 @@ export function startPage(answers: Partial<StartAnswers> = {}): void {
   startPointer({ isScrollLocked });
   startFamilyWindows();
   startThumbnails();
-  startFireflies(viewport);
   const person = applyAddress();
   startLongPress();
   startControls();

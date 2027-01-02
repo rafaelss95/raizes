@@ -11,17 +11,18 @@ const flowerSizes = {
   [AvatarSize.USUAL]: inRem(flowerPixels.usual),
 } satisfies Record<AvatarSize, string>;
 
-export function FamilyMonogram({ personId, size }: FamilyMonogramProps): ReactNode {
+export function FamilyMonogram({ letters, personId, size }: FamilyMonogramProps): ReactNode {
   const flower = (
     <Flower moment={300} size={flowerSizes[size ?? AvatarSize.USUAL]} x="88%" y="14%" />
   );
   return (
     <Monogram
       decoration={isBirthdayToday(personId) ? flower : null}
+      letters={letters}
       personId={personId}
       size={size}
     />
   );
 }
 
-type FamilyMonogramProps = { personId: string; size?: AvatarSize };
+type FamilyMonogramProps = { letters?: string | undefined; personId: string; size?: AvatarSize };

@@ -3,6 +3,7 @@ import '#source/client/design-system/disclosure.css';
 
 export enum DisclosureLook {
   LINK = 'link',
+  MORE = 'more',
   QUIET = 'quiet',
 }
 

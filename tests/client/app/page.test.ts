@@ -5,6 +5,8 @@ import { closeWindow, openWindows, WindowName } from '#source/client/app/open-wi
 import { pageAction } from '#source/client/app/page-actions';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { currentViewerId } from '#source/client/app/viewer';
+import { isDrawerOpen } from '#source/client/controls/drawer-space';
+import { messageState } from '#source/client/controls/message-state';
 import { LifeState, anyTrait, TraitKind } from '#source/client/family/person-traits';
 import { openPersonOf } from '#source/client/scenes/documents/read-person';
 import { openingPersonId } from '#source/client/scenes/opening/opening-film';
@@ -71,12 +73,11 @@ test('opens the details of a person in the family view again', () => {
 test('hides the filters in the family view, which has none, and brings them back', () => {
   const { history } = openWholePage({ search: '?view=canopy&filters' });
   const button = controlOf('filters-button');
-  const drawer = controlOf('filters-drawer');
   expect(button.hidden).toBe(false);
-  expect(drawer.classList.contains('open')).toBe(true);
+  expect(isDrawerOpen()).toBe(true);
   controlLike({ data: { view: 'family' }, inside: 'views' }).fire('click');
   expect(button.hidden).toBe(true);
-  expect(drawer.classList.contains('open')).toBe(false);
+  expect(isDrawerOpen()).toBe(false);
   expect(history.address.search).not.toContain('filters');
   controlLike({ data: { view: 'fan' }, inside: 'views' }).fire('click');
   expect(button.hidden).toBe(false);
@@ -84,7 +85,7 @@ test('hides the filters in the family view, which has none, and brings them back
 
 test('opens no filters from an address of the family view', () => {
   const { history } = openWholePage({ search: '?view=family&filters' });
-  expect(controlOf('filters-drawer').classList.contains('open')).toBe(false);
+  expect(isDrawerOpen()).toBe(false);
   expect(history.address.search).not.toContain('filters');
 });
 
@@ -98,7 +99,7 @@ test('tells the story of the family on the first visit', () => {
   openWholePage({ stored: {} });
   expect(openingPersonId()).toBe('child');
   expect(openWindows().has(WindowName.OPENING)).toBe(true);
-  expect(controlOf('hint').classList.contains('visible')).toBe(false);
+  expect(messageState.current().isHintShown).toBe(false);
   expect(storedText(StorageKey.OPENING)).not.toBeNull();
 });
 
@@ -142,11 +143,7 @@ test('follows the back button to the person and the view before', () => {
 });
 
 test.each([
-  ['dates', 'dates-modal'],
-  ['stories=discoveries,cases', 'stories-modal'],
-  ['stories=lago', 'stories-modal'],
   ['suggestion=aunt', 'suggestion-modal'],
-  ['timeline', 'timeline'],
   ['view-as', 'start-modal'],
 ])('opens the window of ?%s and leaves it with the back button', async (parameter, id) => {
   const { history } = openWholePage();
@@ -164,8 +161,12 @@ test.each([
 test.each([
   { address: 'appearance', name: WindowName.APPEARANCE },
   { address: 'archive', name: WindowName.ARCHIVE },
+  { address: 'dates', name: WindowName.DATES },
   { address: 'document=book', name: WindowName.DOCUMENT },
   { address: 'glossary', name: WindowName.GLOSSARY },
+  { address: 'stories=discoveries,cases', name: WindowName.STORIES },
+  { address: 'stories=lago', name: WindowName.STORIES },
+  { address: 'timeline', name: WindowName.TIMELINE },
   { address: 'journey', name: WindowName.JOURNEY },
 ])('opens the $name of the address and leaves it with the back button', ({ address, name }) => {
   const { history } = openWholePage();
@@ -177,6 +178,11 @@ test.each([
   vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
   expect(openWindows().has(name)).toBe(false);
   expect(history.address.search).toBe('?view=canopy');
+});
+
+test('opens the discoveries from their old address', () => {
+  const { history } = openWholePage({ search: '?view=canopy&discoveries=cases' });
+  expect(history.address.search).toBe('?view=canopy&stories=discoveries,cases');
 });
 
 test('opens a visit on the window of its address, above the person', () => {
@@ -237,17 +243,9 @@ test.each(['access', 'alerts', 'history'])('never offers %s to a guest', async (
   expect(controlsLike({ data: { opens: name } })).toHaveLength(0);
 });
 
-test.each([['the calendar', 'openCalendar', 'calendar-modal']] as const)(
-  'opens nothing when a guest asks for %s',
-  (_name, action, windowElement) => {
-    openGuestPage();
-    pageAction(action)();
-    expect(controlOf(windowElement).hidden).toBe(true);
-  },
-);
-
 test.each([
   ['the book', 'openBook'],
+  ['the calendar', 'openCalendar'],
   ['the suggestions', 'openSuggestions'],
 ] as const)('opens no window when a guest asks for %s', (_name, action) => {
   openGuestPage();

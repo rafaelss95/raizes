@@ -26,11 +26,3 @@ export const searchDocuments: LazyPart = {
   needsTexts: true,
   windowName: null,
 };
-export const traitFields: LazyPart = {
-  actions: ['drawTraitFields', 'syncTraitFields'],
-  load: async (): Promise<StartPart> => {
-    const { startTraitFields } = await import('#source/client/controls/trait-fields');
-    return startTraitFields;
-  },
-  windowName: null,
-};

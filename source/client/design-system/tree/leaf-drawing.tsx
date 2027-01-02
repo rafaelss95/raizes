@@ -8,10 +8,18 @@ export function LeafDefinition(): ReactNode {
   return (
     <defs>
       <g id={LEAF_ID}>
-        <path d="M0 0 C 3.500 -4.600 10 -5.200 16 0 C 10 5.200 3.500 4.600 0 0 Z" />
-        <path d="M1 0 H 13.500" fill="none" opacity=".7" stroke="var(--paper)" strokeWidth=".7" />
+        <LeafFigure />
       </g>
     </defs>
+  );
+}
+
+export function LeafFigure(): ReactNode {
+  return (
+    <>
+      <path d="M0 0 C 3.500 -4.600 10 -5.200 16 0 C 10 5.200 3.500 4.600 0 0 Z" />
+      <path d="M1 0 H 13.500" fill="none" opacity=".7" stroke="var(--paper)" strokeWidth=".7" />
+    </>
   );
 }
 

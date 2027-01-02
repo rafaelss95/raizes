@@ -3,24 +3,25 @@ import { isScrollLocked } from '#source/client/windows/scroll-lock';
 import { controlOf, fireOnWindow, pageRoot } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 
-function showDates(isShown: boolean): void {
-  controlOf('dates-modal').hidden = !isShown;
-  controlOf('dates-modal').fire('mutation');
+function showBook(isShown: boolean): void {
+  controlOf('correction-modal').hidden = !isShown;
+  controlOf('correction-modal').fire('mutation');
 }
 
 test('holds the page while a windowElement is open and gives its position back', () => {
   startSampleControls();
-  showDates(true);
+  showBook(true);
   expect(isScrollLocked()).toBe(true);
   expect(pageRoot().classList.contains('scroll-locked')).toBe(true);
   expect(document.body.style).toMatchObject({ position: 'fixed', top: '-40px' });
-  showDates(false);
+  showBook(false);
   expect(isScrollLocked()).toBe(false);
   expect(document.body.style.position).toBeUndefined();
   expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ behavior: 'instant', left: 0, top: 40 });
 });
 
-test.each(['dates-modal'])('holds the page behind "%s"', (name) => {
+test('holds the page behind a hypothesis', () => {
+  const name = 'hypothesis-modal';
   startSampleControls();
   controlOf(name).hidden = false;
   controlOf(name).fire('mutation');

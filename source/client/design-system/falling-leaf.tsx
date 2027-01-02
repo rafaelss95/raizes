@@ -1,11 +1,10 @@
 import type { ReactNode } from 'react';
 import { span as MovingLeaf } from 'motion/react-m';
-import { useEffect, useEffectEvent, useRef } from 'react';
-import { createPortal } from 'react-dom';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { droppingEasing, seenSteps, seenTimes } from '#source/client/design-system/easing';
 import { SPRIG_LEAF_PATH } from '#source/client/design-system/sprig-shapes';
 import { useStyleProperties } from '#source/client/design-system/style-properties';
-import { useElementSize } from '#source/client/design-system/use-element-size';
+import { useMotionReduced } from '#source/client/design-system/use-screen';
 import '#source/client/design-system/falling-leaf.css';
 
 const SHOWER_IN_MILLISECONDS = 6000;
@@ -26,8 +25,14 @@ export function FallingLeaf(props: FallingLeafProps): ReactNode {
   );
 }
 
-export function LeafShower({ leaves, onEnd, target }: LeafShowerProps): ReactNode {
-  return createPortal(<Shower leaves={leaves} onEnd={onEnd} />, target);
+export function LeafShower({ leaves }: LeafShowerProps): ReactNode {
+  const isStill = useMotionReduced();
+  const [isOver, setIsOver] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setIsOver(true), SHOWER_IN_MILLISECONDS);
+    return (): void => clearTimeout(timer);
+  }, []);
+  return isStill || isOver ? null : <Shower leaves={leaves} />;
 }
 
 function DroppingLeaf({ height, leaf }: DroppingLeafProps): ReactNode {
@@ -62,17 +67,13 @@ function LeafDrawing(): ReactNode {
   );
 }
 
-function Shower({ leaves, onEnd }: ShowerProps): ReactNode {
+function Shower({ leaves }: LeafShowerProps): ReactNode {
   const place = useRef<HTMLDivElement>(null);
-  const { height } = useElementSize(place);
-  const handleEnd = useEffectEvent(onEnd);
-  useEffect(() => {
-    const timer = setTimeout(() => handleEnd(), SHOWER_IN_MILLISECONDS);
-    return (): void => clearTimeout(timer);
-  }, []);
+  const [height, setHeight] = useState<number | null>(null);
+  useLayoutEffect(() => setHeight(place.current?.clientHeight ?? 0), []);
   return (
-    <div className="leaf-shower" data-part="leaf-shower" ref={place}>
-      {height === 0
+    <div aria-hidden="true" className="leaf-shower" data-part="leaf-shower" ref={place}>
+      {height == null
         ? null
         : leaves.map((leaf) => (
             <DroppingLeaf height={height} key={`${leaf.left} ${String(leaf.delay)}`} leaf={leaf} />
@@ -91,9 +92,7 @@ type FallingLeafProps = {
   left: string;
 };
 
-type LeafShowerPlace = { target: Element };
-
-type LeafShowerProps = LeafShowerPlace & ShowerProps;
+type LeafShowerProps = { leaves: ReadonlyArray<ShowerLeaf> };
 
 type ShowerLeaf = {
   angle: number;
@@ -103,5 +102,3 @@ type ShowerLeaf = {
   duration: number;
   left: string;
 };
-
-type ShowerProps = { leaves: ReadonlyArray<ShowerLeaf>; onEnd: () => void };

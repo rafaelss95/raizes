@@ -4,14 +4,10 @@ import { elementOf, isPhone } from '#source/client/page/dom';
 const LOCK_CLASS = 'scroll-locked';
 const lockProperties = { left: '0', overflow: 'hidden', position: 'fixed' };
 const lockingWindowIds = [
-  'calendar-modal',
   'confirm-modal',
   'correction-modal',
-  'dates-modal',
   'hypothesis-modal',
-  'stories-modal',
   'suggestion-modal',
-  'week-summary-modal',
 ] as const;
 const screens = { openCount: 0 };
 let lockedScrollTop: number | null = null;

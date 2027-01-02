@@ -16,6 +16,7 @@ import {
   SelectLook,
   singleText,
 } from '#source/client/design-system/select-values';
+import { keepTyped } from '#source/client/design-system/typed-key';
 import '#source/client/design-system/select.css';
 
 export function Select(props: SelectProps): ReactNode {
@@ -23,6 +24,7 @@ export function Select(props: SelectProps): ReactNode {
   if (search != null) {
     return (
       <SearchableSelect
+        description={props.description}
         id={props.id}
         isDisabled={props.isDisabled}
         labelId={props.labelId}
@@ -44,7 +46,13 @@ export function Select(props: SelectProps): ReactNode {
       }}
       value={value}
     >
-      <BaseSelect.Trigger aria-labelledby={props.labelId} className="select-button" id={props.id}>
+      <BaseSelect.Trigger
+        aria-description={props.description}
+        aria-labelledby={props.labelId}
+        className="select-button"
+        id={props.id}
+        onKeyDown={keepTyped}
+      >
         <SelectFace>{singleText(options, value)}</SelectFace>
       </BaseSelect.Trigger>
       <SelectList labelId={props.labelId} look={SelectLook.SINGLE}>

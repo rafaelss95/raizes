@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { makeRoomForDrawer } from '#source/client/controls/drawer-space';
 import { isDoubleTap } from '#source/client/controls/tree-gestures';
 import { controlOf, fireOnWindow } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
@@ -47,7 +48,7 @@ test('frames the tree when its size changes, except while the filters move', asy
   await passTime(SETTLE_TIME);
   controlOf('viewport').fire('resize');
   expect(frameView).toHaveBeenCalledOnce();
-  controlOf('filters-button').click();
+  makeRoomForDrawer();
   frameView.mockClear();
   controlOf('viewport').fire('resize');
   expect(frameView).not.toHaveBeenCalled();

@@ -1,4 +1,6 @@
 export const arrivingEasing = [0, 0, 0.58, 1] as const;
+export const bounceScales = [0.4, 1.25, 1];
+export const bounceTimes = [0, 0.6, 1];
 export const closingEasing = [0.6, 0, 0.2, 1] as const;
 export const droppingEasing = [0.3, 0.1, 0.6, 1] as const;
 export const flyingEasing = [0.6, 0, 0.12, 1] as const;
