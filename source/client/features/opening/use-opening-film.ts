@@ -46,9 +46,9 @@ export function useOpeningFilm({ beginning, id, parts }: FilmStart): OpeningFilm
   };
   useLayoutEffect(() => handleNewFilm(), [film]);
   useFrames((now) => {
-    if (isMarkShown) {
-      setMark(clock.markMoment(now, mark));
-    } else if (film != null && !isStill) {
+    const moment = isMarkShown ? clock.markMoment(now, mark) : mark;
+    setMark(moment);
+    if (moment === MarkMoment.GONE && film != null && !isStill) {
       clock.advance(now);
       showFrame();
     }
