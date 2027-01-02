@@ -11,6 +11,10 @@ export enum Alignment {
   START = 'start',
 }
 
+export function Box(props: BoxProps): ReactNode {
+  return <div>{props.children}</div>;
+}
+
 export function Stack(props: StackProps): ReactNode {
   return (
     <div
@@ -23,6 +27,8 @@ export function Stack(props: StackProps): ReactNode {
     </div>
   );
 }
+
+type BoxProps = { children: ReactNode };
 
 type StackProps = {
   align?: Alignment | undefined;

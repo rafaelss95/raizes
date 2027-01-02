@@ -7,7 +7,6 @@ const EMPTIED_IN_MILLISECONDS = 400;
 const redrawnWindows = [
   { bodyId: 'archive-body', name: WindowName.ARCHIVE, windowId: 'archive-modal' },
   { bodyId: 'dates-body', name: WindowName.DATES, windowId: 'dates-modal' },
-  { bodyId: 'kinship-body', name: WindowName.KINSHIP, windowId: 'kinship-modal' },
   { bodyId: 'questions-body', name: WindowName.QUESTIONS, windowId: 'questions-modal' },
   { bodyId: 'stories-body', name: WindowName.STORIES, windowId: 'stories-modal' },
 ];
@@ -30,10 +29,10 @@ test.each(redrawnWindows)(
 
 test('keeps a window that opens again at once', () => {
   openWholePage();
-  showWindow(WindowName.KINSHIP, '');
-  closeWindow(WindowName.KINSHIP);
-  controlOf('kinship-modal').fire('mutation');
-  showWindow(WindowName.KINSHIP, '');
+  showWindow(WindowName.ARCHIVE, '');
+  closeWindow(WindowName.ARCHIVE);
+  controlOf('archive-modal').fire('mutation');
+  showWindow(WindowName.ARCHIVE, '');
   vi.advanceTimersByTime(EMPTIED_IN_MILLISECONDS);
-  expect(controlOf('kinship-body').textContent).not.toBe('');
+  expect(controlOf('archive-body').textContent).not.toBe('');
 });

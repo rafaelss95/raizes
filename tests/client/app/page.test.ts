@@ -143,7 +143,6 @@ test.each([
   ['dates', 'dates-modal'],
   ['document=book', 'document'],
   ['journey', 'journey'],
-  ['kinship=child,aunt', 'kinship-modal'],
   ['questions', 'questions-modal'],
   ['opening', 'opening'],
   ['appearance', 'appearance-modal'],

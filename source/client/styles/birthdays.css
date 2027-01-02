@@ -44,7 +44,7 @@
 
 .dates-body [data-date-person],
 .dates-body [data-go-to-person],
-.kinship-body [data-go-to-person],
+.list-window [data-menu-person],
 .person-panel [data-go-to],
 .reading-pane [data-focus],
 .reading-pane [data-person-row],

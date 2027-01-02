@@ -6,6 +6,11 @@ export enum ChipSize {
   SMALL = 'small',
 }
 
+enum ChipColumns {
+  ONE = 'one',
+  TWO = 'two',
+}
+
 export function ChipButton(props: ChipButtonProps): ReactNode {
   return (
     <button
@@ -20,9 +25,30 @@ export function ChipButton(props: ChipButtonProps): ReactNode {
   );
 }
 
+export function ChipGroup(props: ChipGroupProps): ReactNode {
+  return (
+    <div className="chips" data-columns={props.columns ?? ChipColumns.ONE}>
+      {props.children}
+    </div>
+  );
+}
+
+export function NotedChip(props: NotedChipProps): ReactNode {
+  return (
+    <button className="chip weak-link" data-part="noted-chip" onClick={props.onPress} type="button">
+      <span>{props.children}</span>
+      <small className="weak-link-level">{props.note}</small>
+    </button>
+  );
+}
+
 type ChipButtonProps = {
   children: ReactNode;
   onPress: () => void;
   part?: string | undefined;
   size?: ChipSize | undefined;
 };
+
+type ChipGroupProps = { children: ReactNode; columns?: ChipColumns };
+
+type NotedChipProps = { children: string; note: string; onPress: () => void };

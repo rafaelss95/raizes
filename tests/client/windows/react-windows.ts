@@ -6,6 +6,7 @@ import { viewState } from '#source/client/app/view-state';
 import { startGlossary } from '#source/client/glossary/glossary-window';
 import { godparentKey } from '#source/client/godparents/godparent-key';
 import { startGodparent } from '#source/client/godparents/godparent-window';
+import { startKinship } from '#source/client/kinship-window/kinship-window';
 import { startLevelChanges } from '#source/client/levels/level-changes-window';
 import { startOrigins } from '#source/client/origins/origins-window';
 import { startPeople } from '#source/client/people/people-window';
@@ -24,6 +25,7 @@ export const reactWindows = [
     start: startGodparent,
     value: godparentKey({ baptismId: 'aunt', name: GODPARENT_NAME }),
   },
+  { family: sceneFamily, name: WindowName.KINSHIP, start: startKinship, value: 'child,aunt' },
   {
     family: questionFamily(),
     name: WindowName.LEVEL_CHANGES,

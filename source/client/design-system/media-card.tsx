@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
-import { Fragment } from 'react';
+import type { BadgeProps } from '#source/client/design-system/badge';
+import { Badge } from '#source/client/design-system/badge';
 import '#source/client/design-system/media-card.css';
 
-export enum BadgeTone {
-  PLAIN = 'plain',
-  WARNING = 'warning',
+export enum MediaFrame {
+  LINE = 'line',
+  NONE = 'none',
 }
 
 export enum MediaState {
@@ -15,25 +16,22 @@ export enum MediaState {
 
 const LOCK_PATH =
   'M7.500 10.500V7.500a4.500 4.500 0 0 1 9 0v3M7.700 10.500h8.600a2.200 2.200 0 0 1 2.200 2.200v5.100a2.200 2.200 0 0 1-2.200 2.200h-8.600a2.200 2.200 0 0 1-2.200-2.200v-5.100a2.200 2.200 0 0 1 2.200-2.200zM12 14.300v2';
-const badgeClasses = {
-  [BadgeTone.PLAIN]: 'badge',
-  [BadgeTone.WARNING]: 'badge warning',
-} satisfies Record<BadgeTone, string>;
 
 export function MediaCard(props: MediaCardProps): ReactNode {
   return (
-    <button className="document-card" data-part={props.part} onClick={props.onPress} type="button">
+    <button
+      className="document-card"
+      data-frame={props.frame ?? MediaFrame.LINE}
+      data-part={props.part}
+      onClick={props.onPress}
+      type="button"
+    >
       <Thumbnail picture={props.thumbnail} />
       <span>
         <b className="document-name">
           {props.title}
           {props.badges?.map(({ label, tone }) => (
-            <Fragment key={label}>
-              {' '}
-              <span className="badge-slot">
-                <span className={badgeClasses[tone]}>{label}</span>
-              </span>
-            </Fragment>
+            <Badge key={label} label={label} tone={tone} />
           ))}
         </b>
         <small className="document-note">{props.note}</small>
@@ -114,10 +112,9 @@ function LockDrawing({ label }: LockDrawingProps): ReactNode {
 
 type LockDrawingProps = { label?: string | undefined };
 
-export type MediaBadge = { label: string; tone: BadgeTone };
-
 type MediaCardProps = {
-  badges?: ReadonlyArray<MediaBadge> | undefined;
+  badges?: ReadonlyArray<BadgeProps> | undefined;
+  frame?: MediaFrame | undefined;
   note: string;
   onPress: () => void;
   part?: string | undefined;

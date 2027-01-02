@@ -37,3 +37,7 @@
     scrollbar-gutter: stable;
   }
 }
+
+.suggestions-back + .window-title {
+  flex: 1;
+}
