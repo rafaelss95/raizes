@@ -1,10 +1,9 @@
-import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { SapMap } from '#source/client/scenes/book-film/sap-map';
 import { clamp } from '#source/client/motion/easing';
+import { outlinePoints } from '#source/client/scenes/book-film/outline-points';
 import { createdSapMap, MAP_SIDE, TREE_SIDE } from '#source/client/scenes/book-film/sap-map';
 
 const CROWN_REACH = 1.12;
-const NUMBER_PATTERN = /-?[\d.]+/gu;
 const shared: SharedTree = { tree: null };
 
 export function brandTree(): BrandTree {
@@ -32,9 +31,9 @@ function createdTree(): BrandTree {
 }
 
 function leafOf(outline: string, index: number, { distances, longest }: SapMap): BrandLeaf {
-  const numbers = (outline.match(NUMBER_PATTERN) ?? []).map((text) => numberFrom(text));
-  const across = spanOf(numbers.filter((_item, position) => position % 2 === 0));
-  const down = spanOf(numbers.filter((_item, position) => position % 2 === 1));
+  const points = outlinePoints(outline);
+  const across = spanOf(points.map(({ x }) => x));
+  const down = spanOf(points.map(({ y }) => y));
   const pixel = mapPixel(down.middle) * MAP_SIDE + mapPixel(across.middle);
   return {
     index,

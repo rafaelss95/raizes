@@ -8,7 +8,7 @@ import { holdFrames } from '#tests/client/scenes/fakes/held-frames';
 
 const FRAME_IN_MILLISECONDS = 100;
 const LONGEST_FILM_IN_FRAMES = 600;
-const MARKUP = `<svg><g id="brand-tree"><g class="trunk"><path d="M1,2L3,4"/></g><g class="foliage">${'<path d="M300,200L340,260"/>'.repeat(6)}</g></g></svg><canvas data-element="book-film"></canvas>`;
+const MARKUP = `<svg><g id="brand-tree"><g class="trunk"><path d="M1 2l2 2"/></g><g class="foliage">${'<path d="M300 200l40 60"/>'.repeat(6)}</g></g></svg><canvas data-element="book-film"></canvas>`;
 const look = {
   names: [
     { name: { givenName: 'Gil', surname: 'Vale' }, timeIndex: 5 },
