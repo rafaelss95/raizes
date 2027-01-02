@@ -4,7 +4,7 @@ import { registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { viewTransform } from '#source/client/tree/layout-store';
 import { hasMapMoved } from '#source/client/tree/pointer';
-import { syncScrollLock } from '#source/client/windows/scroll-lock';
+import { coverPage } from '#source/client/windows/scroll-lock';
 import { watchSuggestionOpening } from '#tests/client/app/fakes/suggestion-opening';
 import {
   markedPersonIds,
@@ -99,14 +99,14 @@ test('zooms with the buttons and stops at the limits', () => {
 
 test('stays still under an open window', () => {
   const preventDefault = vi.fn<() => void>();
-  controlOf('book-modal').hidden = false;
-  syncScrollLock();
+  coverPage(1);
   controlOf('viewport').fire('wheel', { clientX: 0, clientY: 0, deltaY: -1, preventDefault });
   controlOf('viewport').fire('pointerdown', { button: 0, cancelable: false, pointerId: 1 });
   controlOf('viewport').fire('pointerdown', { button: 0, pointerId: 1, preventDefault });
   finger('pointermove', 1, 90, 90);
   expect(viewTransform).toStrictEqual({ scale: 1, ...placeAt(100, 50) });
   expect(preventDefault).toHaveBeenCalledWith();
+  coverPage(0);
 });
 
 test('selects a person with a tap and ignores the click that follows it', () => {

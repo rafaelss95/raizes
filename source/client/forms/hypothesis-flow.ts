@@ -9,20 +9,21 @@ import { hypothesisCopy } from '#source/client/texts/forms-texts';
 import { SuggestionKind, wireFields } from '#source/infrastructure/wire-format';
 
 export const hypothesisStore = new Store(0);
-const origin: ReviewOrigin = { hypothesisId: null, questionId: null };
+const addressOrigin = { hypothesisId: null, questionId: null } as const;
+const origin: ReviewOrigin = { ...addressOrigin };
+const requestedOrigin: ReviewOrigin = { ...addressOrigin };
 
 export function beginReview(id: string): string {
   hypothesisStore.change(hypothesisStore.current() + 1);
   closeWindow(WindowName.QUESTIONS);
-  if (origin.hypothesisId !== id) {
-    forgetOrigin();
-  }
+  Object.assign(origin, requestedOrigin.hypothesisId === id ? requestedOrigin : addressOrigin);
+  Object.assign(requestedOrigin, addressOrigin);
   return id;
 }
 
 export function comeBack(): void {
   const { hypothesisId, questionId } = origin;
-  forgetOrigin();
+  Object.assign(origin, addressOrigin);
   if (questionId != null) {
     returnToQuestion(questionId, hypothesisId);
   }
@@ -33,7 +34,7 @@ export function findHypothesis(id: string): Hypothesis | null {
 }
 
 export function openHypothesisReview(id: string, questionId: string | null = null): void {
-  Object.assign(origin, { hypothesisId: id, questionId });
+  Object.assign(requestedOrigin, { hypothesisId: id, questionId });
   showWindow(WindowName.HYPOTHESIS, id);
 }
 
@@ -53,10 +54,6 @@ export async function sendReview(review: WrittenReview): Promise<string | null> 
     showToast(hypothesisCopy.sent);
   }
   return failure;
-}
-
-function forgetOrigin(): void {
-  Object.assign(origin, { hypothesisId: null, questionId: null });
 }
 
 type ReviewOrigin = { hypothesisId: string | null; questionId: string | null };

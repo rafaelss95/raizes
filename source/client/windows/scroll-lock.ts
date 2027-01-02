@@ -25,7 +25,7 @@ export function startScrollLock(): void {
   syncScrollLock();
 }
 
-export function syncScrollLock(): void {
+function syncScrollLock(): void {
   const shouldLock = isPageCovered();
   if (shouldLock && lockedScrollTop == null) {
     lockPage();
