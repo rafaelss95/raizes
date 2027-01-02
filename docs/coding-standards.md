@@ -47,6 +47,7 @@ The site is moving to React and Motion, as in knockdown. New screens follow thes
 - The page reads its state through the hooks of `source/client/app/use-page-state.ts`.
 - A window is a screen that `registerScreen` of `source/client/windows/register-screen.ts` registers. It gets a row in `tests/client/windows/react-windows.ts`, which checks its name, its focus, and every way to close it.
 - Inside the design system, a native button, field, or text tag stays in the components that `source/checks/native-tag-rules.ts` lists. Every other component composes them. `source/checks/native-tags.json` lists the ones that still do not, and it only shrinks.
+- A class has its styles in one file, so one screen can never restyle another. `source/checks/shared-classes.json` lists the older classes that two files share, and it only shrinks.
 - The tree needs React in the first load. Base UI and the windows never enter it: `source/checks/lazy-screen-rules.ts` follows the imports of `main.ts` and refuses them, so each window loads with `import()` from a page part.
 
 `source/checks/handmade-markup.json` lists the files that still write markup in text or create elements by hand, with how many times each one does. A test fails when a file passes its number or a new file appears, and when a file is done and still listed. A canvas that never enters the page is left out.
