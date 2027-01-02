@@ -10,6 +10,7 @@ const BACK_SIZE_IN_PIXELS = 20;
 const LOCK_SIZE_IN_PIXELS = 13;
 const HOURGLASS_SIZE_IN_PIXELS = 22;
 const PEOPLE_SIZE_IN_PIXELS = 22;
+const REMOVE_SIZE_IN_PIXELS = 16;
 const SEARCH_SIZE_IN_PIXELS = 19;
 const THEME_SIZE_IN_PIXELS = 24;
 const THEME_WEIGHT = 1.7;
@@ -159,6 +160,16 @@ export function UnreadIcon(props: IconProps): ReactNode {
       path={screenIconPaths.unreadRing}
       size={props.size}
       weight={props.weight}
+    />
+  );
+}
+
+export function RemoveIcon(props: IconProps): ReactNode {
+  return (
+    <IconPath
+      path={screenIconPaths.remove}
+      size={props.size ?? REMOVE_SIZE_IN_PIXELS}
+      weight={props.weight ?? PENCIL_WEIGHT}
     />
   );
 }

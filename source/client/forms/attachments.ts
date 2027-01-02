@@ -1,162 +1,82 @@
-import type { Attachment } from '#source/client/forms/attached-files';
 import type { JsonRecord } from '#source/infrastructure/json-values';
-import { attached } from '#source/client/forms/attached-files';
-import { fileRefusal, fileSizeText, isImageKind } from '#source/client/forms/attachment-rules';
+import { Store } from '#source/client/app/store';
+import { fileRefusal, isImageKind } from '#source/client/forms/attachment-rules';
 import { uploadFile } from '#source/client/forms/file-upload';
-import { showFormError, showFormStatus } from '#source/client/forms/form-status';
-import { SMOOTH_EASING } from '#source/client/motion/easing';
-import { elementOf, escapedHtml, isMotionReduced } from '#source/client/page/dom';
-import { attachmentCopy } from '#source/client/texts/forms-texts';
 
-const FORM = 'suggestion';
-const REMOVE_ICON =
-  '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.500 7V4h5v3M6.500 7l.9 13h9.200l.9-13M10 11v5M14 11v5"/></svg>';
+export const attachmentStore = new Store<ReadonlyArray<Attachment>>([]);
+const added: AddedFiles = { count: 0 };
+const sentFiles = new Map<number, JsonRecord | null>();
 
-export function attachmentCount(): number {
-  return attached.files.length;
+export function addFiles(files: ReadonlyArray<File>): string | null {
+  const refusals = files.flatMap((file) => addFile(file) ?? []);
+  return refusals.length === 0 ? null : refusals.join(' ');
 }
 
 export function clearAttachments(): void {
-  for (const { photoAddress, row } of attached.files) {
-    releasePhoto(photoAddress);
-    row.remove();
-  }
-  attached.files = [];
+  forget(attachmentStore.current());
 }
 
 export function clearSentAttachments(): void {
-  const { files } = attached;
-  attached.files = files.filter(({ sentFile }) => sentFile != null);
-  clearAttachments();
-  attached.files = files.filter(({ sentFile }) => sentFile == null);
+  forget(attachmentStore.current().filter(({ id }) => sentFiles.has(id)));
 }
 
-export function startAttachments(): void {
-  const field = elementOf('suggestion-files', HTMLInputElement);
-  elementOf('suggestion-attach', HTMLElement).addEventListener('click', () => field.click());
-  field.addEventListener('change', () => {
-    addFiles([...(field.files ?? [])]);
-    field.value = '';
-  });
+export function removeAttachment(id: number): void {
+  forget(attachmentStore.current().filter((attachment) => attachment.id === id));
 }
 
 export async function uploadAttachments(): Promise<AttachmentUpload> {
-  const { files } = attached;
-  for (const attachment of files) {
-    if (attachment.sentFile != null || attachment.isRemoved) {
+  const attachments = attachmentStore.current();
+  for (const { file, id } of attachments) {
+    if (sentFiles.has(id) || !isKept(id)) {
       continue;
     }
-    const { refusal, sentFile } = await uploadFile(attachment.file);
+    const { refusal, sentFile } = await uploadFile(file);
     if (refusal != null) {
       return { files: [], refusal };
     }
-    attachment.sentFile = sentFile;
-  }
-  const kept = files.filter(({ isRemoved }) => !isRemoved);
-  return { files: kept.map(({ sentFile }) => sentFile), refusal: null };
-}
-
-function addFile(file: File): void {
-  const row = attachmentRow(file);
-  const photoAddress = isImageKind(file.type) ? URL.createObjectURL(file) : null;
-  attached.addedCount += 1;
-  const attachment: Attachment = {
-    file,
-    id: attached.addedCount,
-    isRemoved: false,
-    photoAddress,
-    row,
-    sentFile: null,
-  };
-  if (photoAddress != null) {
-    showPhoto(row, photoAddress);
-  }
-  row.querySelector('button')?.addEventListener('click', () => removeAttachment(attachment));
-  attached.files = [...attached.files, attachment];
-  elementOf('suggestion-attachments', HTMLElement).append(row);
-  if (!isMotionReduced()) {
-    row.animate(
-      [
-        { opacity: 0, transform: 'translateY(-8px)' },
-        { opacity: 1, transform: 'none' },
-      ],
-      { duration: 260, easing: SMOOTH_EASING },
-    );
-  }
-}
-
-function addFiles(files: ReadonlyArray<File>): void {
-  const refusals: string[] = [];
-  for (const file of files) {
-    if (isAttached(file)) {
-      continue;
-    }
-    const refusal = fileRefusal(file, attached.files.length);
-    if (refusal == null) {
-      addFile(file);
-    } else {
-      refusals.push(refusal);
+    if (isKept(id)) {
+      sentFiles.set(id, sentFile);
     }
   }
-  if (refusals.length === 0) {
-    showFormStatus(FORM, null);
-  } else {
-    showFormError(FORM, refusals.join(' '));
+  const kept = attachments.filter(({ id }) => isKept(id));
+  return { files: kept.map(({ id }) => sentFiles.get(id) ?? null), refusal: null };
+}
+
+function addFile(file: File): string | null {
+  const attachments = attachmentStore.current();
+  if (attachments.some((other) => isSameFile(other.file, file))) {
+    return null;
   }
-}
-
-function attachmentRow({ name, size, type }: File): HTMLElement {
-  const isImage = isImageKind(type);
-  const kind = isImage ? attachmentCopy.photo : attachmentCopy.document;
-  const row = document.createElement('li');
-  row.className = 'attachment';
-  row.innerHTML = `<span class="thumbnail">${isImage ? '' : attachmentCopy.document}</span><span class="attachment-name">${escapedHtml(name)}<small class="attachment-size">${kind}, ${fileSizeText(size)}</small></span><button class="button button-icon" type="button" aria-label="${attachmentCopy.remove}" data-label="${attachmentCopy.remove}">${REMOVE_ICON}</button>`;
-  return row;
-}
-
-async function foldRow(row: HTMLElement): Promise<void> {
-  const animation = row.animate(
-    [
-      { height: `${String(row.offsetHeight)}px`, opacity: 1 },
-      { height: '0px', opacity: 0 },
-    ],
-    { duration: 200, easing: 'ease-in', fill: 'forwards' },
-  );
-  try {
-    await animation.finished;
-  } finally {
-    row.remove();
+  const refusal = fileRefusal(file, attachments.length);
+  if (refusal == null) {
+    added.count += 1;
+    const photoAddress = isImageKind(file.type) ? URL.createObjectURL(file) : null;
+    attachmentStore.change([...attachments, { file, id: added.count, photoAddress }]);
   }
+  return refusal;
 }
 
-function isAttached({ name, size }: File): boolean {
-  return attached.files.some(({ file }) => file.name === name && file.size === size);
-}
-
-function releasePhoto(photoAddress: string | null): void {
-  if (photoAddress != null) {
-    URL.revokeObjectURL(photoAddress);
+function forget(leaving: ReadonlyArray<Attachment>): void {
+  const ids = new Set(leaving.map(({ id }) => id));
+  for (const { id, photoAddress } of leaving) {
+    sentFiles.delete(id);
+    if (photoAddress != null) {
+      URL.revokeObjectURL(photoAddress);
+    }
   }
+  attachmentStore.change(attachmentStore.current().filter(({ id }) => !ids.has(id)));
 }
 
-function removeAttachment(attachment: Attachment): void {
-  Object.assign(attachment, { isRemoved: true });
-  attached.files = attached.files.filter((other) => other !== attachment);
-  releasePhoto(attachment.photoAddress);
-  if (isMotionReduced()) {
-    attachment.row.remove();
-  } else {
-    foldRow(attachment.row).catch(() => null);
-  }
-  showFormStatus(FORM, null);
+function isKept(id: number): boolean {
+  return attachmentStore.current().some((attachment) => attachment.id === id);
 }
 
-function showPhoto(row: HTMLElement, photoAddress: string): void {
-  const photo = new Image();
-  photo.alt = '';
-  photo.className = 'thumbnail-photo';
-  photo.addEventListener('load', () => row.querySelector('.thumbnail')?.replaceChildren(photo));
-  photo.src = photoAddress;
+function isSameFile(one: File, other: File): boolean {
+  return one.name === other.name && one.size === other.size;
 }
+
+type AddedFiles = { count: number };
+
+export type Attachment = { file: File; id: number; photoAddress: string | null };
 
 type AttachmentUpload = { files: ReadonlyArray<JsonRecord | null>; refusal: Response | null };

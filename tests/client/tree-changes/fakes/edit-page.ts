@@ -3,16 +3,16 @@ import { vi } from 'vitest';
 import type { MemoryStore } from '#tests/support/memory-store';
 import { closeWindow, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
-import { elementOf } from '#source/client/page/dom';
 import { approve } from '#source/client/suggestions/review-flow';
 import { loadSuggestions } from '#source/client/suggestions/suggestions-client';
+import { pageCopy } from '#source/client/texts/page-texts';
 import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
 import { startEdit } from '#source/client/tree-changes/edit-window';
-import { startDiscardConfirmation } from '#source/client/windows/discard-confirmation';
 import { copy } from '#source/copy';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { openList, pressOption } from '#tests/client/support/select-presses';
 import { showTreeScreen } from '#tests/client/tree-changes/fakes/tree-screen';
+import { answerQuestion } from '#tests/client/windows/discard-answer';
 import { answered } from '#tests/client/windows/screen-page';
 import { memoryStore } from '#tests/support/memory-store';
 import { ADMINISTRATOR_EMAIL, sendSuggestion } from '#tests/support/worker-calls';
@@ -71,7 +71,7 @@ export function fieldOf(name: string): HTMLInputElement | HTMLTextAreaElement {
 
 export async function leaveEdit(): Promise<void> {
   await answered(() => closeWindow(WindowName.EDIT));
-  await pressElement('confirm-discard');
+  await answerQuestion(pageCopy.discard);
 }
 
 export async function openEditOf(id: string): Promise<void> {
@@ -89,17 +89,12 @@ export async function press(name: RegExp | string): Promise<void> {
   await answered(() => screen.getByRole('button', { name }).click());
 }
 
-export async function pressElement(name: string): Promise<void> {
-  await answered(() => elementOf(name, HTMLElement).click());
-}
-
 export async function send(): Promise<void> {
   await press(SEND_PATTERN);
 }
 
 export async function startEditScreen(email: string, store: MemoryStore): Promise<void> {
   showTreeScreen(email, store);
-  startDiscardConfirmation();
   await answered(startEdit);
 }
 

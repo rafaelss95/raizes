@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { SenderChoice } from '#source/client/forms/sender-choice';
 import { FieldPair, NameChanger } from '#source/client/design-system/inline-form';
 import { noop } from '#source/client/design-system/noop';
@@ -21,40 +21,74 @@ import { senderCopy } from '#source/client/texts/forms-texts';
 
 const NAME_COMPLETION = 'name';
 
+export function SenderChanger({ sender }: SenderChangerProps): ReactNode {
+  const { handleNameChange, isLocked } = sender;
+  return isLocked ? (
+    <NameChanger onPress={handleNameChange}>{birthdaysCopy.changeName}</NameChanger>
+  ) : null;
+}
+
 export function SenderFields({ formId }: SenderFieldsProps): ReactNode {
-  const { handleChoice, handleNameChange, isLocked, otherName, personId } = useSender(formId);
-  const lock = isLocked ? senderCopy.lockedName : undefined;
+  const sender = useSender(formId);
   return (
     <>
       <FieldPair>
-        <SelectField
-          id={senderFieldId(formId, SenderField.PERSON)}
-          label={birthdaysCopy.senderLabel}
-          lock={lock}
-          name={SenderField.PERSON}
-          onChange={handleChoice}
-          options={senderOptions()}
-          search={optionSearch}
-          value={personId}
-        />
-        <TextField
-          completion={NAME_COMPLETION}
-          example={birthdaysCopy.otherSenderExample}
-          id={senderFieldId(formId, SenderField.OTHER)}
-          isHidden={personId !== OTHER_PERSON}
-          key={String(isLocked)}
-          label={birthdaysCopy.otherSender}
-          lock={lock}
-          maximumLength={80}
-          name={SenderField.OTHER}
-          start={otherName}
-        />
+        <SenderName example={birthdaysCopy.otherSenderExample} formId={formId} sender={sender} />
       </FieldPair>
-      {isLocked ? (
-        <NameChanger onPress={handleNameChange}>{birthdaysCopy.changeName}</NameChanger>
-      ) : null}
+      <SenderChanger sender={sender} />
     </>
   );
+}
+
+export function SenderName({ example, formId, sender }: SenderNameProps): ReactNode {
+  const { handleChoice, isLocked, otherName, personId } = sender;
+  const lock = isLocked ? senderCopy.lockedName : undefined;
+  const options = useMemo(() => senderOptions(), []);
+  return (
+    <>
+      <SelectField
+        id={senderFieldId(formId, SenderField.PERSON)}
+        label={birthdaysCopy.senderLabel}
+        lock={lock}
+        name={SenderField.PERSON}
+        onChange={handleChoice}
+        options={options}
+        search={optionSearch}
+        value={personId}
+      />
+      <TextField
+        completion={NAME_COMPLETION}
+        example={example}
+        id={senderFieldId(formId, SenderField.OTHER)}
+        isHidden={personId !== OTHER_PERSON}
+        key={String(isLocked)}
+        label={birthdaysCopy.otherSender}
+        lock={lock}
+        maximumLength={80}
+        name={SenderField.OTHER}
+        start={otherName}
+      />
+    </>
+  );
+}
+
+export function useSender(formId: string): Sender {
+  const [sender, setSender] = useState(startSender);
+  const requestFocus = useRequestedFocus();
+  return {
+    ...sender,
+    handleChoice: (personId): void => {
+      setSender({ ...sender, personId });
+      if (personId === OTHER_PERSON) {
+        requestFocus(senderFieldId(formId, SenderField.OTHER));
+      }
+    },
+    handleNameChange: (): void => {
+      const choice = senderChoice(viewerName());
+      setSender({ ...choice, isLocked: false });
+      requestFocus(senderFieldId(formId, nameFieldOf(choice.personId)));
+    },
+  };
 }
 
 function senderOptions(): ReadonlyArray<SenderOption> {
@@ -81,25 +115,6 @@ function useRequestedFocus(): (fieldId: string) => void {
   return (fieldId) => setFocus({ fieldId });
 }
 
-function useSender(formId: string): Sender {
-  const [sender, setSender] = useState(startSender);
-  const requestFocus = useRequestedFocus();
-  return {
-    ...sender,
-    handleChoice: (personId): void => {
-      setSender({ ...sender, personId });
-      if (personId === OTHER_PERSON) {
-        requestFocus(senderFieldId(formId, SenderField.OTHER));
-      }
-    },
-    handleNameChange: (): void => {
-      const choice = senderChoice(viewerName());
-      setSender({ ...choice, isLocked: false });
-      requestFocus(senderFieldId(formId, nameFieldOf(choice.personId)));
-    },
-  };
-}
-
 function startSender(): SenderState {
   const stored = storedSender();
   return { ...senderChoice(stored ?? viewerName()), isLocked: stored != null };
@@ -107,13 +122,17 @@ function startSender(): SenderState {
 
 type RequestedFocus = { fieldId: string };
 
-type Sender = SenderHandlers & SenderState;
+export type Sender = SenderHandlers & SenderState;
+
+type SenderChangerProps = { sender: Sender };
 
 type SenderFieldsProps = { formId: string };
 
 type SenderHandlers = { handleChoice: (personId: string) => void; handleNameChange: () => void };
 
 type SenderLock = { isLocked: boolean };
+
+type SenderNameProps = { example?: string | undefined; formId: string; sender: Sender };
 
 type SenderOption = { text: string; value: string };
 

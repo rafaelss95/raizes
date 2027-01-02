@@ -1,6 +1,7 @@
 {
   "source/client/design-system/answer.tsx": ["h3"],
   "source/client/design-system/arriving-picture.tsx": ["p"],
+  "source/client/design-system/attachments.tsx": ["button", "input", "small"],
   "source/client/design-system/check-field.tsx": ["input"],
   "source/client/design-system/chip-button.tsx": ["small"],
   "source/client/design-system/choice-cards.tsx": ["b", "button", "small"],
@@ -24,6 +25,7 @@
   "source/client/design-system/fold.tsx": ["b", "small"],
   "source/client/design-system/foot-note.tsx": ["textarea"],
   "source/client/design-system/form.tsx": ["input", "p"],
+  "source/client/design-system/hypothesis-summary.tsx": ["strong"],
   "source/client/design-system/inline-form.tsx": ["button"],
   "source/client/design-system/journey-text.tsx": ["button", "h2", "small"],
   "source/client/design-system/kin-box.tsx": ["b", "button"],
@@ -50,6 +52,7 @@
   "source/client/design-system/pick-list.tsx": ["button", "small"],
   "source/client/design-system/point-menu.tsx": ["b"],
   "source/client/design-system/print-desk.tsx": ["b", "button", "p", "small"],
+  "source/client/design-system/question-window.tsx": ["button"],
   "source/client/design-system/quote-box.tsx": ["p", "small"],
   "source/client/design-system/range-field.tsx": ["input"],
   "source/client/design-system/reading.tsx": ["h3", "p"],
