@@ -21,6 +21,7 @@ import { PHONE_TAG } from '#tests/screens/screen-tags';
 
 export const windowScenes = [
   { address: '?about' },
+  { address: '?about=sites' },
   { address: '?access' },
   { address: '?access', name: 'access-person', steps: [pressing(/^Dora Lago/u)] },
   { address: '?access=log' },

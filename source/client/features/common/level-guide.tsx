@@ -32,7 +32,8 @@ export function ExplainedLevel({ level, personId, words }: ExplainedLevelProps):
   );
 }
 
-export function LevelMeanings({ person }: LevelMeaningsProps): ReactNode {
+function LevelGuide({ personId }: LevelGuideProps): ReactNode {
+  const person = findPerson(personId);
   const told = person == null ? null : toldLevel(person);
   return (
     <>
@@ -51,14 +52,6 @@ export function LevelMeanings({ person }: LevelMeaningsProps): ReactNode {
         ))}
       </LevelList.Root>
       <LevelList.Text>{levelTexts.weakest}</LevelList.Text>
-    </>
-  );
-}
-
-function LevelGuide({ personId }: LevelGuideProps): ReactNode {
-  return (
-    <>
-      <LevelMeanings person={findPerson(personId) ?? null} />
       {shownLevelChanges().length === 0 ? null : (
         <HelpNote.Action onPress={() => pageAction('openLevelChanges')()}>
           {levelMoveTexts.see}
@@ -76,7 +69,5 @@ function ToldReason({ person }: ToldLevelReasonProps): ReactNode {
 type ExplainedLevelProps = { level: LinkLevel; personId: string; words: string };
 
 type LevelGuideProps = { personId: string };
-
-type LevelMeaningsProps = { person: Person | null };
 
 type ToldLevelReasonProps = { person: Person };

@@ -4,6 +4,6 @@ import { AboutScreen } from '#source/client/features/about/about-screen';
 import { registerScreen } from '#source/client/windows/register-screen';
 
 export function startAbout(): void {
-  registerPageActions({ openAbout: () => showWindow(WindowName.ABOUT, '') });
+  registerPageActions({ openAbout: (value = '') => showWindow(WindowName.ABOUT, value) });
   registerScreen({ name: WindowName.ABOUT, screen: AboutScreen });
 }

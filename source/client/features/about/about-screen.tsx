@@ -1,54 +1,40 @@
 import type { ReactNode } from 'react';
-import { otherSites, otherSiteSources } from '#source/client/about/other-sites';
-import { ComparedPoints, ComparedSide } from '#source/client/design-system/compared-points';
-import { List, ListLook } from '#source/client/design-system/list';
-import { NoteCards } from '#source/client/design-system/note-card';
-import { OutsideLink, OutsideLinkLook } from '#source/client/design-system/outside-link';
-import { HeadingSpace, Hint } from '#source/client/design-system/section-heading';
-import { TitledSection } from '#source/client/design-system/titled-section';
-import { WindowHeight } from '#source/client/design-system/window';
-import { LevelMeanings } from '#source/client/features/common/level-guide';
+import type { ScreenProps } from '#source/client/windows/window-screens';
+import { AboutTab, isAboutTab } from '#source/client/about/about-tabs';
+import { pageAction } from '#source/client/app/page-actions';
+import { Tabs } from '#source/client/design-system/tabs';
+import { WindowHeight, WindowTop } from '#source/client/design-system/window';
+import { LevelsTab } from '#source/client/features/about/levels-tab';
+import { SitesTab } from '#source/client/features/about/sites-tab';
 import { PageWindow } from '#source/client/features/common/page-window';
 import { aboutTexts } from '#source/client/texts/about-texts';
 import { windowTitles } from '#source/client/texts/window-titles';
 
-const { better, checked, different, here, introduction, levelsTitle, purpose, there } = aboutTexts;
-const labels = { [ComparedSide.HERE]: here, [ComparedSide.THERE]: there } satisfies Record<
-  ComparedSide,
-  string
+const bodies = { [AboutTab.LEVELS]: LevelsTab, [AboutTab.SITES]: SitesTab } satisfies Record<
+  AboutTab,
+  () => ReactNode
 >;
+const tabs = Object.values(AboutTab).map((value) => ({ label: aboutTexts.tabs[value], value }));
 
-export function AboutScreen(): ReactNode {
+export function AboutScreen({ value }: ScreenProps): ReactNode {
+  const tab = isAboutTab(value) ? value : AboutTab.LEVELS;
+  const Body = bodies[tab];
   return (
-    <PageWindow height={WindowHeight.STEADY} title={windowTitles.about}>
-      <NoteCards.Introduction>{introduction}</NoteCards.Introduction>
-      <TitledSection title={levelsTitle}>
-        <LevelMeanings person={null} />
-      </TitledSection>
-      <TitledSection lead={purpose} title={different.title}>
-        <ComparedPoints
-          labels={labels}
-          points={different.points(otherSites)}
-          sides={[ComparedSide.HERE, ComparedSide.THERE]}
+    <PageWindow
+      height={WindowHeight.STEADY}
+      listKey={tab}
+      title={windowTitles.about}
+      top={
+        <Tabs
+          chosen={tab}
+          label={aboutTexts.tabsLabel}
+          onChoose={(next) => pageAction('openAbout')(next)}
+          tabs={tabs}
         />
-      </TitledSection>
-      <TitledSection title={better.title}>
-        <ComparedPoints
-          labels={labels}
-          points={better.points(otherSites)}
-          sides={[ComparedSide.THERE, ComparedSide.HERE]}
-        />
-      </TitledSection>
-      <Hint space={HeadingSpace.ABOVE}>{checked(otherSites)}</Hint>
-      <List.Root look={ListLook.SPACED}>
-        {otherSiteSources.map(({ address, name }) => (
-          <List.Item key={address}>
-            <OutsideLink address={address} look={OutsideLinkLook.SOURCE}>
-              {name}
-            </OutsideLink>
-          </List.Item>
-        ))}
-      </List.Root>
+      }
+      topLook={WindowTop.TABS}
+    >
+      <Body />
     </PageWindow>
   );
 }

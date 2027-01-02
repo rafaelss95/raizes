@@ -1,4 +1,5 @@
 import type { OpenWindows } from '#source/client/app/open-windows';
+import { isAboutTab } from '#source/client/about/about-tabs';
 import { WindowName } from '#source/client/app/open-windows';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import {
@@ -55,6 +56,7 @@ const names = new Map<string, WindowName>([
   ...Object.values(WindowName).map((name) => [name, name] as const),
 ]);
 const checks = new Map<WindowName, ValueCheck>([
+  [WindowName.ABOUT, isAboutTab],
   [WindowName.ARCHIVE, (value): boolean => CHOICES_PATTERN.test(value)],
   [WindowName.ACCESS, (value): boolean => ACCESS_SCREEN_PATTERN.test(value)],
   [WindowName.BOOK, (value): boolean => value.length === 0 || pickedPartOf(value) != null],
