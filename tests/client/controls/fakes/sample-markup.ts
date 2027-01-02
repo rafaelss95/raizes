@@ -94,7 +94,6 @@ export const SAMPLE_MARKUP = `
 </div>
 <div data-element="document" hidden></div>
 <div data-element="dates-modal" hidden></div>
-<div data-element="glossary-modal" hidden></div>
 <div data-element="kinship-modal" hidden></div>
 <div data-element="stories-modal" hidden></div>
 <div data-element="calendar-modal" hidden></div>

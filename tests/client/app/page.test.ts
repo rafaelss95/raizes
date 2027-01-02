@@ -151,7 +151,6 @@ test.each([
   ['opening', 'opening'],
   ['appearance', 'appearance-modal'],
   ['archive', 'archive-modal'],
-  ['glossary', 'glossary-modal'],
   ['stories=discoveries,cases', 'stories-modal'],
   ['stories=lago', 'stories-modal'],
   ['suggestion=aunt', 'suggestion-modal'],

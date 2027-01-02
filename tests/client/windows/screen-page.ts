@@ -16,6 +16,7 @@ export function settledAtOnce(action: () => void): void {
 
 export function showScreenPage({ isSmallScreen = false }: ScreenPage = {}): void {
   document.body.innerHTML = SAMPLE_MARKUP;
+  Object.assign(Element.prototype, { scrollIntoView: vi.fn<() => void>() });
   vi.stubGlobal('IntersectionObserver', FakeAppearanceObserver);
   vi.stubGlobal('matchMedia', (query: string) => ({
     addEventListener: vi.fn<() => void>(),
