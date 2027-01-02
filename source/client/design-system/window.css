@@ -1,5 +1,9 @@
 @import '#source/client/styles/breakpoints.css';
 
+.people-tools ~ .window-body {
+  --window-body-top: 0rem;
+}
+
 .suggestion-modal[data-height='steady'] .suggestion-box {
   @media (--desktop) {
     height: min(45rem, calc(100dvh - 2rem));
@@ -7,5 +11,25 @@
 
   @media (--phone) {
     height: 88dvh;
+  }
+}
+
+.suggestion-modal[data-height='steady'] .window-body {
+  flex: auto;
+}
+
+.suggestion-modal[data-layer='above'] {
+  z-index: calc(var(--layer-correction) + var(--window-order, 0));
+}
+
+.suggestion-modal[data-width='wide'] {
+  --list-box-width: min(60rem, 100%);
+}
+
+.suggestion-modal[data-width='wide'] .window-body {
+  --window-body-top: var(--space-12);
+
+  @supports (scrollbar-gutter: stable) {
+    scrollbar-gutter: stable;
   }
 }

@@ -3,14 +3,20 @@ import { fireEvent, screen } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { ScreenProps } from '#source/client/windows/window-screens';
 import { closeWindow, openWindows, showWindow, WindowName } from '#source/client/app/open-windows';
-import { WindowHeight } from '#source/client/design-system/window';
+import {
+  WindowHeight,
+  WindowLayer,
+  WindowTop,
+  WindowWidth,
+} from '#source/client/design-system/window';
 import { useCloseGuard } from '#source/client/design-system/window-frame';
 import { PageWindow } from '#source/client/features/common/page-window';
 import { registerScreen } from '#source/client/windows/register-screen';
 import { settled, showScreenPage } from '#tests/client/windows/screen-page';
 
 const TITLE = 'Lago';
-const parts = { aside: 'Mar', foot: 'Ilha', top: 'Praia' };
+const parts = { aside: 'Mar', foot: 'Ilha', mark: 'Selo', top: 'Praia' };
+const onTitlePress = vi.fn<() => void>();
 const onBack = vi.fn<() => void>();
 const canClose = vi.fn<() => boolean>();
 
@@ -23,8 +29,13 @@ function SampleScreen({ value }: ScreenProps): ReactNode {
       foot={parts.foot}
       height={WindowHeight.STEADY}
       isLive
+      layer={WindowLayer.ABOVE}
+      mark={parts.mark}
+      onTitlePress={onTitlePress}
       title={TITLE}
       top={parts.top}
+      topLook={WindowTop.TOOLS}
+      width={WindowWidth.WIDE}
     >
       {value}
     </PageWindow>
@@ -33,6 +44,7 @@ function SampleScreen({ value }: ScreenProps): ReactNode {
 
 beforeEach(async () => {
   onBack.mockClear();
+  onTitlePress.mockClear();
   canClose.mockReset().mockReturnValue(true);
   showScreenPage({ isSmallScreen: true });
   await settled(() => registerScreen({ name: WindowName.TOUR, screen: SampleScreen }));
@@ -47,6 +59,13 @@ test('shows every part that a screen gives it', () => {
   expect(screen.getByTestId('window-body')).toHaveAttribute('aria-live', 'polite');
   fireEvent.click(screen.getByRole('button', { name: 'Rio' }));
   expect(onBack).toHaveBeenCalledOnce();
+  fireEvent.click(screen.getByRole('button', { name: TITLE }));
+  expect(onTitlePress).toHaveBeenCalledOnce();
+  expect(element.dataset).toMatchObject({
+    height: WindowHeight.STEADY,
+    layer: WindowLayer.ABOVE,
+    width: WindowWidth.WIDE,
+  });
 });
 
 test('follows the address without closing and starts again from the top', async () => {

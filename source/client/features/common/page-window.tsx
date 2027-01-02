@@ -12,8 +12,14 @@ export function PageWindow(props: PageWindowProps): ReactNode {
       foot={props.foot}
       height={props.height}
       isLive={props.isLive}
+      layer={props.layer}
+      listKey={props.listKey}
+      mark={props.mark}
+      onTitlePress={props.onTitlePress}
       title={props.title}
       top={props.top}
+      topLook={props.topLook}
+      width={props.width}
     >
       {props.children}
     </Window>

@@ -10,7 +10,7 @@ const consoleMessages: string[] = [];
 beforeAll(() => {
   configure({ testIdAttribute: 'data-part' });
   MotionGlobalConfig.skipAnimations = true;
-  Object.assign(Element.prototype, { scrollTo: noop });
+  Object.assign(Element.prototype, { scrollIntoView: noop, scrollTo: noop });
 });
 
 beforeEach(() => {
