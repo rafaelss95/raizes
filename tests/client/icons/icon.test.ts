@@ -8,7 +8,7 @@ import { drawingHtml, iconHtml, iconShape } from '#source/client/icons/icon';
 const CLIENT_FOLDER = fileURLToPath(new URL('../../../source/client', import.meta.url));
 const PATHS_FILE = join('design-system', 'icon-paths.ts');
 const SCRIPT_PATTERN = /\.tsx?$/u;
-const names = ['back', 'clip', 'close', 'forward', 'pencil', 'people'] as const;
+const names = ['back', 'clip', 'close', 'forward', 'pencil', 'people', 'search'] as const;
 
 test('draws an icon in its usual size unless asked for another', () => {
   expect(iconHtml('close')).toContain('height="18"');

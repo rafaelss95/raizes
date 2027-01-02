@@ -47,7 +47,7 @@ export function markedPieces(
   );
 }
 
-export function piecesHtml(pieces: ReadonlyArray<TextPiece>): string {
+function piecesHtml(pieces: ReadonlyArray<TextPiece>): string {
   return pieces
     .map(({ isFound, text }) =>
       isFound ? `<mark class="found-word">${escapedHtml(text)}</mark>` : escapedHtml(text),

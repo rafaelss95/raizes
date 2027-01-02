@@ -10,7 +10,10 @@ export function GrowingList(props: GrowingListProps): ReactNode {
   const [pageCount, setPageCount] = useState(1);
   const drawnRows = useMemo(() => rowsDrawnOnce(props.sections), [props.sections]);
   const rowCount = rowCountOf(props.sections);
-  const shownCount = props.isComplete === true ? rowCount : pageCount * PAGE_LENGTH;
+  const shownCount =
+    props.isComplete === true
+      ? rowCount
+      : PAGE_LENGTH + (pageCount - 1) * (props.growth ?? PAGE_LENGTH);
   return (
     <>
       {shownSections(props.sections, shownCount).map(({ frame, key, rows }) => (
@@ -82,6 +85,7 @@ function shownSections(
 type DrawnRow = { node: ReactNode };
 
 type GrowingListProps = {
+  growth?: number | undefined;
   isComplete?: boolean | undefined;
   sections: ReadonlyArray<GrowingSection>;
 };

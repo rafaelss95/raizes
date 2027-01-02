@@ -1,6 +1,14 @@
 import type { LazyPart, StartPart } from '#source/client/app/lazy-parts';
 import { ViewId } from '#source/client/app/view-state';
 
+export const fireflies: LazyPart = {
+  actions: [],
+  load: async (): Promise<StartPart> => {
+    const { startFireflies } = await import('#source/client/scenes/timeline/fireflies');
+    return startFireflies;
+  },
+  windowName: null,
+};
 export const map: LazyPart = {
   actions: ['renderMap', 'showRoute'],
   load: async (): Promise<StartPart> => {

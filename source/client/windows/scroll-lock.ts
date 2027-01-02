@@ -4,12 +4,10 @@ import { elementOf, isPhone } from '#source/client/page/dom';
 const LOCK_CLASS = 'scroll-locked';
 const lockProperties = { left: '0', overflow: 'hidden', position: 'fixed' };
 const lockingWindowIds = [
-  'archive-modal',
   'book-modal',
   'confirm-modal',
   'correction-modal',
   'edit-modal',
-  'export-modal',
   'hypothesis-modal',
   'kinship-modal',
   'origins-modal',
@@ -17,8 +15,6 @@ const lockingWindowIds = [
   'progress-modal',
   'proposal-modal',
   'questions-modal',
-  'report-modal',
-  'search-modal',
   'suggestion-modal',
 ] as const;
 const screens = { openCount: 0 };

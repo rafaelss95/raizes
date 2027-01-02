@@ -8,7 +8,7 @@ import { LetterSection } from '#source/client/design-system/letter-section';
 import { cardYears } from '#source/client/family/card-dates';
 import { roleInList } from '#source/client/family/people-list';
 import { CrossText } from '#source/client/features/common/cross-text';
-import { Monogram } from '#source/client/features/common/monogram';
+import { FamilyMonogram } from '#source/client/features/common/family-monogram';
 import { peopleSections } from '#source/client/people/people-sections';
 
 export function peopleRows(
@@ -41,8 +41,8 @@ function PersonRow({ person }: PersonRowProps): ReactNode {
   const { id, name } = person;
   return (
     <FaceList.Row
-      detail={<CrossText>{cardYears(person)}</CrossText>}
-      face={<Monogram personId={id} />}
+      detail={<CrossText text={cardYears(person)} />}
+      face={<FamilyMonogram personId={id} />}
       name={name}
       onPress={() => {
         closeWindow(WindowName.PEOPLE);

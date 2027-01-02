@@ -3,7 +3,7 @@ import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { WindowName } from '#source/client/app/open-windows';
 import { viewInAddress } from '#source/client/app/page-address';
 import { doubts, levelMoves, levelNote } from '#source/client/app/panel-parts';
-import { map, tree3D, viewParts } from '#source/client/app/view-parts';
+import { fireflies, map, tree3D, viewParts } from '#source/client/app/view-parts';
 import { isFamilyWindow, windowNamesIn } from '#source/client/app/window-address';
 
 const contextMenu: LazyPart = {
@@ -31,14 +31,6 @@ const notifications: LazyPart = {
   },
   windowName: WindowName.NOTIFICATIONS,
 };
-const searchDocuments: LazyPart = {
-  actions: ['showFoundDocuments'],
-  load: async (): Promise<StartPart> => {
-    const { startSearchDocuments } = await import('#source/client/search/search-documents');
-    return startSearchDocuments;
-  },
-  windowName: null,
-};
 const todayDates: LazyPart = {
   actions: [],
   load: async (): Promise<StartPart> => {
@@ -56,6 +48,14 @@ const traitFields: LazyPart = {
   windowName: null,
 };
 const windowParts = [
+  {
+    actions: [],
+    load: async (): Promise<StartPart> => {
+      const { startSearch } = await import('#source/client/search/search-window');
+      return startSearch;
+    },
+    windowName: WindowName.SEARCH,
+  },
   {
     actions: ['openAppearance'],
     load: async (): Promise<StartPart> => {
@@ -376,10 +376,10 @@ export const pageParts = [
   levelMoves,
   glossaryWords,
   levelNote,
-  searchDocuments,
   contextMenu,
   map,
   todayDates,
+  fireflies,
   traitFields,
   tree3D,
   ...windowParts,

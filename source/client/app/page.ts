@@ -26,7 +26,6 @@ import { elementOf } from '#source/client/page/dom';
 import { renderPanel, selectPerson, startPersonPanel } from '#source/client/panel/person-panel';
 import { withLoadedDocuments } from '#source/client/scenes/documents/documents-client';
 import { startThumbnails } from '#source/client/scenes/documents/picture-state';
-import { startFireflies } from '#source/client/scenes/timeline/fireflies';
 import { CHANGES_FAILURE_TEXT } from '#source/client/texts/tree-news-texts';
 import { expectVisitor, isLinkToView, welcomeVisitor } from '#source/client/tour/tour-memory';
 import { setBuiltFamily } from '#source/client/tree-changes/changes-store';
@@ -193,7 +192,6 @@ export function startPage(answers: Partial<StartAnswers> = {}): void {
   startPointer({ isScrollLocked });
   startFamilyWindows();
   startThumbnails();
-  startFireflies(viewport);
   const person = applyAddress();
   startLongPress();
   startControls();

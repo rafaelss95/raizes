@@ -1,4 +1,5 @@
 export const windowTitles = {
+  archive: 'Acervo',
   glossary: 'Glossário',
   godparent: 'Padrinho ou madrinha',
   levelChanges: 'O que mudou de nível',

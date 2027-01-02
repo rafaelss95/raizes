@@ -1,14 +1,20 @@
+import { screen } from '@testing-library/react';
 import type { Family } from '#source/client/family/family-types';
-import { WindowName } from '#source/client/app/open-windows';
+import { showWindow, WindowName } from '#source/client/app/open-windows';
 import { viewState } from '#source/client/app/view-state';
+import { startArchive } from '#source/client/archive/archive-window';
 import { startBackups } from '#source/client/backups/backups-window';
 import { startCalendar } from '#source/client/calendar/calendar-window';
+import { startExport } from '#source/client/export/export-window';
 import { startDates } from '#source/client/family-dates/dates-window';
+import { setFamily } from '#source/client/family/family-store';
 import { startGlossary } from '#source/client/glossary/glossary-window';
 import { godparentKey } from '#source/client/godparents/godparent-key';
 import { startGodparent } from '#source/client/godparents/godparent-window';
 import { startPeople } from '#source/client/people/people-window';
 import { startRecollections } from '#source/client/recollections/recollection-window';
+import { startReports } from '#source/client/scenes/family-reports/report-window';
+import { startSearch } from '#source/client/search/search-window';
 import { startFailures } from '#source/client/site-failures/failures-window';
 import { startStories } from '#source/client/stories/stories-window';
 import { startSuggestions } from '#source/client/suggestions/suggestions-window';
@@ -18,6 +24,7 @@ import { startAlerts } from '#source/client/tree-watch/alerts-window';
 import { treeWatchFile } from '#source/client/tree-watch/tree-watch-file';
 import { startWeekSummary } from '#source/client/week-summary/week-summary';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
+import { answered, settled } from '#tests/client/windows/screen-page';
 import { glossaryFamily } from '#tests/support/glossary-family';
 import { memoryStore } from '#tests/support/memory-store';
 import { sampleFamily } from '#tests/support/sample-family';
@@ -35,6 +42,9 @@ export const reactWindows = [
   servedWindow(WindowName.FAILURES, startFailures),
   { family: glossaryFamily(), name: WindowName.GLOSSARY, start: startGlossary, value: 'dito' },
   { family: sceneFamily, name: WindowName.PEOPLE, start: startPeopleOfChild, value: 'lago' },
+  { family: sceneFamily, name: WindowName.ARCHIVE, start: startArchive, value: '' },
+  { family: sceneFamily, name: WindowName.EXPORT, start: startExport, value: '' },
+  { family: sceneFamily, name: WindowName.SEARCH, start: startSearch, value: '' },
   {
     family: familyWithPerson('aunt', { godparents: [{ name: GODPARENT_NAME }] }),
     name: WindowName.GODPARENT,
@@ -47,7 +57,20 @@ export const reactWindows = [
   { family: sampleFamily, name: WindowName.RECOLLECTION, start: startRecollections, value: '' },
   { family: sampleFamily, name: WindowName.SUGGESTIONS, start: startSuggestions, value: '' },
   { family: sampleFamily, name: WindowName.UNLINK, start: startUnlink, value: 'grandfather' },
+  {
+    family: sceneFamily,
+    name: WindowName.REPORT,
+    start: startReports,
+    value: 'descendants,grandfather',
+  },
 ] as const satisfies ReadonlyArray<ReactWindow>;
+
+export async function openReactWindow(shown: ReactWindow): Promise<HTMLElement> {
+  setFamily(shown.family);
+  await settled(shown.start);
+  await answered(() => showWindow(shown.name, shown.value));
+  return screen.getByRole('dialog');
+}
 
 function servedWindow(name: WindowName, start: () => void): ReactWindow {
   return {

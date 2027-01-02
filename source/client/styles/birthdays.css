@@ -8,7 +8,6 @@
 .person-panel [data-go-to],
 .reading-pane [data-focus],
 .reading-pane [data-person-row],
-.timeline [data-person],
 .world [data-id],
 [data-menu-target] {
   -webkit-touch-callout: none;

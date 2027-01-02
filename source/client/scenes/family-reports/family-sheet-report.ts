@@ -9,7 +9,7 @@ import { childrenTexts } from '#source/client/texts/children-texts';
 import { coupleNames, familySheetTitle } from '#source/client/texts/family-reports-texts';
 
 function familySheetOptions(): ReadonlyArray<ReportOption> {
-  return allCouples().map(({ ids, value }) => ({ label: coupleNames(namesOf(ids)), value }));
+  return allCouples().map(({ ids, value }) => ({ text: coupleNames(namesOf(ids)), value }));
 }
 
 export function openedFamilySheet(value: string): Report | null {

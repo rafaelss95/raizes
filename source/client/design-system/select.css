@@ -51,6 +51,11 @@
   flex-direction: column;
 }
 
+.select-sheet:is([data-look='searched-single'], [data-look='single']) {
+  border-radius: var(--radius-10);
+  box-shadow: 0 0.625rem 1.75rem var(--black-18);
+}
+
 .select-sheet:not([data-empty]) .select-empty {
   padding: 0;
   position: absolute;

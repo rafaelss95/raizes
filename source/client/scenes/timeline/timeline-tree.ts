@@ -138,7 +138,7 @@ type Canopy = {
   sprays: Foliage[];
 };
 
-export type Foliage = { level: number; origin: Point; spray: LeafSpray };
+type Foliage = { level: number; origin: Point; spray: LeafSpray };
 
 type Ground = { ground: number; middle: number; scale: number };
 

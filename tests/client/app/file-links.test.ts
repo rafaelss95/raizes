@@ -18,7 +18,7 @@ async function pressLink(look: LinkLook = {}): Promise<Pressed> {
   }
   vi.stubGlobal('navigator', { canShare: () => canShare, share });
   vi.stubGlobal('fetch', () => Promise.resolve(answer));
-  const link = controlOf('share-save');
+  const link = controlOf('book-save');
   Object.assign(link, { download: name, href: 'blob:letter' });
   link.dataset.file = FILE_NAME;
   link.fire('click', { preventDefault });

@@ -1,7 +1,6 @@
 import type { FamilyDocument } from '#source/client/family/family-types';
 import type { Fact } from '#source/client/scenes/timeline/timeline-facts';
 import { isViewer } from '#source/client/app/viewer';
-import { familySide } from '#source/client/family/family-side';
 import { family } from '#source/client/family/family-store';
 import { groupedBy } from '#source/client/family/grouped';
 import { nameWithSurname } from '#source/client/family/names';
@@ -44,11 +43,9 @@ export function shownFact(fact: Fact, before: Fact | null): ShownFact {
     documentId: documentOf(fact)?.id ?? null,
     isOfViewer: kind === FactKind.BIRTH && isViewer(personId),
     isSameDay: before != null && day > 0 && before.day === day && before.month === month,
-    kind,
     names: namesOf(fact),
     people,
     personId,
-    side: familySide(personId) ?? 'root',
     verb: verbOf(fact),
   };
 }
@@ -113,11 +110,9 @@ export type ShownFact = {
   documentId: string | null;
   isOfViewer: boolean;
   isSameDay: boolean;
-  kind: FactKind;
   names: ReadonlyArray<string>;
   people: ReadonlyArray<string>;
   personId: string;
-  side: string;
   verb: string;
 };
 

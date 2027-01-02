@@ -10,6 +10,7 @@ const BACK_SIZE_IN_PIXELS = 20;
 const LOCK_SIZE_IN_PIXELS = 13;
 const HOURGLASS_SIZE_IN_PIXELS = 22;
 const PEOPLE_SIZE_IN_PIXELS = 22;
+const SEARCH_SIZE_IN_PIXELS = 19;
 
 export function BackIcon(props: IconProps): ReactNode {
   return (
@@ -53,22 +54,6 @@ export function ClipIcon(props: IconProps): ReactNode {
 
 export function CloseIcon(props: IconProps): ReactNode {
   return <IconPath path={iconPaths.close} size={props.size} weight={props.weight} />;
-}
-
-export function CrossIcon(): ReactNode {
-  return (
-    <svg
-      aria-hidden="true"
-      className="cross-icon"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeWidth="1.3"
-      viewBox="0 0 8 12"
-    >
-      <path d="M4 .7v10.6M1 4h6" />
-    </svg>
-  );
 }
 
 export function DocumentIcon(props: IconProps): ReactNode {
@@ -134,6 +119,16 @@ export function UnreadIcon(props: IconProps): ReactNode {
       path={screenIconPaths.unreadRing}
       size={props.size}
       weight={props.weight}
+    />
+  );
+}
+
+export function SearchIcon(props: IconProps): ReactNode {
+  return (
+    <IconPath
+      path={iconPaths.search}
+      size={props.size ?? SEARCH_SIZE_IN_PIXELS}
+      weight={props.weight ?? PENCIL_WEIGHT}
     />
   );
 }

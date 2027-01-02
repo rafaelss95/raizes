@@ -1,12 +1,17 @@
 import type { ReactNode } from 'react';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export function FileInvitation(props: FileInvitationProps): ReactNode {
   return (
     <label className="photo-choice photo-invitation">
       {props.face}
       <span>
-        <b className="photo-invitation-title">{props.title}</b>
-        <small className="photo-invitation-hint">{props.hint}</small>
+        <Words className="photo-invitation-title" tag={WordsTag.NAME}>
+          {props.title}
+        </Words>
+        <Words className="photo-invitation-hint" tag={WordsTag.NOTE}>
+          {props.hint}
+        </Words>
       </span>
       <input
         accept={props.accept}

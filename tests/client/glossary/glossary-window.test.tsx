@@ -126,7 +126,7 @@ test('opens over a document on the word it was asked for, and gives place to ano
   expect(openWindows().get(WindowName.GLOSSARY)).toBe('dito');
   expect(screen.getByRole('dialog')).toHaveAttribute('data-layer', 'above');
   expect(wordOf('Dito')).toHaveAttribute('aria-current', 'true');
-  expect(scrollIntoView).toHaveBeenCalledWith({ block: 'center' });
+  expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({ block: 'center' });
   await press(countOf('Dito'));
   await press(linksIn('Dito').at(0));
   expect(openWindows().has(WindowName.GLOSSARY)).toBe(false);

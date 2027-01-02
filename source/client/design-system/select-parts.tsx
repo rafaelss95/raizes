@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import type { SelectOption } from '#source/client/design-system/select-types';
+import { SidePressable } from '#source/client/design-system/button';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export function SelectFace(props: SelectFaceProps): ReactNode {
   return (
@@ -16,7 +18,11 @@ export function SingleOptionFace(props: SingleOptionFaceProps): ReactNode {
     <>
       <span>
         {text}
-        {detail == null ? null : <small className="person-option-role">{detail}</small>}
+        {detail == null ? null : (
+          <Words className="person-option-role" tag={WordsTag.NOTE}>
+            {detail}
+          </Words>
+        )}
       </span>
       <OptionCheck />
     </>
@@ -29,20 +35,16 @@ export function MultipleOptionFace(props: MultipleOptionFaceProps): ReactNode {
     <>
       <span className="option-text">
         {text}
-        {count == null ? null : <small className="option-count"> {count}</small>}
+        {count == null ? null : (
+          <Words className="option-count" tag={WordsTag.NOTE}>
+            {' '}
+            {count}
+          </Words>
+        )}
       </span>
-      <button
-        className="multiselect-only"
-        onClick={(event) => {
-          event.stopPropagation();
-          props.onChooseOnly([value]);
-        }}
-        onMouseUp={(event) => event.stopPropagation()}
-        tabIndex={-1}
-        type="button"
-      >
+      <SidePressable className="multiselect-only" onPress={() => props.onChooseOnly([value])}>
         {props.onlyText}
-      </button>
+      </SidePressable>
       <OptionCheck />
     </>
   );
