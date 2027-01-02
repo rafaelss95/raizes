@@ -6,6 +6,7 @@ import { startGlossary } from '#source/client/glossary/glossary-window';
 import { godparentKey } from '#source/client/godparents/godparent-key';
 import { startGodparent } from '#source/client/godparents/godparent-window';
 import { startRecollections } from '#source/client/recollections/recollection-window';
+import { startCompare } from '#source/client/scenes/compare/compare-window';
 import { startFailures } from '#source/client/site-failures/failures-window';
 import { startSuggestions } from '#source/client/suggestions/suggestions-window';
 import { startHistory } from '#source/client/tree-changes/history-window';
@@ -23,6 +24,7 @@ const siteFiles = { 'tree-watch.json': treeWatchFile(sampleFamily) };
 const GODPARENT_NAME = 'Ruy de Souza';
 export const reactWindows = [
   { family: sceneFamily, name: WindowName.ARCHIVE, start: startArchive, value: '' },
+  { family: sceneFamily, name: WindowName.COMPARE, start: startCompare, value: '' },
   { family: glossaryFamily(), name: WindowName.GLOSSARY, start: startGlossary, value: 'dito' },
   servedWindow(WindowName.ALERTS, startAlerts),
   servedWindow(WindowName.BACKUPS, startBackups),
