@@ -22,6 +22,7 @@ function SampleScreen({ value }: ScreenProps): ReactNode {
       back={{ label: 'Rio', onPress: onBack }}
       foot={parts.foot}
       height={WindowHeight.STEADY}
+      isLive
       title={TITLE}
       top={parts.top}
     >
@@ -43,6 +44,7 @@ test('shows every part that a screen gives it', () => {
   for (const text of [...Object.values(parts), 'north']) {
     expect(element).toHaveTextContent(text);
   }
+  expect(screen.getByTestId('window-body')).toHaveAttribute('aria-live', 'polite');
   fireEvent.click(screen.getByRole('button', { name: 'Rio' }));
   expect(onBack).toHaveBeenCalledOnce();
 });
