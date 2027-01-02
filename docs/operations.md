@@ -821,7 +821,7 @@ On the screen the kinship speaks to who is seeing it, by `source/client/family/k
 
 The whole family has only who the filters of the tree keep. Where the names do not fit in one sheet with letters that can be read, the drawing grows over several sheets that are put together, the window says how many, and the PDF has one page for each. A line that crosses a generation has its own place between the names, and no name enters the corner of the title and the legend.
 
-- `source/client/scenes/print-tree/` turns each model into plain shapes. The canvas of the preview and the PDF draw the same shapes, so they never differ.
+- `source/client/scenes/print-tree/` turns each model into plain shapes. The canvas of the preview and the PDF draw the same shapes, so they never differ. `ring-papers.ts` gives each paper as many rings as keep the names legible. The window and the sheet say what is left out.
 - Letters are outlines from `letters.json`, taken from EB Garamond, which has the Open Font License. The PDF stores the outline of each letter once and stamps it wherever it is written, in `letter-stamps.ts`. The print shop needs no font, and the PDF has no text to search: the EB Garamond of Fontsource has other widths, so embedding it would move every name. The models and the letters load only when the person asks for them, and `print-worker.ts` writes the PDF away from the page.
 
 ### File for other programs

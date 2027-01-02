@@ -1,4 +1,8 @@
-import type { PrintSheet } from '#source/client/scenes/print-tree/print-types';
+import type {
+  PaperSheets,
+  PrintSheet,
+  PrintSize,
+} from '#source/client/scenes/print-tree/print-types';
 import { PaperSize, PrintModel } from '#source/client/scenes/print-tree/print-types';
 
 const FEWEST_IN_CANOPY = 3;
@@ -27,14 +31,22 @@ export function closeView(model: PrintModel): PaperShare {
   return closeViews[model];
 }
 
-export function isLegible(sheet: PrintSheet, paper: PaperSize): boolean {
+export function hasRoomInLargerPaper(
+  sheets: PaperSheets | undefined,
+  { limit }: PrintSheet,
+): boolean {
+  const largest = sheets?.get(PaperSize.A1)?.limit;
+  return limit != null && (largest?.shown ?? limit.known) > limit.shown;
+}
+
+export function isLegible(sheet: PrintSize, paper: PaperSize): boolean {
   return (
     (sheet.smallestText * paperWidth(sheet, paper)) / (sheet.width / sheet.grid.across) >=
     LEGIBLE_MILLIMETERS
   );
 }
 
-export function isWide({ grid, height, width }: PrintSheet): boolean {
+export function isWide({ grid, height, width }: PrintSize): boolean {
   return width / grid.across > height / grid.down;
 }
 
@@ -47,7 +59,7 @@ export function paperCentimeters(sheet: PrintSheet, paper: PaperSize): PaperCent
   };
 }
 
-export function paperWidth(sheet: PrintSheet, paper: PaperSize): number {
+export function paperWidth(sheet: PrintSize, paper: PaperSize): number {
   const { long, short } = papers[paper];
   return isWide(sheet) ? long : short;
 }

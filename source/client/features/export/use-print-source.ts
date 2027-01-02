@@ -20,7 +20,7 @@ const SPACE_PATTERN = /\s+/gu;
 
 export function usePrintSource(isShown: boolean): FileSource | null {
   const { attempt, model, paper, sheets } = useStore(printDesk);
-  const sheet = sheets.get(model);
+  const sheet = sheets.get(model)?.get(paper);
   useEffect((): (() => void) => {
     const drawing = new AbortController();
     if (isShown) {

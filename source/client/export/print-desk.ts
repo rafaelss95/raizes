@@ -1,5 +1,5 @@
 import type { Family } from '#source/client/family/family-types';
-import type { PaperSize, PrintSheet } from '#source/client/scenes/print-tree/print-types';
+import type { PaperSheets, PaperSize } from '#source/client/scenes/print-tree/print-types';
 import { neededFile } from '#source/client/app/lazy-parts';
 import { pageAction } from '#source/client/app/page-actions';
 import { Store } from '#source/client/app/store';
@@ -33,7 +33,7 @@ export function choosePrintPaper(paper: PaperSize): void {
 
 export async function drawPrints(signal: AbortSignal): Promise<void> {
   try {
-    const { printSheet } = await neededFile(
+    const { printSheets } = await neededFile(
       () => import('#source/client/scenes/print-tree/print-sheets'),
     );
     for (const model of printModels) {
@@ -42,7 +42,7 @@ export async function drawPrints(signal: AbortSignal): Promise<void> {
         return;
       }
       const drawn = printDesk.current().sheets.get(model);
-      placeSheet(model, drawn ?? printSheet(model, viewState.rootId));
+      placeSheets(model, drawn ?? printSheets(model, viewState.rootId));
     }
   } catch {
     if (!signal.aborted) {
@@ -83,9 +83,10 @@ async function nextFrame(): Promise<void> {
   });
 }
 
-function placeSheet(model: PrintModel, sheet: PrintSheet): void {
-  changeDesk({ sheets: new Map(printDesk.current().sheets).set(model, sheet) });
-  if (model === PrintModel.CANOPY && shouldShowFamily(sheet)) {
+function placeSheets(model: PrintModel, drawn: PaperSheets): void {
+  changeDesk({ sheets: new Map(printDesk.current().sheets).set(model, drawn) });
+  const sheet = drawn.get(suggestedPaper(model));
+  if (model === PrintModel.CANOPY && sheet != null && shouldShowFamily(sheet)) {
     choosePrintModel(PrintModel.FAMILY);
   }
 }
@@ -94,7 +95,7 @@ type PrintDesk = {
   attempt: number;
   model: PrintModel;
   paper: PaperSize;
-  sheets: ReadonlyMap<PrintModel, PrintSheet>;
+  sheets: ReadonlyMap<PrintModel, PaperSheets>;
   tree: PrintedTree | null;
 };
 

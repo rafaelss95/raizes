@@ -1,5 +1,9 @@
 import type { FamilySide } from '#source/client/family/family-types';
-import type { PaperSize, SheetGrid } from '#source/client/scenes/print-tree/print-types';
+import type {
+  GenerationLimit,
+  PaperSize,
+  SheetGrid,
+} from '#source/client/scenes/print-tree/print-types';
 import { UnionKind } from '#source/client/family/union-kind';
 import { PrintModel } from '#source/client/scenes/print-tree/print-types';
 import { ancestorWords } from '#source/client/texts/generation-words';
@@ -19,7 +23,7 @@ const models = {
     name: 'Família toda',
   },
   [PrintModel.RINGS]: {
-    explanation: 'Todos os antepassados, em anéis de tronco. Cada anel é uma geração.',
+    explanation: 'Os antepassados, em anéis de tronco. Cada anel é uma geração.',
     fileWord: 'aneis',
     name: 'Anéis',
   },
@@ -32,9 +36,15 @@ export const printTexts = {
   closeView: 'Ver de perto',
   drawing: 'Desenhando a árvore…',
   failure: 'Não deu para desenhar a árvore agora. Tente de novo.',
+  fewerGenerations: ({ known, shown }: GenerationLimit, hasRoomInLarger: boolean): string => {
+    const larger = hasRoomInLarger ? ', e mais em um papel maior' : '';
+    return `Cabem ${shown} das ${known} gerações com letra legível${larger}.`;
+  },
   fileTitle: (model: PrintModel, firstName: string): string =>
     `Raízes: ${models[model].name}, ${firstName}`,
   onlyShown: 'Entra só quem aparece na árvore agora. Para levar mais gente, mude os Filtros.',
+  otherGenerations: 'As outras saem na Família toda.',
+  otherGenerationsFiltered: 'As outras saem na Família toda, com os Filtros mostrando todo mundo.',
   peerGeneration: (firstName: string): string => `${firstName} e primos`,
   probableLegend: 'Parentesco ainda sem prova direta',
   save: 'Baixar PDF',
@@ -85,8 +95,10 @@ export function printFileName(model: PrintModel, paper: PaperSize, name: string)
   return `raizes-${models[model].fileWord}-${name}-${paper}.pdf`;
 }
 
-export function ringSentence(firstName: string, lastDistance: number): string {
-  return `Cada anel é uma geração. No centro, ${firstName}. No último anel, os ${numberedKinship(ancestorWords(lastDistance).plural)}.`;
+export function ringSentence(firstName: string, lastDistance: number, left: number): string {
+  const rest = left === 1 ? 'mais uma geração' : `mais ${left} gerações`;
+  const ending = left === 0 ? '' : ` A árvore continua por ${rest}.`;
+  return `Cada anel é uma geração. No centro, ${firstName}. No último anel, os ${numberedKinship(ancestorWords(lastDistance).plural)}.${ending}`;
 }
 
 type ModelText = { explanation: string; fileWord: string; name: string };

@@ -83,6 +83,7 @@ export function canopySheet(rootId: string): PrintSheet {
     ...paper,
     background: colors.background,
     grid: singleSheet,
+    limit: null,
     personCount: new Set(medallions.map(({ personId }) => personId)).size,
     shapes: [
       branchShapes(nodes, false),
