@@ -6,6 +6,7 @@ const usualLooks = {
   close: { size: 18, width: 2 },
   forward: { size: 18, width: 2 },
   pencil: { size: 18, width: 1.8 },
+  people: { size: 22, width: 1.8 },
 } satisfies Record<IconName, IconLook>;
 
 export function drawingHtml(shape: string, { className, size, width }: IconLook): string {
