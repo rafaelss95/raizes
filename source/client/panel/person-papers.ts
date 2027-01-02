@@ -1,4 +1,5 @@
-import type { FamilyDocument, Person, PersonLink } from '#source/client/family/family-types';
+import type { PersonLink } from '#source/client/family/document-record';
+import type { FamilyDocument, Person } from '#source/client/family/family-types';
 import { documentLabel } from '#source/client/family/document-label';
 import { addressesInSources } from '#source/client/panel/source-links';
 import { documentsOf } from '#source/client/scenes/documents/document-cards';

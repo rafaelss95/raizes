@@ -1,0 +1,17 @@
+accessibility problems:
+
+
+- dialog "Sua história":
+  - heading "4 antepassados com o nome escrito à mão em papéis antigos" [level=3]
+  - list:
+    - listitem:
+      - img "Heitor Lago"
+    - listitem:
+      - img "Iracema Pomar"
+    - listitem:
+      - img "Nestor Lago Penedo"
+    - listitem:
+      - img "Saul Lago"
+  - button "Voltar"
+  - button "Ver na árvore"
+  - button "Fechar"

@@ -21,6 +21,13 @@ accessibility problems:
   - combobox "Tipo": Todos
   - paragraph: 9 itens
   - button "Comparar"
+  - heading "Da sua família mais próxima" [level=3]
+  - button "Reservado Certidão reservada Cita Alma Lago, 1990":
+    - img "Reservado"
+    - text: Certidão reservada Cita Alma Lago, 1990
+  - button "Nascimento no cartório de Lagoa Mansa Pista Cita Celina da Serra, sua avó, 1932"
+  - button "Casamento no cartório de Lagoa Mansa Cita Heitor Lago e Iracema Pomar, seus bisavós, 1927"
+  - button "Óbito no cartório de Campo Claro Cita Heitor Lago, seu bisavô, 1974"
   - heading "Batismos" [level=3]
   - button "Batismo na igreja de Monte Sereno Seu trisavô, 1899, 2 imagens"
   - heading "Casamentos" [level=3]

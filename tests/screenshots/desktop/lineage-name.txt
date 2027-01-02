@@ -1,0 +1,15 @@
+accessibility problems:
+
+
+- dialog "Sua história":
+  - text: "1927"
+  - img "O nome de Heitor Lago, escrito à mão"
+  - heading "Heitor Lago" [level=3]
+  - paragraph: Seu bisavô, pai de Fausto
+  - paragraph: Tinha vinte e quatro anos e era lavrador.
+  - 'button "Ver o papel: Casamento no cartório de Lagoa Mansa"':
+    - img "Pedaço do papel com o nome de Heitor Lago"
+    - text: Casamento no cartório de Lagoa Mansa
+  - button "Voltar"
+  - button "Continuar"
+  - button "Fechar"

@@ -1,4 +1,5 @@
 import type { Relationship } from '#source/client/family/family-types';
+import type { Handwriting } from '#source/client/family/portrait';
 import type { StoredPerson } from '#source/family-file/stored-family';
 import {
   Evidence,
@@ -112,6 +113,7 @@ const ancestorChanges = new Map<number, Partial<StoredPerson>>([
       ],
     },
   ],
+  [8, { handwriting: writtenIn('doc-02', 1, 'Tinha vinte e quatro anos e era lavrador.') }],
   [
     9,
     {
@@ -119,6 +121,7 @@ const ancestorChanges = new Map<number, Partial<StoredPerson>>([
         { personId: 'line16' },
         { name: 'Quitéria Salgueiro', note: 'Vizinha da fazenda.' },
       ],
+      handwriting: writtenIn('doc-02', 3),
     },
   ],
   [
@@ -137,8 +140,15 @@ const ancestorChanges = new Map<number, Partial<StoredPerson>>([
       parentageProof: Proof.PROBABLE,
     },
   ],
-  [16, { mentions: [{ title: 'Almanaque da comarca', year: '1888' }] }],
+  [
+    16,
+    {
+      handwriting: writtenIn('doc-01', 3),
+      mentions: [{ title: 'Almanaque da comarca', year: '1888' }],
+    },
+  ],
   [22, { parentageProof: Proof.BOOK }],
+  [32, { handwriting: writtenIn('doc-01', 4) }],
 ]);
 const relatives = [
   { id: 'spouse', name: 'Breno Salina', sex: Sex.MALE, year: 1988 },
@@ -325,6 +335,15 @@ function relativePerson(
     ...(death != null && { death, deathProof: Proof.CERTIFICATE, isDeceased: true }),
     ...(father != null && { father }),
     ...(mother != null && { mother }),
+  };
+}
+
+function writtenIn(documentId: string, line: number, sentence?: string): Handwriting {
+  return {
+    documentId,
+    inks: [`documents/${documentId}-ink-${String(line)}.webp`],
+    ...(sentence != null && { sentence }),
+    strip: `documents/${documentId}-strip-${String(line)}.webp`,
   };
 }
 

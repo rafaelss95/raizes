@@ -5,20 +5,18 @@ import { WindowName } from '#source/client/app/open-windows';
 import { hasPersonInAddress, viewInAddress } from '#source/client/app/page-address';
 import { personSheet } from '#source/client/app/panel-parts';
 import { filters, legend, menu, messages, todayDates } from '#source/client/app/surface-parts';
-import { about, contextMenu, fileExport, searchDocuments } from '#source/client/app/tool-parts';
+import {
+  about,
+  contextMenu,
+  fileExport,
+  lineage,
+  notifications,
+  searchDocuments,
+} from '#source/client/app/tool-parts';
 import { fireflies, map, tree3D, viewDrawings, viewParts } from '#source/client/app/view-parts';
 import { isFamilyWindow, windowNamesIn } from '#source/client/app/window-address';
 import { kinSteps } from '#source/client/people/kin-steps';
 
-const notifications: LazyPart = {
-  actions: ['seeNews', 'showNews', 'toggleNotifications'],
-  load: async (): Promise<StartPart> => {
-    const { startNotifications } =
-      await import('#source/client/notifications/notifications-window');
-    return startNotifications;
-  },
-  windowName: WindowName.NOTIFICATIONS,
-};
 const windowParts = [
   about,
   {
@@ -152,6 +150,7 @@ const windowParts = [
     },
     windowName: WindowName.LEVEL_CHANGES,
   },
+  lineage,
   {
     actions: ['openOrigins'],
     load: async (): Promise<StartPart> => {

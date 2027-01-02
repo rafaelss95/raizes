@@ -4,12 +4,18 @@ import { shownPersonId } from '#source/client/app/page-address';
 import { isViewer } from '#source/client/app/viewer';
 import { firstName } from '#source/client/family/names';
 import { whoText } from '#source/client/scenes/opening/opening-narration';
-import { nearestText, openingTexts, treeBeginningText } from '#source/client/texts/opening-texts';
+import {
+  historyTitle,
+  nearestText,
+  openingTexts,
+  treeBeginningText,
+} from '#source/client/texts/opening-texts';
 
 const GRANDPARENTS_LEVEL = 2;
 
 export enum OpeningPath {
   DOCUMENTS = 'documents',
+  LINEAGE = 'lineage',
   STORIES = 'stories',
   TREE = 'tree',
 }
@@ -18,6 +24,10 @@ const windowPaths = {
   [OpeningPath.DOCUMENTS]: {
     name: WindowName.ARCHIVE,
     open: (): void => pageAction('openArchive')(),
+  },
+  [OpeningPath.LINEAGE]: {
+    name: WindowName.LINEAGE,
+    open: (): void => pageAction('openLineage')(),
   },
   [OpeningPath.STORIES]: {
     name: WindowName.STORIES,
@@ -34,6 +44,10 @@ export function firstPathHint(id: string, depth: number): string {
 
 export function firstPathTitle(id: string): string {
   return isViewer(id) ? openingTexts.enterOwn : openingTexts.enter;
+}
+
+export function historyPathTitle(id: string): string {
+  return isViewer(id) ? openingTexts.readOwnHistory : historyTitle(firstName(id));
 }
 
 export function followPath(path: WindowPath, onReturn: () => void): void {

@@ -1,0 +1,9 @@
+accessibility problems:
+
+
+- dialog "Sua história":
+  - heading "Sua história" [level=3]
+  - paragraph: 4 antepassados com o nome escrito à mão em papéis antigos
+  - paragraph: Vamos voltar no tempo, um nome por vez, até o mais antigo.
+  - button "Começar"
+  - button "Fechar"

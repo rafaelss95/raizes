@@ -18,6 +18,7 @@ import { ConfidenceLines } from '#source/client/features/person-sheet/confidence
 import { DoubtLines } from '#source/client/features/person-sheet/doubt-lines';
 import { FiliationLine } from '#source/client/features/person-sheet/filiation-line';
 import { GodchildLine } from '#source/client/features/person-sheet/godparent-lines';
+import { HandwritingStrip } from '#source/client/features/person-sheet/handwriting-strip';
 import { KinshipLine } from '#source/client/features/person-sheet/kinship-lines';
 import { LevelMovesLine } from '#source/client/features/person-sheet/level-moves-line';
 import {
@@ -56,6 +57,7 @@ export function PersonSheet({ person }: PersonSheetProps): ReactNode {
       <SheetHead person={person} />
       <SideSheet.Body>
         <GlossaryArea>
+          <HandwritingStrip person={person} />
           <PersonLines person={person} />
           <PaperGroup person={person} />
         </GlossaryArea>

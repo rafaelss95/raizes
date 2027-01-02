@@ -2,6 +2,7 @@ import type { Scene } from '#tests/screens/scenes';
 import { archiveTexts } from '#source/client/texts/archive-texts';
 import { bookPickerTexts } from '#source/client/texts/book-picker-texts';
 import { documentTexts } from '#source/client/texts/documents-texts';
+import { lineageTexts } from '#source/client/texts/lineage-texts';
 import { pageShellTexts } from '#source/client/texts/page-shell-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { printTexts } from '#source/client/texts/print-texts';
@@ -149,6 +150,16 @@ export const windowScenes = [
     address: '?notifications',
     name: 'notifications-read',
     steps: [pressing(pageCopy.markAllRead)],
+  },
+  { address: '?lineage' },
+  { address: '?lineage', name: 'lineage-name', steps: [pressing(lineageTexts.begin)] },
+  {
+    address: '?lineage',
+    name: 'lineage-end',
+    steps: [
+      pressing(lineageTexts.begin),
+      ...Array.from({ length: 4 }, () => pressing(lineageTexts.continue)),
+    ],
   },
   { address: '?opening' },
   { address: '?origins' },

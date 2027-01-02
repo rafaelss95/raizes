@@ -117,10 +117,18 @@ export type DocumentRecord = {
   people: ReadonlyArray<CitedPerson>;
 };
 
+export type Mention = { title: string; year: string };
+
+export type OldWord = { meaning: string; term: string };
+
 export type PassageLines = { firstLine: number; lastLine: number; passage: number };
+
+export type PersonLink = { address: string; title: string };
 
 type PersonMatch = { isProbable?: boolean; personId: string; reason?: string };
 
 export type SourcePage = { address: string; text: string };
+
+export type ToldFiliation = { documentId?: string; paper: string; told: Filiation };
 
 export type WrittenPlace = { name: string; placeId?: string };

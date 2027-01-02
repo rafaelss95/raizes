@@ -7,20 +7,24 @@ import {
   firstPathHint,
   firstPathTitle,
   followPath,
+  historyPathTitle,
   OpeningPath,
 } from '#source/client/scenes/opening/opening-paths';
-import { nearestText, openingTexts, treeBeginningText } from '#source/client/texts/opening-texts';
+import {
+  historyTitle,
+  nearestText,
+  openingTexts,
+  treeBeginningText,
+} from '#source/client/texts/opening-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
+import { writtenFamily } from '#tests/support/written-family';
 
 const SETTLED_IN_MILLISECONDS = 1500;
 const onReturn = vi.fn<() => void>();
 
-function follow(
-  path: OpeningPath.DOCUMENTS | OpeningPath.STORIES,
-  isMotionReduced = false,
-): WholePage {
+function follow(path: Exclude<OpeningPath, OpeningPath.TREE>, isMotionReduced = false): WholePage {
   onReturn.mockClear();
-  const page = openWholePage({ isMotionReduced });
+  const page = openWholePage({ family: writtenFamily(), isMotionReduced });
   followPath(path, onReturn);
   return page;
 }
@@ -32,6 +36,7 @@ async function settle(): Promise<void> {
 test.each([
   [OpeningPath.STORIES, WindowName.STORIES],
   [OpeningPath.DOCUMENTS, WindowName.ARCHIVE],
+  [OpeningPath.LINEAGE, WindowName.LINEAGE],
 ] as const)('comes back after the window of the %s', async (path, name) => {
   follow(path);
   await settle();
@@ -65,9 +70,11 @@ test('names the first path after who is looking', () => {
   openWholePage();
   setViewer('child');
   expect(firstPathTitle('child')).toBe(openingTexts.enterOwn);
+  expect(historyPathTitle('child')).toBe(openingTexts.readOwnHistory);
   expect(firstPathHint('child', 3)).toBe(openingTexts.nearestOwn);
   setViewer(null);
   expect(firstPathTitle('child')).toBe(openingTexts.enter);
+  expect(historyPathTitle('child')).toBe(historyTitle('Ana Clara'));
   expect(firstPathHint('child', 3)).toBe(nearestText('Ana Clara'));
   expect(firstPathHint('child', 1)).toBe(treeBeginningText('Ana Clara'));
 });

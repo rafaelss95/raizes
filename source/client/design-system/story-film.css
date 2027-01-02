@@ -1,0 +1,179 @@
+@import '#source/client/styles/breakpoints.css';
+
+.story-film {
+  background-color: transparent;
+  background-image: radial-gradient(120% 70% at 50% 42%, var(--forest-light), var(--forest) 55%, var(--night));
+  color: var(--cream);
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-serif);
+  inset: 0;
+  outline: 0;
+  overflow: hidden;
+  padding: calc(var(--space-64) + env(safe-area-inset-top)) var(--space-20) calc(var(--space-20) + env(safe-area-inset-bottom));
+  position: fixed;
+  z-index: var(--layer-journey);
+
+  @media (--short-screen) {
+    --story-ink-height: 4.75rem;
+    --story-photo-side: 4.5rem;
+    --story-small-ink-height: 1.75rem;
+    --story-year-size: var(--font-size-44);
+  }
+}
+
+.story-film-action {
+  background-color: var(--story-action-fill, transparent);
+  border: 0.0625rem solid var(--story-action-edge, var(--cream-34));
+  border-radius: var(--radius-14);
+  color: var(--story-action-color, var(--cream));
+  cursor: pointer;
+  font: 600 var(--font-size-17)/var(--line-height-1-2) var(--font-system);
+  min-height: 3.25rem;
+  padding: var(--space-8) var(--space-20);
+}
+
+.story-film-action-main {
+  --story-action-color: var(--pine);
+  --story-action-edge: transparent;
+  --story-action-fill: var(--gold);
+  flex: 1;
+}
+
+.story-film-action:active {
+  scale: 0.98;
+}
+
+.story-film-action:focus-visible {
+  outline: 0.125rem solid var(--cream);
+  outline-offset: 0.1875rem;
+}
+
+.story-film-actions {
+  display: flex;
+  gap: var(--space-10);
+  margin-inline: auto;
+  max-width: 30rem;
+  width: 100%;
+}
+
+.story-film-ahead {
+  height: 0;
+  overflow: hidden;
+  position: absolute;
+  visibility: hidden;
+  width: 0;
+}
+
+.story-film-ink {
+  display: grid;
+  filter: drop-shadow(0 0 0.875rem var(--gold-28));
+  gap: var(--space-2);
+  min-height: 6.5rem;
+  place-content: center;
+}
+
+.story-film-ink-line {
+  height: auto;
+  max-height: var(--story-ink-height, 7rem);
+  object-fit: contain;
+  width: 100%;
+}
+
+.story-film-inks {
+  display: grid;
+  gap: var(--space-4);
+  list-style: none;
+  padding: 0;
+}
+
+.story-film-kinship {
+  color: var(--gold-pale);
+  font-size: var(--font-size-18);
+  font-style: italic;
+  line-height: var(--line-height-1-35);
+  text-wrap: balance;
+}
+
+.story-film-mark {
+  background-color: var(--story-mark-fill, var(--cream-26));
+  border-radius: var(--radius-pill);
+  flex: 1;
+  height: 0.1875rem;
+}
+
+.story-film-mark[data-lit] {
+  --story-mark-fill: var(--gold);
+}
+
+.story-film-note {
+  font-family: var(--font-system);
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-1-45);
+}
+
+.story-film-page {
+  align-content: center;
+  align-self: start;
+  display: grid;
+  gap: var(--space-10);
+  margin-inline: auto;
+  max-width: 30rem;
+  min-height: 100%;
+  padding-block: var(--space-16);
+  text-align: center;
+  width: 100%;
+}
+
+.story-film-paper {
+  padding-top: var(--space-6);
+}
+
+.story-film-photo {
+  border: 0.125rem solid var(--gold);
+  border-radius: var(--radius-pill);
+  display: block;
+  height: var(--story-photo-side, 6.5rem);
+  justify-self: center;
+  object-fit: cover;
+  width: var(--story-photo-side, 6.5rem);
+}
+
+.story-film-progress {
+  display: flex;
+  gap: var(--space-4);
+  margin-inline: auto;
+  max-width: 30rem;
+  width: 100%;
+}
+
+.story-film-small-ink {
+  display: block;
+  height: var(--story-small-ink-height, 2.25rem);
+  margin-inline: auto;
+  max-width: 18rem;
+  object-fit: contain;
+  width: 100%;
+}
+
+.story-film-stage {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.story-film-title {
+  font-size: var(--font-size-25);
+  font-weight: 600;
+  line-height: var(--line-height-1-2);
+  text-wrap: balance;
+}
+
+.story-film-year {
+  color: var(--gold);
+  font-size: var(--story-year-size, var(--font-size-58));
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: var(--line-height-1);
+}

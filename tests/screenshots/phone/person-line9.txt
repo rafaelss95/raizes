@@ -55,6 +55,9 @@ accessibility problems:
       - text: Iracema Pomar Bisavó
       - button "Editar": Só administradores veem
       - button "Fechar"
+      - 'button "Ver o papel: Casamento no cartório de Lagoa Mansa"':
+        - img "Pedaço do papel com o nome de Iracema Pomar"
+        - text: O nome, escrito à mão em 1927. Ver o papel
       - text: Parentesco Sua bisavó Confirmado por documento Número
       - 'button "Ajuda: Número"': "?"
       - text: 9 Nascimento 10/10/1899,

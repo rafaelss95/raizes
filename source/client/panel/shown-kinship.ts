@@ -23,7 +23,7 @@ export function shownKinship(id: string): ShownKinship | null {
     : { level, otherDegrees: otherDegrees(startId, id), text, weakLinks: weakLinksTo(startId, id) };
 }
 
-function kinshipText(startId: string, id: string): string | null {
+export function kinshipText(startId: string, id: string): string | null {
   const kinship = kinshipOf(startId, id);
   const ownerName = isViewer(startId) ? null : firstName(startId);
   return kinshipCopy.isNamed(kinship)

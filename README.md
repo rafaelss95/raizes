@@ -48,6 +48,7 @@ pnpm run dev
 
 - [Coding standards](docs/coding-standards.md): These rules apply to every change in this repository, on top of the coding standards of the toolkit
 - [First visit](docs/first-visit.md): Who opens the site for the first time sees the opening film, and only the mark of the site may come before it
+- [Handwriting](docs/handwriting.md): Some people of the tree have their name written by hand in an old document
 - [Lint exceptions](docs/lint-exceptions.md): This table lists the lint rules this repository turns off on top of the exceptions of the toolkit
 - [Mistakes of the papers](docs/paper-mistakes.md): `?stories=discoveries,mistakes` lists what a paper says wrong, what is right, and how we know it
 - [Operations](docs/operations.md): This guide covers local development, the encrypted files, the build, and the Cloudflare Worker that serves the site

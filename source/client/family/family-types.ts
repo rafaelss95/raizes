@@ -1,6 +1,13 @@
 import type { DocumentAccess } from '#source/client/family/document-access';
-import type { DocumentRecord, Filiation, SourcePage } from '#source/client/family/document-record';
-import type { Portrait } from '#source/client/family/portrait';
+import type {
+  DocumentRecord,
+  Mention,
+  OldWord,
+  PersonLink,
+  SourcePage,
+  ToldFiliation,
+} from '#source/client/family/document-record';
+import type { Handwriting, Portrait } from '#source/client/family/portrait';
 
 export enum DiscoveryTopic {
   ABROAD = 'abroad',
@@ -257,10 +264,6 @@ type MapReference = { name: string; position: readonly [number, number]; scale: 
 
 export type Meeting = { father: string; mother: string; placeId: string; year?: string };
 
-export type Mention = { title: string; year: string };
-
-type OldWord = { meaning: string; term: string };
-
 export type Origin = { kind?: OriginKind; placeId: string; sentence?: string; year?: string };
 
 type PartnerInTree = { name?: never; partnerId: string };
@@ -289,6 +292,7 @@ export type Person = {
   generation: number;
   godchildren?: ReadonlyArray<Godparent>;
   godparents?: ReadonlyArray<Godparent>;
+  handwriting?: Handwriting;
   hasClosedMarriages?: boolean;
   id: string;
   isCollateral?: boolean;
@@ -324,8 +328,6 @@ export type Person = {
 };
 
 export type PersonDetail = { fact?: LifeFact; label: string; text: string };
-
-export type PersonLink = { address: string; title: string };
 
 export type PersonPlace = {
   fact?: LifeFact;
@@ -394,7 +396,5 @@ export type TodayText = {
   sentences: ReadonlyArray<TodaySentence>;
   terms?: ReadonlyArray<OldWord>;
 };
-
-export type ToldFiliation = { documentId?: string; paper: string; told: Filiation };
 
 export type UpdateSubject = { id: string; kind: SubjectKind };

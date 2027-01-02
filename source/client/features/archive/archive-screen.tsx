@@ -34,10 +34,15 @@ export function ArchiveScreen({ value }: ScreenProps): ReactNode {
   if (state.value !== value) {
     setState(openedState(value));
   }
-  const { filter, query, sections } = state;
+  const { filter, nearSections, query, sections } = state;
+  const isWhole = isWholeList(state);
   const found = useMemo(
     () => foundSections(sections, filter, query.trim()),
     [filter, query, sections],
+  );
+  const shown = useMemo(
+    () => (isWhole ? [foundSections(nearSections, filter, ''), found].flat() : found),
+    [filter, found, isWhole, nearSections],
   );
   const show = (changed: ArchiveState): void => {
     setState(changed);
@@ -57,7 +62,7 @@ export function ArchiveScreen({ value }: ScreenProps): ReactNode {
       {found.length === 0 ? (
         <EmptyNote>{isEmpty ? archiveTexts.nothingYet : archiveTexts.nothingFound}</EmptyNote>
       ) : (
-        <FoundList found={found} key={listKey} searchText={query} />
+        <FoundList found={shown} key={listKey} searchText={query} />
       )}
     </PageWindow>
   );

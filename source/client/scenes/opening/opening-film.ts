@@ -53,6 +53,7 @@ function choosePath(path: OpeningPath): void {
   const { onClose } = visit;
   switch (path) {
     case OpeningPath.DOCUMENTS:
+    case OpeningPath.LINEAGE:
     case OpeningPath.STORIES:
       leaveOpening(() => followPath(path, () => showPaths(onClose)));
       break;

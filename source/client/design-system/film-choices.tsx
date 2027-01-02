@@ -8,6 +8,7 @@ import { Words, WordsTag } from '#source/client/design-system/typography';
 export enum ChoiceIcon {
   BOOK = 'book',
   PAPER = 'paper',
+  PEN = 'pen',
   TREE = 'tree',
 }
 
@@ -29,6 +30,7 @@ const choiceIcons = {
   [ChoiceIcon.BOOK]:
     'M12 6.5C10 5 7 4.5 3.5 4.5v13c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-13C17 4.5 14 5 12 6.5zM12 6.5v13',
   [ChoiceIcon.PAPER]: 'M6 3.5h9l4 4v13H6zM15 3.5v4h4M9 12h7M9 16h5',
+  [ChoiceIcon.PEN]: 'M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.5zM14.5 6l3 3M12 20h8',
   [ChoiceIcon.TREE]:
     'M12 21v-9M12 15l-4-3M12 13l4-3M7 15a4 4 0 0 1-1.5-7.7A6 6 0 0 1 17.6 6.6 4.3 4.3 0 0 1 17 15z',
 } as const satisfies Record<ChoiceIcon, string>;
@@ -82,7 +84,7 @@ function Choice({ choice, isOffered }: ChoiceProps): ReactNode {
 
 type ChoiceProps = { choice: FilmChoice; isOffered: boolean };
 
-type FilmChoice = {
+export type FilmChoice = {
   hint: string;
   icon: ChoiceIcon;
   look: ChoiceLook;

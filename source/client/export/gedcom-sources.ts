@@ -1,5 +1,6 @@
 import type { GedcomNode } from '#source/client/export/gedcom-lines';
-import type { FamilyDocument, Person, PersonLink } from '#source/client/family/family-types';
+import type { PersonLink } from '#source/client/family/document-record';
+import type { FamilyDocument, Person } from '#source/client/family/family-types';
 import {
   gedcomNode,
   gedcomPointer,

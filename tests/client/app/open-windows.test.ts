@@ -21,6 +21,7 @@ const withoutWindow = new Set([
   WindowName.DOCUMENT,
   WindowName.FILTERS,
   WindowName.JOURNEY,
+  WindowName.LINEAGE,
   WindowName.NOTIFICATIONS,
   WindowName.OPENING,
   WindowName.SUGGESTION,

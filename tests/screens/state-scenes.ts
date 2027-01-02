@@ -53,6 +53,7 @@ export const stateScenes = [
   { address: '?view=map', role: VisitorRole.GUEST },
   { address: '?view=3d', role: VisitorRole.GUEST },
   { address: '?reach=complete', role: VisitorRole.GUEST },
+  { address: '?lineage', role: VisitorRole.GUEST },
   { address: '?opening', role: VisitorRole.GUEST },
   { address: '?search', role: VisitorRole.GUEST },
   { address: '?', name: 'menu', role: VisitorRole.GUEST, steps: [pressing('Menu')] },

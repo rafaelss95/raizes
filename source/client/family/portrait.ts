@@ -3,6 +3,13 @@ export enum PortraitKind {
   PHOTO = 'photo',
 }
 
+export type Handwriting = {
+  documentId: string;
+  inks: ReadonlyArray<string>;
+  sentence?: string;
+  strip: string;
+};
+
 export type Portrait = {
   address?: string;
   credit?: string;

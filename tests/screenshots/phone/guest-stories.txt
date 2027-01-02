@@ -16,10 +16,6 @@ accessibility problems:
     - link "Ver a ficha":
       - /url: http://localhost:4620/?person=line22
   - article:
-    - paragraph: Nome mais comum na família
-    - heading "Celina, Davi, Elza, Gilda, Iracema, Nestor, Odete, Otto e Saul, 3 pessoas" [level=4]
-    - paragraph: Depois vêm Alma, com 2, e Fausto, com 2.
-  - article:
     - paragraph: Nascimento mais antigo
     - heading "Otto Lago, 1812" [level=4]
     - paragraph: Pentavô de Alma
@@ -52,3 +48,7 @@ accessibility problems:
     - paragraph: "Fonte: casamento de 1927."
     - link "Ver a ficha":
       - /url: http://localhost:4620/?person=line8
+  - article:
+    - paragraph: Nome mais comum na família
+    - heading "Celina, Davi, Elza, Gilda, Iracema, Nestor, Odete, Otto e Saul, 3 pessoas" [level=4]
+    - paragraph: Depois vêm Alma, com 2, e Fausto, com 2.

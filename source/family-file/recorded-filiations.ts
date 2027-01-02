@@ -1,4 +1,4 @@
-import type { ToldFiliation } from '#source/client/family/family-types';
+import type { ToldFiliation } from '#source/client/family/document-record';
 import type { Citation } from '#source/family-file/citations';
 import type { StoredPerson } from '#source/family-file/stored-family';
 import { isOutsideMarriage } from '#source/client/family/filiation';

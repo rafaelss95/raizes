@@ -9,10 +9,12 @@ import { WindowPlace } from '#source/client/design-system/window-body';
 import { useWindowFrame } from '#source/client/design-system/window-frame';
 import '#source/client/design-system/film.css';
 import '#source/client/design-system/journey.css';
+import '#source/client/design-system/story-film.css';
 
 export enum FilmLook {
   JOURNEY = 'journey',
   OPENING = 'opening',
+  STORY = 'story',
 }
 
 const DIALOG_SELECTOR = '[role="dialog"]';
@@ -34,6 +36,11 @@ const looks = {
     appearing: { duration: 0.42, ease: 'linear' },
     className: 'film',
     leaving: shrunk,
+  },
+  [FilmLook.STORY]: {
+    appearing: { duration: 0.42, ease: 'easeOut' },
+    className: 'story-film',
+    leaving: faded,
   },
 } as const satisfies Record<FilmLook, FilmMotion>;
 

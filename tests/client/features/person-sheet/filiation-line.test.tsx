@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from 'vitest';
-import type { ToldFiliation } from '#source/client/family/family-types';
+import type { ToldFiliation } from '#source/client/family/document-record';
 import { viewState } from '#source/client/app/view-state';
 import { Filiation } from '#source/client/family/document-record';
 import { setFamily } from '#source/client/family/family-store';

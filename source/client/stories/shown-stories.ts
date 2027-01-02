@@ -1,9 +1,12 @@
+import type { Branch } from '#source/client/family/family-types';
 import { hasBestDiscoveries } from '#source/client/discoveries/best-discoveries';
 import { shownTab, shownTabs } from '#source/client/discoveries/discovery-topics';
 import { family } from '#source/client/family/family-store';
+import { sharedAncestorCount } from '#source/client/family/viewer-family';
 import { discoveriesValue, StoriesTab, storiesPlace } from '#source/client/stories/stories-tabs';
 import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
 import { storiesTexts } from '#source/client/texts/stories-texts';
+import { greatest } from '#source/domain/extremes';
 
 export const storiesTabValues = {
   [StoriesTab.BEST]: '',
@@ -41,7 +44,7 @@ export function storiesValue(wanted: string): string {
 
 function branchStories(wanted: string): ShownStories {
   const { branches } = family();
-  const branch = branches.find(({ id }) => id === wanted) ?? branches.at(0);
+  const branch = branches.find(({ id }) => id === wanted) ?? closestBranch(branches);
   const branchId = branch?.id ?? '';
   return {
     subject: branchId,
@@ -52,6 +55,14 @@ function branchStories(wanted: string): ShownStories {
       list: branches.map(({ id, name }) => ({ text: name, value: id })),
     },
   };
+}
+
+function closestBranch(branches: ReadonlyArray<Branch>): Branch | undefined {
+  const counted = branches.map((branch) => ({
+    branch,
+    count: greatest(branch.basePeople.map((id) => sharedAncestorCount(id))),
+  }));
+  return counted.toSorted((one, other) => other.count - one.count).at(0)?.branch;
 }
 
 function discoveryStories(wanted: string): ShownStories {

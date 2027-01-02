@@ -82,6 +82,7 @@ export const archiveTexts = {
   certainties: { [Certainty.CLUE]: 'Pista', [Certainty.SURE]: 'Confirmado' },
   certainty: 'Certeza',
   group: 'Tipo',
+  nearest: 'Da sua família mais próxima',
   nothingFound: 'Nada encontrado no acervo. Tente outra palavra ou tire o filtro.',
   nothingYet: 'O acervo ainda está vazio.',
   person: 'Pessoa',
@@ -99,6 +100,10 @@ export const laterKinds: ReadonlySet<string> = new Set([
 
 export function documentCountText(count: number): string {
   return `${String(count)}\u00A0${count === 1 ? 'imagem' : 'imagens'}`;
+}
+
+export function nearestPapersText(name: string): string {
+  return `Da família mais próxima de ${name}`;
 }
 
 export function isKnownKind(kind: string): boolean {

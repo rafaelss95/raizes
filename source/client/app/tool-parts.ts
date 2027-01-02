@@ -26,6 +26,23 @@ export const fileExport: LazyPart = {
   needsTexts: true,
   windowName: null,
 };
+export const lineage = {
+  actions: ['openLineage'],
+  load: async (): Promise<StartPart> => {
+    const { startLineage } = await import('#source/client/scenes/lineage/lineage-window');
+    return startLineage;
+  },
+  windowName: WindowName.LINEAGE,
+} satisfies LazyPart;
+export const notifications = {
+  actions: ['seeNews', 'showNews', 'toggleNotifications'],
+  load: async (): Promise<StartPart> => {
+    const { startNotifications } =
+      await import('#source/client/notifications/notifications-window');
+    return startNotifications;
+  },
+  windowName: WindowName.NOTIFICATIONS,
+} satisfies LazyPart;
 export const searchDocuments: LazyPart = {
   actions: ['showFoundDocuments'],
   load: async (): Promise<StartPart> => {

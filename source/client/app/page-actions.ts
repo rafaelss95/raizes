@@ -64,6 +64,7 @@ export type PageActions = {
   openKinship: (id: string | null) => void;
   openKinshipPair: (pair: string) => void;
   openLevelChanges: () => void;
+  openLineage: () => void;
   openOrigins: (key?: string) => void;
   openPeople: (value?: string) => void;
   openPerson: (id: string) => void;

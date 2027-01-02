@@ -11,6 +11,7 @@ import { familyProblems } from '#source/checks/family-rules';
 import { firstVisitProblems } from '#source/checks/first-visit-rules';
 import { formatProblems } from '#source/checks/format-rules';
 import { guestProblems } from '#source/checks/guest-rules';
+import { handwritingProblems } from '#source/checks/handwriting-rules';
 import { levelProofProblems } from '#source/checks/level-proof-rules';
 import { levelProblems } from '#source/checks/level-rules';
 import { lifeProblems } from '#source/checks/life-rules';
@@ -48,6 +49,7 @@ const problems = [
         familyProblems(family),
         lifeProblems(family, new Date().getFullYear()),
         paperProblems(FAMILY_TEXT, builtPaths),
+        handwritingProblems(builtPaths, family),
         portraitProblems(builtPaths, family),
         privateNameProblems(publicFiles(), family),
         referenceProblems(family),

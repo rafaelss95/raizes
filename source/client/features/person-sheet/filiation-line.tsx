@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import type { Filiation } from '#source/client/family/document-record';
-import type { Person, ToldFiliation } from '#source/client/family/family-types';
+import type { Filiation, ToldFiliation } from '#source/client/family/document-record';
+import type { Person } from '#source/client/family/family-types';
 import { FactSource } from '#source/client/design-system/fact-parts';
 import { Box } from '#source/client/design-system/layout';
 import { LevelName } from '#source/client/design-system/level-line';

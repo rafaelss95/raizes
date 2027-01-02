@@ -1,0 +1,49 @@
+.paper-strip {
+  background-color: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  display: block;
+  font-family: var(--font-system);
+  padding: 0;
+  text-align: start;
+  width: 100%;
+}
+
+.paper-strip-note {
+  color: var(--strip-note-color, var(--text-soft));
+  display: block;
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-1-35);
+  padding-top: var(--space-6);
+}
+
+.paper-strip-on-film {
+  --strip-note-color: var(--cream-70);
+  --strip-shape: 16 / 5;
+}
+
+.paper-strip-picture {
+  display: block;
+  height: 100%;
+  mix-blend-mode: multiply;
+  object-fit: cover;
+  width: 100%;
+}
+
+.paper-strip-sheet {
+  aspect-ratio: var(--strip-shape, 16 / 4);
+  background-color: var(--book-paper);
+  border-radius: var(--radius-10);
+  display: block;
+  overflow: hidden;
+}
+
+.paper-strip:active {
+  scale: 0.98;
+}
+
+.paper-strip:focus-visible {
+  outline: 0.125rem solid currentcolor;
+  outline-offset: 0.1875rem;
+}

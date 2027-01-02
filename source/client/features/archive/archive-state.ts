@@ -4,6 +4,7 @@ import type { ArchiveSection } from '#source/client/archive/archive-items';
 import { archiveLists } from '#source/client/archive/archive-fields';
 import { archiveFilterFrom, archiveFilterValue } from '#source/client/archive/archive-filter';
 import { archiveItems, archiveSections } from '#source/client/archive/archive-items';
+import { nearSections } from '#source/client/archive/near-items';
 import { newDocuments } from '#source/client/family/new-items';
 
 export function filteredState(state: ArchiveState, changes: Partial<ArchiveFilter>): ArchiveState {
@@ -21,11 +22,13 @@ export function listKeyOf({ filter, query, value }: ArchiveState): string {
 
 export function openedState(value: string): ArchiveState {
   newDocuments.refresh();
+  const items = archiveItems();
   return {
     filter: archiveFilterFrom(value),
     lists: archiveLists(),
+    nearSections: nearSections(items),
     query: '',
-    sections: archiveSections(archiveItems()),
+    sections: archiveSections(items),
     value,
   };
 }
@@ -33,6 +36,7 @@ export function openedState(value: string): ArchiveState {
 export type ArchiveState = {
   filter: ArchiveFilter;
   lists: ReadonlyArray<ArchiveList>;
+  nearSections: ReadonlyArray<ArchiveSection>;
   query: string;
   sections: ReadonlyArray<ArchiveSection>;
   value: string;

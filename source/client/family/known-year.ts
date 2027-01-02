@@ -1,5 +1,6 @@
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
-import type { Family, Mention, Person } from '#source/client/family/family-types';
+import type { Mention } from '#source/client/family/document-record';
+import type { Family, Person } from '#source/client/family/family-types';
 import { family, personOf } from '#source/client/family/family-store';
 import { LifeFact } from '#source/client/family/family-types';
 import { momentOf } from '#source/client/family/life-events';

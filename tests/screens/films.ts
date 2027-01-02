@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import type { Step } from '#tests/screens/scene-steps';
 import type { ScreenVisit } from '#tests/screens/screen-visit';
 import { StorageKey } from '#source/client/app/browser-storage';
+import { lineageTexts } from '#source/client/texts/lineage-texts';
 import { pageShellTexts } from '#source/client/texts/page-shell-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { tourTexts } from '#source/client/texts/tour-texts';
@@ -93,6 +94,13 @@ export const films = [
     name: 'opening-appears',
     steps: [],
     storedKeys: [StorageKey.HINT, StorageKey.TOUR],
+  },
+  {
+    ...slow,
+    address: '?lineage',
+    hasTrueAges: true,
+    name: 'lineage-writes',
+    steps: [pressing(lineageTexts.begin)],
   },
   { ...slow, address: '?view=map', name: 'journey', steps: [pressing(pageCopy.mapJourney)] },
   {

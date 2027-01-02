@@ -1,5 +1,9 @@
 const FAMILY_PATTERN = /informad[ao]/iu;
 const LATER_NOTE = '), conforme';
+export function handwritingNote(year: string): string {
+  return `O nome, escrito à mão em ${year}. Ver o papel`;
+}
+
 export const panelCopy = {
   ageToday: (age: number): string => `, faz ${age} anos hoje`,
   baptism: 'Batismo',

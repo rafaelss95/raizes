@@ -15,6 +15,7 @@ export const openingTexts = {
   nearestOwn: 'Você, seus pais e seus avós',
   readBestStories: 'Ler as melhores histórias',
   readBestStoriesHint: 'As mais curiosas, em poucos minutos',
+  readOwnHistory: 'Ver minha história',
   showDocuments: 'Ver os documentos',
   showDocumentsHint: 'Certidões e papéis antigos',
   whereToStart: 'Por onde você quer começar?',
@@ -58,6 +59,14 @@ export function greetingText(name: string, greeting: Greeting): string {
 
 export function nearestText(name: string): string {
   return `${name}, os pais e os avós`;
+}
+
+export function historyHint(count: number): string {
+  return `${String(count)} nomes escritos à mão na época`;
+}
+
+export function historyTitle(name: string): string {
+  return `Ver a história de ${name}`;
 }
 
 export function treeBeginningText(who: string): string {

@@ -3,6 +3,7 @@ import type { ListedFailure } from '#source/client/site-failures/failures-client
 import { WindowName } from '#source/client/app/open-windows';
 import { ViewId } from '#source/client/app/view-state';
 import { adminMenuTexts, controlsCopy } from '#source/client/texts/controls-texts';
+import { lineageTexts } from '#source/client/texts/lineage-texts';
 import { fullMomentText } from '#source/client/texts/moment-texts';
 import { pageShellTexts } from '#source/client/texts/page-shell-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
@@ -58,6 +59,7 @@ const screenNames = new Map<string, string>([
   [WindowName.KINSHIP, pageCopy.kinship],
   [WindowName.LEVEL_CHANGES, pageCopy.levelChanges],
   [WindowName.NOTIFICATIONS, pageShellTexts.notifications],
+  [WindowName.LINEAGE, lineageTexts.title],
   [WindowName.OPENING, pageCopy.opening],
   [WindowName.ORIGINS, pageCopy.origins],
   [WindowName.PEOPLE, pageCopy.people],

@@ -59,3 +59,20 @@ test('tells the kinship only when the title names one relative', () => {
   expect(subjectKinship(cardOf({ personIds, title: `${father} e ${mother}` }))).toBeNull();
   expect(subjectKinship(cardOf({ personIds, title: 'Someone else' }))).toBeNull();
 });
+
+test('begins with the stories of the ancestors of the viewer', () => {
+  const others = [DiscoveryTopic.CRIME, DiscoveryTopic.DISPUTE, DiscoveryTopic.WORK].map((topic) =>
+    discoveryOf(topic, { documentIds, personIds: ['partner'] }),
+  );
+  const near = discoveryOf(DiscoveryTopic.WORK, {
+    documentIds,
+    id: 'near',
+    personIds: ['founder'],
+    text: 'About an ancestor',
+  });
+  setFamily(discoveryFamilyWith({ discoveries: [...others, near] }));
+  setViewer('heir');
+  const texts = bestDiscoveries().map(({ text }) => text);
+  expect(texts.indexOf('About an ancestor')).toBeLessThan(texts.indexOf('About crime'));
+  expect(texts).not.toContain('About work');
+});

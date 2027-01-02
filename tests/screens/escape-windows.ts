@@ -25,6 +25,7 @@ export const escapeWindows = [
   'journey',
   'kinship',
   'level-changes',
+  'lineage',
   'notifications',
   'origins',
   'people',

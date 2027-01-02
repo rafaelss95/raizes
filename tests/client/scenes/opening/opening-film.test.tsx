@@ -16,6 +16,7 @@ import { buildOpeningScene } from '#source/client/scenes/opening/opening-scene';
 import { filmTexts } from '#source/client/texts/film-texts';
 import {
   ancestorCountText,
+  historyHint,
   openingTexts,
   treeBeginningText,
 } from '#source/client/texts/opening-texts';
@@ -37,6 +38,7 @@ import { drawnTexts, forgetDrawing } from '#tests/client/support/page-drawing';
 import { settled, settledAtOnce } from '#tests/client/windows/screen-page';
 import { repeatedAncestors } from '#tests/support/repeated-ancestors';
 import { sceneFamily } from '#tests/support/scene-family';
+import { writtenFamily } from '#tests/support/written-family';
 
 vi.mock(import('motion/react'), async (importOriginal) => {
   const { useDrawnFrame } = await import('#tests/client/support/drawn-frames');
@@ -187,4 +189,16 @@ test('stays open when it opens again while it closes', async () => {
   expect(openingPersonId()).toBe('child');
   expect(openingWindow()).toBeInTheDocument();
   expect(screen.getByTestId('film-mark')).toBeInTheDocument();
+});
+
+test('offers the written names first when the family has them', async () => {
+  setFamily(writtenFamily());
+  rememberViewer('child');
+  openFilm();
+  await choose(filmTexts.skip);
+  const group = await screen.findByRole('group', { name: openingTexts.whereToStart });
+  const paths = await within(group).findAllByRole('button');
+  const [first] = paths;
+  expect(paths).toHaveLength(4);
+  expect(first).toHaveTextContent(`${openingTexts.readOwnHistory}${historyHint(4)}`);
 });

@@ -8,6 +8,7 @@ accessibility problems:
   - paragraph: e 2 já vieram depois
   - paragraph: Por onde você quer começar?
   - group "Por onde você quer começar?":
+    - button "Ver a história de Alma 2 nomes escritos à mão na época"
     - button "Ver a família Alma, os pais e os avós"
     - button "Ler as melhores histórias As mais curiosas, em poucos minutos"
     - button "Ver os documentos Certidões e papéis antigos"

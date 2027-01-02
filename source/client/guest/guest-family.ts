@@ -1,9 +1,9 @@
+import type { Mention } from '#source/client/family/document-record';
 import type {
   Family,
   FamilyDocument,
   Hypothesis,
   Meeting,
-  Mention,
   Origin,
   Person,
   Place,
@@ -47,10 +47,7 @@ export function guestFamily(family: Family): Family {
   const namesStranger = strangerCheck(family);
   const isPrivateStory = (text: string): boolean => isPrivate(text) || namesStranger(text);
   const living = livingOf(family);
-  const openIds = openDocumentIds(family);
-  const documents = family.documents.flatMap((document) =>
-    openIds.has(document.id) ? [openDocument(document)] : [],
-  );
+  const documents = openDocuments(family);
   const closedAddresses = closedAddressesOf(family, documents);
   const isOpenAddress = (address: string): boolean => !closedAddresses.has(pageOf(address));
   const people = family.people.map((person) => {
@@ -65,6 +62,7 @@ export function guestFamily(family: Family): Family {
       ...openGodparents(person, living.livingIds, isStoryPrivate),
       ...openFiliations(person, documents, living.livingIds),
       ...openFactSources(person, documents, isOpenAddress),
+      ...openHandwriting(person, documents, isStoryPrivate),
       ...openSearch(person, isStoryPrivate),
     };
   });
@@ -199,6 +197,26 @@ function livingOf({ people }: Family): LivingPeople {
     livingIds: new Set(living.map(({ id }) => id)),
     partnersOfLiving: new Set(living.flatMap((person) => partnersOf(person))),
   };
+}
+
+function openDocuments(family: Family): ReadonlyArray<FamilyDocument> {
+  const openIds = openDocumentIds(family);
+  return family.documents.flatMap((document) =>
+    openIds.has(document.id) ? [openDocument(document)] : [],
+  );
+}
+
+function openHandwriting(
+  { handwriting }: Person,
+  documents: ReadonlyArray<FamilyDocument>,
+  isPrivate: TextCheck,
+): Partial<Person> {
+  if (handwriting == null || !documents.some(({ id }) => id === handwriting.documentId)) {
+    return {};
+  }
+  const { sentence, ...pictures } = handwriting;
+  const isOpen = sentence != null && !isPrivate(sentence);
+  return { handwriting: { ...pictures, ...(isOpen && { sentence }) } };
 }
 
 function openHypotheses(
