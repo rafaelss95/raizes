@@ -106,6 +106,18 @@ test('changes the summary at once for the administrator', async () => {
   expect(openDocument).toHaveBeenCalledExactlyOnceWith('book');
 });
 
+test('shows the mark of the administrators only to who opened it as one of them', async () => {
+  await open(ADMINISTRATOR_EMAIL, 'book,summary');
+  expect(screen.getByTestId('admin-badge')).toBeVisible();
+  await answered(() => closeWindow(WindowName.CORRECTION));
+  setAccessRole(roleAs(AccessProfile.FAMILY));
+  await answered(() => pageAction('openCorrection')('book,summary'));
+  setAccessRole(roleAs(AccessProfile.OWNER));
+  await save(' ', correctionTexts.send);
+  expect(statusText()).toBe(correctionTexts.textMissing);
+  expect(screen.queryByTestId('admin-badge')).toBeNull();
+});
+
 test('says what is wrong before it saves', async () => {
   await open(ADMINISTRATOR_EMAIL, 'book,transcription');
   await save(' ');

@@ -56,7 +56,7 @@ function CorrectionWindow({ corrected, suggestion }: CorrectionWindowProps): Rea
       height={WindowHeight.STEADY}
       isLive
       layer={WindowLayer.ABOVE}
-      mark={<AdminBadge />}
+      mark={corrected.isManaged ? <AdminBadge /> : null}
       title={correctionTitle(corrected.part)}
     >
       <Form
