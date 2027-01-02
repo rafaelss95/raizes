@@ -1,10 +1,8 @@
-import type {
-  FamilyLayout,
-  FamilyLink,
-  FamilyRow,
-} from '#source/client/scenes/print-tree/family-layout';
+import type { FamilyLayout, FamilyRow } from '#source/client/scenes/print-tree/family-layout';
+import type { FamilyLink } from '#source/client/scenes/print-tree/family-links';
 import type { ListTile, PersonTile } from '#source/client/scenes/print-tree/family-tiles';
 import type { PrintShape, PrintSheet } from '#source/client/scenes/print-tree/print-types';
+import { isKeptByFilters } from '#source/client/controls/tree-matches';
 import { family } from '#source/client/family/family-store';
 import { LinkLevel } from '#source/client/family/link-level';
 import { firstName } from '#source/client/family/names';
@@ -12,11 +10,8 @@ import { ancestorDepths, coupleIds } from '#source/client/family/relatives';
 import { areParentsApart, UnionKind, unionKind } from '#source/client/family/union-kind';
 import { unionLevel } from '#source/client/family/union-level';
 import { brandTreeShapes, wordmarkShape } from '#source/client/scenes/print-tree/brand-marks';
-import {
-  familyLayout,
-  familyPaper,
-  LinkMark,
-} from '#source/client/scenes/print-tree/family-layout';
+import { familyLayout } from '#source/client/scenes/print-tree/family-layout';
+import { LinkMark } from '#source/client/scenes/print-tree/family-links';
 import {
   DATE_SCALE,
   listHeight,
@@ -28,7 +23,12 @@ import {
   unionWordSizes,
 } from '#source/client/scenes/print-tree/family-tiles';
 import { FamilyVines } from '#source/client/scenes/print-tree/family-vines';
-import { LetterStyle, TextAlign, textPath } from '#source/client/scenes/print-tree/letter-outlines';
+import {
+  LetterStyle,
+  TextAlign,
+  textPath,
+  textWidth,
+} from '#source/client/scenes/print-tree/letter-outlines';
 import {
   leafPath,
   rectanglePath,
@@ -38,9 +38,9 @@ import {
 import { generationRowText, printTexts } from '#source/client/texts/print-texts';
 import { treeCopy } from '#source/client/texts/tree-texts';
 
+const LABEL_ROOM_IN_MILLIMETERS = 3;
 const LEGEND_COLUMN = 36;
 const LEGEND_TOP = 250;
-const TITLE_MIDDLE = 739;
 const UNION_LEGEND_COLUMN = 38;
 const colors = {
   background: '#f8f0dc',
@@ -51,56 +51,56 @@ const colors = {
   quiet: '#7a6444',
   title: '#7a5120',
 };
+const labelStyle = { size: 6, style: LetterStyle.ITALIC };
 const printedRings = { gap: 0.95, radius: 1.35 };
 const unionInks = { certain: '#2e9150', unsure: '#756f64' };
 const branchInks = ['#2c6a45', '#6d8427', '#a8472a', '#b97a14'] as const;
 
 export function familySheet(rootId: string): PrintSheet {
-  const layout = familyLayout(rootId);
+  const layout = familyLayout(rootId, isKeptByFilters);
+  const { paper, rows } = layout;
   const inkOf = personInks();
   const vines = new FamilyVines(inkOf);
-  for (const row of layout.rows) {
-    vines.grow(row, layout);
-  }
-  const tiles = layout.rows.flatMap((row) => rowShapes(row, rootId, inkOf));
+  vines.grow(layout);
+  const tiles = rows.flatMap((row) => rowShapes(row, rootId, inkOf));
   const texts = textSizes(layout);
   return {
     background: colors.background,
-    height: familyPaper.height,
+    grid: paper.grid,
+    height: paper.height,
     personCount: texts.personCount,
     shapes: [
       bandShapes(layout, rootId),
       vines.shapes(),
       tiles,
-      titleShapes(),
-      legendShapes(layout.links),
-      unionLegend(),
+      titleShapes(paper.titleMiddle),
+      legendShapes(layout.links, paper.titleMiddle),
+      unionLegend(paper.titleMiddle),
     ].flat(),
     smallestText: texts.smallest,
-    width: familyPaper.width,
+    width: paper.width,
   };
 }
 
 function bandShapes(layout: FamilyLayout, rootId: string): ReadonlyArray<PrintShape> {
-  const { rowHeight, rows } = layout;
+  const { paper, rows } = layout;
   const rootLevel = rows.find((row) => peopleIn(row).includes(rootId))?.level ?? 0;
   const name = firstName(rootId);
-  return rows.flatMap(({ level, top }, index) => {
+  return rows.flatMap(({ height, level, top }, index) => {
     const start = top - 9;
+    const text = generationRowText(level - rootLevel, name);
+    const share = Math.min(1, (height - LABEL_ROOM_IN_MILLIMETERS) / textWidth(text, labelStyle));
     const label = {
       fill: '#7a5c33',
-      path: textPath(generationRowText(level - rootLevel, name), {
+      path: textPath(text, {
+        ...labelStyle,
         isUpright: true,
-        size: 6,
-        style: LetterStyle.ITALIC,
+        size: labelStyle.size * share,
         x: 19,
-        y: start + rowHeight / 2,
+        y: start + height / 2,
       }),
     };
-    const band = {
-      fill: colors.band,
-      path: rectanglePath(-3, start, familyPaper.width + 6, rowHeight),
-    };
+    const band = { fill: colors.band, path: rectanglePath(-3, start, paper.width + 6, height) };
     return index % 2 === 0 ? [band, label] : [label];
   });
 }
@@ -109,9 +109,12 @@ function isCouple(first: string, second: string): boolean {
   return coupleIds(first).includes(second) && !areParentsApart(first, second);
 }
 
-function legendShapes(links: ReadonlyArray<FamilyLink>): ReadonlyArray<PrintShape> {
+function legendShapes(
+  links: ReadonlyArray<FamilyLink>,
+  titleMiddle: number,
+): ReadonlyArray<PrintShape> {
   const { branches } = family();
-  const left = TITLE_MIDDLE - (branches.length * LEGEND_COLUMN) / 2;
+  const left = titleMiddle - (branches.length * LEGEND_COLUMN) / 2;
   const written = (text: string, x: number, y: number): PrintShape => ({
     fill: colors.ink,
     path: textPath(text, { align: TextAlign.LEFT, size: 4.3, style: LetterStyle.REGULAR, x, y }),
@@ -138,11 +141,11 @@ function legendShapes(links: ReadonlyArray<FamilyLink>): ReadonlyArray<PrintShap
         ...named,
         {
           dash: [2, 1.6],
-          path: `M${TITLE_MIDDLE - 48} ${LEGEND_TOP + 10}h12`,
+          path: `M${titleMiddle - 48} ${LEGEND_TOP + 10}h12`,
           stroke: colors.neutral,
           width: 1,
         },
-        written(printTexts.probableLegend, TITLE_MIDDLE - 33, LEGEND_TOP + 11.4),
+        written(printTexts.probableLegend, titleMiddle - 33, LEGEND_TOP + 11.4),
       ]
     : named;
 }
@@ -286,14 +289,14 @@ function rowShapes(
   );
 }
 
-function unionLegend(): ReadonlyArray<PrintShape> {
+function unionLegend(titleMiddle: number): ReadonlyArray<PrintShape> {
   const y = LEGEND_TOP + 20;
   const entries = [
     { ink: unionInks.certain, kind: UnionKind.MARRIED },
     { ink: unionInks.unsure, kind: UnionKind.UNMARRIED },
   ] as const;
   return entries.flatMap(({ ink, kind }, index) => {
-    const x = TITLE_MIDDLE - 44 + index * UNION_LEGEND_COLUMN;
+    const x = titleMiddle - 44 + index * UNION_LEGEND_COLUMN;
     const place = { align: TextAlign.LEFT, size: 4.3, style: LetterStyle.REGULAR };
     const words = textPath(printTexts.unionLegend[kind], { ...place, x: x + 6, y: y + 1.4 });
     return [unionShape(kind, { scale: 1, x, y }, ink), { fill: colors.ink, path: words }];
@@ -340,23 +343,23 @@ function textSizes({ rows }: FamilyLayout): TextSizes {
   return { personCount: people.size, smallest: Math.min(...sizes) };
 }
 
-function titleShapes(): ReadonlyArray<PrintShape> {
+function titleShapes(titleMiddle: number): ReadonlyArray<PrintShape> {
   const names = family().branches.map(({ name }) => name);
   const half = Math.ceil(names.length / 2);
   const lines = [names.slice(0, half), names.slice(half)].filter(({ length }) => length > 0);
   return [
     brandTreeShapes(
-      { scale: 0.105, x: TITLE_MIDDLE - 52.5, y: 34 },
+      { scale: 0.105, x: titleMiddle - 52.5, y: 34 },
       { foliage: '#3f7d50', trunk: '#7a5526' },
     ),
-    wordmarkShape({ scale: 0.078, x: TITLE_MIDDLE, y: 112 }, colors.title),
+    wordmarkShape({ scale: 0.078, x: titleMiddle, y: 112 }, colors.title),
     lines.map((lineNames, index) => ({
       fill: '#4a3320',
       path: textPath(printTexts.branchLine(lineNames, ''), {
         size: 8.6,
         spacing: 2.2,
         style: LetterStyle.REGULAR,
-        x: TITLE_MIDDLE,
+        x: titleMiddle,
         y: 218 + index * 12,
       }),
     })),

@@ -3,6 +3,7 @@ import type { PrintSheet } from '#source/client/scenes/print-tree/print-types';
 import { neededFile } from '#source/client/app/lazy-parts';
 import { pageAction } from '#source/client/app/page-actions';
 import { closestElement, ignoreFailure } from '#source/client/controls/elements';
+import { isTreeFiltered, treeFilterKey } from '#source/client/controls/tree-matches';
 import { family } from '#source/client/family/family-store';
 import { firstName, normalizedText } from '#source/client/family/names';
 import { elementOf } from '#source/client/page/dom';
@@ -16,6 +17,7 @@ import {
   paperWidth,
   printModels,
   printPapers,
+  sheetCount,
   shouldShowFamily,
   suggestedPaper,
 } from '#source/client/scenes/print-tree/print-paper';
@@ -42,6 +44,7 @@ const state: PrintState = {
   drawingToken: null,
   family: null,
   fileToken: null,
+  filterKey: '',
   model: PrintModel.CANOPY,
   paper: PaperSize.A2,
   rootId: '',
@@ -56,8 +59,10 @@ export function forgetPrint(): void {
 export async function showPrintExport(rootId: string): Promise<void> {
   const token = Symbol('print');
   state.drawingToken = token;
-  if (state.rootId !== rootId || state.family !== family()) {
-    Object.assign(state, { family: family(), rootId, sheets: new Map() });
+  const filterKey = treeFilterKey();
+  const isSameTree = state.rootId === rootId && state.filterKey === filterKey;
+  if (!isSameTree || state.family !== family()) {
+    Object.assign(state, { family: family(), filterKey, rootId, sheets: new Map() });
     choose(PrintModel.CANOPY);
   }
   showWaiting();
@@ -119,6 +124,13 @@ function modelHtml(model: PrintModel): string {
   return `<button aria-pressed="${isChosen}" class="print-model" data-model="${model}" type="button"><span class="print-thumbnail"><canvas aria-hidden="true" class="print-miniature" data-element="print-thumbnail-${model}" height="0" width="0"></canvas></span><b class="print-model-name">${modelText(model).name}</b><small class="print-count" data-element="print-count-${model}"></small></button>`;
 }
 
+function explanation(model: PrintModel): string {
+  const { explanation: about } = modelText(model);
+  return model === PrintModel.FAMILY && isTreeFiltered()
+    ? `${about} ${printTexts.onlyShown}`
+    : about;
+}
+
 async function nextFrame(): Promise<void> {
   await new Promise((resolve) => {
     setTimeout(resolve, 0);
@@ -176,13 +188,16 @@ function showChoice(): void {
     const isChosen = button instanceof HTMLElement && button.dataset.model === model;
     button.setAttribute('aria-pressed', String(isChosen));
   }
-  elementOf('print-explanation', HTMLElement).textContent = modelText(model).explanation;
+  elementOf('print-explanation', HTMLElement).textContent = explanation(model);
   elementOf('print-papers', HTMLElement).innerHTML = printPapers
     .map((paper) => paperHtml(paper, sheet))
     .join('');
-  elementOf('print-note', HTMLElement).textContent = isLegible(sheet, state.paper)
-    ? printTexts.trim(CUT_MILLIMETERS)
-    : printTexts.smallLetters;
+  elementOf('print-note', HTMLElement).textContent = [
+    sheetCount(sheet) === 1 ? [] : printTexts.severalSheets(sheet.grid),
+    isLegible(sheet, state.paper) ? printTexts.trim(CUT_MILLIMETERS) : printTexts.smallLetters,
+  ]
+    .flat()
+    .join(' ');
   const preview = elementOf('print-preview', HTMLCanvasElement);
   preview.setAttribute('aria-label', modelText(model).name);
   elementOf('print-desk', HTMLElement).dataset.shape = isWide(sheet) ? 'wide' : 'tall';
@@ -257,6 +272,7 @@ type PrintState = {
   drawingToken: symbol | null;
   family: Family | null;
   fileToken: symbol | null;
+  filterKey: string;
   model: PrintModel;
   paper: PaperSize;
   rootId: string;

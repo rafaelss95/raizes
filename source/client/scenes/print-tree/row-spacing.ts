@@ -4,6 +4,7 @@ const LOOSE_WEIGHT = 0.001;
 export function spacedRows(
   rows: ReadonlyArray<SpacedRow>,
   springs: ReadonlyArray<Spring>,
+  roundCount = ROUND_COUNT,
 ): ReadonlyMap<string, number> {
   const pulls = pullsOf(springs);
   const middles = new Map(
@@ -13,7 +14,7 @@ export function spacedRows(
     }),
   );
   const sweepRows = [rows, rows.toReversed()].flat();
-  for (let round = 0; round < ROUND_COUNT; round += 1) {
+  for (let round = 0; round < roundCount; round += 1) {
     for (const row of sweepRows) {
       settleRow(row, pulls, middles);
     }

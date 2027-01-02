@@ -31,18 +31,24 @@ const opposites = {
   [Direction.RIGHT]: Direction.LEFT,
 } satisfies Record<Direction, Direction>;
 
-export function familyPlan(startId: string): ReadonlyArray<PlanRow> {
-  return new FamilyPlan(startId).rows();
+export function familyPlan(
+  startId: string,
+  isShown: (id: string) => boolean,
+): ReadonlyArray<PlanRow> {
+  return new FamilyPlan(startId, isShown).rows();
 }
 
 class FamilyPlan {
   readonly #couples: ReturnType<typeof ancestorCouples>;
+  readonly #isShown: (id: string) => boolean;
   readonly #levels = new Map<string, number>();
   readonly #line: ReadonlyMap<string, number>;
+  readonly #relativeCounts = new Map<string, number>();
   readonly #rows = new Map<number, PlanBlock[]>();
   readonly #startId: string;
 
-  constructor(startId: string) {
+  constructor(startId: string, isShown: (id: string) => boolean) {
+    this.#isShown = isShown;
     this.#couples = ancestorCouples(startId);
     this.#line = ancestorDepths(startId);
     this.#startId = startId;
@@ -130,11 +136,11 @@ class FamilyPlan {
   }
 
   #isAlone(id: string): boolean {
-    return partnerIds(id).length === 0 && childIds(id).length === 0;
+    return [partnerIds(id), childIds(id)].flat().every((relative) => !this.#isShown(relative));
   }
 
   #isOpen(id: string): boolean {
-    return !this.#levels.has(id) && !this.#line.has(id);
+    return this.#isShown(id) && !this.#levels.has(id) && !this.#line.has(id);
   }
 
   #openPartners(id: string): ReadonlyArray<string> {
@@ -142,13 +148,13 @@ class FamilyPlan {
   }
 
   #parentsOf(childId: string, isTurned: boolean): ReadonlyArray<string> {
-    const parents = this.#couples.ordered(childId);
+    const parents = this.#couples.ordered(childId).filter((id) => this.#isShown(id));
     const isFixed = this.#couples.isFixed(childId);
     return isTurned && !isFixed ? parents.toReversed() : parents;
   }
 
   #placeLine(id: string, level: number, place: LinePlace): void {
-    const parents = parentIds(id);
+    const parents = parentIds(id).filter((parent) => this.#isShown(parent));
     const isRepeated = parents.some((parent) => this.#levels.has(parent));
     if (parents.length === 0 || isRepeated) {
       this.#addSiblings(id, level, place);
@@ -171,7 +177,7 @@ class FamilyPlan {
   }
 
   #placeOthers(): void {
-    const missing = family().people.filter(({ id }) => !this.#levels.has(id));
+    const missing = family().people.filter(({ id }) => this.#isShown(id) && !this.#levels.has(id));
     const levels = missing.map(({ id }) => this.#nearLevel(id));
     const found = levels.findIndex((level) => level != null);
     const [first] = missing;
@@ -208,7 +214,7 @@ class FamilyPlan {
 
   #placeStart(): void {
     const id = this.#startId;
-    const [left, right] = this.#couples.ordered(id);
+    const [left, right] = this.#parentsOf(id, false);
     const { families } = this.#siblingsOf(id);
     const partners = this.#openPartners(id);
     this.#placeParent(left, 1, { direction: Direction.LEFT, isInner: false });
@@ -226,11 +232,16 @@ class FamilyPlan {
   }
 
   #relativeCount(id: string): number {
+    const known = this.#relativeCounts.get(id);
+    if (known != null) {
+      return known;
+    }
     const { alone, families } = this.#siblingsOf(id);
     let count = families.length * 3 + alone.length;
     for (const parent of parentIds(id)) {
       count += this.#relativeCount(parent);
     }
+    this.#relativeCounts.set(id, count);
     return count;
   }
 
