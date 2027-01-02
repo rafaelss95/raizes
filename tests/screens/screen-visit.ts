@@ -27,6 +27,9 @@ export async function openScreen(
   address: string,
   visit: ScreenVisit = {},
 ): Promise<void> {
+  if (waiting.has(page)) {
+    await page.goto('about:blank');
+  }
   await page.clock.setFixedTime(instantFrom(SCREEN_MOMENT));
   await prepareVisit(page, visit);
   await watchTimers(page);
@@ -46,7 +49,8 @@ export async function prepareVisit(
   await page.setExtraHTTPHeaders({ 'x-screen-visit': `${role}:${randomUUID()}` });
   const entries = { ...Object.fromEntries(storedKeys.map((key) => [key, 'seen'])), ...stored };
   await page.addInitScript(
-    ({ kept, modulus, multiplier }: StartState) => {
+    ({ kept, modulus, multiplier, resourceCount }: StartState) => {
+      performance.setResourceTimingBufferSize(resourceCount);
       let seed = 1;
       Math.random = (): number => {
         seed = (seed * multiplier) % modulus;
@@ -59,7 +63,7 @@ export async function prepareVisit(
         localStorage.setItem(key, text);
       }
     },
-    { kept: entries, modulus: 2_147_483_647, multiplier: 16_807 },
+    { kept: entries, modulus: 2_147_483_647, multiplier: 16_807, resourceCount: 5000 },
   );
 }
 
@@ -145,4 +149,9 @@ export type ScreenVisit = {
   storedKeys?: ReadonlyArray<StorageKey>;
 };
 
-type StartState = { kept: Readonly<Record<string, string>>; modulus: number; multiplier: number };
+type StartState = {
+  kept: Readonly<Record<string, string>>;
+  modulus: number;
+  multiplier: number;
+  resourceCount: number;
+};
