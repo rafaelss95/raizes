@@ -1,12 +1,16 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { MapSheetKind, ViewId, viewState } from '#source/client/app/view-state';
+import { allBranchIds } from '#source/client/family/branches';
 import { TraitKind } from '#source/client/family/person-traits';
 import { mapStage } from '#source/client/scenes/map/map-stage';
+import { controlsCopy } from '#source/client/texts/controls-texts';
 import { mapCopy } from '#source/client/texts/map-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
+import { traitLabels } from '#source/client/texts/trait-texts';
 import {
   click,
+  filters,
   mapActions,
   openMap,
   pinLabels,
@@ -22,10 +26,12 @@ import {
   title,
 } from '#tests/client/features/map/map-page';
 import { MotionPreference, preferMotion } from '#tests/client/support/motion-preference';
+import { openList } from '#tests/client/support/select-presses';
 import { settled } from '#tests/client/windows/screen-page';
 import { mapFamily } from '#tests/support/map-family';
 
 const CORNER_IN_PIXELS = 5;
+const FILTER_COUNT = 2;
 const HALF_WIDTH_IN_PIXELS = 500;
 const NAME_LINE_IN_PIXELS = 2;
 const NAME_STEP_IN_PIXELS = 20;
@@ -34,6 +40,10 @@ const grandfatherRoute = { id: 'grandfather', kind: MapSheetKind.ROUTE };
 
 function pixelsIn(pin: HTMLElement, name: string): number {
   return Number(pin.style.getPropertyValue(name).replace('px', ''));
+}
+
+function filterNamed(name: string): HTMLElement {
+  return screen.getByRole('combobox', { name: new RegExp(name, 'u') });
 }
 
 function regionButton(): HTMLElement {
@@ -57,6 +67,35 @@ test('shows the places of the family', async () => {
   expect(pinLabels()).toContain('Ilha, 1 pessoa');
   expect(screen.getByText('Farol')).toBeVisible();
   expect(screen.queryByText('Longe')).toBeNull();
+});
+
+test('filters by branch and by era, and shows both again', async () => {
+  await openMap();
+  mapActions.redrawWithMotion.mockImplementationOnce((change) => change());
+  expect(filters()).toStrictEqual([
+    filterNamed(traitLabels[TraitKind.ERAS]),
+    filterNamed(mapCopy.branches),
+  ]);
+  await openList(filterNamed(mapCopy.branches));
+  const option = screen.getByRole('option', { name: /Bosque/u });
+  await click(within(option).getByText(controlsCopy.onlyThis));
+  expect(viewState.branches).toStrictEqual(['bosque']);
+  expect(filterNamed(mapCopy.branches)).toHaveTextContent('Bosque');
+  await settled(() => {
+    viewState.branches = allBranchIds();
+    viewState.traits = { ...viewState.traits, [TraitKind.ERAS]: ['19'] };
+  });
+  expect(filterNamed(mapCopy.branches)).toHaveTextContent(controlsCopy.allBranches);
+  expect(filterNamed(traitLabels[TraitKind.ERAS])).not.toHaveTextContent(controlsCopy.allBranches);
+});
+
+test('takes the filters away with the map', async () => {
+  await openMap();
+  expect(filters()).toHaveLength(FILTER_COUNT);
+  await settled(() => {
+    viewState.view = ViewId.CANOPY;
+  });
+  expect(filters()).toHaveLength(0);
 });
 
 test('opens a place, one of its people, and goes back', async () => {

@@ -12,6 +12,7 @@ import {
   openingPersonId,
   showOpening,
 } from '#source/client/scenes/opening/opening-film';
+import { buildOpeningScene } from '#source/client/scenes/opening/opening-scene';
 import {
   ancestorCountText,
   openingTexts,
@@ -40,6 +41,8 @@ vi.mock(import('motion/react'), async (importOriginal) => {
   const { useDrawnFrame } = await import('#tests/client/support/drawn-frames');
   return { ...(await importOriginal()), useAnimationFrame: useDrawnFrame };
 });
+
+vi.mock(import('#source/client/scenes/opening/opening-scene'), { spy: true });
 
 const FILM_IN_SECONDS = 20;
 
@@ -79,6 +82,17 @@ test('tells the whole story and closes when the person enters', async () => {
   expect(openWindows().has(WindowName.OPENING)).toBe(false);
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(pageButton()).toHaveFocus();
+});
+
+test('draws the whole mark before it measures the film', () => {
+  openFilm();
+  passSeconds(3.2);
+  expect(screen.getByTestId('film-mark')).toBeInTheDocument();
+  expect(buildOpeningScene).not.toHaveBeenCalled();
+  expect(stageOfEnd()).toBeNull();
+  passSeconds(0.2);
+  expect(screen.getByTestId('film-mark')).toBeInTheDocument();
+  expect(buildOpeningScene).toHaveBeenCalledOnce();
 });
 
 test('takes the person to the tree from another view', async () => {

@@ -18,7 +18,6 @@ import {
   sceneNames,
   screens,
 } from '#source/client/windows/window-screens';
-import { stackWindows } from '#source/client/windows/window-stack';
 
 export function startWindowLayer(): void {
   showIn(elementOf('windows', HTMLElement), <WindowLayer />);
@@ -33,7 +32,6 @@ function WindowLayer(): ReactNode {
   });
   const coverCount = shown.filter(({ name }) => !sceneNames.has(name)).length;
   useLayoutEffect(() => coverPage(coverCount), [coverCount]);
-  useLayoutEffect(() => stackWindows(openWindows), [openWindows]);
   return (
     <MotionScope>
       {shown.map(({ name, order, screen, value }) => (

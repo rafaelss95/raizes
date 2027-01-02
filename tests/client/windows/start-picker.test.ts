@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
+import { chooseMenuItem } from '#source/client/controls/menu-items';
 import { messageState } from '#source/client/controls/message-state';
 import { startPickerCopy, viewerText } from '#source/client/texts/windows-texts';
 import {
@@ -102,4 +103,36 @@ test('moves the focus into the windowElement and gives it back', () => {
   expect(FakeElement.focused).toBe(controlOf('start-modal'));
   controlOf('start-dismiss').click();
   expect(FakeElement.focused).toBe(opener);
+});
+
+test('opens a window and returns the focus when it closes', () => {
+  startSampleControls();
+  const windowElement = controlOf('start-modal');
+  controlOf('search-button').focus();
+  pageAction('openStartPicker')();
+  expect(windowElement.hidden).toBe(false);
+  controlOf('start-search').click();
+  expect(windowElement.hidden).toBe(false);
+  controlOf('start-close').click();
+  expect(windowElement.hidden).toBe(true);
+  expect(FakeElement.focused).toBe(controlOf('search-button'));
+});
+
+test('closes with a click outside or Escape', () => {
+  startSampleControls();
+  const windowElement = controlOf('start-modal');
+  pageAction('openStartPicker')();
+  windowElement.click();
+  expect(windowElement.hidden).toBe(true);
+  pageAction('openStartPicker')();
+  pressPageKey('Escape');
+  expect(windowElement.hidden).toBe(true);
+});
+
+test('moves the focus into the window and gives it back to the menu', () => {
+  startSampleControls();
+  chooseMenuItem('start');
+  expect(FakeElement.focused).toBe(controlOf('start-modal'));
+  controlOf('start-close').click();
+  expect(FakeElement.focused).toBe(controlOf('menu-button'));
 });

@@ -1,11 +1,18 @@
 .form-fields {
-  display: grid;
   overflow-wrap: anywhere;
+}
+
+.form-fields:not([data-size='plain']) {
+  display: grid;
 }
 
 .form-fields[data-size='large'] {
   gap: var(--space-14);
   padding-bottom: var(--space-8);
+}
+
+.form-fields[data-size='small'] {
+  gap: var(--space-10);
 }
 
 .form-fields[data-size='usual'] {

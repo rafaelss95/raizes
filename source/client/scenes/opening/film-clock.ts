@@ -1,8 +1,16 @@
 import type { FramePace } from '#source/client/scenes/camera/frame-pace';
+import { MARK_DRAWING_IN_SECONDS } from '#source/client/design-system/mark-strokes';
 import { adjustedPace, filmSeconds } from '#source/client/scenes/camera/frame-pace';
 
 const MARK_TIME_IN_MILLISECONDS = 3500;
+const MILLISECONDS_PER_SECOND = 1000;
 export const SHARPEST = 2;
+
+export enum MarkMoment {
+  DRAWING = 'drawing',
+  DRAWN = 'drawn',
+  GONE = 'gone',
+}
 
 export class FilmClock {
   #elapsed = 0;
@@ -30,8 +38,14 @@ export class FilmClock {
     this.#lastFrame = null;
   }
 
-  isMarkTime(now: number): boolean {
+  markMoment(now: number, last: MarkMoment): MarkMoment {
     this.#markStart ??= now;
-    return now - this.#markStart < MARK_TIME_IN_MILLISECONDS;
+    const elapsed = now - this.#markStart;
+    if (elapsed < MARK_DRAWING_IN_SECONDS * MILLISECONDS_PER_SECOND) {
+      return MarkMoment.DRAWING;
+    }
+    return last === MarkMoment.DRAWING || elapsed < MARK_TIME_IN_MILLISECONDS
+      ? MarkMoment.DRAWN
+      : MarkMoment.GONE;
   }
 }

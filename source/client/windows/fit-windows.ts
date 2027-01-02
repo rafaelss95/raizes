@@ -9,14 +9,12 @@ export function startFitWindows(): void {
     setTimeout(fitWindows, 0);
     setTimeout(fitWindows, OPENING_TIME_IN_MILLISECONDS);
   });
-  for (const id of ['filters-place', 'suggestion-modal', 'hypothesis-modal']) {
-    observer.observe(elementOf(id, HTMLElement), {
-      attributeFilter: ['class', 'data-open', 'hidden'],
-      attributes: true,
-      childList: true,
-      subtree: true,
-    });
-  }
+  observer.observe(elementOf('filters-place', HTMLElement), {
+    attributeFilter: ['class', 'data-open', 'hidden'],
+    attributes: true,
+    childList: true,
+    subtree: true,
+  });
   addEventListener('resize', fitWindows);
   document.addEventListener('input', () => {
     setTimeout(fitWindows, 0);

@@ -750,7 +750,7 @@ The window `?people` lists everyone in the tree by name. Its value holds the fil
 
 Every filter is a list of several options. All of them are chosen at first, and the button then says `Todos`, which is never an option of the list. Each row has `Só este`, and taking out the last one brings all of them back. A filter without a choice has no value in the address.
 
-`source/client/controls/filter-panel.ts` draws the filters of a window: two fit side by side, and with more, a phone keeps them behind one button. A list stays of single choice only when the options exclude each other, such as the reach of the tree and the tabs of a window.
+`source/client/features/common/filter-fields.tsx` draws the filters of a window: two fit side by side, and with more, a phone keeps them behind one button. A list stays of single choice only when the options exclude each other, such as the reach of the tree and the tabs of a window.
 
 The filter `?confirmation` takes one or more of the same levels, as in `?confirmation=document,very-probable`. Without it, the tree opens only with who is confirmed, by a document or by the family, and the button of the filters counts one. Opening someone who is hidden, by a link, the search, or the bell, turns on the levels up to the one of that person, and the notice offers the way back.
 

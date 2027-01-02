@@ -47,58 +47,17 @@ export const SAMPLE_MARKUP = `
 <div data-element="messages"></div>
 <button data-element="suggestion-button"></button>
 <div data-element="document" hidden></div>
-<div data-element="suggestion-modal" class="suggestion-modal" hidden>
-  <div data-element="suggestion-box" class="suggestion-box">
-    <form data-element="suggestion-form">
-      <div data-element="suggestion-sender-field"><select data-element="suggestion-sender"></select></div>
-      <div data-element="suggestion-sender-other-field"><input data-element="suggestion-sender-other"/></div>
-      <button data-element="suggestion-change-name" class="change-name" hidden></button>
-      <div data-element="suggestion-person-field"><select data-element="suggestion-person"></select></div>
-      <textarea data-element="suggestion-message"></textarea>
-      <button data-element="suggestion-attach"></button><input data-element="suggestion-files"/>
-      <ul data-element="suggestion-attachments"></ul>
-      <p data-element="suggestion-status"></p>
-      <button data-element="suggestion-close" data-dismiss data-part="close"></button>
-      <button data-element="suggestion-cancel"></button>
-      <button data-element="suggestion-send"></button>
-    </form>
+<div data-element="sample-modal" class="suggestion-modal" data-screen hidden>
+  <div data-element="sample-box" class="list-box suggestion-box">
+    <div data-element="sample-field"><select data-element="sample-person"></select></div>
+    <textarea data-element="sample-message"></textarea>
   </div>
 </div>
-<div data-element="hypothesis-modal" class="suggestion-modal" hidden>
-  <div class="suggestion-box">
-    <form data-element="hypothesis-form">
-      <button data-element="hypothesis-close" data-dismiss data-part="close"></button>
-      <p data-element="hypothesis-branch"></p><p data-element="hypothesis-meaning"></p><p data-element="hypothesis-name"></p>
-      <div><select data-element="hypothesis-sender"></select></div>
-      <div data-element="hypothesis-sender-other-field"><input data-element="hypothesis-sender-other"/></div>
-      <button data-element="hypothesis-change-name" class="change-name" hidden></button>
-      <div>
-        <select data-element="hypothesis-action">
-          <option value="aprovar">Approve</option>
-          <option value="ajuste">Correct</option>
-        </select>
-      </div>
-      <label data-element="hypothesis-detail-label"></label>
-      <textarea data-element="hypothesis-message"></textarea>
-      <p data-element="hypothesis-status"></p>
-      <button data-element="hypothesis-cancel"></button>
-      <button data-element="hypothesis-send"></button>
-    </form>
-  </div>
-</div>
-<div data-element="confirm-modal" class="suggestion-modal" hidden>
-  <button data-element="confirm-keep"></button><button data-element="confirm-discard"></button>
-</div>
+<div data-element="discard"></div>
 <div data-element="start-modal" hidden>
   <button data-element="start-close" data-dismiss></button>
   <p data-element="start-text"></p><div data-element="start-viewer"><p data-element="start-viewer-text"></p><button data-element="start-correction"></button></div><input data-element="start-search"/><div data-element="start-list"></div>
   <button data-element="start-dismiss" data-dismiss data-part="close"></button>
-</div>
-<div data-element="correction-modal" class="suggestion-modal" hidden>
-  <div data-element="correction-head"></div>
-  <button data-element="correction-close" data-dismiss data-part="close"></button>
-  <div data-element="correction-body" class="window-body"></div>
-  <div data-element="correction-foot"></div>
 </div>
 </div>
 <div data-element="start-failure" hidden></div>

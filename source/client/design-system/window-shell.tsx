@@ -22,6 +22,7 @@ export enum WindowLook {
   USUAL = 'usual',
 }
 
+const CLOSED_WINDOW_SELECTOR = '[data-screen][data-closed]';
 const ESCAPE_REASON = 'escape-key';
 const drop = {
   move: { duration: 0.26, ease: smoothEasing },
@@ -38,6 +39,7 @@ const lookClasses = {
   [WindowLook.SEARCH]: 'list-window search-modal suggestion-modal',
   [WindowLook.USUAL]: 'family-window list-window suggestion-modal',
 } satisfies Record<WindowLook, string>;
+const openers = new WeakMap<Element, Element | null>();
 const rise = { duration: 0.32, ease: smoothEasing } as const;
 const stillMove = { duration: 0 };
 
@@ -74,6 +76,11 @@ function WindowPopup({ shell }: WindowPopupProps): ReactNode {
     () => popup.current?.style.setProperty('--window-order', String(order)),
     [order, popup],
   );
+  useLayoutEffect(() => {
+    if (popup.current != null) {
+      openers.set(popup.current, opener.current);
+    }
+  }, [popup]);
   return (
     <Dialog.Popup
       aria-label={shell.label}
@@ -136,7 +143,21 @@ function arrivalOf(look: WindowLook, below: Arrival): Arrival {
   }
 }
 
-function returnedFocus(popup: HTMLElement | null, opener: Element | null): HTMLElement | boolean {
+function openOpenerOf(opener: Element | null): Element | null {
+  let reachable = opener;
+  let closedWindow = reachable?.closest(CLOSED_WINDOW_SELECTOR);
+  while (closedWindow != null) {
+    reachable = openers.get(closedWindow) ?? null;
+    closedWindow = reachable?.closest(CLOSED_WINDOW_SELECTOR);
+  }
+  return reachable;
+}
+
+function returnedFocus(
+  popup: HTMLElement | null,
+  firstOpener: Element | null,
+): HTMLElement | boolean {
+  const opener = openOpenerOf(firstOpener);
   const { activeElement, body } = document;
   const isFocusFree =
     activeElement == null || activeElement === body || popup?.contains(activeElement) !== false;

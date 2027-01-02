@@ -13,6 +13,17 @@ export enum SenderField {
   PERSON = 'sender',
 }
 
+export function firstFieldId(formId: string, messageId: string): string {
+  const { personId } = senderChoice(viewerName());
+  return storedSender() == null && !isViewerLinked()
+    ? senderFieldId(formId, nameFieldOf(personId))
+    : messageId;
+}
+
+export function nameFieldIdIn(form: WrittenForm, formId: string): string {
+  return senderFieldId(formId, nameFieldOf(textIn(form, SenderField.PERSON)));
+}
+
 export function nameFieldOf(personId: string): SenderField {
   return personId === OTHER_PERSON ? SenderField.OTHER : SenderField.PERSON;
 }
