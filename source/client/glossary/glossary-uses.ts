@@ -1,6 +1,7 @@
 import type { PreparationStep } from '#source/client/app/preparation-step';
 import type { FamilyDocument, Person } from '#source/client/family/family-types';
 import type { GlossaryEntry } from '#source/client/glossary/glossary-entries';
+import { preparationSteps } from '#source/client/app/preparation-step';
 import { isLockedDocument } from '#source/client/family/document-access';
 import { rememberedByPerson } from '#source/client/family/family-memory';
 import { family, personOf } from '#source/client/family/family-store';
@@ -32,13 +33,10 @@ export function glossaryUses(): ReadonlyArray<GlossaryUse> {
 }
 
 export function glossarySteps(): ReadonlyArray<PreparationStep> {
-  const ofDocuments = openDocuments().map((document) => (): void => {
-    matchedTexts(document);
-  });
-  const ofPeople = family().people.map(({ id }) => (): void => {
-    matchesOfPerson(id);
-  });
-  return [ofDocuments, ofPeople].flat();
+  return [
+    preparationSteps(openDocuments(), matchedTexts),
+    preparationSteps(family().people, ({ id }) => matchesOfPerson(id)),
+  ].flat();
 }
 
 function addDocument(uses: ReadonlyMap<string, GrowingUse>, document: FamilyDocument): void {

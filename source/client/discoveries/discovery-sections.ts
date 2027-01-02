@@ -1,6 +1,7 @@
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { PreparationStep } from '#source/client/app/preparation-step';
 import type { DiscoveryCard } from '#source/client/discoveries/discovery-card';
+import { preparationSteps } from '#source/client/app/preparation-step';
 import { currentViewerId } from '#source/client/app/viewer';
 import { birthplaceCards } from '#source/client/discoveries/birthplace-cards';
 import { nicknameCards, workCards } from '#source/client/discoveries/detail-cards';
@@ -47,9 +48,7 @@ export function discoverySections(tab: DiscoveryTab): ReadonlyArray<DiscoverySec
 }
 
 export function discoverySteps(): ReadonlyArray<PreparationStep> {
-  return discoveryTabs.map((tab) => (): void => {
-    discoverySections(tab);
-  });
+  return preparationSteps(discoveryTabs, discoverySections);
 }
 
 function writtenSections(tab: DiscoveryTab): ReadonlyArray<DiscoverySection> {

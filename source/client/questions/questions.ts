@@ -3,6 +3,7 @@ import type { PreparationStep } from '#source/client/app/preparation-step';
 import type { FamilyUpdate, Hypothesis, Person } from '#source/client/family/family-types';
 import type { Gap } from '#source/client/questions/gaps';
 import type { SearchRoute } from '#source/client/questions/search-routes';
+import { preparationSteps } from '#source/client/app/preparation-step';
 import { rememberedByFamily, rememberedByPerson } from '#source/client/family/family-memory';
 import { family, findPerson, personOf } from '#source/client/family/family-store';
 import { SubjectKind } from '#source/client/family/family-types';
@@ -76,15 +77,7 @@ export function questionFor(id: string): Question | null {
 }
 
 export function questionSteps(): ReadonlyArray<PreparationStep> {
-  const ofPeople = family().people.map(({ id }) => (): void => {
-    openQuestion(id);
-  });
-  return [
-    ...ofPeople,
-    (): void => {
-      questions();
-    },
-  ];
+  return [...preparationSteps(family().people, ({ id }) => openQuestion(id)), questions];
 }
 
 function depthIn(depths: ReadonlyMap<string, number>, { id }: Question): number {
