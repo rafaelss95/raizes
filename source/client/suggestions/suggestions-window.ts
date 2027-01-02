@@ -10,6 +10,7 @@ import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { ignoreFailure } from '#source/client/controls/elements';
 import { family } from '#source/client/family/family-store';
 import { elementOf } from '#source/client/page/dom';
+import { SuggestionTab, suggestionTabs, tabOf } from '#source/client/suggestions/suggestion-tab';
 import {
   answerSuggestion,
   loadSuggestions,
@@ -23,8 +24,6 @@ import {
   retryHtml,
   reviewActionsHtml,
   suggestButtonHtml,
-  SuggestionTab,
-  tabOf,
   tabsHtml,
   titleHtml,
 } from '#source/client/suggestions/suggestions-markup';
@@ -47,9 +46,6 @@ import {
 } from '#source/infrastructure/wire-format';
 
 const sheet = { element: 'suggestions-modal', name: WindowName.SUGGESTIONS };
-const suggestionTabs = new Map<string, SuggestionTab>(
-  Object.values(SuggestionTab).map((tab) => [tab, tab]),
-);
 const noteForms = new Map<SuggestionStatus, NoteForm>([
   [
     SuggestionStatus.APPROVED,
@@ -251,7 +247,7 @@ function openedSuggestion(): FamilySuggestion | null {
 
 function pressButton({ dataset }: HTMLButtonElement): void {
   const status = suggestionStatusOrNull(dataset.statusAction ?? '');
-  const tab = suggestionTabs.get(dataset.tab ?? '');
+  const tab = suggestionTabs.find((other) => other === dataset.tab);
   const { openPerson, suggestion } = dataset;
   if (status != null) {
     chooseAnswer(status);

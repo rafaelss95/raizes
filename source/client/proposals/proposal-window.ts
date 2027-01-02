@@ -10,6 +10,7 @@ import { ignoreFailure } from '#source/client/controls/elements';
 import { family } from '#source/client/family/family-store';
 import { elementOf } from '#source/client/page/dom';
 import { ChangeState } from '#source/client/proposals/change-state';
+import { PictureView, pictureViewOrNull } from '#source/client/proposals/picture-view';
 import { approvedChanges, shownChanges } from '#source/client/proposals/proposal-changes';
 import { sendProposal, undoProposal } from '#source/client/proposals/proposal-client';
 import {
@@ -23,12 +24,7 @@ import {
   titleHtml,
   writtenHtml,
 } from '#source/client/proposals/proposal-markup';
-import {
-  pictureHtml,
-  PictureView,
-  pictureViewOrNull,
-  pictureTo,
-} from '#source/client/proposals/proposal-picture';
+import { pictureHtml, pictureTo } from '#source/client/proposals/proposal-picture';
 import { lineRange } from '#source/client/proposals/proposal-reading';
 import { readProposal } from '#source/client/proposals/read-proposal';
 import { retryHtml } from '#source/client/suggestions/suggestions-markup';

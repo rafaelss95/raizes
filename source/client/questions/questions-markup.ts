@@ -1,16 +1,15 @@
-import type { FilterChoices } from '#source/client/controls/filter-choices';
 import type { Hypothesis } from '#source/client/family/family-types';
 import type { Find } from '#source/client/questions/finds-client';
 import type { Question } from '#source/client/questions/questions';
 import type { ListSection } from '#source/client/windows/growing-list';
 import { adminBadgeHtml } from '#source/client/access/admin-badge';
-import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { familySideColor } from '#source/client/family/family-side';
 import { findPerson, isGuest } from '#source/client/family/family-store';
 import { initials } from '#source/client/family/names';
 import { escapedHtml } from '#source/client/page/dom';
 import { agentPrompt, documentsAbout, documentStem } from '#source/client/questions/agent-prompt';
 import { QuestionSection, questionSections } from '#source/client/questions/question-section';
+import { QuestionTab, questionTabs } from '#source/client/questions/question-tab';
 import { gapText, knownFacts, routeText } from '#source/client/questions/question-title';
 import { BACK_ICON, CLIP_ICON, fileHtml } from '#source/client/suggestions/suggestions-markup';
 import { journalTexts } from '#source/client/texts/journal-texts';
@@ -25,14 +24,6 @@ import { EmptyDrawing, emptyListHtml } from '#source/client/windows/empty-list';
 import { plainSection } from '#source/client/windows/growing-list';
 import { tabCountHtml } from '#source/client/windows/tab-count';
 
-export enum QuestionTab {
-  INQUIRIES = 'inquiries',
-  JOURNAL = 'journal',
-  OPEN = 'open',
-}
-
-const tabs = [QuestionTab.OPEN, QuestionTab.INQUIRIES, QuestionTab.JOURNAL] as const;
-const tabByName = new Map<string, QuestionTab>(tabs.map((tab) => [tab, tab]));
 const COPY_ICON =
   '<svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="18"><rect height="12" rx="2.500" width="12" x="8.500" y="8.500"/><path d="M5.500 15.500h-.500a2 2 0 0 1-2-2v-8.500a2 2 0 0 1 2-2h8.500a2 2 0 0 1 2 2v.500"/></svg>';
 const EXAMPLE_BOOK = 7;
@@ -131,27 +122,13 @@ export function questionList(
   });
 }
 
-export function questionsAddress(tab: QuestionTab, kinds: FilterChoices): string {
-  switch (tab) {
-    case QuestionTab.INQUIRIES:
-    case QuestionTab.JOURNAL:
-      return tab;
-    case QuestionTab.OPEN:
-      return (kinds ?? []).join(VALUE_SEPARATOR);
-  }
-}
-
-export function questionTabFrom(value: string): QuestionTab | null {
-  return tabByName.get(value) ?? null;
-}
-
 export function questionTabsHtml(chosen: QuestionTab, counts: Record<QuestionTab, number>): string {
   const texts = {
     [QuestionTab.INQUIRIES]: journalTexts.tabInquiries,
     [QuestionTab.JOURNAL]: journalTexts.tabJournal,
     [QuestionTab.OPEN]: questionsTexts.tabOpen,
   } satisfies Record<QuestionTab, string>;
-  const buttons = tabs.map(
+  const buttons = questionTabs.map(
     (tab) =>
       `<button aria-pressed="${String(tab === chosen)}" class="suggestion-tab" data-tab="${tab}" type="button">${texts[tab]}${tabCountHtml(counts[tab])}</button>`,
   );

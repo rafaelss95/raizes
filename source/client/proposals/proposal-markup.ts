@@ -10,6 +10,7 @@ import { initials } from '#source/client/family/names';
 import { escapedHtml } from '#source/client/page/dom';
 import { ChangeState } from '#source/client/proposals/change-state';
 import { answeredText, answerOf, DOUBT_PATTERN } from '#source/client/proposals/doubt-tokens';
+import { PersonState, personStateOf } from '#source/client/proposals/person-state';
 import {
   approveText,
   doubtCountText,
@@ -23,14 +24,6 @@ const ANSWER_LENGTH = 120;
 const CHEVRON =
   '<svg aria-hidden="true" class="proposal-chevron" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16"><path d="M9 5l7 7-7 7"/></svg>';
 export const PARTS_HTML = `${partHtml('title')}${partHtml('written')}${partHtml('doubts')}${partHtml('people')}${partHtml('changes')}${partHtml('note')}`;
-
-enum PersonState {
-  LIKELY = 'likely',
-  NEW = 'new',
-  OUTSIDE = 'outside',
-  TREE = 'tree',
-}
-
 const personStates = {
   [PersonState.LIKELY]: { hint: proposalTexts.likelyHint, label: proposalTexts.likely },
   [PersonState.NEW]: { hint: proposalTexts.newHint, label: proposalTexts.newPerson },
@@ -141,7 +134,7 @@ function partHtml(name: string): string {
 
 function personHtml(person: CitedPerson, { family, index, name, role }: PersonRow): string {
   const known = family.people.find(({ id }) => id === person.match?.personId);
-  const state = stateOf(person, known != null);
+  const state = personStateOf(person, known != null);
   const { hint, label } = personStates[state];
   const facts =
     known == null
@@ -172,15 +165,6 @@ function pieceHtml(
       ? escapedHtml(text)
       : `${escapedHtml(text.slice(0, from))}<mark class="proposal-phrase">${escapedHtml(marked)}</mark>${escapedHtml(text.slice(to))}`;
   return personId == null ? html : `<u class="proposal-known">${html}</u>`;
-}
-
-function stateOf({ match }: CitedPerson, isKnown: boolean): PersonState {
-  if (match == null) {
-    return PersonState.OUTSIDE;
-  } else if (!isKnown) {
-    return PersonState.NEW;
-  }
-  return match.isProbable === true ? PersonState.LIKELY : PersonState.TREE;
 }
 
 type DoubtLook = { isLocked: boolean; writingId: string | null };

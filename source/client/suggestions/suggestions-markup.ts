@@ -14,6 +14,7 @@ import { parentIds } from '#source/client/family/relatives';
 import { fileSizeText, isImageKind } from '#source/client/forms/attachment-rules';
 import { escapedHtml } from '#source/client/page/dom';
 import { detailLineHtml } from '#source/client/panel/detail-line';
+import { SuggestionTab, suggestionTabs, tabOf } from '#source/client/suggestions/suggestion-tab';
 import { listedText } from '#source/client/texts/joined-text';
 import { fullMomentText, shortMomentText } from '#source/client/texts/moment-texts';
 import {
@@ -28,25 +29,11 @@ import { EmptyDrawing, emptyListHtml } from '#source/client/windows/empty-list';
 import { tabCountHtml } from '#source/client/windows/tab-count';
 import { ATTACHMENTS_PATH, SuggestionStatus } from '#source/infrastructure/wire-format';
 
-export enum SuggestionTab {
-  RESOLVED = 'resolved',
-  TO_REVIEW = 'to-review',
-  WAITING = 'waiting',
-}
-
 export const BACK_ICON =
   '<svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="20"><path d="M15 5l-7 7 7 7"/></svg>';
 export const CLIP_ICON =
   '<svg aria-hidden="true" class="clip-icon" fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="15"><path d="M20 11.500l-8.300 8.300a5 5 0 0 1-7-7l8.800-8.800a3.300 3.300 0 0 1 4.700 4.700l-8.800 8.700a1.600 1.600 0 0 1-2.300-2.300l8-8"/></svg>';
 const NOTE_LENGTH = 1000;
-const tabByStatus = {
-  [SuggestionStatus.ADDED]: SuggestionTab.RESOLVED,
-  [SuggestionStatus.APPROVED]: SuggestionTab.RESOLVED,
-  [SuggestionStatus.PENDING]: SuggestionTab.TO_REVIEW,
-  [SuggestionStatus.REFUSED]: SuggestionTab.RESOLVED,
-  [SuggestionStatus.REVIEWED]: SuggestionTab.RESOLVED,
-  [SuggestionStatus.WAITING]: SuggestionTab.WAITING,
-} satisfies Record<SuggestionStatus, SuggestionTab>;
 const tabTexts = {
   [SuggestionTab.RESOLVED]: suggestionsTexts.tabResolved,
   [SuggestionTab.TO_REVIEW]: suggestionsTexts.tabToReview,
@@ -74,7 +61,6 @@ const ownEmptyList = {
   hint: suggestionsTexts.emptyOwnHint,
   title: suggestionsTexts.emptyOwn,
 };
-const shownTabs = [SuggestionTab.TO_REVIEW, SuggestionTab.WAITING, SuggestionTab.RESOLVED];
 
 export function backTitleHtml(): string {
   return `<button class="suggestions-back" data-back type="button">${BACK_ICON}${suggestionsTexts.back}</button>`;
@@ -170,15 +156,11 @@ export function reviewActionsHtml({ hasSender, isOwn, status }: FamilySuggestion
   }
 }
 
-export function tabOf({ status }: FamilySuggestion): SuggestionTab {
-  return tabByStatus[status];
-}
-
 export function tabsHtml(
   suggestions: ReadonlyArray<FamilySuggestion>,
   chosen: SuggestionTab,
 ): string {
-  const buttons = shownTabs.map((tab) => {
+  const buttons = suggestionTabs.map((tab) => {
     const count = suggestions.filter((suggestion) => tabOf(suggestion) === tab).length;
     return `<button aria-pressed="${String(tab === chosen)}" class="suggestion-tab" data-tab="${tab}" type="button">${tabTexts[tab]}${tabCountHtml(count)}</button>`;
   });

@@ -23,6 +23,11 @@ import { copyPrompt } from '#source/client/questions/copy-prompt';
 import { chooseFiles, openFindForm, sendFindForm } from '#source/client/questions/find-form';
 import { loadFinds } from '#source/client/questions/finds-client';
 import { KIND_FILTER_HTML, kindFilter, kindsFrom } from '#source/client/questions/kind-filter';
+import {
+  questionsAddress,
+  QuestionTab,
+  questionTabFrom,
+} from '#source/client/questions/question-tab';
 import { questions, questionFor } from '#source/client/questions/questions';
 import {
   backButtonHtml,
@@ -30,11 +35,8 @@ import {
   questionsMessageHtml,
   copyButtonHtml,
   questionActionsHtml,
-  questionsAddress,
-  questionTabFrom,
   questionHtml,
   questionList,
-  QuestionTab,
   questionTabsHtml,
   privateHtml,
 } from '#source/client/questions/questions-markup';
