@@ -1,14 +1,9 @@
 import type { FoundWords, Word } from '#source/client/search/found-words';
-import { escapedHtml } from '#source/client/page/dom';
 
 const ELLIPSIS = '…';
 const LENGTH = 150;
 const LENGTH_BEFORE = 45;
 const SPACE_PATTERN = /\s+/gu;
-
-export function excerptHtml(text: string, found: FoundWords): string {
-  return piecesHtml(excerptPieces(text, found));
-}
 
 export function excerptPieces(
   text: string,
@@ -45,14 +40,6 @@ export function markedPieces(
   return [...pieces, unmarkedPiece(text.slice(place, end))].filter(
     (piece) => piece.text.length > 0,
   );
-}
-
-function piecesHtml(pieces: ReadonlyArray<TextPiece>): string {
-  return pieces
-    .map(({ isFound, text }) =>
-      isFound ? `<mark class="found-word">${escapedHtml(text)}</mark>` : escapedHtml(text),
-    )
-    .join('');
 }
 
 function spaced(text: string): string {

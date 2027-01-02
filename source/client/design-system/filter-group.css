@@ -16,14 +16,6 @@
   --filter-border: var(--accent);
 }
 
-.filter-field .multiselect-list {
-  --list-minimum-width: 17rem;
-}
-
-.filter-field:nth-child(even) .multiselect-list {
-  --list-left: auto;
-}
-
 .filter-fields {
   display: var(--filter-display, grid);
   gap: var(--space-8);

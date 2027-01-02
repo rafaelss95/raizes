@@ -9,11 +9,13 @@ import { bookFileName, bookTexts, pageCountText, readyText } from '#source/clien
 import { lazyPartsTexts } from '#source/client/texts/lazy-parts-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { MissingFileError } from '#source/errors/missing-file-error';
+import { MotionPreference } from '#tests/client/support/motion-preference';
 import { closeBook, openBook, openBookAgain, press } from '#tests/client/support/opened-book';
 import { settled } from '#tests/client/windows/screen-page';
 
 vi.mock(import('#source/client/scenes/book/book-pages'), { spy: true });
 
+const MOTION = MotionPreference.REDUCED;
 const SHARE = 0.4;
 const showNotice = vi.fn<(text: string, onUndo?: () => void, label?: string) => void>();
 const written = { bytes: new Uint8Array(1), missingSheetCount: 0 };
@@ -60,7 +62,7 @@ beforeEach(() => {
 afterEach(closeBook);
 
 test('creates the book and offers it to save', async () => {
-  await openBook();
+  await openBook({ motion: MOTION });
   await createBook();
   expect(save()).toHaveAttribute('download', bookFileName('ana-clara'));
   expect(save()).toHaveAttribute('href', 'blob:1');
@@ -72,7 +74,7 @@ test('creates the book and offers it to save', async () => {
 });
 
 test('shows the same book again until a choice changes', async () => {
-  await openBook();
+  await openBook({ motion: MOTION });
   await createBook();
   await closeBook();
   await openBookAgain();
@@ -92,7 +94,7 @@ test('shows the same book again until a choice changes', async () => {
 });
 
 test('starts over when the tree is of another person', async () => {
-  await openBook();
+  await openBook({ motion: MOTION });
   await createBook();
   await closeBook();
   viewState.rootId = 'aunt';
@@ -101,7 +103,7 @@ test('starts over when the tree is of another person', async () => {
 });
 
 test('writes the book again when the person changed behind the choices', async () => {
-  await openBook();
+  await openBook({ motion: MOTION });
   await createBook();
   await closeBook();
   await openBookAgain();
@@ -114,7 +116,7 @@ test('writes the book again when the person changed behind the choices', async (
 test('goes on writing while the window is closed', async () => {
   const writing = Promise.withResolvers<typeof written>();
   vi.mocked(createdBook).mockReset().mockReturnValueOnce(writing.promise);
-  await openBook();
+  await openBook({ motion: MOTION });
   await press(pageCopy.createBook);
   expect(screen.getByRole('button', { name: bookTexts.creating })).toBeDisabled();
   await closeBook();
@@ -134,7 +136,7 @@ test('tells each step of the book', async () => {
       await tell(SHARE, bookTexts.sewing);
       return writing.promise;
     });
-  await openBook();
+  await openBook({ motion: MOTION });
   await press(pageCopy.createBook);
   await waitFor(() => expect(screen.getByRole('progressbar')).toHaveAttribute('value', '40'));
   const phrases = screen.getAllByTestId('book-phrase');
@@ -144,7 +146,7 @@ test('tells each step of the book', async () => {
 });
 
 test('counts the pages of each part and of the whole book', async () => {
-  await openBook();
+  await openBook({ motion: MOTION });
   const whole = await countedTotal();
   fireEvent.click(box(bookTexts.people));
   await expect(countedTotal()).resolves.toBeLessThan(whole);
@@ -155,7 +157,7 @@ test('counts the pages of each part and of the whole book', async () => {
 });
 
 test('counts also the parts that the first book leaves out', async () => {
-  await openBook({ stored: {} });
+  await openBook({ motion: MOTION, stored: {} });
   const button = screen.getByRole('button', { name: new RegExp(`^${bookTexts.people}`, 'u') });
   await waitFor(() => expect(button).toHaveTextContent('fora do livro'));
   await press(bookPickerTexts.everything);
@@ -165,7 +167,7 @@ test('counts also the parts that the first book leaves out', async () => {
 
 test('tells when the book fails and lets the reader try again', async () => {
   vi.mocked(createdBook).mockReset().mockRejectedValueOnce(new TypeError('No canvas.'));
-  await openBook();
+  await openBook({ motion: MOTION });
   await press(pageCopy.createBook);
   const note = screen.getByTestId('book-note');
   await waitFor(() => expect(note).toHaveTextContent(bookTexts.failure));
@@ -177,7 +179,7 @@ test('tells when the book fails and lets the reader try again', async () => {
 
 test('keeps a book without some images until the reader asks for another', async () => {
   vi.mocked(createdBook).mockResolvedValueOnce({ ...written, missingSheetCount: 1 });
-  await openBook();
+  await openBook({ motion: MOTION });
   await createBook();
   await closeBook();
   await openBookAgain();
@@ -191,7 +193,7 @@ test('keeps a book without some images until the reader asks for another', async
 test('says that the pages did not load and measures them again', async () => {
   vi.mocked(sampledBook).mockRejectedValueOnce(new MissingFileError('A file is gone.'));
   vi.stubGlobal('fetch', () => Promise.reject(new TypeError('The network is down.')));
-  await openBook();
+  await openBook({ motion: MOTION });
   const note = screen.getByTestId('book-note');
   await waitFor(() => expect(note).toHaveTextContent(bookTexts.pagesFailure));
   await waitFor(() =>
@@ -209,7 +211,7 @@ test('says that the pages did not load and measures them again', async () => {
 });
 
 test('starts again when the window opens over itself', async () => {
-  await openBook();
+  await openBook({ motion: MOTION });
   const total = await countedTotal();
   fireEvent.click(box(bookTexts.index));
   await openBookAgain();

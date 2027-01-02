@@ -1,16 +1,17 @@
 import { isInside } from '#source/client/controls/elements';
+import { legendState } from '#source/client/controls/legend-state';
 import { elementOf } from '#source/client/page/dom';
 
 export function startLegendPopup(): void {
   const button = elementOf('legend-button', HTMLElement);
-  const popup = elementOf('legend-popup', HTMLElement);
   const setOpen = (isOpen: boolean): void => {
-    popup.classList.toggle('open', isOpen);
+    legendState.change({ isOpen });
     button.setAttribute('aria-expanded', String(isOpen));
   };
+  setOpen(false);
   button.addEventListener('click', (event) => {
     event.stopPropagation();
-    setOpen(!popup.classList.contains('open'));
+    setOpen(!legendState.current().isOpen);
   });
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
@@ -18,7 +19,8 @@ export function startLegendPopup(): void {
     }
   });
   document.addEventListener('pointerdown', (event) => {
-    if (!isInside(popup, event) && !isInside(button, event)) {
+    const parts = [elementOf('legend-button', HTMLElement), elementOf('legend-place', HTMLElement)];
+    if (!parts.some((part) => isInside(part, event))) {
       setOpen(false);
     }
   });

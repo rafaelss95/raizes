@@ -5,6 +5,7 @@ import { ViewId } from '#source/client/app/view-state';
 import { messageState } from '#source/client/controls/message-state';
 import { hideToast, undoFromNotice } from '#source/client/controls/messages';
 import { PageMessage } from '#source/client/design-system/page-message';
+import { TooltipScreen } from '#source/client/features/messages/tooltip-screen';
 import { viewCopy } from '#source/client/texts/view-texts';
 
 export function HintScreen(): ReactNode {
@@ -31,6 +32,7 @@ export function MessagesScreen(): ReactNode {
       >
         {notice.text}
       </PageMessage.Notice>
+      <TooltipScreen />
     </>
   );
 }

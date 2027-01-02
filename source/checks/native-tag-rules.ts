@@ -43,6 +43,7 @@ const nativeTagGroups = [
       'empty-note.tsx',
       'empty-state.tsx',
       'help-note.tsx',
+      'legend.tsx',
       'letter-section.tsx',
       'loading.tsx',
       'media-card.tsx',

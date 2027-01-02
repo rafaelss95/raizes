@@ -16,7 +16,6 @@ import {
   showToast,
   startMessages,
 } from '#source/client/controls/messages';
-import { startMultiselects } from '#source/client/controls/multiselect';
 import { closeSelects, startSelects, syncSelects } from '#source/client/controls/select-menu';
 import { startTheme } from '#source/client/controls/theme';
 import { startHeaderSize, startTopSearch } from '#source/client/controls/top-search';
@@ -50,7 +49,6 @@ function startFilters(): void {
   measureTextScale();
   addEventListener('resize', measureTextScale);
   startViewResize();
-  startMultiselects();
   startHelpNote();
   startSelects();
 }

@@ -9,6 +9,7 @@ import { startBook } from '#source/client/scenes/book/book-window';
 import { FakeImage } from '#tests/client/scenes/fakes/fake-image';
 import { drawOnFakeCanvases } from '#tests/client/support/drawn-canvases';
 import { FakeSizeObserver } from '#tests/client/support/fake-size-observer';
+import { MotionPreference, preferMotion } from '#tests/client/support/motion-preference';
 import { animateScreen } from '#tests/client/support/screen-animations';
 import { settled, showScreenPage } from '#tests/client/windows/screen-page';
 import { sceneFamily } from '#tests/support/scene-family';
@@ -21,10 +22,12 @@ export async function closeBook(): Promise<void> {
 
 export async function openBook({
   family = sceneFamily,
+  motion = MotionPreference.FREE,
   stored = everythingStored,
   value = '',
 }: OpenedBook = {}): Promise<void> {
   showScreenPage();
+  preferMotion(motion);
   for (const [key, text] of Object.entries(stored)) {
     localStorage.setItem(key, text);
   }
@@ -46,4 +49,9 @@ export async function press(name: RegExp | string): Promise<void> {
   await settled(() => screen.getByRole('button', { name }).click());
 }
 
-type OpenedBook = { family?: Family; stored?: Record<string, string>; value?: string };
+type OpenedBook = {
+  family?: Family;
+  motion?: MotionPreference;
+  stored?: Record<string, string>;
+  value?: string;
+};

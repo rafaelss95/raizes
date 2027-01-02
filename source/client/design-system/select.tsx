@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { Select as BaseSelect } from '@base-ui/react/select';
+import { use } from 'react';
 import type { MultipleSelectProps, SelectProps } from '#source/client/design-system/select-types';
+import { ListFitContext, listAlignments } from '#source/client/design-system/list-fit';
 import {
   SearchableMultipleSelect,
   SearchableSelect,
@@ -123,10 +125,11 @@ function PlainMultipleSelect({ select: props }: PlainMultipleSelectProps): React
 }
 
 function SelectList(props: SelectListProps): ReactNode {
+  const fit = use(ListFitContext);
   return (
     <BaseSelect.Portal>
       <BaseSelect.Positioner
-        align={popupPlacement.align}
+        align={listAlignments[fit]}
         alignItemWithTrigger={false}
         className="select-place"
         collisionAvoidance={popupPlacement.collisionAvoidance}
@@ -137,6 +140,7 @@ function SelectList(props: SelectListProps): ReactNode {
         <BaseSelect.Popup
           aria-labelledby={props.labelId}
           className="select-sheet"
+          data-fit={fit}
           data-look={props.look}
           data-scroll-area=""
         >

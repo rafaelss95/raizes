@@ -4,7 +4,11 @@ import { useEffect, useId, useRef } from 'react';
 import type { MenuIconName } from '#source/client/design-system/menu-icon-paths';
 import { gentleEasing } from '#source/client/design-system/easing';
 import { ForwardIcon } from '#source/client/design-system/icon';
-import { filledMenuPaths, menuIconPaths } from '#source/client/design-system/menu-icon-paths';
+import {
+  filledMenuIcons,
+  menuIconCircles,
+  menuIconPaths,
+} from '#source/client/design-system/menu-icon-paths';
 import { MotionScope } from '#source/client/design-system/motion-scope';
 import { useMotionReduced } from '#source/client/design-system/use-screen';
 import { useStartOfList } from '#source/client/design-system/window-body';
@@ -60,7 +64,7 @@ function Item(props: ItemProps): ReactNode {
 }
 
 function MenuIcon({ name }: MenuIconProps): ReactNode {
-  const filledPath = filledMenuPaths.get(name);
+  const circle = menuIconCircles.get(name);
   return (
     <svg
       aria-hidden="true"
@@ -74,8 +78,8 @@ function MenuIcon({ name }: MenuIconProps): ReactNode {
       viewBox="0 0 24 24"
       width="19"
     >
-      <path d={menuIconPaths[name]} />
-      {filledPath == null ? null : <path d={filledPath} fill="currentColor" />}
+      {circle == null ? null : <circle cx={circle.x} cy={circle.y} r={circle.radius} />}
+      <path d={menuIconPaths[name]} fill={filledMenuIcons.has(name) ? 'currentColor' : undefined} />
     </svg>
   );
 }

@@ -4,6 +4,10 @@ vi.mock(import('#source/client/controls/drawn-menu'), () => ({
   startDrawnMenu: vi.fn<() => void>(),
 }));
 
+vi.mock(import('#source/client/controls/drawn-legend'), () => ({
+  startDrawnLegend: vi.fn<() => void>(),
+}));
+
 vi.mock(import('#source/client/controls/drawn-messages'), () => ({
   startDrawnMessages: vi.fn<() => void>(),
 }));

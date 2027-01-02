@@ -3,7 +3,7 @@ import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { WindowName } from '#source/client/app/open-windows';
 import { viewInAddress } from '#source/client/app/page-address';
 import { doubts, levelMoves, levelNote } from '#source/client/app/panel-parts';
-import { filters, menu, messages, todayDates } from '#source/client/app/surface-parts';
+import { filters, legend, menu, messages, todayDates } from '#source/client/app/surface-parts';
 import { contextMenu, fileExport, searchDocuments } from '#source/client/app/tool-parts';
 import { fireflies, map, tree3D, viewDrawings, viewParts } from '#source/client/app/view-parts';
 import { isFamilyWindow, windowNamesIn } from '#source/client/app/window-address';
@@ -359,10 +359,11 @@ const windowParts = [
   },
 ] as const satisfies ReadonlyArray<LazyPart>;
 export const pageParts = [
+  messages,
   filters,
+  legend,
   viewDrawings,
   menu,
-  messages,
   notifications,
   doubts,
   levelMoves,

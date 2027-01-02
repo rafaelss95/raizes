@@ -17,7 +17,7 @@ export const SAMPLE_MARKUP = `
     <div data-element="world"><div data-element="hit-card" class="card filter-hit" data-part="card"></div></div>
     <button data-element="focus-root-button"></button>
     <button data-element="legend-button"></button>
-    <div data-element="legend-popup" class="legend-popup"></div>
+    <div data-element="legend-place"></div>
     <button data-element="full-screen-button" data-full-screen data-label="Expand"></button>
   </div>
 </div>
@@ -29,13 +29,6 @@ export const SAMPLE_MARKUP = `
       <option value="siblings">Siblings</option>
       <option value="complete">Complete</option>
     </select>
-  </div>
-  <div data-element="branches-field">
-    <button data-element="branches-button"><span data-element="branches-text"></span></button>
-    <div data-element="branches-list" hidden>
-      <div data-element="branch-bosque" class="multiselect-option" data-option="bosque"></div>
-      <div data-element="branch-lago" class="multiselect-option" data-option="lago"></div>
-    </div>
   </div>
   <button aria-label="Alcance" data-element="help-reach" class="help-button" data-help="reach"></button>
   <div data-element="help-text-reach" hidden>Quem aparece.</div>
