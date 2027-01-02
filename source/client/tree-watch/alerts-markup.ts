@@ -1,13 +1,13 @@
 import type { AlertSide, ShownAlert } from '#source/client/tree-watch/alert-types';
 import { SubjectKind } from '#source/client/family/family-types';
+import { iconHtml } from '#source/client/icons/icon';
 import { escapedHtml } from '#source/client/page/dom';
 import { shortMomentText } from '#source/client/texts/moment-texts';
 import { treeWatchTexts } from '#source/client/texts/tree-watch-texts';
 import { shownSide } from '#source/client/tree-watch/alert-side';
 import { EmptyDrawing, emptyListHtml } from '#source/client/windows/empty-list';
 
-const ARROW_ICON =
-  '<svg aria-hidden="true" class="alert-arrow" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16"><path d="M9 5l7 7-7 7"/></svg>';
+const ARROW_ICON = iconHtml('forward', { className: 'alert-arrow', size: 16 });
 
 export function alertsHtml(alerts: ReadonlyArray<ShownAlert>, now: Date): string {
   const open = alerts.filter(({ isSettled }) => !isSettled);

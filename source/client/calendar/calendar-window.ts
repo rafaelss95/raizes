@@ -9,6 +9,7 @@ import {
   failureHtml,
   loadingHtml,
 } from '#source/client/calendar/calendar-markup';
+import { copyText } from '#source/client/controls/clipboard';
 import { ignoreFailure } from '#source/client/controls/elements';
 import { isGuest } from '#source/client/family/family-store';
 import { elementOf } from '#source/client/page/dom';
@@ -43,15 +44,6 @@ async function chooseMemories(): Promise<void> {
   pageAction('showToast')(
     failure ?? (hasMemories ? calendarTexts.memoriesOn : calendarTexts.memoriesOff),
   );
-}
-
-async function copyText(text: string): Promise<void> {
-  try {
-    await navigator.clipboard.writeText(text);
-    pageAction('showToast')(calendarTexts.copied);
-  } catch {
-    pageAction('showToast')(calendarTexts.copyFailed);
-  }
 }
 
 function draw(): void {
@@ -98,14 +90,14 @@ function pressButton({ dataset }: HTMLButtonElement): void {
   } else if (calendarSend != null) {
     sendToComputer().catch(ignoreFailure);
   } else if (calendarCopy != null && screen.link != null) {
-    copyText(addressOf(screen.link)).catch(ignoreFailure);
+    copyText(addressOf(screen.link), calendarTexts).catch(ignoreFailure);
   }
 }
 
 async function sendToComputer(): Promise<void> {
   const url = `${location.origin}/?${WindowName.CALENDAR}`;
   if (!('share' in navigator)) {
-    await copyText(url);
+    await copyText(url, calendarTexts);
     return;
   }
   try {
@@ -113,7 +105,7 @@ async function sendToComputer(): Promise<void> {
   } catch (error) {
     const isGivenUp = error instanceof DOMException && error.name === GIVEN_UP;
     if (!isGivenUp) {
-      await copyText(url);
+      await copyText(url, calendarTexts);
     }
   }
 }

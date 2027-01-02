@@ -4,7 +4,14 @@ import { PersonRole } from '#source/client/tree/canopy-types';
 
 export const cardSize = { height: 138, width: 86 };
 const FIRST_MINI_LEVEL = 3;
-export const itemGaps = { card: 24, couple: 0, miniCard: 16, miniCouple: 8 };
+export const itemGaps = {
+  card: 24,
+  couple: 16,
+  linesCouple: 0,
+  miniCard: 16,
+  miniCouple: 8,
+  separatedCouple: 56,
+};
 export const miniCardSize = { height: 86, width: 45 };
 const TALL_SCREEN_HEIGHT_IN_PIXELS = 900;
 
@@ -33,12 +40,6 @@ export function budHeight(isMini: boolean): number {
 
 export function groundHeight(): number {
   return isLinesView() ? 44 : 84;
-}
-
-export function coupleDistance(level: number): number {
-  return isMiniLevel(level)
-    ? miniCardSize.width + itemGaps.miniCouple
-    : cardSize.width + itemGaps.couple;
 }
 
 export function isLinesView(): boolean {

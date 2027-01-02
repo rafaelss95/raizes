@@ -1,8 +1,8 @@
 import type { AccessOption } from '#source/client/access/access-options';
+import { iconHtml } from '#source/client/icons/icon';
 import { escapedHtml } from '#source/client/page/dom';
 
-export const FORWARD_ICON =
-  '<svg aria-hidden="true" class="access-chevron" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="18"><path d="M9 5l7 7-7 7" /></svg>';
+export const FORWARD_ICON = iconHtml('forward', { className: 'access-chevron' });
 
 export function fieldHtml(name: string, label: string, options: string, isHidden = false): string {
   const id = `access-${name}`;

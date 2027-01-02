@@ -23,6 +23,7 @@ import {
 } from '#source/client/access/entry-moments';
 import { nameOf } from '#source/client/access/entry-name';
 import { findPerson } from '#source/client/family/family-store';
+import { iconHtml } from '#source/client/icons/icon';
 import { escapedHtml } from '#source/client/page/dom';
 import { accessProfileTexts } from '#source/client/texts/access-role-texts';
 import { accessTexts, onlineCountText, onlineNoteText } from '#source/client/texts/access-texts';
@@ -36,16 +37,14 @@ import {
 import { ONLINE_WINDOW_IN_MINUTES } from '#source/infrastructure/online-window';
 
 export const NEW_SCREEN = 'new';
-const BACK_ICON =
-  '<svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="20"><path d="M15 5l-7 7 7 7" /></svg>';
 
 export function accessHtml(): string {
   return `
     <div class="access-content">
       <div class="access-head">
         <div class="access-heading" data-element="access-heading">${titleHtml()}</div>
-        <button aria-label="${accessTexts.close}" class="access-button" data-access-close data-label="${accessTexts.close}" data-shape="square" data-tone="secondary" type="button">
-          <svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24" width="18"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        <button aria-label="${accessTexts.close}" class="access-button" data-dismiss data-label="${accessTexts.close}" data-part="close" data-shape="square" data-tone="secondary" type="button">
+          ${iconHtml('close')}
         </button>
       </div>
       <p aria-live="polite" class="access-status" data-element="access-status" id="access-status"></p>
@@ -79,7 +78,7 @@ export function confirmationHtml(title: string, text: string): string {
       <p class="access-note" id="access-confirm-text">${escapedHtml(text)}</p>
       <div class="button-row">
         <button class="access-button" data-tone="danger" data-element="access-confirm" type="button">${accessTexts.confirm}</button>
-        <button autofocus class="access-button" data-access-close data-tone="secondary" type="button">${accessTexts.cancel}</button>
+        <button autofocus class="access-button" data-dismiss data-part="cancel" data-tone="secondary" type="button">${accessTexts.cancel}</button>
       </div>
     </div>`;
 }
@@ -120,7 +119,7 @@ export function retryHtml(): string {
 }
 
 export function screenTitleHtml(title: string): string {
-  return `<button aria-label="${accessTexts.back}" class="access-back" data-access-back type="button">${BACK_ICON}</button>${headingHtml(title)}`;
+  return `<button aria-label="${accessTexts.back}" class="access-back" data-access-back type="button">${iconHtml('back')}</button>${headingHtml(title)}`;
 }
 
 export function titleHtml(): string {

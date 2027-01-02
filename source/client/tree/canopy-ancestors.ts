@@ -34,6 +34,7 @@ import {
   spreadUnits,
 } from '#source/client/tree/canopy-siblings';
 import { ItemKind, LimbKind, PersonRole } from '#source/client/tree/canopy-types';
+import { coupleGap } from '#source/client/tree/couple-gap';
 
 export function relativesBlock(scope: LayoutScope, climb: Climb): CanopyBlock {
   const { direction, id, level, role } = climb;
@@ -58,14 +59,13 @@ function coupleBlock(
 ): CanopyBlock {
   const first = placeBlock(scope, { ...climb, direction: -1 }, firstPlace);
   const second = placeBlock(scope, { ...climb, direction: 1 }, secondPlace);
-  const isMini = isMiniLevel(climb.level + 1);
-  const coupleGap = isMini ? itemGaps.miniCouple : itemGaps.couple;
+  const gap = coupleGap(firstPlace.id ?? '', secondPlace.id ?? '', climb.level + 1);
   const firstItem = first.fixed.find((item) => isItemOfPlace(item, firstPlace));
   const secondItem = second.fixed.find((item) => isItemOfPlace(item, secondPlace));
-  const closest = ((firstItem?.width ?? 0) + (secondItem?.width ?? 0)) / 2 + coupleGap;
+  const closest = ((firstItem?.width ?? 0) + (secondItem?.width ?? 0)) / 2 + gap;
   const between = clearanceBetween(itemsOf(first), itemsOf(second), closest, (left, right) => {
     if (left === firstItem && right === secondItem) {
-      return coupleGap;
+      return gap;
     }
     return isMiniItem(left) && isMiniItem(right) ? itemGaps.miniCard : itemGaps.card;
   });
