@@ -777,13 +777,13 @@ The filters hide who does not match. `source/client/controls/tree-matches.ts` ke
 
 Each person has at most one photo, and `?photo=<person>` shows or changes it. The Worker accepts a photo, or its removal, only from the e-mail linked to that person in the access window, or from an administrator. An e-mail without a link changes no photo. The page hides the buttons, but the Worker decides.
 
-The device crops the photo and sends a JPEG of 640 by 640 pixels. The Worker refuses anything else, or more than 400 kB, and takes out the segments that may tell where and when it was taken.
+The device crops the photo and sends a JPEG of 640 by 640 pixels. The Worker refuses anything else, or more than 400 kB, and takes out the segments that may tell where and when it was taken. The photo stays in Workers KV as `person-photo:<person>`, and never in this repository. Its metadata holds a version, which is part of the address, so the browser keeps a photo for a week and still shows a new one at once.
 
-The photo stays in Workers KV as `person-photo:<person>`, and never in this repository. Its metadata holds a version, which is part of the address, so the browser keeps a photo for a week and still shows a new one at once.
+`portrait` of a person in `data/family.json` holds a picture that someone found, such as a painting, in `documents/portrait-<number>.webp`, which is encrypted, with its `credit`. It shows only while the person has no photo in Workers KV. `kind` is `photo` or `imagined`, and the page says so when it is imagined.
 
 The camera on the face in the person sheet opens the photos of the device at once, and then the window to frame the face. A tap on a face with a photo shows it large, with the button that removes it.
 
-A guest sees every photo, also of who is alive, and changes none. The initials stay under the photo, and appear when there is none or when it does not load. The book, the shared picture, and the 3D tree use only the initials.
+A guest sees every photo, also of who is alive, and changes none. Of a portrait of who is alive, a guest gets no credit. The initials stay under the photo, and appear when there is none or when it does not load. The book, the shared picture, and the 3D tree use only the initials.
 
 ## Home screen app
 
