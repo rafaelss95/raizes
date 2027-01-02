@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const FOLDER = resolve('node_modules/.cache/screens');
@@ -14,9 +14,10 @@ const familyNames = [
 ] as const;
 
 export function screenFontsFile(): string {
+  const draftFile = `${CONFIGURATION_FILE}.${String(process.pid)}`;
   mkdirSync(FOLDER, { recursive: true });
   writeFileSync(
-    CONFIGURATION_FILE,
+    draftFile,
     [
       '<?xml version="1.0"?>',
       '<!DOCTYPE fontconfig SYSTEM "fonts.dtd">',
@@ -32,5 +33,6 @@ export function screenFontsFile(): string {
       .flat()
       .join('\n'),
   );
+  renameSync(draftFile, CONFIGURATION_FILE);
   return CONFIGURATION_FILE;
 }
